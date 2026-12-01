@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { withOrg } from "@/lib/db/user";
 import { one, sqlState } from "@/lib/db";
-import { isAgency } from "@/lib/presets";
+import { isCabinetUi } from "@/lib/presets";
 import { t } from "@/lib/i18n";
 import { TASK_ACTIONS, taskToTick, type TaskRow } from "./logic";
 
@@ -25,7 +25,7 @@ async function run<T extends TaskResult>(
 ): Promise<T | TaskResult> {
   try {
     const result = await withOrg(async (tx, ctx) => {
-      if (!isAgency(ctx.organization.industryPreset)) throw new Error("agency_only");
+      if (!isCabinetUi(ctx.organization.industryPreset)) throw new Error("agency_only");
       return fn(tx, ctx);
     });
     refresh(leadId);
@@ -37,7 +37,7 @@ async function run<T extends TaskResult>(
 }
 
 const OPEN_SQL = `select t.id, t.lead_id, '' as lead_name, t.title, t.due_at, t.done_at, t.assigned_to,
-    null as assignee_name, t.stage_key, t.required, t.auto_action
+    null as assignee_name, t.stage_key, t.required, t.auto_action, t.parent_id, 0 as comment_count
   from public.lead_tasks t where t.organization_id=$1 and t.lead_id=$2 and t.done_at is null`;
 
 export async function addTask(input: {
@@ -46,6 +46,7 @@ export async function addTask(input: {
   assignee: string | null;
   dueAt: string;
   required?: boolean;
+  parentId?: string | null;
 }): Promise<TaskResult> {
   const p = z
     .object({
@@ -54,6 +55,7 @@ export async function addTask(input: {
       assignee: uuid.nullable(),
       dueAt: iso,
       required: z.boolean().optional(),
+      parentId: uuid.nullable().optional(),
     })
     .safeParse(input);
   if (!p.success) return { error: t("tasks.invalid") };
@@ -65,8 +67,8 @@ export async function addTask(input: {
     );
     if (!lead) throw new Error("not_found");
     await tx.query(
-      `insert into public.lead_tasks (organization_id, lead_id, title, due_at, assigned_to, stage_key, required, created_by)
-       values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      `insert into public.lead_tasks (organization_id, lead_id, title, due_at, assigned_to, stage_key, required, created_by, parent_id)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
       [
         organization.id,
         p.data.leadId,
@@ -76,6 +78,7 @@ export async function addTask(input: {
         lead.stage_key,
         p.data.required ?? false,
         user.id,
+        p.data.parentId ?? null,
       ],
     );
     return {};
@@ -320,6 +323,40 @@ export async function renameStage(key: string, label: string): Promise<TaskResul
       "update public.pipeline_stages set label_pl=$3 where organization_id=$1 and key=$2",
       [organization.id, key, p.data],
     );
+    return {};
+  });
+}
+
+export async function addComment(taskId: string, body: string): Promise<TaskResult> {
+  const text = z.string().trim().min(1).max(2000).safeParse(body);
+  if (!uuid.safeParse(taskId).success || !text.success) return { error: t("tasks.invalid") };
+  return run(async (tx, { organization, user }) => {
+    await tx.query(
+      "insert into public.task_comments (organization_id, task_id, author_user_id, body) values ($1,$2,$3,$4)",
+      [organization.id, taskId, user.id, text.data],
+    );
+    return {};
+  });
+}
+
+export async function deleteComment(id: string): Promise<TaskResult> {
+  if (!uuid.safeParse(id).success) return { error: t("tasks.invalid") };
+  return run(async (tx, { organization }) => {
+    await tx.query("delete from public.task_comments where organization_id=$1 and id=$2", [
+      organization.id,
+      id,
+    ]);
+    return {};
+  });
+}
+
+export async function deleteTask(id: string): Promise<TaskResult> {
+  if (!uuid.safeParse(id).success) return { error: t("tasks.invalid") };
+  return run(async (tx, { organization }) => {
+    await tx.query("delete from public.lead_tasks where organization_id=$1 and id=$2", [
+      organization.id,
+      id,
+    ]);
     return {};
   });
 }

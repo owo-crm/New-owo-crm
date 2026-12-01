@@ -5,7 +5,8 @@ import type { TaskRow, TaskAction } from "./logic";
 const SELECT = `
   select t.id, t.lead_id, l.client_name as lead_name, t.title, t.due_at, t.done_at, t.assigned_to,
          coalesce(nullif(m.display_name,''), nullif(p.full_name,'')) as assignee_name,
-         t.stage_key, t.required, t.auto_action
+         t.stage_key, t.required, t.auto_action, t.parent_id,
+         (select count(*)::int from public.task_comments c where c.organization_id = t.organization_id and c.task_id = t.id) as comment_count
     from public.lead_tasks t
     join public.leads l on l.organization_id = t.organization_id and l.id = t.lead_id and l.deleted_at is null
     left join public.memberships m on m.organization_id = t.organization_id and m.user_id = t.assigned_to
@@ -63,5 +64,47 @@ export function getAssignees() {
       [organization.id],
     );
     return rows.map((r) => ({ id: r.user_id, name: r.name || r.login }));
+  });
+}
+
+export type TaskComment = {
+  id: string;
+  task_id: string;
+  author: string;
+  body: string;
+  created_at: string;
+};
+
+/** Комментарии к задачам лида (для раскрытой задачи). */
+export function getLeadComments(leadId: string) {
+  return withOrg(async (tx, { organization }) => {
+    const { rows } = await tx.query<TaskComment>(
+      `select c.id, c.task_id, c.body, c.created_at,
+              coalesce(nullif(m.display_name,''), nullif(p.full_name,''), 'OWO') as author
+         from public.task_comments c
+         join public.lead_tasks t on t.organization_id = c.organization_id and t.id = c.task_id
+         left join public.memberships m on m.organization_id = c.organization_id and m.user_id = c.author_user_id
+         left join public.profiles p on p.user_id = c.author_user_id
+        where c.organization_id = $1 and t.lead_id = $2 order by c.created_at`,
+      [organization.id, leadId],
+    );
+    return rows;
+  });
+}
+
+/** Комментарии ко всем открытым задачам (списки «Zadania» и «Kalendarz»). */
+export function getOpenComments() {
+  return withOrg(async (tx, { organization }) => {
+    const { rows } = await tx.query<TaskComment>(
+      `select c.id, c.task_id, c.body, c.created_at,
+              coalesce(nullif(m.display_name,''), nullif(p.full_name,''), 'OWO') as author
+         from public.task_comments c
+         join public.lead_tasks t on t.organization_id = c.organization_id and t.id = c.task_id and t.done_at is null
+         left join public.memberships m on m.organization_id = c.organization_id and m.user_id = c.author_user_id
+         left join public.profiles p on p.user_id = c.author_user_id
+        where c.organization_id = $1 order by c.created_at limit 500`,
+      [organization.id],
+    );
+    return rows;
   });
 }

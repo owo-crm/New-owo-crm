@@ -84,3 +84,8 @@ export function isAgency(preset: string) {
 export function isRealEstate(preset: string) {
   return preset === "real-estate";
 }
+
+/** Nowy interfejs (kabinet OWO Ads i Adama): agencja i agent nieruchomości. */
+export function isCabinetUi(preset: string) {
+  return isAgency(preset) || isRealEstate(preset);
+}

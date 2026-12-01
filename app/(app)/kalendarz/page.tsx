@@ -10,9 +10,10 @@ import { getCalendarEvents } from "@/lib/leads/dashboard";
 import { addMonths, warsawToday } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { requireOrganization } from "@/lib/auth/session";
-import { isAgency } from "@/lib/presets";
-import { CalendarList } from "@/components/tasks/calendar-list";
-import { getAssignees, getOpenTasks } from "@/lib/tasks/queries";
+import { isCabinetUi } from "@/lib/presets";
+import { CabHead } from "@/components/cabinet/head";
+import { TaskBoard } from "@/components/cabinet/task-board";
+import { getAssignees, getOpenComments, getOpenTasks } from "@/lib/tasks/queries";
 
 export const metadata: Metadata = { title: t("calendar.title") };
 
@@ -44,12 +45,16 @@ export default async function CalendarPage({ searchParams }: PageProps<"/kalenda
   const today = warsawToday();
   // Kabinet agencji: kalendarz to lista zadań z terminami, a nie wydarzenia na datę.
   const { organization, user } = await requireOrganization();
-  if (isAgency(organization.industryPreset)) {
-    const [tasks, team] = await Promise.all([getOpenTasks(), getAssignees()]);
+  if (isCabinetUi(organization.industryPreset)) {
+    const [tasks, team, comments] = await Promise.all([
+      getOpenTasks(),
+      getAssignees(),
+      getOpenComments(),
+    ]);
     return (
       <>
-        <PageHeader title={t("calendar.title")} subtitle={t("tasks.calendarIntro")} />
-        <CalendarList tasks={tasks} team={team} today={today} currentUserId={user.id} />
+        <CabHead title={t("calendar.title")} subtitle={t("cab.calendarSub")} />
+        <TaskBoard tasks={tasks} team={team} today={today} comments={comments} mode="days" />
       </>
     );
   }

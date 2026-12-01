@@ -4,6 +4,7 @@ import {
   bucketOf,
   dueInDays,
   groupByDay,
+  nestTasks,
   taskToTick,
   type TaskRow,
 } from "@/lib/tasks/logic";
@@ -20,6 +21,8 @@ const row = (o: Partial<TaskRow>): TaskRow => ({
   stage_key: "contacted",
   required: false,
   auto_action: null,
+  parent_id: null,
+  comment_count: 0,
   ...o,
 });
 
@@ -65,5 +68,17 @@ describe("zadania — logika", () => {
     const iso = dueInDays(2, new Date("2026-12-01T09:00:00Z"));
     expect(iso).toBe("2026-12-03T16:00:00.000Z");
     expect(dueInDays(0, new Date("2026-07-01T09:00:00Z"))).toBe("2026-07-01T15:00:00.000Z");
+  });
+  it("podzadania zagnieżdżają się pod zadaniem nadrzędnym", () => {
+    const n = nestTasks([
+      row({ id: "p" }),
+      row({ id: "c1", parent_id: "p" }),
+      row({ id: "c2", parent_id: "p" }),
+      row({ id: "q" }),
+    ]);
+    expect(n.map((x) => [x.id, x.children.length])).toEqual([
+      ["p", 2],
+      ["q", 0],
+    ]);
   });
 });

@@ -1,0 +1,62 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>OWO Ads — szablon listu</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8e9ef;font-family:Helvetica,Arial,sans-serif;color:#00001f;padding:40px 24px}
+h6{font:600 12px Helvetica;letter-spacing:.1em;text-transform:uppercase;color:#6b6e85;margin:0 0 12px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:start}
+.hdr{grid-column:1/-1}.hdr h1{margin:0 0 6px;font:700 26px Helvetica}.hdr p{margin:0;color:#6b6e85;font-size:14px}
+.client{background:#d9dbe5;border-radius:14px;padding:14px}
+.bar{display:flex;gap:6px;margin:0 4px 10px}.bar i{width:10px;height:10px;border-radius:50%;background:#aeb1c4}
+.meta{background:#fff;border-radius:10px 10px 0 0;padding:14px 20px;font-size:13px;line-height:1.7;color:#6b6e85}.meta b{color:#00001f}
+.mail{background:#0a0b1a;padding:28px 20px;border-radius:0 0 10px 10px}
+.card{max-width:560px;margin:0 auto;border-radius:20px;overflow:hidden;color:#fff;
+ background:radial-gradient(120% 60% at 0% 0%,rgba(40,100,130,.55) 0%,rgba(0,0,34,0) 55%),radial-gradient(90% 50% at 100% 100%,rgba(70,66,120,.55) 0%,rgba(0,0,34,0) 60%),#000022}
+.top{padding:30px 34px 0;display:flex;align-items:center;gap:12px}
+.top img{width:44px;height:44px;border-radius:12px;display:block}
+.top b{font:700 18px Helvetica;letter-spacing:-.2px}.top span{margin-left:auto;color:#8fb4c8;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.body{padding:34px 34px 8px}
+.body h2{margin:0 0 18px;font:700 30px/1.12 Helvetica;letter-spacing:-.8px}
+.body p{margin:0 0 16px;font-size:15.5px;line-height:1.65;color:#c3c8dc}
+ul.s{margin:0 0 20px;padding:0;list-style:none}ul.s li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:15px;color:#e4e7f3}ul.s li:before{content:"";width:7px;height:7px;border-radius:50%;background:#7fd0e8;margin-top:8px;flex:none}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:22px 0}
+.kpi{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px}.kpi small{display:block;font-size:11.5px;color:#8f95b3;margin-bottom:6px}.kpi b{font:700 19px Helvetica;color:#fff}
+.box{border-radius:12px;background:rgba(127,208,232,.09);border:1px solid rgba(127,208,232,.25);padding:13px 16px;margin:0 0 20px;font-size:14.5px;color:#d6ecf4;line-height:1.5}
+.btn{display:inline-block;background:#fff;color:#000022;text-decoration:none;font-weight:700;font-size:15px;padding:14px 26px;border-radius:999px;margin:6px 0 22px}
+.sig{display:flex;gap:14px;align-items:center;border-top:1px solid rgba(255,255,255,.1);margin:10px 34px 0;padding:22px 0 28px}
+.sig .av{width:44px;height:44px;border-radius:50%;background:#fff;color:#000022;display:grid;place-items:center;font:700 16px Helvetica}
+.sig b{display:block;font-size:14.5px}.sig span{font-size:13px;color:#8f95b3;line-height:1.5}
+.foot{padding:0 34px 28px;color:#6f7596;font-size:12px;line-height:1.7}.foot a{color:#c3c8dc}
+.note{grid-column:1/-1;font-size:13px;color:#6b6e85;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.note div{background:#f3f4f8;border-radius:12px;padding:14px 16px;line-height:1.55}.note b{color:#00001f}
+</style></head><body><div class="wrap">
+<div class="hdr"><h1>OWO Ads — szablon listu (nowy styl)</h1><p>Granat z logo, miękkie poświaty w rogach, biała kropka-akcent. Dwa przykłady na jednym układzie; zmienne w {nawiasach} uzupełnia CRM.</p></div>
+
+<div><h6>1 · Oferta po spotkaniu</h6><div class="client"><div class="bar"><i></i><i></i><i></i></div>
+<div class="meta"><b>Od:</b> Nikon · OWO Ads &lt;nikon@owoads.pl&gt;<br><b>Do:</b> {imie_klienta} &lt;{email}&gt;<br><b>Temat:</b> Oferta dla {firma} — reklama i CRM</div>
+<div class="mail"><div class="card">
+<div class="top"><img src="logo160.png" alt=""><b>OWO Ads</b><span>Oferta</span></div>
+<div class="body"><h2>Dzień dobry {imie},<br>oto propozycja współpracy</h2>
+<p>Dziękuję za rozmowę. Poniżej krótko to, co ustaliliśmy — zakres, miesięczny koszt i pierwszy krok.</p>
+<ul class="s"><li>Kampanie Meta Ads dla {firma}</li><li>Mini-CRM, które zbiera zapytania z reklam</li><li>Raport co miesiąc, bez żargonu</li></ul>
+<div class="kpis"><div class="kpi"><small>Abonament</small><b>{abonament} zł</b></div><div class="kpi"><small>Budżet reklamowy</small><b>{budzet} zł</b></div><div class="kpi"><small>Start</small><b>{data_startu}</b></div></div>
+<div class="box">Oferta ważna do {data_waznosci}. Budżet reklamowy płacisz bezpośrednio do Meta.</div>
+<a class="btn" href="#">Zobacz pełną ofertę →</a>
+<p>Jeśli coś wymaga doprecyzowania, odpowiedz na ten list albo zadzwoń.</p></div>
+<div class="sig"><div class="av">N</div><div><b>Nikon</b><span>OWO Ads · reklama i CRM dla małych firm<br>+48 000 000 000 · owoads.pl</span></div></div>
+<div class="foot">OWO Ads · {adres_firmy}<br>Ten list wysłano w odpowiedzi na Twoje zapytanie. <a href="#">Nie chcę więcej listów</a></div>
+</div></div></div></div>
+
+<div><h6>2 · Raport miesięczny</h6><div class="client"><div class="bar"><i></i><i></i><i></i></div>
+<div class="meta"><b>Od:</b> OWO Ads &lt;raporty@owoads.pl&gt;<br><b>Do:</b> {imie_klienta} &lt;{email}&gt;<br><b>Temat:</b> Raport z kampanii — {miesiac}</div>
+<div class="mail"><div class="card">
+<div class="top"><img src="logo160.png" alt=""><b>OWO Ads</b><span>Raport · {miesiac}</span></div>
+<div class="body"><h2>Twoje kampanie w {miesiac}</h2>
+<p>Dzień dobry {imie}, to podsumowanie miesiąca: ile wydaliśmy, ile zapytań przyszło i co zmieniamy.</p>
+<div class="kpis"><div class="kpi"><small>Wydano</small><b>{wydatki} zł</b></div><div class="kpi"><small>Zapytania</small><b>{leady}</b></div><div class="kpi"><small>Koszt zapytania</small><b>{cpl} zł</b></div></div>
+<div class="box"><b>Co dalej:</b> {rekomendacja}</div>
+<a class="btn" href="#">Otwórz raport w CRM →</a>
+<p>Pytania? Odpowiedz na ten list — odpiszę w ciągu dnia roboczego.</p></div>
+<div class="sig"><div class="av">N</div><div><b>Nikon</b><span>OWO Ads · reklama i CRM dla małych firm<br>+48 000 000 000 · owoads.pl</span></div></div>
+<div class="foot">OWO Ads · {adres_firmy}<br>Raport miesięczny dla klientów OWO Ads. <a href="#">Wypisz się</a></div>
+</div></div></div></div>
+
+<div class="note"><div><b>Logo i kolory.</b> Tło #000022 z logo, poświata turkusowa u góry i fioletowa na dole — jak na grafice marki.</div><div><b>Poczta CRM.</b> Silnik listów już istnieje; tu zmieniają się tylko kolory, logo i układ (ciemny motyw + akcent).</div><div><b>Klienty pocztowe.</b> Gradienty to tło-obrazek z kolorem zapasowym #000022, więc w Gmailu i Outlooku litery zostaną czytelne.</div></div>
+</div></body></html>

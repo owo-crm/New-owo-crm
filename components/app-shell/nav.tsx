@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BarChart3, Briefcase, CalendarDays, Inbox, LayoutDashboard, Menu, X } from "lucide-react";
-import { NAV_ALL, NAV_GROUPS, visible, type NavContext, type NavItem } from "./nav-items";
+import { NAV_ALL, groupsFor, visible, type NavContext, type NavItem } from "./nav-items";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
 import { t } from "@/lib/i18n";
@@ -38,11 +38,16 @@ export function NavLink({
       className={cn(
         "relative flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] transition-colors duration-150 lg:h-9 lg:group-data-[nav=rail]/shell:justify-center lg:group-data-[nav=rail]/shell:px-0",
         active
-          ? "bg-accent/10 text-accent font-semibold"
+          ? "bg-[var(--nav-active-bg)] font-semibold text-[var(--nav-active-ink)]"
           : "text-ink-soft hover:bg-surface-2 hover:text-ink",
       )}
     >
-      <Icon className={cn("size-[18px] shrink-0", active ? "text-accent" : "text-ink-faint")} />
+      <Icon
+        className={cn(
+          "size-[18px] shrink-0",
+          active ? "text-[var(--nav-active-ink)]" : "text-ink-faint",
+        )}
+      />
       <span className="min-w-0 flex-1 truncate lg:group-data-[nav=rail]/shell:hidden">
         {t(item.label)}
       </span>
@@ -70,7 +75,7 @@ export function GroupedNav({
 }) {
   return (
     <nav aria-label="Menu główne" className="grid gap-5">
-      {NAV_GROUPS.map((group) => {
+      {groupsFor(ctx).map((group) => {
         const items = group.items.filter((i) => visible(i, ctx));
         if (!items.length) return null;
         return (

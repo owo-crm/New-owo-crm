@@ -8,6 +8,11 @@ _(пусто — если задача прервана, описать здес
 
 ---
 
+## 2026-12-01 (вечер) · Claude · Новый интерфейс OWO Ads/Adam 1:1 по прототипу
+
+Миграция 0052 (подзадачи, комментарии, шаблоны этапов и для real-estate). Новый каркас/меню (`CABINET_GROUPS`), Pulpit, Leady, Klienci, Zadania, Kalendarz, карточка `LeadCard`, глобальный «+», палитра и Newsreader. Прототип и письмо — `docs/design/`. Тесты: db agency-tasks (10), unit tasks-logic, e2e agency-tasks (5×2). Не слито в main — ждём скриншоты и «ок» владельца. Осталось: внутренняя вёрстка Poczta/Reklama/Zlecenia/Zespół/Ustawienia в стиле прототипа; письмо в настоящую почту CRM.
+
+
 ## 2026-12-01 · Claude · OWO Ads: карточка «Droga», задачи с исполнителями, календарь-список, этапы
 
 Миграция 051, `lib/tasks/*`, `components/tasks/*`, `/ustawienia/etapy`, `/kalendarz` для агентства. Тесты: tests/db/agency-tasks, tests/unit/tasks-logic, e2e agency-tasks. Известно: golden `work_queue`/`finance_summary`/`agency_summary` зависят от даты (начало месяца) — не связано. Не слито в main (ждём команду).

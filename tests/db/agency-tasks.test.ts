@@ -189,3 +189,41 @@ describe("zarządzanie etapami", () => {
     expect(lead).toBeTruthy();
   });
 });
+
+describe("podzadania i komentarze", () => {
+  it("podzadanie tylko jednego poziomu i tego samego leada", async () => {
+    const lead = await newLead(org);
+    const other = await newLead(org);
+    const mk = (l: string, parent: string | null) =>
+      db.query<{ id: string }>(
+        "insert into public.lead_tasks (organization_id,lead_id,title,due_at,parent_id) values ($1,$2,'T',now(),$3) returning id",
+        [org, l, parent],
+      );
+    const parent = (await mk(lead, null)).rows[0].id;
+    const child = (await mk(lead, parent)).rows[0].id;
+    await expect(mk(lead, child)).rejects.toThrow();
+    await expect(mk(other, parent)).rejects.toThrow();
+  });
+
+  it("komentarze: członek dodaje jako siebie, obcy nie widzi, usunięcie zadania kasuje komentarze", async () => {
+    const lead = await newLead(org);
+    const task = (
+      await db.query<{ id: string }>(
+        "insert into public.lead_tasks (organization_id,lead_id,title,due_at) values ($1,$2,'Z',now()) returning id",
+        [org, lead],
+      )
+    ).rows[0].id;
+    await asUser(db, NIKON, () =>
+      db.query("insert into public.task_comments (organization_id,task_id,author_user_id,body) values ($1,$2,$3,'Zrobione')", [org, task, NIKON]),
+    );
+    await expect(
+      asUser(db, NIKON, () =>
+        db.query("insert into public.task_comments (organization_id,task_id,author_user_id,body) values ($1,$2,$3,'x')", [org, task, IWAN]),
+      ),
+    ).rejects.toThrow();
+    const foreign = await asUser(db, OBCY, () => db.query("select 1 from public.task_comments where task_id=$1", [task]));
+    expect(foreign.rows.length).toBe(0);
+    await db.query("delete from public.lead_tasks where id=$1", [task]);
+    expect((await db.query("select 1 from public.task_comments where task_id=$1", [task])).rows.length).toBe(0);
+  });
+});

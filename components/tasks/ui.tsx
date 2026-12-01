@@ -23,13 +23,11 @@ export function CheckCircle({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "grid size-6 shrink-0 place-items-center rounded-full border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:opacity-50",
-        checked
-          ? "border-[var(--ok)] bg-[var(--ok)] text-white"
-          : "border-line-strong bg-surface hover:border-ink-faint",
+        "grid size-[22px] shrink-0 place-items-center rounded-lg border-2 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] disabled:opacity-50",
+        checked ? "border-ink bg-ink text-bg" : "border-line-strong bg-surface hover:border-ink",
       )}
     >
-      {checked ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : null}
+      {checked ? <Check className="size-3" strokeWidth={3.5} aria-hidden /> : null}
     </button>
   );
 }

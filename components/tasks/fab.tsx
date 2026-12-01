@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   CalendarPlus,
@@ -47,18 +47,27 @@ function Label({ text, children }: { text: string; children: React.ReactNode }) 
 }
 
 /** Круглая «+» в углу: раскрывает короткое меню действий по клиенту, каждое — маленькая форма. */
+export const openLeadAction = (kind: Kind) =>
+  window.dispatchEvent(new CustomEvent<Kind>("lead-action", { detail: kind }));
+
 export function LeadFab({
-  leadId,
+  leadId: fixedLeadId,
+  leads,
   team,
   currentUserId,
   agencyClientId,
 }: {
-  leadId: string;
+  /** Karta klienta: formularze dotyczą tego klienta. Bez leadId — globalny «+» z wyborem klienta. */
+  leadId?: string;
+  leads?: { id: string; name: string }[];
   team: Person[];
   currentUserId: string;
-  agencyClientId: string | null;
+  agencyClientId?: string | null;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const [pickedLead, setPickedLead] = useState("");
+  const leadId = fixedLeadId ?? pickedLead;
   const [menu, setMenu] = useState(false);
   const [form, setForm] = useState<Kind | null>(null);
   const [error, setError] = useState("");
@@ -67,6 +76,17 @@ export function LeadFab({
   const [due, setDue] = useState("1");
   const [result, setResult] = useState("reached");
   const [channel, setChannel] = useState("email");
+
+  // Кнопки внутри карточки («Dodaj zadanie», «Zapisz rozmowę»…) открывают те же формы.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const kind = (e as CustomEvent<Kind>).detail;
+      if (kind) pick(kind);
+    };
+    window.addEventListener("lead-action", onOpen);
+    return () => window.removeEventListener("lead-action", onOpen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pick зависит только от пропсов
+  }, [agencyClientId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -83,7 +103,8 @@ export function LeadFab({
     setMenu(false);
     setError("");
     if (kind === "order") {
-      if (agencyClientId) router.push(`/agencja/zlecenia/nowe?klient=${agencyClientId}`);
+      if (!fixedLeadId) router.push("/agencja/zlecenia/nowe");
+      else if (agencyClientId) router.push(`/agencja/zlecenia/nowe?klient=${agencyClientId}`);
       else setError(t("tasks.fab.orderNoClient"));
       return;
     }
@@ -96,6 +117,10 @@ export function LeadFab({
     const text = String(f.get("text") ?? "");
     const title = String(f.get("title") ?? "").trim();
     const at = f.get("at") ? new Date(String(f.get("at"))).toISOString() : "";
+    if (!leadId) {
+      setError(t("tasks.form.pickClient"));
+      return;
+    }
     start(async () => {
       let r: { error?: string } = {};
       if (form === "task")
@@ -127,6 +152,8 @@ export function LeadFab({
   }
 
   const title = ACTIONS.find((a) => a.kind === form)?.label;
+  // Globalny «+» chowa się na karcie klienta: tam działa własny.
+  if (!fixedLeadId && /^\/leady\/[0-9a-f-]{36}/.test(pathname)) return null;
   return (
     <>
       <div className="fixed right-4 bottom-20 z-30 flex flex-col items-end gap-2 lg:right-8 lg:bottom-8">
@@ -197,6 +224,24 @@ export function LeadFab({
               </button>
             </div>
 
+            {!fixedLeadId ? (
+              <Label text={t("tasks.form.client")}>
+                <Picker
+                  value={pickedLead}
+                  onChange={(e) => setPickedLead(e.target.value)}
+                  aria-label={t("tasks.form.client")}
+                >
+                  <option value="" disabled>
+                    {t("tasks.form.pickClient")}
+                  </option>
+                  {(leads ?? []).map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {l.name}
+                    </option>
+                  ))}
+                </Picker>
+              </Label>
+            ) : null}
             {form === "task" || form === "meeting" || form === "reminder" ? (
               <Label
                 text={form === "meeting" ? t("tasks.form.meetingTitle") : t("tasks.form.title")}

@@ -16,7 +16,11 @@ import { signOut } from "@/lib/auth/actions";
 import { appConfig } from "@/lib/config";
 import { getWorkQueue } from "@/lib/leads/dashboard";
 import { t } from "@/lib/i18n";
-import { isAgency } from "@/lib/presets";
+import { isAgency, isCabinetUi } from "@/lib/presets";
+import { OrgMark } from "@/components/ui/avatar";
+import { LeadFab } from "@/components/tasks/fab";
+import { getAssignees } from "@/lib/tasks/queries";
+import { getCabinetLeads } from "@/lib/cabinet/queries";
 import { PresetTheme } from "@/components/app-shell/preset-theme";
 
 /**
@@ -33,6 +37,11 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     admin: organization.role !== "member",
     preset: organization.industryPreset,
   };
+  const cabinet = isCabinetUi(organization.industryPreset);
+  // Globalny «+» (kabinet OWO Ads / Adama): zadanie, rozmowa, spotkanie… z wyborem klienta.
+  const [fabTeam, fabLeads] = cabinet
+    ? await Promise.all([getAssignees(), getCabinetLeads("", null)])
+    : [[], []];
   const links = navItems(ctx).map(({ href, label }) => ({ href, label }));
   const name = user.fullName || user.email;
   // Меню: cookie owo_nav = wide | rail. Состояние зафиксировано кнопкой, а не наведением.
@@ -57,35 +66,64 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       */}
       <aside
         id="nav"
-        className="bg-surface border-line hidden border-r lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:self-start lg:overflow-hidden"
+        className="border-line hidden border-r bg-[var(--sidebar)] lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:self-start lg:overflow-hidden"
       >
         <div className="flex min-h-0 flex-1 flex-col gap-5 px-4 py-5 group-data-[nav=rail]/shell:px-2.5">
           <div className="flex items-center gap-2 group-data-[nav=rail]/shell:flex-col">
-            <Link
-              href="/dzisiaj"
-              title={appConfig.productName}
-              className="flex min-w-0 flex-1 items-center gap-2.5 px-1 group-data-[nav=rail]/shell:flex-none group-data-[nav=rail]/shell:px-0"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- статичный логотип */}
-              <img
-                src="/icons/mark.png"
-                alt=""
-                width={32}
-                height={32}
-                className="size-8 shrink-0 rounded-lg"
-              />
-              <span className="truncate text-[17px] font-bold tracking-tight group-data-[nav=rail]/shell:hidden">
-                {appConfig.productName}
-              </span>
-            </Link>
+            {cabinet ? (
+              <Link
+                href="/dzisiaj"
+                title={organization.name}
+                className="flex min-w-0 flex-1 items-center gap-2.5 px-1 group-data-[nav=rail]/shell:flex-none group-data-[nav=rail]/shell:px-0"
+              >
+                <OrgMark
+                  id={organization.id}
+                  name={organization.name}
+                  src={avatarUrl("o", organization.id, organization.avatarVersion)}
+                  size={34}
+                />
+                <span className="min-w-0 group-data-[nav=rail]/shell:hidden">
+                  <span className="block truncate font-serif text-[16px] leading-tight font-semibold">
+                    {organization.name}
+                  </span>
+                  <span className="text-ink-faint block text-[11.5px]">
+                    {t(
+                      isAgency(organization.industryPreset)
+                        ? "nav.cabinetAgency"
+                        : "nav.cabinetAgent",
+                    )}
+                  </span>
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href="/dzisiaj"
+                title={appConfig.productName}
+                className="flex min-w-0 flex-1 items-center gap-2.5 px-1 group-data-[nav=rail]/shell:flex-none group-data-[nav=rail]/shell:px-0"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element -- статичный логотип */}
+                <img
+                  src="/icons/mark.png"
+                  alt=""
+                  width={32}
+                  height={32}
+                  className="size-8 shrink-0 rounded-lg"
+                />
+                <span className="truncate text-[17px] font-bold tracking-tight group-data-[nav=rail]/shell:hidden">
+                  {appConfig.productName}
+                </span>
+              </Link>
+            )}
             <NavToggle className="text-ink-faint hover:text-ink hover:bg-surface-2 flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors" />
           </div>
-          <BusinessSwitcher
-            current={organization}
-            organizations={organizations}
-            canCreate={user.isPlatformAdmin}
-            className="border-line rounded-xl border"
-          />
+          {cabinet && organizations.length < 2 && !user.isPlatformAdmin ? null : (
+            <BusinessSwitcher
+              current={organization}
+              organizations={organizations}
+              canCreate={user.isPlatformAdmin}
+              className="border-line rounded-xl border"
+            />
+          )}
           <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
             <GroupedNav ctx={ctx} waiting={queue.waiting_count} unreadMail={unreadMail} />
           </div>
@@ -151,6 +189,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         </main>
       </div>
 
+      {cabinet ? (
+        <LeadFab
+          team={fabTeam}
+          leads={fabLeads.map((l) => ({ id: l.id, name: l.client_name }))}
+          currentUserId={user.id}
+        />
+      ) : null}
       <BottomNav ctx={ctx} waiting={queue.waiting_count} unreadMail={unreadMail} />
       <CommandMenu links={links} organizations={organizations} currentOrgId={organization.id} />
     </div>

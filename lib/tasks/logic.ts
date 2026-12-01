@@ -14,6 +14,8 @@ export type TaskRow = {
   stage_key: string | null;
   required: boolean;
   auto_action: TaskAction | null;
+  parent_id: string | null;
+  comment_count: number;
 };
 
 export type Bucket = "overdue" | "today" | "later";
@@ -75,4 +77,16 @@ export function dueInDays(days: number, now: Date = new Date()): string {
     }).format(probe),
   );
   return new Date(probe.getTime() + (17 - h) * 3600_000).toISOString();
+}
+
+export type TaskNode = TaskRow & { children: TaskRow[] };
+
+/** Плоский список → задачи верхнего уровня с вложенными подзадачами (один уровень). */
+export function nestTasks(tasks: TaskRow[]): TaskNode[] {
+  const byParent = new Map<string, TaskRow[]>();
+  for (const t of tasks)
+    if (t.parent_id) byParent.set(t.parent_id, [...(byParent.get(t.parent_id) ?? []), t]);
+  return tasks
+    .filter((t) => !t.parent_id)
+    .map((t) => ({ ...t, children: byParent.get(t.id) ?? [] }));
 }

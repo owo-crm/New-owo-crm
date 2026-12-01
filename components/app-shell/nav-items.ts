@@ -3,6 +3,8 @@ import {
   Bell,
   Briefcase,
   CalendarDays,
+  CheckSquare,
+  Receipt,
   CreditCard,
   FileSignature,
   Inbox,
@@ -59,6 +61,20 @@ export const CALENDAR: NavItem = {
   label: "nav.calendar",
   icon: CalendarDays,
   module: "calendar",
+};
+/** Новый интерфейс (OWO Ads, Adam): отдельные пункты по прототипу. */
+export const TASKS: NavItem = { href: "/zadania", label: "nav.tasks", icon: CheckSquare };
+export const CLIENTS: NavItem = {
+  href: "/agencja/klienci",
+  label: "nav.clients",
+  icon: Briefcase,
+  agency: true,
+};
+export const ORDERS: NavItem = {
+  href: "/agencja/zlecenia",
+  label: "nav.orders",
+  icon: Receipt,
+  agency: true,
 };
 export const AGENCY: NavItem = {
   href: "/agencja",
@@ -130,7 +146,26 @@ export const NAV_GROUPS: NavGroup[] = [
  */
 export const SETTINGS_ONLY: NavItem[] = [CHANNELS, NOTIFICATIONS, IMPORT, SUBSCRIPTION, STATS];
 
-export const NAV_ALL = [...NAV_GROUPS.flatMap((g) => g.items), ...SETTINGS_ONLY];
+/** Меню нового интерфейса (прототип): Praca · Pieniądze · Firma. */
+export const CABINET_GROUPS: NavGroup[] = [
+  { label: "nav.groupWork", items: [DASHBOARD, LEADS, CLIENTS, TASKS, CALENDAR, MAIL] },
+  { label: "nav.groupMoney", items: [ADS, ORDERS] },
+  { label: "nav.groupCompany", items: [TEAM, SETTINGS] },
+];
+
+export const NAV_ALL = [
+  ...new Set([
+    ...NAV_GROUPS.flatMap((g) => g.items),
+    ...CABINET_GROUPS.flatMap((g) => g.items),
+    AGENCY,
+    SERVICES,
+    ...SETTINGS_ONLY,
+  ]),
+];
+
+export function groupsFor(ctx: NavContext) {
+  return ctx.preset === "agency" || ctx.preset === "real-estate" ? CABINET_GROUPS : NAV_GROUPS;
+}
 
 export type NavContext = { agency: boolean; modules: string[]; admin: boolean; preset?: string };
 

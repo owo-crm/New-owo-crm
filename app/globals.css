@@ -26,6 +26,10 @@
   --info: #0b8bd9;
   --shadow: 0 1px 2px rgb(22 26 35 / 0.04), 0 2px 8px -2px rgb(22 26 35 / 0.05);
   --shadow-pop: 0 0 0 1px rgb(24 24 27 / 0.06), 0 8px 24px -6px rgb(24 24 27 / 0.16);
+  /* Боковое меню и выбранный пункт: у кабинета агентства свои значения (ниже). */
+  --sidebar: var(--surface);
+  --nav-active-bg: color-mix(in srgb, var(--accent) 10%, transparent);
+  --nav-active-ink: var(--accent);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -71,13 +75,15 @@
 }
 
 /*
-  Кабинет агентства (OWO Ads): светлая тема в тёплой палитре (кремовый фон, тёмно-зелёный текст,
+  Кабинет агентства (OWO Ads) и агента недвижимости (Adam): светлая тема в тёплой палитре (кремовый фон, тёмно-зелёный текст,
   терракотовый акцент). Тёмная тема — как у всех. Подключается атрибутом data-preset="agency"
   (на оболочке и на <html>, чтобы окна и списки в <body> получали те же цвета).
 */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) [data-preset="agency"],
-  :root:not([data-theme="dark"])[data-preset="agency"] {
+  :root:not([data-theme="dark"])[data-preset="agency"],
+  :root:not([data-theme="dark"]) [data-preset="real-estate"],
+  :root:not([data-theme="dark"])[data-preset="real-estate"] {
     --bg: #f7f4ee;
     --surface: #ffffff;
     --surface-2: #f4f1e8;
@@ -93,12 +99,17 @@
     --accent: #bf4d18;
     --accent-ink: #ffffff;
     --info: #2f7f8a;
+    --sidebar: #fbf9f4;
+    --nav-active-bg: #e9efe9;
+    --nav-active-ink: var(--ink);
     --shadow: 0 1px 2px rgb(22 50 42 / 0.05), 0 2px 8px -2px rgb(22 50 42 / 0.06);
     --shadow-pop: 0 0 0 1px rgb(22 50 42 / 0.07), 0 8px 24px -6px rgb(22 50 42 / 0.18);
   }
 }
 :root[data-theme="light"] [data-preset="agency"],
-:root[data-theme="light"][data-preset="agency"] {
+:root[data-theme="light"][data-preset="agency"],
+:root[data-theme="light"] [data-preset="real-estate"],
+:root[data-theme="light"][data-preset="real-estate"] {
   --bg: #f7f4ee;
   --surface: #ffffff;
   --surface-2: #f4f1e8;
@@ -114,6 +125,9 @@
   --accent: #bf4d18;
   --accent-ink: #ffffff;
   --info: #2f7f8a;
+  --sidebar: #fbf9f4;
+  --nav-active-bg: #e9efe9;
+  --nav-active-ink: var(--ink);
   --shadow: 0 1px 2px rgb(22 50 42 / 0.05), 0 2px 8px -2px rgb(22 50 42 / 0.06);
   --shadow-pop: 0 0 0 1px rgb(22 50 42 / 0.07), 0 8px 24px -6px rgb(22 50 42 / 0.18);
 }
@@ -166,6 +180,7 @@
   --color-info: var(--info);
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-lat), var(--font-serif-ext), Georgia, serif;
 }
 
 html {
@@ -243,4 +258,12 @@ body {
 button:has(> svg.lucide-trash-2):hover {
   color: var(--urgent);
   background: color-mix(in srgb, var(--urgent) 10%, transparent);
+}
+
+/* Заголовки страниц кабинета агентства / агента — serif, как в прототипе. */
+[data-preset="agency"] main h1,
+[data-preset="real-estate"] main h1 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }

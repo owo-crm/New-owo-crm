@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
-import { inter } from "./fonts";
+import { inter, newsreaderExt, newsreaderLat } from "./fonts";
 import { t } from "@/lib/i18n";
 import { appConfig } from "@/lib/config";
 
@@ -26,7 +26,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const stored = (await cookies()).get("owo_theme")?.value;
   const theme = stored === "light" || stored === "dark" ? stored : undefined;
   return (
-    <html lang="pl" data-theme={theme} className={`${inter.variable} h-full antialiased`}>
+    <html
+      lang="pl"
+      data-theme={theme}
+      className={`${inter.variable} ${newsreaderLat.variable} ${newsreaderExt.variable} h-full antialiased`}
+    >
       <body className="min-h-full">{children}</body>
     </html>
   );

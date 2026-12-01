@@ -7,7 +7,14 @@ import { LiveUpdates } from "@/components/leads/live-updates";
 import { buttonVariants } from "@/components/ui/button";
 import { RankedBars, StackedBars } from "@/components/charts/bars";
 import { getTopicStats, getWorkQueue } from "@/lib/leads/dashboard";
-import { isRealEstate } from "@/lib/presets";
+import { getLeadOptions } from "@/lib/leads/queries";
+import { isAgency, isCabinetUi, isRealEstate } from "@/lib/presets";
+import Link2 from "next/link";
+import { CabHead } from "@/components/cabinet/head";
+import { TodoRow, WeekBars } from "@/components/cabinet/dashboard";
+import { getCabinetLeads, getDashboard } from "@/lib/cabinet/queries";
+import { bucketOf, warsawDay } from "@/lib/tasks/logic";
+import { warsawToday } from "@/lib/format";
 import { getDashboardCharts } from "@/lib/leads/charts";
 import { requireOrganization } from "@/lib/auth/session";
 import { plDate, plDateTime } from "@/lib/format";
@@ -17,7 +24,15 @@ import { cn } from "@/lib/utils";
 export const metadata: Metadata = { title: t("nav.dashboard") };
 
 export default async function TodayPage() {
-  const { organization } = await requireOrganization();
+  const { organization, user } = await requireOrganization();
+  if (isCabinetUi(organization.industryPreset))
+    return (
+      <CabinetDashboard
+        agency={isAgency(organization.industryPreset)}
+        name={(user.fullName || user.email).split(" ")[0]}
+        orgId={organization.id}
+      />
+    );
   const realEstate = isRealEstate(organization.industryPreset);
   const [q, charts, topics] = await Promise.all([
     getWorkQueue(),
@@ -237,6 +252,204 @@ export default async function TodayPage() {
         <Link href="/leady/nowy" className={buttonVariants({ variant: "secondary" })}>
           {t("leads.addLead")}
         </Link>
+      </div>
+    </>
+  );
+}
+
+const zl = (g: number) => `${Math.round(g / 100).toLocaleString("pl-PL")} zł`;
+const WEEKDAY = ["niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota"];
+const MONTH = [
+  "stycznia",
+  "lutego",
+  "marca",
+  "kwietnia",
+  "maja",
+  "czerwca",
+  "lipca",
+  "sierpnia",
+  "września",
+  "października",
+  "listopada",
+  "grudnia",
+];
+
+/** Pulpit kabinetu OWO Ads / Adama (prototyp): kafelki, zadania na teraz, tydzień, nowe leady, spotkania. */
+async function CabinetDashboard({
+  agency,
+  name,
+  orgId,
+}: {
+  agency: boolean;
+  name: string;
+  orgId: string;
+}) {
+  const [d, newest, options] = await Promise.all([
+    getDashboard(),
+    getCabinetLeads("", null),
+    getLeadOptions(),
+  ]);
+  const today = warsawToday();
+  const date = new Date(`${today}T12:00:00Z`);
+  const dueText = (iso: string) => {
+    const diff = Math.round((Date.parse(warsawDay(iso)) - Date.parse(today)) / 86400000);
+    if (diff === 0) return t("tasks.dueToday");
+    if (diff === 1) return t("tasks.dueTomorrow");
+    if (diff === -1) return t("tasks.dueYesterday");
+    if (diff < -1) return t("tasks.daysAgo", { count: -diff });
+    const [, m, dd] = warsawDay(iso).split("-");
+    return `${dd}.${m}`;
+  };
+  const tiles = [
+    { label: t("cab.tileLeads"), value: String(d.newLeads7), sub: t("cab.tileLeadsSub") },
+    {
+      label: t("cab.tileOverdue"),
+      value: String(d.overdue),
+      sub: t("cab.tileOverdueSub"),
+      red: d.overdue > 0,
+    },
+    agency
+      ? { label: t("cab.tileClients"), value: String(d.clients), sub: t("cab.tileClientsSub") }
+      : { label: t("cab.tileOpen"), value: String(d.openTasks), sub: t("cab.tileOpenSub") },
+    agency
+      ? {
+          label: t("cab.tileSpend"),
+          value: zl(d.adSpendGrosze),
+          sub: t("cab.tileSpendSub", { amount: zl(d.retainerGrosze) }),
+        }
+      : { label: t("cab.tileMonth"), value: String(d.monthLeads), sub: t("cab.tileMonthSub") },
+  ];
+  const todayIdx = (date.getUTCDay() + 6) % 7;
+  return (
+    <>
+      <CabHead
+        eyebrow={t(agency ? "cab.agencyCrumb" : "cab.agentCrumb")}
+        title={t("cab.hello", { name })}
+        subtitle={t("cab.helloSub", {
+          day: `${WEEKDAY[date.getUTCDay()]}, ${date.getUTCDate()} ${MONTH[date.getUTCMonth()]}`,
+          count: d.todo.filter((x) => bucketOf(x.due_at, today) !== "later").length,
+        })}
+        aside={<LiveUpdates organizationId={orgId} />}
+      />
+      <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
+        {tiles.map((x) => (
+          <div key={x.label} className="bg-surface border-line rounded-2xl border px-5 py-[18px]">
+            <small className="text-ink-soft text-[12.5px]">{x.label}</small>
+            <b
+              className={`mt-1.5 block font-serif text-[34px] leading-[1.1] font-medium ${x.red ? "text-urgent" : ""}`}
+            >
+              {x.value}
+            </b>
+            <small className="text-ink-soft text-[12.5px]">{x.sub}</small>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_1fr]">
+        <section
+          className="bg-surface border-line rounded-[18px] border p-5"
+          aria-label={t("cab.todoNow")}
+        >
+          <div className="mb-2 flex items-baseline justify-between">
+            <h2 className="font-serif text-[17px] font-semibold">{t("cab.todoNow")}</h2>
+            <Link2 href="/zadania" className="text-ink-soft text-[12.5px] underline">
+              {t("cab.allTasks")}
+            </Link2>
+          </div>
+          {d.todo.length === 0 ? (
+            <p className="text-ink-soft text-[13.5px]">{t("cab.noTodo")}</p>
+          ) : (
+            <ul>
+              {d.todo.map((x) => (
+                <TodoRow
+                  key={x.id}
+                  id={x.id}
+                  title={x.title}
+                  leadId={x.lead_id}
+                  leadName={x.lead_name}
+                  dueLabel={dueText(x.due_at)}
+                  tone={bucketOf(x.due_at, today)}
+                  assignee={x.assignee}
+                />
+              ))}
+            </ul>
+          )}
+        </section>
+        <section
+          className="bg-surface border-line rounded-[18px] border p-5"
+          aria-label={t("cab.weekLeads")}
+        >
+          <h2 className="font-serif text-[17px] font-semibold">{t("cab.weekLeads")}</h2>
+          <WeekBars values={d.perDay} todayIdx={todayIdx} />
+        </section>
+      </div>
+      <div className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_1fr]">
+        <section
+          className="bg-surface border-line rounded-[18px] border p-5"
+          aria-label={t("cab.newLeads")}
+        >
+          <div className="mb-2 flex items-baseline justify-between">
+            <h2 className="font-serif text-[17px] font-semibold">{t("cab.newLeads")}</h2>
+            <Link2 href="/leady" className="text-ink-soft text-[12.5px] underline">
+              {t("cab.allLeads")}
+            </Link2>
+          </div>
+          <ul>
+            {newest.slice(0, 4).map((l) => (
+              <li key={l.id} className="border-line border-b last:border-0">
+                <Link2
+                  href={`/leady/${l.id}`}
+                  className="grid items-center gap-3 py-3 sm:grid-cols-[minmax(0,1fr)_auto_11rem]"
+                >
+                  <span className="min-w-0">
+                    <b className="block truncate text-[14px]">{l.client_name}</b>
+                    <span className="text-ink-faint block truncate text-[12.5px]">
+                      {[l.topic, l.event_city].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  <span className="bg-accent/10 text-accent w-fit rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold">
+                    {options.stages.find((s) => s.key === l.stage_key)?.label_pl ?? l.stage_key}
+                  </span>
+                  <span className="text-ink-soft truncate text-[12.5px]">
+                    {l.next ? `${l.next.title} · ${dueText(l.next.due_at)}` : ""}
+                  </span>
+                </Link2>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section
+          className="bg-surface border-line rounded-[18px] border p-5"
+          aria-label={t("cab.nextMeetings")}
+        >
+          <div className="mb-2 flex items-baseline justify-between">
+            <h2 className="font-serif text-[17px] font-semibold">{t("cab.nextMeetings")}</h2>
+            <Link2 href="/kalendarz" className="text-ink-soft text-[12.5px] underline">
+              {t("cab.calendarLink")}
+            </Link2>
+          </div>
+          {d.meetings.length === 0 ? (
+            <p className="text-ink-soft text-[13.5px]">{t("cab.noMeetings")}</p>
+          ) : (
+            <ul>
+              {d.meetings.map((m) => (
+                <li key={m.id} className="border-line border-b py-3 last:border-0">
+                  <Link2 href={`/leady/${m.lead_id}`}>
+                    <b className="block text-[14px]">{m.title}</b>
+                    <span className="text-ink-faint text-[12.5px]">
+                      {new Date(m.at).toLocaleString("pl-PL", {
+                        weekday: "short",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        timeZone: "Europe/Warsaw",
+                      })}{" "}
+                      · {m.lead_name}
+                    </span>
+                  </Link2>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
     </>
   );

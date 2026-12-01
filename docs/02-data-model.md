@@ -163,3 +163,9 @@ create policy "members update" on leads for update using (is_member(organization
 - Триггер `leads_stage_tasks`: при входе лида на этап создаёт задачи из шаблонов (только пресет `agency`, без дублей открытых).
 - Функции `agency_stage_add/delete/reorder` (owner/admin, только агентство): новый этап встаёт перед финальными; нельзя удалить этап с лидами, `new`, `contacted` и финальные.
 - Новые типы событий истории: `meeting`, `message`, `reminder`, `task_done`.
+
+### Подзадачи и комментарии (миграция 0052)
+
+- `lead_tasks.parent_id` (один уровень, тот же лид; триггер `lead_tasks_check_parent`), `unique (organization_id, id)`.
+- `task_comments` — комментарии к задаче: читают участники, добавляет автор (`author_user_id = auth.uid()`), удаляет автор или owner/admin.
+- `instantiate_stage_tasks` и `agency_stage_*` теперь работают для пресетов `agency` и `real-estate`.
