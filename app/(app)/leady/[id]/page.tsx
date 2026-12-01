@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { t } from "@/lib/i18n";
 import { LeadEditor } from "@/components/leads/lead-editor";
 import { leadMailProblem } from "@/lib/mail/inbox-read";
 import { listTemplates } from "@/lib/mailing/repository";
@@ -107,6 +108,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/lea
               totalGrosze={lead.budget_grosze}
               showDocs={docs.documentsModule}
               showPayments={docs.paymentsModule}
+              emptyHint={isAgencyOrg ? t("docs.emptyAgency") : undefined}
               flash={typeof dokument === "string" ? dokument.slice(0, 60) : undefined}
             />
           }

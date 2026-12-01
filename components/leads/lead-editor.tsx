@@ -205,6 +205,8 @@ export function LeadEditor({
 
   const stage = stages.find((s) => s.key === current.stage_key);
   const phone = current.phone_e164;
+  // Kabinet agencji: etap, zadania i notatki są w karcie «Droga» i przycisku «+» — bez duplikatów.
+  const agency = preset === "agency";
 
   /** Сохранить одно или несколько полей подряд (версия передаётся от правки к правке). */
   function save(patch: Partial<Record<EditableField, string>>, after?: () => void) {
@@ -530,7 +532,9 @@ export function LeadEditor({
         </div>
       ) : null}
 
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div
+        className={cn("grid items-start gap-4", !agency && "xl:grid-cols-[minmax(0,1fr)_20rem]")}
+      >
         {/* Холст с блоками */}
         <div className="grid gap-4">
           <section
@@ -538,58 +542,60 @@ export function LeadEditor({
             className="border-line rounded-2xl border bg-[radial-gradient(var(--line-strong)_1px,transparent_1px)] [background-size:18px_18px] p-3 sm:p-4"
           >
             <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
-              {(preset === "real-estate" ? REAL_ESTATE_BLOCKS : BLOCKS).flatMap((block) => [
-                <article
-                  key={block.key}
-                  className={cn(
-                    "bg-surface group rounded-2xl border p-4 shadow-[var(--shadow)] transition-[border-color,box-shadow] duration-150",
-                    editing === block.key
-                      ? "border-accent ring-accent/15 ring-4"
-                      : "border-line hover:border-line-strong",
-                  )}
-                >
-                  <header className="mb-2.5 flex items-center gap-2.5">
-                    <span
-                      className="flex size-8 items-center justify-center rounded-full"
-                      style={{
-                        color: block.tone,
-                        background: `color-mix(in oklab, ${block.tone} 14%, transparent)`,
-                      }}
-                    >
-                      <block.icon className="size-4" />
-                    </span>
-                    <h2 className="flex-1 text-[15px] font-semibold">{t(block.title)}</h2>
-                    {editing !== block.key ? (
-                      <button
-                        type="button"
-                        onClick={() => setEditing(block.key)}
-                        aria-label={t("leads.editField", { field: t(block.title) })}
-                        className="text-ink-faint hover:text-ink hover:bg-surface-2 flex size-8 items-center justify-center rounded-lg transition-colors"
-                      >
-                        <Pencil className="size-4" />
-                      </button>
-                    ) : null}
-                  </header>
-                  {editing === block.key ? blockForm(block) : blockBody(block)}
-                </article>,
-                // «Dokumenty i płatności» — сразу после «Wydarzenie», того же размера.
-                block.key === "event" && docsBlock ? (
+              {(preset === "real-estate" || agency ? REAL_ESTATE_BLOCKS : BLOCKS).flatMap(
+                (block) => [
                   <article
-                    key="docs"
-                    className="bg-surface border-line hover:border-line-strong rounded-2xl border p-4 shadow-[var(--shadow)] transition-colors"
+                    key={block.key}
+                    className={cn(
+                      "bg-surface group rounded-2xl border p-4 shadow-[var(--shadow)] transition-[border-color,box-shadow] duration-150",
+                      editing === block.key
+                        ? "border-accent ring-accent/15 ring-4"
+                        : "border-line hover:border-line-strong",
+                    )}
                   >
                     <header className="mb-2.5 flex items-center gap-2.5">
-                      <span className="flex size-8 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--ok)_14%,transparent)] text-[var(--ok)]">
-                        <Wallet className="size-4" />
+                      <span
+                        className="flex size-8 items-center justify-center rounded-full"
+                        style={{
+                          color: block.tone,
+                          background: `color-mix(in oklab, ${block.tone} 14%, transparent)`,
+                        }}
+                      >
+                        <block.icon className="size-4" />
                       </span>
-                      <h2 className="flex-1 text-[15px] font-semibold">
-                        {t("leads.docsPayments")}
-                      </h2>
+                      <h2 className="flex-1 text-[15px] font-semibold">{t(block.title)}</h2>
+                      {editing !== block.key ? (
+                        <button
+                          type="button"
+                          onClick={() => setEditing(block.key)}
+                          aria-label={t("leads.editField", { field: t(block.title) })}
+                          className="text-ink-faint hover:text-ink hover:bg-surface-2 flex size-8 items-center justify-center rounded-lg transition-colors"
+                        >
+                          <Pencil className="size-4" />
+                        </button>
+                      ) : null}
                     </header>
-                    {docsBlock}
-                  </article>
-                ) : null,
-              ])}
+                    {editing === block.key ? blockForm(block) : blockBody(block)}
+                  </article>,
+                  // «Dokumenty i płatności» — сразу после «Wydarzenie», того же размера.
+                  block.key === (agency ? "inquiry" : "event") && docsBlock ? (
+                    <article
+                      key="docs"
+                      className="bg-surface border-line hover:border-line-strong rounded-2xl border p-4 shadow-[var(--shadow)] transition-colors"
+                    >
+                      <header className="mb-2.5 flex items-center gap-2.5">
+                        <span className="flex size-8 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--ok)_14%,transparent)] text-[var(--ok)]">
+                          <Wallet className="size-4" />
+                        </span>
+                        <h2 className="flex-1 text-[15px] font-semibold">
+                          {t("leads.docsPayments")}
+                        </h2>
+                      </header>
+                      {docsBlock}
+                    </article>
+                  ) : null,
+                ],
+              )}
             </div>
           </section>
           {agencyCard || attachmentsCard ? (
@@ -601,12 +607,19 @@ export function LeadEditor({
         </div>
 
         {/* Szybkie działania — на телефоне идут первыми. */}
-        <aside className="border-line bg-surface order-first grid gap-4 rounded-2xl border p-4 shadow-[var(--shadow)] xl:sticky xl:top-[4.5rem] xl:order-none">
-          <h2 className="flex items-center gap-2 text-[16px] font-semibold">
-            <Zap className="text-accent size-5" />
-            {t("leads.quickActions")}
-          </h2>
-          <div className="grid gap-1.5">
+        <aside
+          className={cn(
+            "border-line bg-surface order-first grid gap-4 rounded-2xl border p-4 shadow-[var(--shadow)]",
+            agency ? "p-3" : "xl:sticky xl:top-[4.5rem] xl:order-none",
+          )}
+        >
+          {agency ? null : (
+            <h2 className="flex items-center gap-2 text-[16px] font-semibold">
+              <Zap className="text-accent size-5" />
+              {t("leads.quickActions")}
+            </h2>
+          )}
+          <div className={cn("grid gap-1.5", agency && "hidden")}>
             <p className="text-[13px] font-semibold">{t("leads.fields.stage_key")}</p>
             <Picker
               value={current.stage_key}
@@ -621,13 +634,19 @@ export function LeadEditor({
               ))}
             </Picker>
           </div>
-          {!hasKnownResponse(current) && current.stage_key === "new" ? (
+          {!agency && !hasKnownResponse(current) && current.stage_key === "new" ? (
             <Button disabled={pending} onClick={() => save({ stage_key: "contacted" })}>
               <Check />
               {t("leads.markContacted")}
             </Button>
           ) : null}
-          <div className="grid grid-cols-2 gap-1.5">
+          <div
+            className={cn(
+              agency
+                ? "flex flex-wrap gap-1.5 [&>*]:min-w-32 [&>*]:flex-1"
+                : "grid grid-cols-2 gap-1.5",
+            )}
+          >
             {phone ? (
               <a
                 href={`tel:${phone}`}
@@ -669,7 +688,7 @@ export function LeadEditor({
                 href={`/poczta?c=${encodeURIComponent(current.email.toLowerCase())}`}
                 className={cn(
                   buttonVariants({ variant: "secondary", size: "sm" }),
-                  "col-span-2 text-[12.5px]",
+                  (agency ? "" : "col-span-2 ") + "text-[12.5px]",
                 )}
               >
                 <Mail />
@@ -734,7 +753,7 @@ export function LeadEditor({
               </div>
             </form>
           ) : null}
-          {quickActions.length ? (
+          {!agency && quickActions.length ? (
             <div className="grid gap-1.5" data-quick-actions>
               <p className="text-[13px] font-semibold">{t("chatDocs.generate")}</p>
               <div className="grid grid-cols-3 gap-1.5">
@@ -773,7 +792,7 @@ export function LeadEditor({
           ) : null}
 
           <form
-            className="grid gap-2"
+            className={cn("grid gap-2", agency && "hidden")}
             onSubmit={(e) => {
               e.preventDefault();
               const form = e.currentTarget;

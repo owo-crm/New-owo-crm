@@ -478,7 +478,8 @@
     "c_guests": "Goście (maks.)",
     "c_client": "Klient (imię i nazwisko / firma)",
     "c_address": "Adres klienta",
-    "c_note": "Zadatek 1500 zł: 500 zł przy podpisaniu + 1000 zł na 7 dni przed wydarzeniem (wg szablonu). PDF tworzy się kilka sekund."
+    "c_note": "Zadatek 1500 zł: 500 zł przy podpisaniu + 1000 zł na 7 dni przed wydarzeniem (wg szablonu). PDF tworzy się kilka sekund.",
+    "emptyAgency": "Brak dokumentów."
   },
   "channels": {
     "title": "Źródła leadów",

@@ -48,6 +48,11 @@ test("karta klienta: etap z zadaniami, bramka wymaganych, nowe zadanie z «+»",
   await page.goto(`/leady/${leadId}`);
   const journey = page.getByRole("region", { name: "Droga klienta" });
   await expect(journey.getByRole("heading", { name: "Kontakt" })).toBeVisible();
+  // Bez duplikatów: «Szybkie działania», pole notatki i bloki wydarzenia/umowy zniknęły.
+  await expect(page.getByRole("heading", { name: "Szybkie działania" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Wydarzenie" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Dodaj notatkę" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Telefon" })).toBeVisible();
   await expect(journey.getByRole("checkbox", { name: "Zadzwonić do klienta" })).toBeVisible();
   // Wymagane zadanie blokuje zwykłe przejście.
   await expect(journey.getByText(/brakuje wymaganych zadań: 1/)).toBeVisible();

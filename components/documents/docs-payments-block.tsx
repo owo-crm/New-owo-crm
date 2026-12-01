@@ -19,6 +19,7 @@ export function DocsPaymentsBlock({
   showDocs,
   showPayments,
   flash,
+  emptyHint,
 }: {
   leadId: string;
   files: Attachment[];
@@ -29,6 +30,8 @@ export function DocsPaymentsBlock({
   showDocs: boolean;
   showPayments: boolean;
   flash?: string;
+  /** Подсказка при пустом списке документов (по умолчанию — про «Szybkie działania»). */
+  emptyHint?: string;
 }) {
   return (
     <div className="grid gap-3">
@@ -62,7 +65,7 @@ export function DocsPaymentsBlock({
             ))}
           </ul>
         ) : (
-          <p className="text-ink-faint text-[13px]">{t("docs.emptyShort")}</p>
+          <p className="text-ink-faint text-[13px]">{emptyHint ?? t("docs.emptyShort")}</p>
         )
       ) : null}
       <LeadFiles leadId={leadId} files={files} />

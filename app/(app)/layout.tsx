@@ -17,6 +17,7 @@ import { appConfig } from "@/lib/config";
 import { getWorkQueue } from "@/lib/leads/dashboard";
 import { t } from "@/lib/i18n";
 import { isAgency } from "@/lib/presets";
+import { PresetTheme } from "@/components/app-shell/preset-theme";
 
 /**
  * Оболочка (решение 032): слева — логотип, бизнес, меню группами и карточка пользователя;
@@ -40,8 +41,10 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <div
       id="shell"
       data-nav={nav}
-      className="group/shell min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:data-[nav=rail]:grid-cols-[4.25rem_minmax(0,1fr)]"
+      data-preset={organization.industryPreset}
+      className="group/shell bg-bg text-ink min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:data-[nav=rail]:grid-cols-[4.25rem_minmax(0,1fr)]"
     >
+      <PresetTheme preset={organization.industryPreset} />
       {/*
         Решение 038: меню сворачивается в полоску с иконками по кнопке в верхней полосе.
         Состояние живёт в cookie owo_nav, поэтому страница открывается сразу в нужном виде.
