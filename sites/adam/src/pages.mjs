@@ -55,7 +55,7 @@ ${svc("/zakup-mieszkania-trojmiasto/", "01", "kupujący", "Zakup mieszkania", "S
 ${svc("/sprzedaz-nieruchomosci-trojmiasto/", "02", "właściciele", "Sprzedaż nieruchomości", "Chcesz sprzedać mieszkanie lub dom spokojnie i w uporządkowany sposób.", "salon-jasny", "Jasny salon z dużymi oknami", true)}</div>
 <a class="aside-card" href="/refinansowanie-kredytu-hipotecznego/"><span class="lbl">masz już kredyt hipoteczny?</span><strong>Sprawdź, czy jego warunki można poprawić</strong><span class="go">Refinansowanie kredytu →</span></a></section>
 <section class="band">${img("gdansk-nabrzeze", "Nabrzeże Motławy i Żuraw w Gdańsku")}<p>Gdańsk · Sopot · Gdynia<em>rynek, który znam na co dzień</em></p></section>
-<section class="about" id="o-mnie">${adam.photo ? `<img class="arch" src="${adam.photo}" alt="Adam" loading="lazy">` : img("pokoj-okna", "Jasne wnętrze mieszkania z dużymi oknami", "arch")}
+<section class="about" id="o-mnie">${img("adam-portret", "Adam — agent nieruchomości", "arch")}
 <div><p class="lbl">o mnie</p><h2>Poznajmy się.</h2>
 <p>Od pięciu lat pracuję w sprzedaży i z klientami. Dziś pomagam osobom, które kupują lub sprzedają nieruchomości w Trójmieście — na własne potrzeby albo z myślą o inwestycji.</p>
 <p>Zależy mi na tym, żeby dobrze zrozumieć Twoje plany i uczciwie powiedzieć, co jest możliwe. Jedna osoba do kontaktu od pierwszej rozmowy do finału.</p></div></section>
@@ -87,7 +87,7 @@ const zakup = {
   crumbs: [["/uslugi/", "Usługi"], ["/zakup-mieszkania-trojmiasto/", "Zakup mieszkania"]],
   ogImage: "/img/wnetrze-zielen.webp",
   html: () => `${crumbs(zakup.crumbs)}
-<section class="split">${intro("zakup mieszkania", "Zakup mieszkania w Trójmieście — <em>z jednym agentem od początku do końca</em>", "Szukasz miejsca do życia, drugiego mieszkania nad morzem albo nieruchomości pod wynajem? Zacznijmy od rozmowy o Twoich planach.")}${img("wnetrze-zielen", "Przytulne mieszkanie z roślinami i drewnianymi meblami", "arch", false)}</section>
+<section class="split">${intro("zakup mieszkania", "Zakup mieszkania w Trójmieście — <em>z jednym agentem od początku do końca</em>", "Szukasz miejsca do życia, drugiego mieszkania nad morzem albo nieruchomości pod wynajem? Zacznijmy od rozmowy o Twoich planach.")}${img("adam-wnetrze", "Adam — agent nieruchomości w jasnym mieszkaniu", "arch", false)}</section>
 <section class="cols"><div><h2>Dla kogo</h2><ul class="list"><li><strong>Pierwsze mieszkanie.</strong> Wyjaśnię kolejne kroki i pomogę uniknąć chaosu.</li><li><strong>Kupujący spoza Trójmiasta.</strong> Część klientów przyjeżdża m.in. z Warszawy — wstępny wybór robimy zdalnie, prezentacje planujemy na konkretne dni.</li><li><strong>Zakup inwestycyjny.</strong> Omówimy lokalizacje i rodzaje nieruchomości pod najem długoterminowy lub wakacyjny — bez obietnic konkretnej rentowności.</li></ul></div>
 <div><h2>Co robię</h2><ul class="list"><li>Rozmawiam o budżecie, lokalizacji i priorytetach.</li><li>Przedstawiam nieruchomości, których sprzedaż prowadzę, i pomagam porównać je z innymi opcjami.</li><li>Umawiam i prowadzę prezentacje.</li><li>Koordynuję kolejne kroki aż do umowy — w zakresie, który ustalimy.</li></ul>
 <p class="muted small">Nie wykonuję ekspertyz prawnych, technicznych ani analiz kredytowych — w razie potrzeby wskażę, z kim warto porozmawiać.</p></div></section>
@@ -122,7 +122,7 @@ const sprzedaz = {
   crumbs: [["/uslugi/", "Usługi"], ["/sprzedaz-nieruchomosci-trojmiasto/", "Sprzedaż nieruchomości"]],
   ogImage: "/img/kuchnia-salon.webp",
   html: () => `${crumbs(sprzedaz.crumbs)}
-<section class="split">${intro("sprzedaż nieruchomości", "Sprzedajesz mieszkanie w Trójmieście? <em>Zacznijmy od rozmowy.</em>", "Pomagam właścicielom przejść przez sprzedaż spokojnie i w uporządkowany sposób — od pierwszej rozmowy po spotkanie u notariusza.")}${img("kuchnia-salon", "Jasne mieszkanie z otwartą kuchnią", "arch", false)}</section>
+<section class="split">${intro("sprzedaż nieruchomości", "Sprzedajesz mieszkanie w Trójmieście? <em>Zacznijmy od rozmowy.</em>", "Pomagam właścicielom przejść przez sprzedaż spokojnie i w uporządkowany sposób — od pierwszej rozmowy po spotkanie u notariusza.")}${img("adam-laptop", "Adam — agent nieruchomości", "arch", false)}</section>
 <section class="cols"><div><h2>Na pierwszej rozmowie</h2><ul class="list"><li>Poznaję nieruchomość i Twoje plany: termin, oczekiwania, sytuację.</li><li>Omawiamy, jak przygotować ofertę i jak pokazać mieszkanie kupującym.</li><li>Ustalamy zasady i zakres współpracy.</li></ul></div>
 <div><h2>W trakcie sprzedaży</h2><ul class="list"><li>Prowadzę kontakt z zainteresowanymi i prezentacje.</li><li>Informuję Cię o przebiegu rozmów z kupującymi.</li><li>Pomagam w organizacji kolejnych etapów aż do umowy.</li></ul>
 <p class="muted small">Dokładny zakres usług — np. sesja zdjęciowa czy forma promocji oferty — ustalamy indywidualnie.</p></div></section>
@@ -150,7 +150,7 @@ const refi = {
   crumbs: [["/uslugi/", "Usługi"], ["/refinansowanie-kredytu-hipotecznego/", "Refinansowanie kredytu"]],
   ogImage: "/img/salon-bez.webp",
   html: () => `${crumbs(refi.crumbs)}
-<section class="split">${intro("refinansowanie kredytu", "Masz kredyt hipoteczny? <em>Sprawdź, czy obecne warunki są dla Ciebie korzystne.</em>", "Refinansowanie to przeniesienie kredytu do innego banku albo zmiana jego warunków. Czy to ma sens — zależy od Twojej sytuacji. Ocenę przygotowują eksperci Expander, a moja pomoc jest bezpłatna.")}${img("salon-bez", "Spokojny, beżowy salon", "arch", false)}</section>
+<section class="split">${intro("refinansowanie kredytu", "Masz kredyt hipoteczny? <em>Sprawdź, czy obecne warunki są dla Ciebie korzystne.</em>", "Refinansowanie to przeniesienie kredytu do innego banku albo zmiana jego warunków. Czy to ma sens — zależy od Twojej sytuacji. Ocenę przygotowują eksperci Expander, a moja pomoc jest bezpłatna.")}${img("adam-portret", "Portret Adama — agenta nieruchomości", "arch", false)}</section>
 <section class="cols"><div><h2>Kiedy warto sprawdzić</h2><ul class="list"><li>Od uruchomienia kredytu minęło co najmniej kilka miesięcy.</li><li>Przed Tobą jeszcze długi okres spłaty lub znaczny kapitał.</li><li>Marża lub oprocentowanie wyraźnie odbiegają od obecnych ofert.</li><li>Twoja sytuacja dochodowa jest stabilna.</li></ul><p class="muted small">To nie są warunki kwalifikacji — ostateczną ocenę przygotowuje specjalista, a decyzję podejmuje bank.</p></div>
 <div><h2>Co jest analizowane</h2><ul class="list"><li>pozostały kapitał i okres spłaty,</li><li>obecna marża, oprocentowanie i rata,</li><li>ubezpieczenia i produkty dodatkowe,</li><li>dochody i inne zobowiązania.</li></ul><p class="muted small">Tych danych nie podajesz w formularzu na stronie — omówisz je bezpośrednio z ekspertem.</p></div></section>
 <section class="aside-note"><div><p class="lbl">współpraca</p><h3>Kto analizuje kredyt?</h3></div><div><p>W sprawach refinansowania współpracuję z Expander. Eksperci tej firmy analizują obecne warunki kredytu, porównują dostępne oferty banków i pomagają przejść przez proces.</p></div></section>

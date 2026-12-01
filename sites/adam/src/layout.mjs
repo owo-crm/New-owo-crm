@@ -38,7 +38,7 @@ export function head(p) {
 <meta name="theme-color" content="#25352B">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/styles.css">
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head><body${site.env !== "production" ? ' class="is-staging"' : ""}>`;
@@ -48,7 +48,7 @@ export function header(current) {
   const links = NAV.map(([u, n]) => `<li><a href="${u}"${current === u ? ' aria-current="page"' : ""}>${n}</a></li>`).join("");
   return `<a class="skip" href="#tresc">Przejdź do treści</a>
 ${site.env !== "production" ? '<div class="staging-bar">Wersja testowa — niewidoczna dla wyszukiwarek</div>' : ""}
-<header class="nav"><a class="logo" href="/">Adam<small>agent nieruchomości · trójmiasto</small></a>
+<header class="nav"><a class="logo" href="/"><span class="logo-m">A</span><span class="logo-t">Adam<small>agent nieruchomości · Trójmiasto</small></span></a>
 <nav aria-label="Główna"><details class="menu"><summary aria-label="Menu">Menu</summary><ul>${links}</ul></details><ul class="menu-wide">${links}</ul></nav>
 <div class="nav-r">${adam.phone ? `<a class="tel" href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm" href="#kontakt" data-ev="consultation_cta_click">Umów konsultację</a></div></header>
 <main id="tresc">`;
@@ -110,4 +110,7 @@ ${adam.company ? `<p>${esc(adam.company)}</p>` : ""}${adam.phone ? `<p><a href="
 <script type="module" src="/assets/app.js"></script></body></html>`;
 }
 
-export const page = (p, body) => head(p) + header(p.nav) + body + footer();
+/** Pierwszy blok strony (nagłówek strony / hero) dostaje klasę «fold»: razem z hederem mieści się dokładnie w oknie. */
+const fold = (body) =>
+  body.replace(/<(section|header) class="(hero|split|intro)([" ])/, (_m, tag, cls, tail) => `<${tag} class="${cls} fold${tail}`);
+export const page = (p, body) => head(p) + header(p.nav) + fold(body) + footer();

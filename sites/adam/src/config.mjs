@@ -30,7 +30,7 @@ export const adam = {
   area: "Trójmiasto — Gdańsk, Sopot, Gdynia i okolice",
   phone: null, // np. "+48 600 000 000"
   email: null,
-  photo: null, // np. "/img/adam.webp" — tylko prawdziwe zdjęcie Adama
+  photo: "/img/adam-laptop.webp", // prawdziwe zdjęcie Adama (strona główna)
   company: null,
 };
 
