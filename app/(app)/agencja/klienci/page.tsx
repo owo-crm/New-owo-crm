@@ -22,9 +22,10 @@ const STATUS: Record<string, MessageKey> = {
 const zl = (g: number) => `${Math.round(g / 100).toLocaleString("pl-PL")} zł`;
 
 /** Klienci agencji: karty z abonamentem, otwartymi zadaniami i następnym krokiem (prototyp). */
-export default async function ClientsPage() {
+export default async function ClientsPage({ searchParams }: PageProps<"/agencja/klienci">) {
   await requireAgency();
-  const clients = await getClientCards();
+  const showLost = (await searchParams).utracone === "1";
+  const clients = await getClientCards(showLost);
   const today = warsawToday();
   return (
     <>
@@ -38,6 +39,14 @@ export default async function ClientsPage() {
           </Link>
         }
       />
+      <p className="mb-4 text-[13px]">
+        <Link
+          href={showLost ? "/agencja/klienci" : "/agencja/klienci?utracone=1"}
+          className="text-ink-soft underline"
+        >
+          {t(showLost ? "cab.hideLost" : "cab.showLost")}
+        </Link>
+      </p>
       {clients.length === 0 ? (
         <p className="text-ink-soft text-[14px]">{t("cab.noClients")}</p>
       ) : (
@@ -77,14 +86,6 @@ export default async function ClientsPage() {
                     </p>
                   ) : null}
                   <dl className="mt-3 text-[13.5px]">
-                    <div className="border-line flex justify-between border-b py-2">
-                      <dt className="text-ink-faint">{t("cab.subscriptions")}</dt>
-                      <dd className="font-semibold">
-                        {c.retainer_grosze
-                          ? t("cab.perMonth", { amount: zl(c.retainer_grosze) })
-                          : "—"}
-                      </dd>
-                    </div>
                     <div className="border-line flex justify-between border-b py-2">
                       <dt className="text-ink-faint">{t("cab.openTasks")}</dt>
                       <dd className="font-semibold">{c.open_tasks}</dd>

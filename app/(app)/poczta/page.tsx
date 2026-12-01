@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Inbox, Mail } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/app-shell/page";
-import { ModuleLocked } from "@/components/billing/module-locked";
 import { MailingPanel } from "@/components/mailing/panel";
 import { ThreadList } from "@/components/inbox/thread-list";
 import { ThreadView } from "@/components/inbox/thread-view";
 import { AutoRefresh } from "@/components/inbox/auto-refresh";
 import { buttonVariants } from "@/components/ui/button";
-import { moduleAccess } from "@/lib/billing/gate";
 import { requireOrganization } from "@/lib/auth/session";
 import { isCabinetUi } from "@/lib/presets";
 import { getDb } from "@/lib/db";
@@ -48,15 +46,6 @@ export default async function MailingPage({ searchParams }: PageProps<"/poczta">
     typeof params.c === "string" && EMAIL.test(params.c.trim())
       ? params.c.trim().toLowerCase()
       : undefined;
-
-  const access = await moduleAccess("documents");
-  if (!access.enabled)
-    return (
-      <>
-        <PageHeader title={t("mailing.title")} />
-        <ModuleLocked module="documents" requested={access.requested} />
-      </>
-    );
 
   const { organization } = await requireOrganization();
   const mail = await loadMailSettings(getDb(), organization.id).catch(() => null);

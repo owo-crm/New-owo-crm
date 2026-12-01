@@ -20,7 +20,7 @@ describe("rata kredytu", () => {
   it("raty malejące: pierwsza = kapitał/n + odsetki pierwszego miesiąca", () => {
     const s = schedule({ principal: 300000, ratePct: 7, months: 360, type: "malejace" });
     expect(s.first).toBeCloseTo(300000 / 360 + 1750, 6);
-    expect(s.interest).toBeCloseTo((300000 * 0.07 / 12) * (361 / 2), 2); // suma odsetek ciągu arytmetycznego
+    expect(s.interest).toBeCloseTo(((300000 * 0.07) / 12) * (361 / 2), 2); // suma odsetek ciągu arytmetycznego
   });
   it("raty równe: suma = rata × n, saldo końcowe 0", () => {
     const s = schedule({ principal: 300000, ratePct: 7, months: 360 });
@@ -41,7 +41,15 @@ describe("rata kredytu", () => {
 
 describe("zdolność kredytowa (scenariusz)", () => {
   it("rata ograniczona limitem DSTI i kosztami życia", () => {
-    const r = capacity({ income: 10000, obligations: 500, people: 2, livingCost: 1500, dstiPct: 40, ratePct: 7, months: 360 });
+    const r = capacity({
+      income: 10000,
+      obligations: 500,
+      people: 2,
+      livingCost: 1500,
+      dstiPct: 40,
+      ratePct: 7,
+      months: 360,
+    });
     expect(r.maxPayment).toBe(3500); // min(4000−500, 10000−500−3000)
     expect(r.high).toBeCloseTo(principalFor(3500, 7, 360), 6);
     expect(r.low).toBeLessThan(r.high); // bufor obniża kwotę
@@ -64,7 +72,12 @@ describe("refinansowanie — scenariusze obniżki oprocentowania", () => {
     expect(s1.year).toBeCloseTo(s1.monthly * 12, 6);
   });
   it("rata z harmonogramu zastępuje wyliczoną", () => {
-    const r = refinanceScenarios({ balance: 400000, ratePct: 8, months: 300, currentPayment: "3 200" });
+    const r = refinanceScenarios({
+      balance: 400000,
+      ratePct: 8,
+      months: 300,
+      currentPayment: "3 200",
+    });
     expect(r.current).toBe(3200);
     expect(r.usedGiven).toBe(true);
     expect(r.scenarios[0].monthly).toBeCloseTo(3200 - annuity(400000, 7.5, 300), 6);

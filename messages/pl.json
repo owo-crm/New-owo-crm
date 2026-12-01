@@ -1029,58 +1029,14 @@
       "ads": "Budżet reklamowy ({amount}) płacisz bezpośrednio platformie reklamowej — nie wchodzi do kwoty powyżej.",
       "outro": "Pytania? Odpowiedz na tę wiadomość.",
       "subjectDefault": "Zlecenie „{title}” — podsumowanie"
-    }
-  },
-  "billing": {
-    "modules": {
-      "leads": "Leady",
-      "leadsText": "Formularz ze strony → CRM, lista i lejek, powiadomienia push i e-mail",
-      "channels": "Dodatkowe kanały",
-      "channelsText": "Meta Lead Ads, Google, zapytania z e-maila",
-      "documents": "Oferty i umowy",
-      "documentsText": "Generowanie ofert i umów (PDF + Word), numeracja",
-      "payments": "Płatności",
-      "paymentsText": "Zadatki, przypomnienia o płatnościach, ekran „Finanse”",
-      "calendar": "Kalendarz",
-      "calendarText": "Zajętość terminów",
-      "bundle": "Pakiet Pełny",
-      "seats": "Dodatkowi użytkownicy"
     },
-    "locked": {
-      "title": "Moduł „{module}” nie jest włączony",
-      "text": "Ten moduł możesz dodać do abonamentu. Zgłoszenie trafi do OWO Ads — włączymy go i opłata zmieni się od razu.",
-      "request": "Poproś o moduł",
-      "requested": "Zgłoszenie wysłane. Odezwiemy się wkrótce.",
-      "price": "+{amount} netto / mies."
-    },
-    "settings": {
-      "title": "Abonament",
-      "text": "Twoje moduły i cena",
-      "intro": "Moduły włącza OWO Ads. Brakuje czegoś? Poproś o moduł — kwotę abonamentu przeliczymy.",
-      "monthly": "Miesięcznie",
-      "net": "netto",
-      "vat": "VAT 23 %",
-      "gross": "brutto",
-      "seats": "Użytkownicy: {count}",
-      "offline": "Kwota wyliczona według modułów i liczby osób. Fakturę i płatność ustala OWO Ads poza systemem."
-    },
-    "agency": {
-      "title": "Abonament CRM",
-      "modules": "Moduły",
-      "adClient": "Klient reklamy (baza gratis, moduły −50 %)",
-      "discount": "Dodatkowy rabat (%)",
-      "seats": "Użytkownicy w CRM: {count}",
-      "email": "E-mail do faktur",
-      "save": "Zapisz i zaktualizuj płatność",
-      "savedLocal": "Zapisano moduły. Stripe nie jest podłączony — kwota zmieni się po podłączeniu.",
-      "requests": "Klient prosi o: {modules}",
-      "noCrm": "Najpierw utwórz lub powiąż CRM klienta.",
-      "manualHint": "Opłata za abonament odbywa się poza systemem. Zamówienie „CRM (abonament)” dodaj ręcznie albo przyciskiem „Powtórz abonamenty”."
-    },
-    "wizard": {
+    "crm": {
       "title": "Utwórz CRM klienta",
       "preset": "Branża",
-      "create": "Utwórz CRM"
+      "create": "Utwórz CRM",
+      "cardTitle": "CRM klienta",
+      "connected": "Kabinet CRM klienta jest podłączony.",
+      "none": "Klient nie ma jeszcze CRM."
     }
   },
   "command": {
@@ -1581,7 +1537,17 @@
     "commentCount": "{count} kom.",
     "daysAgo": "{count} dni temu",
     "detailsOf": "Szczegóły zadania",
-    "deleteTask": "Usuń zadanie"
+    "deleteTask": "Usuń zadanie",
+    "customDue": "Inna data lub liczba dni…",
+    "dueDialog": "Termin zadania",
+    "dueDate": "Data",
+    "dueSetDate": "Ustaw tę datę",
+    "dueOr": "albo",
+    "dueDays": "Za ile dni",
+    "dueSetDays": "Ustaw za podaną liczbę dni",
+    "deleteConfirm": "Usunąć?",
+    "pickDate": "Wybierz datę",
+    "pickDays": "Za N dni…"
   },
   "cab": {
     "crumbLeads": "Leady",
@@ -1649,14 +1615,12 @@
     "nextLabel": "Dalej",
     "clientsTitle": "Klienci",
     "clientsSub": "{count} klientów agencji · abonamenty i wdrożenia",
-    "subscriptions": "Abonamenty",
     "openTasks": "Otwarte zadania",
     "statusLead": "wdrożenie",
     "statusActive": "aktywny",
     "statusPaused": "wstrzymany",
     "statusLost": "utracony",
     "noClients": "Brak klientów. Klient powstaje z leada na etapie „Klient”.",
-    "perMonth": "{amount} / mies.",
     "hello": "Dzień dobry, {name}",
     "helloSub": "{day} · {count} zadań na dziś lub zaległych",
     "tileLeads": "Nowe leady (7 dni)",
@@ -1666,7 +1630,7 @@
     "tileClients": "Klienci",
     "tileClientsSub": "aktywni i we wdrożeniu",
     "tileSpend": "Wydatki reklamowe (miesiąc)",
-    "tileSpendSub": "abonamenty: {amount} / mies.",
+    "tileSpendSub": "budżety klientów w tym miesiącu",
     "tileOpen": "Otwarte zadania",
     "tileOpenSub": "w całym zespole",
     "tileMonth": "Zapytania w tym miesiącu",
@@ -1695,7 +1659,7 @@
     "deleteTitle": "Usunąć {name}?",
     "deleteText": "Lead zniknie z listy. Klient bez zleceń zostanie usunięty razem z nim; historia zleceń nigdy nie jest kasowana.",
     "deleteConfirm": "Usuń",
-    "deleteHasOrders": "Klient ma zlecenia — historii finansowej nie kasujemy. Zmień status klienta na utracony.",
+    "deleteHasOrders": "Klient ma zlecenia — historii finansowej nie kasujemy. Użyj „Oznacz jako utraconego”: klient zniknie z listy.",
     "deleteForbidden": "Usuwać może właściciel lub administrator.",
     "contactName": "Osoba kontaktowa",
     "referredBy": "Kto przyprowadził",
@@ -1712,6 +1676,23 @@
     },
     "ordersSub": "{month} · razem {total}",
     "noOrdersMonth": "Brak zleceń w tym miesiącu.",
-    "itemsCount": "{count} usług"
+    "itemsCount": "{count} usług",
+    "markLost": "Oznacz jako utraconego",
+    "restoreClient": "Przywróć klienta",
+    "showLost": "Pokaż utraconych klientów",
+    "hideLost": "Ukryj utraconych klientów",
+    "cabinetDelete": {
+      "button": "Usuń kabinet",
+      "title": "Usunąć kabinet „{name}”?",
+      "text": "Zniknie cały kabinet: leady, klienci, zlecenia, zadania, wiadomości i pliki. Tego nie da się cofnąć.",
+      "type": "Aby potwierdzić, wpisz nazwę: {name}",
+      "confirm": "Usuń kabinet na zawsze",
+      "nameMismatch": "Nazwa się nie zgadza.",
+      "forbidden": "Kabinet może usunąć jego właściciel albo administrator platformy.",
+      "invalid": "Nie znaleziono kabinetu.",
+      "section": "Kabinety",
+      "sectionText": "Usunięcie kabinetu kasuje wszystkie jego dane."
+    },
+    "deleteClientCabinet": "Usuń kabinet CRM klienta"
   }
 }

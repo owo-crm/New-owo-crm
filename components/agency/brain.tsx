@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, Plus, UserPlus } from "lucide-react";
 import { Card, PageHeader } from "@/components/app-shell/page";
 import { buttonVariants } from "@/components/ui/button";
-import { RepeatRetainersButton } from "@/components/agency/repeat-button";
 import {
   DeleteExpenseButton,
   FundExpenseForm,
@@ -10,7 +9,6 @@ import {
 } from "@/components/agency/fund-actions";
 import { ClientStatusBadge, monthLabel } from "@/components/agency/labels";
 import { getAgencySummary } from "@/lib/agency/repository";
-import { MODULES, isAddonKey } from "@/lib/billing/modules";
 import { formatMoney } from "@/lib/finance/money";
 import { addMonths, plDate, warsawToday } from "@/lib/format";
 import { t, type MessageKey } from "@/lib/i18n";
@@ -62,10 +60,7 @@ export async function AgencyBrain({ monthParam }: { monthParam?: string | string
   const externalCosts =
     data.direct_costs_grosze - data.costs_to_people.reduce((sum, c) => sum + c.amount_grosze, 0);
   const attentionCount =
-    attention.overdue.length +
-    attention.noOrders.length +
-    attention.staleSetup.length +
-    attention.requests.length;
+    attention.overdue.length + attention.noOrders.length + attention.staleSetup.length;
 
   return (
     <>
@@ -368,31 +363,6 @@ export async function AgencyBrain({ monthParam }: { monthParam?: string | string
                     </ul>
                   </section>
                 ) : null}
-                {attention.requests.length > 0 ? (
-                  <section>
-                    <h3 className="mb-1.5 text-[13px] font-semibold">
-                      {t("agency.attention.requests")}
-                    </h3>
-                    <ul className="grid gap-1">
-                      {attention.requests.map((r) => (
-                        <li
-                          key={`${r.client_id}-${r.module}`}
-                          className="flex justify-between gap-3"
-                        >
-                          <Link
-                            href={`/agencja/klienci/${r.client_id}`}
-                            className="truncate font-semibold hover:underline"
-                          >
-                            {r.name}
-                          </Link>
-                          <span className="text-ink-soft shrink-0">
-                            {isAddonKey(r.module) ? t(MODULES[r.module].labelKey) : r.module}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ) : null}
                 {attention.noOrders.length > 0 ? (
                   <section>
                     <h3 className="mb-1.5 text-[13px] font-semibold">
@@ -437,7 +407,6 @@ export async function AgencyBrain({ monthParam }: { monthParam?: string | string
               </div>
             )}
           </Card>
-          <RepeatRetainersButton month={month.slice(0, 7)} />
         </div>
       </div>
     </>

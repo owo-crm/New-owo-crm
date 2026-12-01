@@ -106,8 +106,6 @@ describe("сервисный доступ агентства", () => {
       [agency, CLIENT],
     );
     expect(await access(CLIENT)).toEqual([{ role: "owner", is_service: false }]);
-    const seats = await pg.query<{ n: number }>("select public.billable_seats($1) as n", [client]);
-    expect(seats.rows[0].n).toBe(1); // он сам; команда агентства местами не считается
   });
 
   it("уход из агентства забирает доступ ко всем клиентам", async () => {

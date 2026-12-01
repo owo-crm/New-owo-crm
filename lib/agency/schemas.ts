@@ -4,7 +4,7 @@ import { z } from "zod";
  * Проверка данных кабинета агентства. Общая для формы (браузер) и сервера.
  * Деньги приходят уже в грошах (целые числа), часы — числом с точностью до 0,01.
  */
-export const ORDER_KINDS = ["retainer", "project"] as const;
+export const ORDER_KINDS = ["project"] as const;
 export const ORDER_STATUSES = ["draft", "invoiced", "paid", "cancelled"] as const;
 export const CLIENT_STATUSES = ["lead", "active", "paused", "lost"] as const;
 

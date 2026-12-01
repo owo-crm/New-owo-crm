@@ -302,7 +302,7 @@ describe("чек-лист настройки", () => {
 
   it("автоматические шаги отмечаются по фактам в базе", async () => {
     let s = await status();
-    expect(Object.keys(s)).toHaveLength(12);
+    expect(Object.keys(s)).toHaveLength(11);
     expect(s.org_created).toBe(true);
     // Сервисный доступ выдаётся сам: команда агентства — участники кабинета клиента (решение 038).
     expect(s.service_member).toBe(true);
@@ -362,7 +362,7 @@ describe("чек-лист настройки", () => {
   });
 });
 
-describe("клиент из лида и повтор абонементов", () => {
+describe("клиент из лида", () => {
   it("кнопка на этапе «Klient» создаёт клиента один раз", async () => {
     const lead = (
       await db.query<{ id: string }>(
@@ -384,39 +384,6 @@ describe("клиент из лида и повтор абонементов", ()
       [first],
     );
     expect(row.rows[0]).toEqual({ name: "Studio Ola", city: "Gdańsk", status: "active" });
-  });
-
-  it("абонементы прошлого месяца копируются черновиками вместе с часами, без дублей", async () => {
-    const src = await newOrder({
-      kind: "retainer",
-      title: "Pakiet Start, październik",
-      month: "2026-10-01",
-      status: "paid",
-      due: "2026-10-10",
-    });
-    await addWork(src, OLA, 4);
-    const repeat = () =>
-      asUser(db, IWAN, () =>
-        db.query<{ n: number }>("select public.agency_repeat_retainers($1,'2026-11-01') as n", [
-          agency,
-        ]),
-      ).then((r) => r.rows[0].n);
-    expect(await repeat()).toBe(1);
-    expect(await repeat()).toBe(0);
-    const copy = await db.query<{ id: string; title: string; status: string; due_date: string }>(
-      "select id, title, status, due_date::text from public.agency_orders where repeated_from=$1",
-      [src],
-    );
-    expect(copy.rows[0]).toMatchObject({
-      title: "Pakiet Start, listopad",
-      status: "draft",
-      due_date: "2026-11-10",
-    });
-    const hours = await db.query<{ hours: string }>(
-      "select hours::text from public.agency_order_work where order_id=$1",
-      [copy.rows[0].id],
-    );
-    expect(hours.rows).toEqual([{ hours: "4.00" }]);
   });
 });
 

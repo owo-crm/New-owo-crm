@@ -214,17 +214,27 @@ describe("podzadania i komentarze", () => {
       )
     ).rows[0].id;
     await asUser(db, NIKON, () =>
-      db.query("insert into public.task_comments (organization_id,task_id,author_user_id,body) values ($1,$2,$3,'Zrobione')", [org, task, NIKON]),
+      db.query(
+        "insert into public.task_comments (organization_id,task_id,author_user_id,body) values ($1,$2,$3,'Zrobione')",
+        [org, task, NIKON],
+      ),
     );
     await expect(
       asUser(db, NIKON, () =>
-        db.query("insert into public.task_comments (organization_id,task_id,author_user_id,body) values ($1,$2,$3,'x')", [org, task, IWAN]),
+        db.query(
+          "insert into public.task_comments (organization_id,task_id,author_user_id,body) values ($1,$2,$3,'x')",
+          [org, task, IWAN],
+        ),
       ),
     ).rejects.toThrow();
-    const foreign = await asUser(db, OBCY, () => db.query("select 1 from public.task_comments where task_id=$1", [task]));
+    const foreign = await asUser(db, OBCY, () =>
+      db.query("select 1 from public.task_comments where task_id=$1", [task]),
+    );
     expect(foreign.rows.length).toBe(0);
     await db.query("delete from public.lead_tasks where id=$1", [task]);
-    expect((await db.query("select 1 from public.task_comments where task_id=$1", [task])).rows.length).toBe(0);
+    expect(
+      (await db.query("select 1 from public.task_comments where task_id=$1", [task])).rows.length,
+    ).toBe(0);
   });
 });
 
@@ -232,15 +242,26 @@ describe("usuwanie leada / klienta", () => {
   it("admin usuwa lead (miękko) i klienta bez zleceń; klient ze zleceniem blokuje usunięcie", async () => {
     const l1 = await newLead(org);
     const c1 = (
-      await db.query<{ id: string }>("select public.agency_client_from_lead($1,$2) as id", [org, l1])
+      await db.query<{ id: string }>("select public.agency_client_from_lead($1,$2) as id", [
+        org,
+        l1,
+      ])
     ).rows[0].id;
     await asUser(db, IWAN, () => db.query("select public.cabinet_delete_lead($1,$2)", [org, l1]));
-    expect((await db.query("select 1 from public.leads where id=$1 and deleted_at is not null", [l1])).rows.length).toBe(1);
-    expect((await db.query("select 1 from public.agency_clients where id=$1", [c1])).rows.length).toBe(0);
+    expect(
+      (await db.query("select 1 from public.leads where id=$1 and deleted_at is not null", [l1]))
+        .rows.length,
+    ).toBe(1);
+    expect(
+      (await db.query("select 1 from public.agency_clients where id=$1", [c1])).rows.length,
+    ).toBe(0);
 
     const l2 = await newLead(org);
     const c2 = (
-      await db.query<{ id: string }>("select public.agency_client_from_lead($1,$2) as id", [org, l2])
+      await db.query<{ id: string }>("select public.agency_client_from_lead($1,$2) as id", [
+        org,
+        l2,
+      ])
     ).rows[0].id;
     await db.query(
       "insert into public.agency_orders (organization_id, client_id, title, kind, amount_grosze, period_month) values ($1,$2,'Abonament','retainer',100000,date_trunc('month',now())::date)",
@@ -249,12 +270,63 @@ describe("usuwanie leada / klienta", () => {
     await expect(
       asUser(db, IWAN, () => db.query("select public.cabinet_delete_lead($1,$2)", [org, l2])),
     ).rejects.toThrow();
-    expect((await db.query("select 1 from public.leads where id=$1 and deleted_at is null", [l2])).rows.length).toBe(1);
+    expect(
+      (await db.query("select 1 from public.leads where id=$1 and deleted_at is null", [l2])).rows
+        .length,
+    ).toBe(1);
   });
 
   it("zwykły członek i obca firma nie usuwają", async () => {
     const l = await newLead(org);
-    await expect(asUser(db, NIKON, () => db.query("select public.cabinet_delete_lead($1,$2)", [org, l]))).rejects.toThrow();
-    await expect(asUser(db, OBCY, () => db.query("select public.cabinet_delete_lead($1,$2)", [events, l]))).rejects.toThrow();
+    await expect(
+      asUser(db, NIKON, () => db.query("select public.cabinet_delete_lead($1,$2)", [org, l])),
+    ).rejects.toThrow();
+    await expect(
+      asUser(db, OBCY, () => db.query("select public.cabinet_delete_lead($1,$2)", [events, l])),
+    ).rejects.toThrow();
+  });
+});
+
+describe("usuwanie kabinetu", () => {
+  it("właściciel usuwa kabinet razem z danymi; zwykły członek i obcy nie mogą", async () => {
+    const tmp = (
+      await asUser(db, IWAN, () =>
+        db.query<{ id: string }>(
+          "select public.create_organization('Do skasowania','do-skasowania','agency') as id",
+        ),
+      )
+    ).rows[0].id;
+    await db.query(
+      "insert into public.memberships (organization_id, user_id, role) values ($1,$2,'member')",
+      [tmp, NIKON],
+    );
+    const lead = await newLead(tmp, "contacted");
+    await db.query(
+      "insert into public.lead_tasks (organization_id,lead_id,title,due_at) values ($1,$2,'T',now())",
+      [tmp, lead],
+    );
+    const client = (
+      await db.query<{ id: string }>("select public.agency_client_from_lead($1,$2) as id", [
+        tmp,
+        lead,
+      ])
+    ).rows[0].id;
+    await db.query(
+      "insert into public.agency_orders (organization_id, client_id, title, kind, amount_grosze, period_month) values ($1,$2,'Z','project',1000,date_trunc('month',now())::date)",
+      [tmp, client],
+    );
+    await expect(
+      asUser(db, NIKON, () => db.query("select public.delete_organization_cabinet($1)", [tmp])),
+    ).rejects.toThrow();
+    await expect(
+      asUser(db, OBCY, () => db.query("select public.delete_organization_cabinet($1)", [tmp])),
+    ).rejects.toThrow();
+    await asUser(db, IWAN, () => db.query("select public.delete_organization_cabinet($1)", [tmp]));
+    expect(
+      (await db.query("select 1 from public.organizations where id=$1", [tmp])).rows.length,
+    ).toBe(0);
+    expect(
+      (await db.query("select 1 from public.leads where organization_id=$1", [tmp])).rows.length,
+    ).toBe(0);
   });
 });

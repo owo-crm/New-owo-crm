@@ -1,5 +1,6 @@
 import "server-only";
 import { withOrg } from "@/lib/db/user";
+import { avatarUrl } from "@/lib/avatars/image";
 import type { TaskRow, TaskAction } from "./logic";
 
 const SELECT = `
@@ -59,11 +60,22 @@ export function getStageTemplates() {
 /** Кто может быть исполнителем: участники кабинета (обслуживающие аккаунты — нет). */
 export function getAssignees() {
   return withOrg(async (tx, { organization }) => {
-    const { rows } = await tx.query<{ user_id: string; name: string | null; login: string }>(
-      "select user_id, name, login from public.team_members($1) where not is_service order by coalesce(name, login)",
+    const { rows } = await tx.query<{
+      user_id: string;
+      name: string | null;
+      login: string;
+      avatar_version: number | null;
+    }>(
+      `select t.user_id, t.name, t.login,
+              (select extract(epoch from a.updated_at)::int from public.profile_avatars a where a.user_id = t.user_id) as avatar_version
+         from public.team_members($1) t where not t.is_service order by coalesce(t.name, t.login)`,
       [organization.id],
     );
-    return rows.map((r) => ({ id: r.user_id, name: r.name || r.login }));
+    return rows.map((r) => ({
+      id: r.user_id,
+      name: r.name || r.login,
+      avatar: avatarUrl("u", r.user_id, r.avatar_version),
+    }));
   });
 }
 

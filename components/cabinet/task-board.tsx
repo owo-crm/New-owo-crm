@@ -109,7 +109,7 @@ export function TaskBoard({
             className={pill(who === p.id)}
             onClick={() => setWho(p.id)}
           >
-            <Avatar name={p.name} size={20} />
+            <Avatar name={p.name} src={p.avatar} size={20} />
             {p.name.split(" ")[0]} <span className="opacity-60">{count(p.id)}</span>
           </button>
         ))}

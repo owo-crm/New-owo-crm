@@ -18,9 +18,7 @@ const SCAN = [
   ".env.example",
 ];
 // Файлы, где «stripe» встречается только как ИСТОРИЯ данных (колонки, отчёты), без вызовов API.
-const HISTORY_ONLY = new Set([
-  "lib/platform/org-relations-report.ts",
-]);
+const HISTORY_ONLY = new Set<string>([]);
 
 function files(p: string): string[] {
   const full = path.join(root, p);
@@ -32,8 +30,8 @@ function files(p: string): string[] {
 describe("Stripe удалён (D-23)", () => {
   it("нет маршрута вебхука и клиента Stripe", () => {
     expect(existsSync(path.join(root, "app/api/stripe"))).toBe(false);
-    expect(existsSync(path.join(root, "lib/billing/stripe.ts"))).toBe(false);
-    expect(existsSync(path.join(root, "components/billing/portal-button.tsx"))).toBe(false);
+    expect(existsSync(path.join(root, "lib/billing"))).toBe(false);
+    expect(existsSync(path.join(root, "components/billing"))).toBe(false);
   });
 
   it("в коде приложения нет Stripe API, Checkout, портала и переменных STRIPE_*", () => {
@@ -45,10 +43,5 @@ describe("Stripe удалён (D-23)", () => {
         ),
       );
     expect(offenders).toEqual([]);
-  });
-
-  it("действия Checkout и портала больше не экспортируются", () => {
-    const actions = readFileSync(path.join(root, "lib/billing/actions.ts"), "utf8");
-    expect(actions).not.toMatch(/checkoutLinkAction|openPortalAction/);
   });
 });

@@ -22,8 +22,14 @@ import type { PipelineStage } from "@/lib/leads/types";
 import { blockingTasks, nestTasks, warsawDay, type TaskRow } from "@/lib/tasks/logic";
 import type { TaskComment } from "@/lib/tasks/queries";
 import { openLeadAction } from "@/components/tasks/fab";
+import { DeleteCabinetButton } from "@/components/cabinet/delete-cabinet";
 import { LeadSettingsDialog, type LeadSettings } from "@/components/cabinet/lead-settings";
-import { convertLeadAction, deleteLeadAction, openClientCrmAction } from "@/lib/agency/actions";
+import {
+  convertLeadAction,
+  deleteLeadAction,
+  openClientCrmAction,
+  setClientLostAction,
+} from "@/lib/agency/actions";
 import { TaskItem, type Person } from "@/components/tasks/task-item";
 
 export type CardLead = {
@@ -106,7 +112,13 @@ export function LeadCard({
   orders: CardOrder[] | null;
   events: CardEvent[];
   agency: boolean;
-  client: { id: string; orgId: string | null; since: string | null } | null;
+  client: {
+    id: string;
+    orgId: string | null;
+    since: string | null;
+    status: string;
+    orgName: string | null;
+  } | null;
   settings: LeadSettings | null;
   canDelete: boolean;
 }) {
@@ -477,6 +489,18 @@ export function LeadCard({
                   <Settings className="size-4" aria-hidden />
                   {t("cab.clientSettings")}
                 </Link>
+                <Button
+                  variant="secondary"
+                  disabled={pending}
+                  onClick={() =>
+                    start(async () => {
+                      await setClientLostAction(lead.id, client.status !== "lost");
+                      router.refresh();
+                    })
+                  }
+                >
+                  {t(client.status === "lost" ? "cab.restoreClient" : "cab.markLost")}
+                </Button>
                 {client.orgId ? (
                   <form action={openClientCrmAction.bind(null, client.orgId)}>
                     <button
@@ -490,6 +514,13 @@ export function LeadCard({
                 ) : (
                   <p className="text-ink-faint text-[12.5px]">{t("cab.noCabinet")}</p>
                 )}
+                {client.orgId && client.orgName ? (
+                  <DeleteCabinetButton
+                    orgId={client.orgId}
+                    orgName={client.orgName}
+                    label={t("cab.deleteClientCabinet")}
+                  />
+                ) : null}
               </div>
             ) : (
               <div className="grid gap-2">
@@ -553,7 +584,7 @@ export function LeadCard({
             <ul className="mt-2 grid gap-2.5">
               {work.map(({ p, open, total }) => (
                 <li key={p.id} className="flex items-center gap-2.5 text-[13.5px]">
-                  <Avatar name={p.name} size={22} />
+                  <Avatar name={p.name} src={p.avatar} size={22} />
                   {p.name.split(" ")[0]}
                   <span className="ml-auto">
                     <b>{t("cab.openOf", { open, total })}</b>

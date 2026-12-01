@@ -110,6 +110,8 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/lea
                   id: extra.client.id,
                   orgId: extra.client.client_org_id,
                   since: extra.client.started_at,
+                  status: extra.client.status,
+                  orgName: extra.client.org_name,
                 }
               : null
           }

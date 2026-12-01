@@ -1,11 +1,19 @@
 "use client";
 import { useState, useTransition } from "react";
-import { ChevronRight, MessageSquare, Trash2, Zap } from "lucide-react";
+import { ChevronRight, MessageSquare, Trash2, X, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Picker } from "@/components/ui/picker";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { bucketOf, dueInDays, warsawDay, type TaskNode, type TaskRow } from "@/lib/tasks/logic";
+import {
+  bucketOf,
+  dueInDays,
+  dueOnDate,
+  warsawDay,
+  type TaskNode,
+  type TaskRow,
+} from "@/lib/tasks/logic";
 import {
   addComment,
   addTask,
@@ -18,10 +26,11 @@ import {
 import type { TaskComment } from "@/lib/tasks/queries";
 import { CheckCircle } from "./ui";
 
-export type Person = { id: string; name: string };
+export type Person = { id: string; name: string; avatar?: string | null };
 
 const NONE = "none";
 const DUE_CHOICES = ["0", "1", "3", "7"] as const;
+const CUSTOM = "custom";
 
 function dueLabel(iso: string, today: string) {
   const day = warsawDay(iso);
@@ -60,6 +69,8 @@ export function TaskItem({
 }) {
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(false);
+  const [dueOpen, setDueOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const run = (fn: () => Promise<{ error?: string }>) =>
     start(async () => {
       const r = await fn();
@@ -126,7 +137,11 @@ export function TaskItem({
         <Picker
           aria-label={t("tasks.due")}
           value=""
-          onChange={(e) => run(() => setTaskDue(task.id, dueInDays(Number(e.target.value))))}
+          onChange={(e) =>
+            e.target.value === CUSTOM
+              ? setDueOpen(true)
+              : run(() => setTaskDue(task.id, dueInDays(Number(e.target.value))))
+          }
           disabled={!!task.done_at}
           menuClassName="min-w-40"
           trigger={
@@ -145,6 +160,7 @@ export function TaskItem({
           <option value="" disabled>
             {t("tasks.moveTo")}
           </option>
+          <option value={CUSTOM}>{t("tasks.customDue")}</option>
           {DUE_CHOICES.map((d) => (
             <option key={d} value={d}>
               {t(`tasks.in.${d}` as const)}
@@ -167,7 +183,7 @@ export function TaskItem({
               )}
             >
               {person ? (
-                <Avatar name={person.name} size={22} />
+                <Avatar name={person.name} src={person.avatar} size={22} />
               ) : (
                 <span className="border-line-strong size-[22px] rounded-full border-[1.5px] border-dashed" />
               )}
@@ -196,7 +212,37 @@ export function TaskItem({
             />
           </button>
         ) : null}
+        <button
+          type="button"
+          aria-label={confirmDelete ? t("tasks.deleteConfirm") : t("tasks.deleteTask")}
+          title={confirmDelete ? t("tasks.deleteConfirm") : t("tasks.deleteTask")}
+          onClick={() => {
+            if (!confirmDelete) {
+              setConfirmDelete(true);
+              setTimeout(() => setConfirmDelete(false), 4000);
+            } else run(() => deleteTask(task.id));
+          }}
+          className={cn(
+            "grid h-7 place-items-center rounded-lg px-1.5 text-[12px]",
+            confirmDelete
+              ? "bg-urgent text-white"
+              : "text-ink-faint hover:text-urgent hover:bg-surface-2",
+          )}
+        >
+          {confirmDelete ? t("tasks.deleteConfirm") : <Trash2 className="size-3.5" aria-hidden />}
+        </button>
       </div>
+
+      {dueOpen ? (
+        <DueDialog
+          onClose={() => setDueOpen(false)}
+          onPick={(iso) => {
+            setDueOpen(false);
+            run(() => setTaskDue(task.id, iso));
+          }}
+          today={today}
+        />
+      ) : null}
 
       {open && hasDetails ? (
         <div className="border-line ml-3 grid gap-3 border-l-2 py-3 pl-4" data-task-details>
@@ -310,15 +356,83 @@ export function TaskItem({
               </button>
             </form>
           </section>
-          <button
-            type="button"
-            className="text-ink-faint hover:text-urgent justify-self-start text-[12px] underline"
-            onClick={() => run(() => deleteTask(task.id))}
-          >
-            {t("tasks.deleteTask")}
-          </button>
         </div>
       ) : null}
     </li>
+  );
+}
+
+/** Срок: конкретная дата или «через N дней». */
+export function DueDialog({
+  onClose,
+  onPick,
+  today,
+}: {
+  onClose: () => void;
+  onPick: (iso: string) => void;
+  today: string;
+}) {
+  const [date, setDate] = useState(today);
+  const [days, setDays] = useState("");
+  const field =
+    "border-line-strong bg-surface h-10 w-full rounded-[11px] border px-3 text-[14px] focus:border-accent focus:outline-none";
+  return (
+    <div
+      className="fixed inset-0 z-50 grid place-items-end bg-black/40 sm:place-items-center"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("tasks.dueDialog")}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-surface grid w-full max-w-sm gap-4 rounded-t-2xl p-5 shadow-[var(--shadow-pop)] sm:rounded-2xl"
+      >
+        <div className="flex items-center">
+          <h2 className="flex-1 font-serif text-[18px] font-semibold">{t("tasks.dueDialog")}</h2>
+          <button
+            type="button"
+            aria-label={t("common.close")}
+            onClick={onClose}
+            className="hover:bg-surface-2 grid size-8 place-items-center rounded-lg"
+          >
+            <X className="size-4" aria-hidden />
+          </button>
+        </div>
+        <label className="text-ink-soft grid gap-1 text-[12.5px] font-semibold">
+          {t("tasks.dueDate")}
+          <input
+            type="date"
+            className={field}
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+        </label>
+        <Button disabled={!date} onClick={() => onPick(dueOnDate(date))}>
+          {t("tasks.dueSetDate")}
+        </Button>
+        <p className="text-ink-faint text-center text-[12px]">{t("tasks.dueOr")}</p>
+        <label className="text-ink-soft grid gap-1 text-[12.5px] font-semibold">
+          {t("tasks.dueDays")}
+          <input
+            type="number"
+            min={0}
+            max={730}
+            inputMode="numeric"
+            className={field}
+            value={days}
+            onChange={(e) => setDays(e.target.value)}
+            placeholder="14"
+          />
+        </label>
+        <Button
+          variant="secondary"
+          disabled={days === "" || Number(days) < 0 || !Number.isInteger(Number(days))}
+          onClick={() => onPick(dueInDays(Number(days)))}
+        >
+          {t("tasks.dueSetDays")}
+        </Button>
+      </div>
+    </div>
   );
 }

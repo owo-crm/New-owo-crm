@@ -17,6 +17,7 @@ export function TodoRow({
   dueLabel,
   tone,
   assignee,
+  assigneeAvatar,
 }: {
   id: string;
   title: string;
@@ -25,6 +26,7 @@ export function TodoRow({
   dueLabel: string;
   tone: "overdue" | "today" | "later";
   assignee: string | null;
+  assigneeAvatar?: string | null;
 }) {
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -61,7 +63,7 @@ export function TodoRow({
       </span>
       {assignee ? (
         <span className="border-line bg-surface inline-flex items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-[3px] text-[12px] font-semibold">
-          <Avatar name={assignee} size={22} />
+          <Avatar name={assignee} src={assigneeAvatar} size={22} />
           {assignee.split(" ")[0]}
         </span>
       ) : null}

@@ -40,8 +40,12 @@ describe("plik ofert strony Adama", () => {
     expect(offerErrors({ ...ok, slug: "Gdańsk Wrzeszcz" }).join()).toMatch(/slug/);
     expect(offerErrors({ ...ok, status: "draft" }).join()).toMatch(/status/);
     expect(offerErrors({ ...ok, images: [] }).join()).toMatch(/images/);
-    expect(offerErrors({ ...ok, images: [{ src: "javascript:alert(1)", alt: "x" }] }).join()).toMatch(/src/);
-    expect(offerErrors({ ...ok, images: [{ src: "/img/a.webp", alt: " " }] }).join()).toMatch(/alt/);
+    expect(
+      offerErrors({ ...ok, images: [{ src: "javascript:alert(1)", alt: "x" }] }).join(),
+    ).toMatch(/src/);
+    expect(offerErrors({ ...ok, images: [{ src: "/img/a.webp", alt: " " }] }).join()).toMatch(
+      /alt/,
+    );
     expect(offerErrors({ ...ok, price: 759000.5 }).join()).toMatch(/price/);
   });
   it("plik: brak = pusty katalog; zły JSON i duplikaty — błąd, oferty nie są publikowane", () => {

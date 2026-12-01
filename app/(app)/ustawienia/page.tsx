@@ -4,7 +4,6 @@ import {
   BarChart3,
   Bell,
   Building2,
-  CreditCard,
   FileStack,
   ListChecks,
   LogOut,
@@ -17,6 +16,7 @@ import { AvatarUpload } from "@/components/settings/avatar-upload";
 import { uploadProfileAvatar } from "@/lib/avatars/actions";
 import { avatarUrl } from "@/lib/avatars/image";
 import { getOrganizations, requireOrganization } from "@/lib/auth/session";
+import { DeleteCabinetButton } from "@/components/cabinet/delete-cabinet";
 import { BusinessSwitcher } from "@/components/app-shell/business-switcher";
 import { isAgency, isCabinetUi, isRealEstate } from "@/lib/presets";
 import { signOut } from "@/lib/auth/actions";
@@ -35,7 +35,6 @@ const SECTIONS: {
   { title: "settings.notifications", text: "settings.notificationsText", icon: Bell },
   { title: "settings.import", text: "settings.importText", icon: Upload },
   { title: "tasks.cfg.title", text: "tasks.cfg.settingsText", icon: ListChecks },
-  { title: "billing.settings.title", text: "billing.settings.text", icon: CreditCard },
   // На телефоне у агентства в нижней панели «Agencja» — статистика доступна отсюда.
   { title: "nav.stats", text: "settings.statsText", icon: BarChart3 },
 ];
@@ -47,7 +46,6 @@ const TONE: Partial<Record<string, string>> = {
   "settings.channels": "var(--info)",
   "settings.notifications": "var(--urgent)",
   "settings.import": "var(--ink-soft)",
-  "billing.settings.title": "var(--accent)",
   "nav.stats": "var(--info)",
 };
 
@@ -58,7 +56,6 @@ const LINKS: Partial<Record<string, string>> = {
   "settings.channels": "/ustawienia/zrodla",
   "settings.import": "/ustawienia/import",
   "tasks.cfg.title": "/ustawienia/etapy",
-  "billing.settings.title": "/ustawienia/abonament",
   "nav.stats": "/statystyka",
 };
 
@@ -143,6 +140,21 @@ export default async function SettingsPage() {
             {t("auth.logout")}
           </Button>
         </form>
+      </section>
+      <section
+        className="bg-surface border-line mt-8 max-w-xl rounded-xl border p-4"
+        aria-label={t("cab.cabinetDelete.section")}
+      >
+        <h2 className="text-[15px] font-semibold">{t("cab.cabinetDelete.section")}</h2>
+        <p className="text-ink-soft mt-1 text-[13px]">{t("cab.cabinetDelete.sectionText")}</p>
+        <ul className="divide-line mt-2 divide-y">
+          {organizations.map((o) => (
+            <li key={o.id} className="flex items-center justify-between gap-3 py-2.5 text-[14px]">
+              <span className="truncate">{o.name}</span>
+              <DeleteCabinetButton orgId={o.id} orgName={o.name} />
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

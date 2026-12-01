@@ -105,6 +105,20 @@ test("karta klienta: oś etapów, zadania, bramka, podzadania i komentarze, «+�
   await page.getByRole("dialog").getByRole("button", { name: "Zapisz" }).click();
   await expect(spine.getByText("Sprawdzić stronę klienta")).toBeVisible();
 
+  // Własny termin (liczba dni) i usunięcie zadania.
+  const extra = spine
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("checkbox", { name: "Sprawdzić stronę klienta" }) })
+    .last();
+  await extra.getByRole("button", { name: "Termin" }).click();
+  await page.getByRole("option", { name: /Inna data lub liczba dni/ }).click();
+  await page.getByLabel("Za ile dni").fill("14");
+  await page.getByRole("button", { name: "Ustaw za podaną liczbę dni" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await extra.getByRole("button", { name: "Usuń zadanie" }).click();
+  await extra.getByRole("button", { name: "Usunąć?" }).click();
+  await expect(spine.getByText("Sprawdzić stronę klienta")).toHaveCount(0);
+
   // Przejście dalej tworzy zadania z szablonu.
   await spine.getByRole("button", { name: /Przejdź: Spotkanie/ }).click();
   await expect(spine.getByRole("heading", { name: "Spotkanie" })).toBeVisible();
@@ -184,8 +198,8 @@ test("lead → klient, ustawienia, usuwanie; Poczta pokazuje lead bez koresponde
   await expect(page.getByText(/Klient od/).first()).toBeVisible();
   await expect(page.getByRole("link", { name: "Ustawienia klienta" })).toBeVisible();
   // Klient bez zleceń usuwa się razem z leadem.
-  await page.getByRole("button", { name: "Usuń" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Usuń" }).click();
+  await page.getByRole("button", { name: "Usuń", exact: true }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Usuń", exact: true }).click();
   await expect(page).toHaveURL(/\/leady$/);
   await expect(page.getByText(`Do usunięcia ${tag}`)).toHaveCount(0);
 });

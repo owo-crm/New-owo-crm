@@ -342,19 +342,6 @@ export function OrderForm({
                 </option>
               ))}
             </Select>
-            <Select
-              label={t("agency.form.kind")}
-              value={kind}
-              onChange={(e) => setKind(e.target.value as OrderKind)}
-              disabled={pending}
-              name="kind"
-            >
-              {ORDER_KINDS.map((k) => (
-                <option key={k} value={k}>
-                  {t(`agency.kind.${k}` as MessageKey)}
-                </option>
-              ))}
-            </Select>
             <Field
               className="sm:col-span-2"
               label={t("agency.form.title")}

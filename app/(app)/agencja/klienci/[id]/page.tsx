@@ -18,9 +18,7 @@ import { listAdAccounts } from "@/lib/agency/ads";
 import { listClientServices, listServices } from "@/lib/agency/services";
 import { AdBudgetCard } from "@/components/agency/ad-budget";
 import { ClientServicesPanel } from "@/components/agency/services-ui";
-import { CreateCrmWizard, SubscriptionPanel } from "@/components/billing/subscription-panel";
-import { getBillingView } from "@/lib/billing/repository";
-import { isAddonKey } from "@/lib/billing/modules";
+import { CreateCrmWizard } from "@/components/agency/create-crm";
 import { totalsBySplit } from "@/lib/agency/split";
 import { getCurrentUser, getOrganizations } from "@/lib/auth/session";
 import { formatMoney } from "@/lib/finance/money";
@@ -38,10 +36,9 @@ export default async function ClientPage({ params }: PageProps<"/agencja/klienci
   if (!card) notFound();
   const { client, steps, orders, members } = card;
   // Клиент принадлежит этому агентству (getClientCard проверил) — абонемент его CRM можно читать.
-  const [user, orgs, billing, services, clientServices, adAccounts] = await Promise.all([
+  const [user, orgs, services, clientServices, adAccounts] = await Promise.all([
     getCurrentUser(),
     getOrganizations(),
-    client.client_org_id ? getBillingView(client.client_org_id) : null,
     listServices(),
     listClientServices(client.id),
     listAdAccounts(client.id),
@@ -266,23 +263,13 @@ export default async function ClientPage({ params }: PageProps<"/agencja/klienci
             </Card>
           ) : null}
 
-          <Card title={t("billing.agency.title")}>
-            {billing ? (
-              <SubscriptionPanel
-                clientId={client.id}
-                initial={{
-                  modules: billing.state.modules.filter(isAddonKey),
-                  adClient: billing.state.adClient,
-                  discountPct: billing.state.discountBp / 100,
-                  email: billing.state.email ?? client.email ?? "",
-                  seats: billing.state.seats,
-                  requests: billing.requests,
-                }}
-              />
+          <Card title={t("agency.crm.cardTitle")}>
+            {client.client_org_id ? (
+              <p className="text-ink-soft text-sm">{t("agency.crm.connected")}</p>
             ) : user?.isPlatformAdmin ? (
               <CreateCrmWizard clientId={client.id} />
             ) : (
-              <p className="text-ink-soft text-sm">{t("billing.agency.noCrm")}</p>
+              <p className="text-ink-soft text-sm">{t("agency.crm.none")}</p>
             )}
           </Card>
 

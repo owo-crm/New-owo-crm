@@ -4,7 +4,6 @@ import {
   Briefcase,
   CalendarDays,
   Receipt,
-  CreditCard,
   FileSignature,
   Inbox,
   LayoutDashboard,
@@ -113,11 +112,6 @@ export const NOTIFICATIONS: NavItem = {
   label: "settings.notifications",
   icon: Bell,
 };
-export const SUBSCRIPTION: NavItem = {
-  href: "/ustawienia/abonament",
-  label: "billing.settings.title",
-  icon: CreditCard,
-};
 export const IMPORT: NavItem = {
   href: "/ustawienia/import",
   label: "settings.import",
@@ -142,7 +136,7 @@ export const NAV_GROUPS: NavGroup[] = [
  * Экраны, которые открывают редко или один раз при подключении: в боковом меню их нет,
  * они живут внутри «Ustawienia». В поиске ⌘K остаются, чтобы до них можно было дойти сразу.
  */
-export const SETTINGS_ONLY: NavItem[] = [CHANNELS, NOTIFICATIONS, IMPORT, SUBSCRIPTION, STATS];
+export const SETTINGS_ONLY: NavItem[] = [CHANNELS, NOTIFICATIONS, IMPORT, STATS];
 
 /** Меню нового интерфейса (прототип): Praca · Pieniądze · Firma. */
 export const CABINET_GROUPS: NavGroup[] = [

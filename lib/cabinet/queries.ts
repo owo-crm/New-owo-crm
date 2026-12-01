@@ -1,5 +1,6 @@
 import "server-only";
 import { withOrg } from "@/lib/db/user";
+import { avatarUrl } from "@/lib/avatars/image";
 
 export type NextTask = { title: string; due_at: string; assignee: string | null };
 
@@ -55,7 +56,6 @@ export type ClientCardRow = {
   status: "lead" | "active" | "paused" | "lost";
   city: string | null;
   lead_id: string | null;
-  retainer_grosze: number;
   open_tasks: number;
   next_title: string | null;
   next_due: string | null;
@@ -63,14 +63,10 @@ export type ClientCardRow = {
   people: string[];
 };
 
-export function getClientCards() {
+export function getClientCards(includeLost = false) {
   return withOrg(async (tx, { organization }) => {
     const { rows } = await tx.query<ClientCardRow>(
       `select c.id, c.name, c.status, c.city, c.lead_id,
-              coalesce((select sum(o.amount_grosze) from public.agency_orders o
-                         where o.organization_id = c.organization_id and o.client_id = c.id
-                           and o.kind = 'retainer' and o.status <> 'cancelled'
-                           and o.period_month = date_trunc('month', now() at time zone 'Europe/Warsaw')::date), 0)::int as retainer_grosze,
               coalesce((select count(*) from public.lead_tasks t where t.organization_id = c.organization_id and t.lead_id = c.lead_id and t.done_at is null and t.parent_id is null), 0)::int as open_tasks,
               (select t.title from public.lead_tasks t where t.organization_id = c.organization_id and t.lead_id = c.lead_id and t.done_at is null order by t.due_at limit 1) as next_title,
               (select t.due_at from public.lead_tasks t where t.organization_id = c.organization_id and t.lead_id = c.lead_id and t.done_at is null order by t.due_at limit 1) as next_due,
@@ -80,8 +76,8 @@ export function getClientCards() {
                           join public.memberships m on m.organization_id = t.organization_id and m.user_id = t.assigned_to
                           left join public.profiles p on p.user_id = t.assigned_to
                          where t.organization_id = c.organization_id and t.lead_id = c.lead_id), '{}') as people
-         from public.agency_clients c where c.organization_id = $1 order by c.created_at desc`,
-      [organization.id],
+         from public.agency_clients c where c.organization_id = $1 and ($2::boolean or c.status <> 'lost') order by c.created_at desc`,
+      [organization.id, includeLost],
     );
     return rows;
   });
@@ -92,7 +88,6 @@ export type Dash = {
   monthLeads: number;
   clients: number;
   adSpendGrosze: number;
-  retainerGrosze: number;
   perDay: number[]; // пн..вс текущей недели
   todo: {
     id: string;
@@ -101,6 +96,7 @@ export type Dash = {
     lead_name: string;
     due_at: string;
     assignee: string | null;
+    assignee_avatar: string | null;
   }[];
   newest: LeadListRow[];
   meetings: { id: string; title: string; at: string; lead_id: string; lead_name: string }[];
@@ -129,13 +125,13 @@ export function getDashboard(): Promise<Dash> {
     );
     const money = (
       await tx
-        .query<{ ad: string; ret: string }>(
-          `select coalesce(sum(ad_budget_grosze),0) as ad, coalesce(sum(amount_grosze) filter (where kind='retainer'),0) as ret
+        .query<{ ad: string }>(
+          `select coalesce(sum(ad_budget_grosze),0) as ad
            from public.agency_orders where organization_id=$1 and status <> 'cancelled'
             and period_month = date_trunc('month', now() at time zone 'Europe/Warsaw')::date`,
           [org],
         )
-        .catch(() => ({ rows: [{ ad: "0", ret: "0" }] }))
+        .catch(() => ({ rows: [{ ad: "0" }] }))
     ).rows[0];
     const days = (
       await tx.query<{ dow: number; n: number }>(
@@ -148,16 +144,30 @@ export function getDashboard(): Promise<Dash> {
     const perDay = [0, 0, 0, 0, 0, 0, 0];
     for (const r of days) perDay[r.dow - 1] = r.n;
     const todo = (
-      await tx.query<Dash["todo"][number]>(
+      await tx.query<
+        Omit<Dash["todo"][number], "assignee_avatar"> & {
+          assignee_avatar_v: number | null;
+          assignee_id: string | null;
+        }
+      >(
         `select t.id, t.title, t.lead_id, l.client_name as lead_name, t.due_at,
-                coalesce(nullif(m.display_name,''), nullif(p.full_name,'')) as assignee
+                coalesce(nullif(m.display_name,''), nullif(p.full_name,'')) as assignee,
+                (select extract(epoch from a.updated_at)::int from public.profile_avatars a where a.user_id = t.assigned_to) as assignee_avatar_v, t.assigned_to as assignee_id
            from public.lead_tasks t join public.leads l on l.organization_id=t.organization_id and l.id=t.lead_id and l.deleted_at is null
            left join public.memberships m on m.organization_id=t.organization_id and m.user_id=t.assigned_to
            left join public.profiles p on p.user_id=t.assigned_to
           where t.organization_id=$1 and t.done_at is null and t.parent_id is null order by t.due_at limit 5`,
         [org],
       )
-    ).rows;
+    ).rows.map((r) => ({
+      id: r.id,
+      title: r.title,
+      lead_id: r.lead_id,
+      lead_name: r.lead_name,
+      due_at: r.due_at,
+      assignee: r.assignee,
+      assignee_avatar: r.assignee_id ? avatarUrl("u", r.assignee_id, r.assignee_avatar_v) : null,
+    }));
     const meetings = (
       await tx.query<Dash["meetings"][number]>(
         `select e.id, e.payload->>'title' as title, e.payload->>'at' as at, e.lead_id, l.client_name as lead_name
@@ -172,7 +182,6 @@ export function getDashboard(): Promise<Dash> {
       monthLeads,
       clients,
       adSpendGrosze: Number(money.ad),
-      retainerGrosze: Number(money.ret),
       perDay,
       todo,
       newest: [],

@@ -21,8 +21,14 @@ export function getCabinetLeadData(leadId: string, agencyClientId: string | null
       : null;
     const client = agencyClientId
       ? ((
-          await tx.query<{ id: string; client_org_id: string | null; started_at: string | null }>(
-            "select id, client_org_id, started_at::text from public.agency_clients where organization_id=$1 and id=$2",
+          await tx.query<{
+            id: string;
+            client_org_id: string | null;
+            started_at: string | null;
+            status: string;
+            org_name: string | null;
+          }>(
+            "select id, client_org_id, started_at::text, status, (select o.name from public.organizations o where o.id = client_org_id) as org_name from public.agency_clients where organization_id=$1 and id=$2",
             [organization.id, agencyClientId],
           )
         ).rows[0] ?? null)

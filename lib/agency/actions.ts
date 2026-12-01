@@ -13,7 +13,6 @@ import {
   deleteFundExpense,
   clientFromLead,
   linkClientOrg,
-  repeatRetainers,
   saveClient,
   saveOrder,
   setOrderStatus,
@@ -63,17 +62,6 @@ export async function setOrderStatusAction(id: string, status: string): Promise<
     return { ok: true };
   } catch (error) {
     return fail(error, "order status");
-  }
-}
-
-export async function repeatRetainersAction(month: string): Promise<ActionResult> {
-  if (!/^\d{4}-\d{2}$/.test(month)) return { error: t("agency.errors.invalid") };
-  try {
-    const count = await repeatRetainers(month);
-    refresh();
-    return { ok: true, count };
-  } catch (error) {
-    return fail(error, "repeat");
   }
 }
 
@@ -230,7 +218,7 @@ export async function saveServiceAction(raw: unknown): Promise<ActionResult> {
       name: z.string().trim().min(1).max(120),
       description: z.string().trim().max(500).nullable(),
       ownerId: z.uuid(),
-      kind: z.enum(["retainer", "project"]),
+      kind: z.enum(["project"]),
       active: z.boolean(),
       systemKey: z.enum(["crm", "ads"]).nullable().optional(),
     })
@@ -447,4 +435,22 @@ export async function deleteLeadAction(leadId: string): Promise<ActionResult> {
   }
   revalidatePath("/", "layout");
   redirect("/leady");
+}
+
+/** Klient z zleceniami nie jest usuwany (historia finansowa) — oznaczamy go jako utraconego; znika z listy «Klienci». */
+export async function setClientLostAction(leadId: string, lost: boolean): Promise<ActionResult> {
+  if (!z.uuid().safeParse(leadId).success) return { error: t("agency.errors.invalid") };
+  try {
+    const { withOrg } = await import("@/lib/db/user");
+    await withOrg((tx, { organization }) =>
+      tx.query(
+        "update public.agency_clients set status = $3 where organization_id = $1 and lead_id = $2",
+        [organization.id, leadId, lost ? "lost" : "active"],
+      ),
+    );
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (error) {
+    return fail(error, "client lost");
+  }
 }

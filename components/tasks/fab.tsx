@@ -18,7 +18,7 @@ import { Picker } from "@/components/ui/picker";
 import { t, type MessageKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { addTask, logLeadAction } from "@/lib/tasks/actions";
-import { dueInDays } from "@/lib/tasks/logic";
+import { dueInDays, dueOnDate } from "@/lib/tasks/logic";
 import type { Person } from "./task-item";
 
 type Kind = "task" | "call" | "meeting" | "message" | "note" | "order" | "reminder";
@@ -123,9 +123,15 @@ export function LeadFab({
     }
     start(async () => {
       let r: { error?: string } = {};
-      if (form === "task")
-        r = await addTask({ leadId, title, assignee, dueAt: dueInDays(Number(due)) });
-      else if (form === "call")
+      if (form === "task") {
+        const dueAt =
+          due === "date"
+            ? dueOnDate(String(f.get("dueDate") ?? ""))
+            : due === "days"
+              ? dueInDays(Number(f.get("dueDays") ?? 0))
+              : dueInDays(Number(due));
+        r = await addTask({ leadId, title, assignee, dueAt });
+      } else if (form === "call")
         r = await logLeadAction(leadId, {
           kind: "call",
           result: result as "reached" | "no_answer",
@@ -270,6 +276,8 @@ export function LeadFab({
                     onChange={(e) => setDue(e.target.value)}
                     aria-label={t("tasks.due")}
                   >
+                    <option value="date">{t("tasks.pickDate")}</option>
+                    <option value="days">{t("tasks.pickDays")}</option>
                     {["0", "1", "3", "7"].map((d) => (
                       <option key={d} value={d}>
                         {t(`tasks.in.${d}` as MessageKey)}
@@ -278,6 +286,24 @@ export function LeadFab({
                   </Picker>
                 </Label>
               </div>
+            ) : null}
+            {form === "task" && due === "date" ? (
+              <Label text={t("tasks.dueDate")}>
+                <input name="dueDate" type="date" required className={input} />
+              </Label>
+            ) : null}
+            {form === "task" && due === "days" ? (
+              <Label text={t("tasks.dueDays")}>
+                <input
+                  name="dueDays"
+                  type="number"
+                  min={0}
+                  max={730}
+                  required
+                  placeholder="14"
+                  className={input}
+                />
+              </Label>
             ) : null}
             {form === "meeting" || form === "reminder" ? (
               <Label text={t("tasks.form.when")}>

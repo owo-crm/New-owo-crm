@@ -64,10 +64,10 @@ export function taskToTick(tasks: TaskRow[], action: TaskAction, result?: string
   );
 }
 
-/** Срок «через N дней» → 17:00 по Варшаве в формате ISO (как в SQL instantiate_stage_tasks). */
-export function dueInDays(days: number, now: Date = new Date()): string {
-  const [y, m, d] = warsawDay(now.toISOString()).split("-").map(Number);
-  const probe = new Date(Date.UTC(y, m - 1, d + days, 15, 0, 0));
+/** Конкретная дата (YYYY-MM-DD) → 17:00 по Варшаве в формате ISO. */
+export function dueOnDate(day: string): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const probe = new Date(Date.UTC(y, m - 1, d, 15, 0, 0));
   // 17:00 Варшавы = 15:00 или 16:00 UTC в зависимости от DST: подбираем по фактическому смещению.
   const h = Number(
     new Intl.DateTimeFormat("en-GB", {
@@ -77,6 +77,13 @@ export function dueInDays(days: number, now: Date = new Date()): string {
     }).format(probe),
   );
   return new Date(probe.getTime() + (17 - h) * 3600_000).toISOString();
+}
+
+/** Срок «через N дней» → 17:00 по Варшаве. */
+export function dueInDays(days: number, now: Date = new Date()): string {
+  const [y, m, d] = warsawDay(now.toISOString()).split("-").map(Number);
+  const next = new Date(Date.UTC(y, m - 1, d + days));
+  return dueOnDate(next.toISOString().slice(0, 10));
 }
 
 export type TaskNode = TaskRow & { children: TaskRow[] };

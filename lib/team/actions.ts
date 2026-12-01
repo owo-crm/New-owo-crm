@@ -1,6 +1,5 @@
 "use server";
 import { after } from "next/server";
-import { resyncBilling } from "@/lib/billing/service";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -69,7 +68,6 @@ export async function removeMemberAction(userId: string) {
     return organization.id;
   }).catch(() => null);
   // Меньше пользователей → меньше мест в абонементе.
-  if (org) after(() => resyncBilling(org));
   revalidatePath("/ustawienia/zespol");
 }
 
@@ -109,7 +107,6 @@ export async function joinAction(_prev: JoinState, form: FormData): Promise<Join
     return { error: t("team.inviteInvalid") };
   }
   // Новый пользователь → место в абонементе (сумма пересчитывается локально).
-  after(() => resyncBilling(org));
   return enter(org);
 }
 
@@ -154,7 +151,6 @@ export async function registerWithInviteAction(
       fullName: parsed.data.name,
     });
     org = await acceptInvitation(db, userId, token);
-    after(() => resyncBilling(org));
     const session = await createSession(db, userId, (await headers()).get("user-agent"));
     (await cookies()).set(SESSION_COOKIE, session.token, {
       httpOnly: true,

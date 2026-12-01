@@ -319,7 +319,7 @@ async function CabinetDashboard({
       ? {
           label: t("cab.tileSpend"),
           value: zl(d.adSpendGrosze),
-          sub: t("cab.tileSpendSub", { amount: zl(d.retainerGrosze) }),
+          sub: t("cab.tileSpendSub"),
         }
       : { label: t("cab.tileMonth"), value: String(d.monthLeads), sub: t("cab.tileMonthSub") },
   ];
@@ -373,6 +373,7 @@ async function CabinetDashboard({
                   dueLabel={dueText(x.due_at)}
                   tone={bucketOf(x.due_at, today)}
                   assignee={x.assignee}
+                  assigneeAvatar={x.assignee_avatar}
                 />
               ))}
             </ul>

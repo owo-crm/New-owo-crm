@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { ModuleLocked } from "@/components/billing/module-locked";
-import { moduleAccess } from "@/lib/billing/gate";
 import Link from "next/link";
 import { PageHeader } from "@/components/app-shell/page";
 import { LeadViewTabs } from "@/components/leads/view-tabs";
@@ -33,15 +31,6 @@ const MONTHS = [
 ];
 
 export default async function CalendarPage({ searchParams }: PageProps<"/kalendarz">) {
-  // Модуль абонемента выключен → экран «Poproś o moduł» (решение 022).
-  const access = await moduleAccess("calendar");
-  if (!access.enabled)
-    return (
-      <>
-        <PageHeader title={t("calendar.title")} />
-        <ModuleLocked module="calendar" requested={access.requested} />
-      </>
-    );
   const today = warsawToday();
   // Kabinet agencji: kalendarz to lista zadań z terminami, a nie wydarzenia na datę.
   const { organization, user } = await requireOrganization();
