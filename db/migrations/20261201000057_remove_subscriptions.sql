@@ -7,8 +7,11 @@ delete from public.agency_orders where kind = 'retainer' or stripe_invoice_id is
 drop function if exists public.agency_repeat_retainers(uuid, date);
 
 -- Usługa «Abonament CRM» (system_key = 'crm') wraz z przypisaniami do klientów i leadów.
+-- Systemowych usług chroni trigger (nie można ich usuwać ani zmieniać): na czas porządków go wyłączamy.
+alter table public.agency_services disable trigger agency_services_protect;
 delete from public.agency_services where system_key = 'crm';
 update public.agency_services set kind = 'project' where kind = 'retainer';
+alter table public.agency_services enable trigger agency_services_protect;
 
 -- Subskrypcje, ceny, zdarzenia płatności i prośby o moduły.
 drop table if exists public.module_requests;
