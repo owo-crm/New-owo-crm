@@ -18,6 +18,7 @@ import { listAdAccounts } from "@/lib/agency/ads";
 import { listClientServices, listServices } from "@/lib/agency/services";
 import { AdBudgetCard } from "@/components/agency/ad-budget";
 import { ClientServicesPanel } from "@/components/agency/services-ui";
+import { ClientDanger } from "@/components/agency/client-danger";
 import { CreateCrmWizard } from "@/components/agency/create-crm";
 import { totalsBySplit } from "@/lib/agency/split";
 import { getCurrentUser, getOrganizations } from "@/lib/auth/session";
@@ -271,6 +272,10 @@ export default async function ClientPage({ params }: PageProps<"/agencja/klienci
             ) : (
               <p className="text-ink-soft text-sm">{t("agency.crm.none")}</p>
             )}
+          </Card>
+
+          <Card>
+            <ClientDanger clientId={client.id} name={client.name} lost={client.status === "lost"} />
           </Card>
 
           <Card title={t("agency.client.details")}>

@@ -330,3 +330,31 @@ describe("usuwanie kabinetu", () => {
     ).toBe(0);
   });
 });
+
+describe("usuwanie klienta bez leada", () => {
+  it("admin usuwa klienta dodanego ręcznie; ze zleceniem — blokada", async () => {
+    const mk = async (name: string) =>
+      (
+        await db.query<{ id: string }>(
+          "insert into public.agency_clients (organization_id,name) values ($1,$2) returning id",
+          [org, name],
+        )
+      ).rows[0].id;
+    const a = await mk("Ręczny");
+    await asUser(db, IWAN, () => db.query("select public.cabinet_delete_client($1,$2)", [org, a]));
+    expect(
+      (await db.query("select 1 from public.agency_clients where id=$1", [a])).rows.length,
+    ).toBe(0);
+    const b = await mk("Ze zleceniem");
+    await db.query(
+      "insert into public.agency_orders (organization_id, client_id, title, kind, amount_grosze, period_month) values ($1,$2,'Z','project',1,date_trunc('month',now())::date)",
+      [org, b],
+    );
+    await expect(
+      asUser(db, IWAN, () => db.query("select public.cabinet_delete_client($1,$2)", [org, b])),
+    ).rejects.toThrow();
+    await expect(
+      asUser(db, NIKON, () => db.query("select public.cabinet_delete_client($1,$2)", [org, a])),
+    ).rejects.toThrow();
+  });
+});

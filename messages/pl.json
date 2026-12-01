@@ -1614,7 +1614,7 @@
     "all": "Wszystkie",
     "nextLabel": "Dalej",
     "clientsTitle": "Klienci",
-    "clientsSub": "{count} klientów agencji · abonamenty i wdrożenia",
+    "clientsSub": "{count} klientów agencji",
     "openTasks": "Otwarte zadania",
     "statusLead": "wdrożenie",
     "statusActive": "aktywny",

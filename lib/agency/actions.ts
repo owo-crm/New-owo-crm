@@ -454,3 +454,48 @@ export async function setClientLostAction(leadId: string, lost: boolean): Promis
     return fail(error, "client lost");
   }
 }
+
+/** Usunięcie klienta (także bez leada). Klient ze zleceniami nie jest kasowany. */
+export async function deleteClientAction(clientId: string): Promise<ActionResult> {
+  if (!z.uuid().safeParse(clientId).success) return { error: t("agency.errors.invalid") };
+  try {
+    const { withOrg } = await import("@/lib/db/user");
+    await withOrg((tx, { organization }) =>
+      tx.query("select public.cabinet_delete_client($1,$2)", [organization.id, clientId]),
+    );
+  } catch (error) {
+    const state = sqlState(error);
+    return {
+      error: t(
+        state === "23503"
+          ? "cab.deleteHasOrders"
+          : state === "42501"
+            ? "cab.deleteForbidden"
+            : "common.unknownError",
+      ),
+    };
+  }
+  revalidatePath("/", "layout");
+  redirect("/agencja/klienci");
+}
+
+/** Status «utracony» po id klienta (także bez leada). */
+export async function setClientStatusLostAction(
+  clientId: string,
+  lost: boolean,
+): Promise<ActionResult> {
+  if (!z.uuid().safeParse(clientId).success) return { error: t("agency.errors.invalid") };
+  try {
+    const { withOrg } = await import("@/lib/db/user");
+    await withOrg((tx, { organization }) =>
+      tx.query(
+        "update public.agency_clients set status = $3 where organization_id = $1 and id = $2",
+        [organization.id, clientId, lost ? "lost" : "active"],
+      ),
+    );
+    revalidatePath("/", "layout");
+    return { ok: true };
+  } catch (error) {
+    return fail(error, "client lost");
+  }
+}
