@@ -198,6 +198,11 @@ test("Zlecenia: lista otwiera się, zlecenie z kilkoma usługami i wysyłka pods
   expect(res?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zlecenia");
   const client = `Multi ${info.project.name} ${Date.now() % 100000}`;
+  await page.goto("/agencja/uslugi");
+  const starterBox = page.getByTestId("starter-catalog");
+  if (await starterBox.isVisible())
+    await starterBox.getByRole("button", { name: "Utwórz zaznaczone usługi" }).click();
+  await expect(page.getByTestId("service-list")).toBeVisible();
   await page.goto("/agencja/klienci/nowy");
   await page.getByLabel("Nazwa firmy").fill(client);
   await page.getByRole("button", { name: "Zapisz klienta" }).click();
@@ -210,8 +215,13 @@ test("Zlecenia: lista otwiera się, zlecenie z kilkoma usługami i wysyłka pods
   await expect(page.getByTestId("order-total")).toContainText(/1500,00\s*zł/);
   const orderName = `Pakiet ${info.project.name} ${Date.now() % 100000}`;
   await page.getByLabel("Nazwa zlecenia").fill(orderName);
-  // Bez usługi trzeba wskazać wykonawcę 65 %.
-  await page.getByRole("button", { name: "Dodaj wykonawcę" }).click();
+  // Każda pozycja ma usługę, a usługa — swojego wykonawcę.
+  await page.getByLabel("Usługa 1").click();
+  await page.getByRole("option").nth(1).click();
+  await page.getByLabel("Usługa 2").click();
+  await page.getByRole("option").nth(2).click();
+  await expect(page.getByText(/Wykonawca:/).first()).toBeVisible();
+  await expect(page.getByText("Kto wykonał pracę")).toHaveCount(0);
   await page.getByRole("button", { name: "Zapisz zlecenie" }).click();
   await expect(page.getByTestId("client-orders")).toContainText(orderName);
   await page.goto("/agencja/zlecenia");

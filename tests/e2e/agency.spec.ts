@@ -34,6 +34,13 @@ test("клиент → заказ с расчётом до сохранения 
   await page
     .context()
     .addCookies([{ name: "owo_org", value: await agencyId(), url: "http://localhost:3200" }]);
+  // Katalog usług (zlecenie wymaga usługi przy każdej pozycji).
+  await page.goto("/agencja/uslugi");
+  const starterBox = page.getByTestId("starter-catalog");
+  if (await starterBox.isVisible()) {
+    await starterBox.getByRole("button", { name: "Utwórz zaznaczone usługi" }).click();
+  }
+  await expect(page.getByTestId("service-list")).toBeVisible();
   await page.goto("/agencja");
   // Заголовка раздела сверху больше нет (решение 033) — проверяем сам экран.
   await expect(page.getByRole("link", { name: "Nowy klient" }).first()).toBeVisible();
@@ -64,9 +71,10 @@ test("клиент → заказ с расчётом до сохранения 
   const preview = page.getByTestId("split-preview");
   // Без часов работа видна как нераспределённая.
   await expect(preview).toContainText("Nierozdzielone");
-  await page.getByRole("button", { name: "Dodaj wykonawcę" }).click();
-  // Часы не считаем: исполнителю сразу подставляется 100 % вклада.
-  await expect(page.getByLabel("Udział %").nth(1)).toHaveValue("100");
+  // Wykonawca wynika z usługi pozycji (bez osobnego bloku «kto wykonał»).
+  await page.getByLabel("Usługa 1").click();
+  await page.getByRole("option").nth(1).click();
+  await expect(page.getByText(/Wykonawca:/)).toBeVisible();
   // База 1000 zł: 10 % sprzedaż + 65 % praca = 750 zł — видно до сохранения.
   await expect(preview).toContainText(/Ty dostaniesz: 750,00\s*zł/);
   await expect(preview).not.toContainText("Nierozdzielone");
@@ -192,7 +200,7 @@ test("услуги: каталог с ответственными → услу�
   // Цены у услуги нет: сумма заказа договорная и вводится руками (решение владельца 12.11).
   await panel.getByRole("link", { name: "Utwórz zlecenie" }).click();
   await page.getByLabel("Cena pozycji 1").fill("3500");
-  await expect(page.getByText(/65 % otrzymuje osoba odpowiedzialna/)).toBeVisible();
+  await expect(page.getByText(/Wykonawca:/)).toBeVisible();
   await expect(page.getByTestId("split-preview")).toContainText(/Ty dostaniesz: 2625,00\s*zł/);
   await page.screenshot({
     path: `tests/screenshots/${info.project.name}-usluga-zlecenie.png`,

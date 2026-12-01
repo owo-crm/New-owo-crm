@@ -184,6 +184,8 @@ export function OrderForm({
       hours: total > 0 ? (a / total) * 100 : 100 / by.size,
     }));
   })();
+  // Stare zlecenie bez usług (ręczny podział): zostawiamy blok «kto wykonał», nowe — nie ma go wcale.
+  const legacyManual = Boolean(initial.id) && ownerLines.length === 0 && initial.work.length > 0;
   const itemTitle = (x: ItemRow) =>
     x.title.trim() || services.find((sv) => sv.id === x.serviceId)?.name || title.trim();
   const effectiveTitle =
@@ -217,6 +219,10 @@ export function OrderForm({
       : costsGrosze > (Number.isNaN(amountGrosze) ? 0 : amountGrosze)
         ? t("agency.form.errCosts")
         : undefined,
+    items:
+      !legacyManual && items.some((x) => !x.serviceId)
+        ? t("agency.form.errItemService")
+        : undefined,
     adBudget: Number.isNaN(adGrosze) ? t("agency.form.errAmount") : undefined,
     work: duplicate ? t("agency.form.errWorker") : undefined,
     sellers:
@@ -233,8 +239,7 @@ export function OrderForm({
     Number.isNaN(h) || h <= 0 || h > 100 ? t("agency.form.errShare") : undefined,
   );
   const valid =
-    Object.values(errors).every((e) => !e) &&
-    (ownerLines.length > 0 ? true : hourErrors.every((e) => !e));
+    Object.values(errors).every((e) => !e) && (legacyManual ? hourErrors.every((e) => !e) : true);
   const show = (key: string) => (submitted ? errors[key] : undefined);
 
   // Живой расчёт: неверные поля считаем нулём, чтобы превью не «прыгало» в ошибку.
@@ -435,6 +440,13 @@ export function OrderForm({
                 >
                   <Trash2 />
                 </Button>
+                {row.serviceId ? (
+                  <p className="text-ink-faint -mt-1 text-[12.5px] sm:col-span-4">
+                    {t("agency.form.itemExecutor", {
+                      name: nameOf(services.find((x) => x.id === row.serviceId)?.owner_id ?? ""),
+                    })}
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -457,6 +469,7 @@ export function OrderForm({
               })}
             </p>
           </div>
+          {show("items") ? <p className="text-urgent mt-2 text-[13px]">{show("items")}</p> : null}
           {show("amount") ? <p className="text-urgent mt-2 text-[13px]">{show("amount")}</p> : null}
         </Card>
 
@@ -627,18 +640,7 @@ export function OrderForm({
           </Button>
         </Card>
 
-        {ownerLines.length > 0 ? (
-          <Card title={t("agency.form.work")}>
-            <ul className="grid gap-1 text-[13.5px]">
-              {ownerLines.map((l) => (
-                <li key={l.userId}>
-                  {t("agency.form.serviceOwner", { name: nameOf(l.userId) })}
-                  {ownerLines.length > 1 ? ` · ${Math.round(l.hours * 100) / 100}%` : ""}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        ) : (
+        {legacyManual ? (
           <Card title={t("agency.form.work")}>
             <div className="-mt-1 mb-4 flex flex-wrap items-center justify-between gap-3">
               <p className="text-ink-soft text-[13px]">{t("agency.form.workHint")}</p>
@@ -725,7 +727,7 @@ export function OrderForm({
               </Button>
             ) : null}
           </Card>
-        )}
+        ) : null}
 
         <Card>
           <div className="grid gap-4 sm:grid-cols-3">

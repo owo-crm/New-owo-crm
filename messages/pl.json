@@ -803,7 +803,9 @@
       "itemRemove": "Usuń pozycję",
       "addItem": "Dodaj usługę",
       "total": "Razem netto: {amount}",
-      "itemPriceAria": "Cena pozycji"
+      "itemPriceAria": "Cena pozycji",
+      "errItemService": "Przy każdej pozycji wybierz usługę — ma ona swojego wykonawcę.",
+      "itemExecutor": "Wykonawca: {name}"
     },
     "client": {
       "titleNew": "Nowy klient",
