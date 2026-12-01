@@ -47,7 +47,7 @@ export default async function ClientsPage() {
             return (
               <li key={c.id}>
                 <Link
-                  href={`/agencja/klienci/${c.id}`}
+                  href={c.lead_id ? `/leady/${c.lead_id}` : `/agencja/klienci/${c.id}`}
                   className="bg-surface border-line hover:border-line-strong block h-full rounded-[18px] border p-5 transition-colors"
                 >
                   <div className="flex items-start justify-between gap-3">

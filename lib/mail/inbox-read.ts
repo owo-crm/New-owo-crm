@@ -45,7 +45,12 @@ const message = z.object({
 });
 export type ThreadMessage = z.infer<typeof message>;
 
-export function listThreads() {
+/**
+ * Список переписок. includeContacts (кабинет OWO Ads / Adama): в список сразу попадают все лиды
+ * и клиенты с e-mail — даже без единого письма, чтобы отсюда можно было написать первым
+ * (оферта, ссылка-приглашение и т. д.).
+ */
+export function listThreads(includeContacts = false) {
   return withOrg(async (tx, { organization }) => {
     const { rows } = await tx.query(
       `with last as (
@@ -54,7 +59,8 @@ export function listThreads() {
                 left(m.body_text, 200) as last_text
            from public.mail_messages m
           where m.organization_id = $1
-          order by m.counterpart, m.created_at desc)
+          order by m.counterpart, m.created_at desc),
+       talked as (
        select l.*,
               (select count(*) from public.mail_messages u
                 where u.organization_id = $1 and u.counterpart = l.counterpart
@@ -73,10 +79,20 @@ export function listThreads() {
               coalesce((select o.status in ('bounced', 'complained') from public.mail_messages o
                 where o.organization_id = $1 and o.counterpart = l.counterpart and o.direction = 'out'
                 order by o.created_at desc limit 1), false) as bounced
-         from last l
-        order by l.last_at desc
+         from last l),
+       contacts as (
+         select distinct on (lower(x.email)) lower(x.email) as counterpart, x.created_at as last_at,
+                'out'::text as last_direction, ''::text as last_subject, ''::text as last_text,
+                0::bigint as unread, x.client_name as name, x.id as lead_id, false as bounced
+           from public.leads x
+          where $2::boolean and x.organization_id = $1 and x.deleted_at is null
+            and coalesce(x.email, '') <> '' and x.stage_key <> 'spam'
+            and not exists (select 1 from last y where y.counterpart = lower(x.email))
+          order by lower(x.email), x.created_at desc)
+       select * from (select * from talked union all select * from contacts) all_threads
+        order by last_at desc
         limit 300`,
-      [organization.id],
+      [organization.id, includeContacts],
     );
     return thread.array().parse(rows);
   });

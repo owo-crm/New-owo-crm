@@ -2,7 +2,17 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Check, Clock, Mail, Pencil, Phone } from "lucide-react";
+import {
+  ArrowRight,
+  Briefcase,
+  Check,
+  Clock,
+  Mail,
+  Pencil,
+  Phone,
+  Settings,
+  Trash2,
+} from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { t, type MessageKey } from "@/lib/i18n";
@@ -12,6 +22,8 @@ import type { PipelineStage } from "@/lib/leads/types";
 import { blockingTasks, nestTasks, warsawDay, type TaskRow } from "@/lib/tasks/logic";
 import type { TaskComment } from "@/lib/tasks/queries";
 import { openLeadAction } from "@/components/tasks/fab";
+import { LeadSettingsDialog, type LeadSettings } from "@/components/cabinet/lead-settings";
+import { convertLeadAction, deleteLeadAction, openClientCrmAction } from "@/lib/agency/actions";
 import { TaskItem, type Person } from "@/components/tasks/task-item";
 
 export type CardLead = {
@@ -79,6 +91,9 @@ export function LeadCard({
   orders,
   events,
   agency,
+  client,
+  settings,
+  canDelete,
 }: {
   lead: CardLead;
   stages: PipelineStage[];
@@ -91,6 +106,9 @@ export function LeadCard({
   orders: CardOrder[] | null;
   events: CardEvent[];
   agency: boolean;
+  client: { id: string; orgId: string | null; since: string | null } | null;
+  settings: LeadSettings | null;
+  canDelete: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -99,6 +117,13 @@ export function LeadCard({
   const [opened, setOpened] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [version, setVersion] = useState(lead.version);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [toast, setToast] = useState("");
+  const flash = (message: string) => {
+    setToast(message);
+    setTimeout(() => setToast(""), 4000);
+  };
 
   const spine = useMemo(
     () =>
@@ -126,6 +151,11 @@ export function LeadCard({
       else {
         setError("");
         if (r.updatedAt) setVersion(r.updatedAt);
+        // Etap «wygrany» = klient: lead sam staje się klientem agencji.
+        if (agency && !client && next?.key === key && next.kind === "won") {
+          const c = await convertLeadAction(lead.id);
+          if (c.ok) flash(t("cab.becameClient"));
+        }
         setUndo(r.eventId ?? null);
         router.refresh();
         setTimeout(() => setUndo(null), 8000);
@@ -157,6 +187,18 @@ export function LeadCard({
         </nav>
         <h1 className="mt-2 font-serif text-[34px] leading-[1.1] font-medium tracking-[-0.02em] sm:text-[40px]">
           {lead.name}
+          {agency ? (
+            <span
+              className={cn(
+                "ml-3 inline-block -translate-y-1.5 rounded-full px-3 py-1 font-sans text-[12px] font-semibold tracking-normal",
+                client ? "bg-ok/15 text-ok" : "bg-surface-2 text-ink-soft",
+              )}
+            >
+              {client
+                ? t("cab.statusClientSince", { date: client.since ? plShort(client.since) : "" })
+                : t("cab.leadBadge")}
+            </span>
+          ) : null}
         </h1>
         {subtitle ? <p className="text-ink-soft mt-1.5 text-[14px]">{subtitle}</p> : null}
         <p
@@ -412,7 +454,75 @@ export function LeadCard({
             <Pencil className="size-3.5" aria-hidden />
             {t("cab.edit")}
           </button>
+          {canDelete ? (
+            <button
+              type="button"
+              onClick={() => setDeleting(true)}
+              className="text-ink-faint hover:text-urgent mt-3 ml-4 inline-flex items-center gap-1.5 text-[12.5px] underline"
+            >
+              <Trash2 className="size-3.5" aria-hidden />
+              {t("cab.delete")}
+            </button>
+          ) : null}
         </section>
+
+        {agency ? (
+          <section className={panel} aria-label={t("cab.statusPanel")}>
+            {client ? (
+              <div className="grid gap-2">
+                <Link
+                  href={`/agencja/klienci/${client.id}`}
+                  className="border-line-strong bg-surface inline-flex h-10 items-center justify-center gap-2 rounded-[10px] border text-[13px] font-semibold"
+                >
+                  <Settings className="size-4" aria-hidden />
+                  {t("cab.clientSettings")}
+                </Link>
+                {client.orgId ? (
+                  <form action={openClientCrmAction.bind(null, client.orgId)}>
+                    <button
+                      type="submit"
+                      className="bg-ink text-bg inline-flex h-10 w-full items-center justify-center gap-2 rounded-[10px] text-[13px] font-semibold"
+                    >
+                      <Briefcase className="size-4" aria-hidden />
+                      {t("cab.enterCabinet")}
+                    </button>
+                  </form>
+                ) : (
+                  <p className="text-ink-faint text-[12.5px]">{t("cab.noCabinet")}</p>
+                )}
+              </div>
+            ) : (
+              <div className="grid gap-2">
+                <p className="text-ink-soft text-[13px]">
+                  {t("cab.statusLeadHint", {
+                    stage: stages.find((s) => s.kind === "won")?.label_pl ?? "Klient",
+                  })}
+                </p>
+                <Button
+                  disabled={pending}
+                  onClick={() =>
+                    start(async () => {
+                      const c = await convertLeadAction(lead.id);
+                      if (c.ok) {
+                        flash(t("cab.becameClient"));
+                        router.refresh();
+                      } else if (c.error) setError(c.error);
+                    })
+                  }
+                >
+                  <Briefcase className="size-4" aria-hidden />
+                  {t("cab.toClient")}
+                </Button>
+                {settings ? (
+                  <Button variant="secondary" onClick={() => setSettingsOpen(true)}>
+                    <Settings className="size-4" aria-hidden />
+                    {t("cab.leadSettings")}
+                  </Button>
+                ) : null}
+              </div>
+            )}
+          </section>
+        ) : null}
 
         {orders ? (
           <section className={panel} aria-label={t("cab.services")}>
@@ -496,6 +606,66 @@ export function LeadCard({
         />
       ) : null}
 
+      {settingsOpen && settings ? (
+        <LeadSettingsDialog
+          leadId={lead.id}
+          settings={settings}
+          onClose={() => setSettingsOpen(false)}
+          onSaved={() => {
+            setSettingsOpen(false);
+            router.refresh();
+          }}
+        />
+      ) : null}
+      {deleting ? (
+        <div
+          className="fixed inset-0 z-40 grid place-items-center bg-black/40"
+          onClick={() => setDeleting(false)}
+        >
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-label={t("cab.deleteTitle", { name: lead.name })}
+            onClick={(e) => e.stopPropagation()}
+            className="bg-surface grid w-full max-w-sm gap-3 rounded-2xl p-5 shadow-[var(--shadow-pop)]"
+          >
+            <h2 className="font-serif text-[20px] font-semibold">
+              {t("cab.deleteTitle", { name: lead.name })}
+            </h2>
+            <p className="text-ink-soft text-[13.5px]">{t("cab.deleteText")}</p>
+            {error ? (
+              <p role="alert" className="text-urgent text-[13px]">
+                {error}
+              </p>
+            ) : null}
+            <div className="flex gap-2">
+              <Button
+                disabled={pending}
+                className="bg-urgent text-white"
+                onClick={() =>
+                  start(async () => {
+                    const r = await deleteLeadAction(lead.id);
+                    if (r?.error) setError(r.error);
+                  })
+                }
+              >
+                {t("cab.deleteConfirm")}
+              </Button>
+              <Button variant="secondary" onClick={() => setDeleting(false)}>
+                {t("cab.cancel")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+      {toast ? (
+        <div
+          role="status"
+          className="bg-ink text-bg fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl px-4 py-2.5 text-[13.5px] shadow-[var(--shadow-pop)]"
+        >
+          {toast}
+        </div>
+      ) : null}
       {undo ? (
         <div
           role="status"

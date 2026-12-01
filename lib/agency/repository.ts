@@ -374,8 +374,21 @@ export const getOrder = cache(async (id: string) =>
       "select label, amount_grosze, paid_to from public.agency_order_costs where organization_id=$1 and order_id=$2 order by created_at, id",
       [organization.id, id],
     );
+    const { rows: items } = await tx.query<{
+      service_id: string | null;
+      title: string;
+      amount_grosze: string;
+    }>(
+      "select service_id, title, amount_grosze::text from public.agency_order_items where organization_id=$1 and order_id=$2 order by position, created_at",
+      [organization.id, id],
+    );
     return {
       ...order,
+      items: items.map((i) => ({
+        serviceId: i.service_id,
+        title: i.title,
+        amountGrosze: Number(i.amount_grosze),
+      })),
       client_id: row!.client_id,
       note: row!.note,
       workBasis: row!.work_basis,
@@ -459,17 +472,73 @@ export async function saveOrder(input: OrderInput) {
         "insert into public.agency_order_costs (organization_id, order_id, label, amount_grosze, paid_to) values ($1,$2,$3,$4,$5)",
         [org, id, c.label, c.amountGrosze, c.paidTo],
       );
-    // Заказ по услуге: строку исполнителя (ответственный, 100 %) ставит база по service_id.
+    // Позиции заказа (несколько услуг) и 65 %: владельцы услуг пропорционально ценам позиций.
+    await tx.query(
+      "delete from public.agency_order_items where organization_id=$1 and order_id=$2",
+      [org, id],
+    );
+    for (const [i, item] of input.items.entries())
+      await tx.query(
+        "insert into public.agency_order_items (organization_id, order_id, service_id, title, amount_grosze, position) values ($1,$2,$3,$4,$5,$6)",
+        [org, id, item.serviceId, item.title, item.amountGrosze, i],
+      );
+    let serviceId = input.serviceId ?? null;
+    let work = input.work.map((w) => ({ userId: w.userId, hours: w.hours, note: w.note }));
+    if (input.items.length > 0) {
+      const ids = [...new Set(input.items.map((x) => x.serviceId).filter((x): x is string => !!x))];
+      const owners = new Map<string, string>();
+      if (ids.length) {
+        const { rows } = await tx.query<{ id: string; owner_id: string }>(
+          "select id, owner_id from public.agency_services where organization_id=$1 and id = any($2::uuid[])",
+          [org, ids],
+        );
+        for (const r of rows) owners.set(r.id, r.owner_id);
+      }
+      const byOwner = new Map<string, number>();
+      for (const item of input.items) {
+        const owner = item.serviceId ? owners.get(item.serviceId) : undefined;
+        if (owner) byOwner.set(owner, (byOwner.get(owner) ?? 0) + item.amountGrosze);
+      }
+      const total = [...byOwner.values()].reduce((n, x) => n + x, 0);
+      serviceId =
+        byOwner.size === 1 ? (input.items.find((x) => x.serviceId)?.serviceId ?? null) : null;
+      if (byOwner.size > 0)
+        work = [...byOwner.entries()].map(([userId, amount]) => ({
+          userId,
+          // Procent 0,01–100 (podstawa «points»): proporcja cen pozycji tej osoby.
+          hours:
+            total > 0
+              ? Math.max(0.01, Math.round((amount / total) * 10000) / 100)
+              : 100 / byOwner.size,
+          note: "",
+        }));
+      await tx.query(
+        "update public.agency_orders set work_basis='points' where organization_id=$1 and id=$2",
+        [org, id],
+      );
+    } else if (serviceId) {
+      const owner = await one<{ owner_id: string }>(
+        tx,
+        "select owner_id from public.agency_services where organization_id=$1 and id=$2",
+        [org, serviceId],
+      );
+      if (owner) work = [{ userId: owner.owner_id, hours: 100, note: "" }];
+    }
+    // Zlecenie z usługi: wiersz wykonawcy zakłada baza po service_id; poniżej ustawiamy je jawnie.
     await tx.query(
       "update public.agency_orders set service_id=$3 where organization_id=$1 and id=$2",
-      [org, id, input.serviceId ?? null],
+      [org, id, serviceId],
     );
     if (input.costs.length === 0)
       await tx.query(
         "update public.agency_orders set direct_costs_grosze=$3 where organization_id=$1 and id=$2",
         [org, id, input.directCostsGrosze],
       );
-    for (const w of input.serviceId ? [] : input.work) {
+    await tx.query(
+      "delete from public.agency_order_work where organization_id=$1 and order_id=$2",
+      [org, id],
+    );
+    for (const w of work) {
       await tx.query(
         "insert into public.agency_order_work (organization_id, order_id, user_id, hours, note) values ($1,$2,$3,$4,$5)",
         [org, id, w.userId, w.hours.toFixed(2), w.note || null],

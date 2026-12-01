@@ -43,6 +43,7 @@ export type OrderFormInitial = {
   workBasis: "hours" | "points";
   costs: { label: string; amountGrosze: number; paidTo: string | null }[];
   serviceId: string | null;
+  items?: { serviceId: string | null; title: string; amountGrosze: number }[];
   periodMonth: string;
   status: OrderStatus;
   dueDate: string | null;
@@ -53,6 +54,7 @@ export type OrderFormInitial = {
 type WorkRow = { key: number; userId: string; hours: string };
 type SellerRow = { key: number; userId: string; percent: string };
 type CostRow = { key: number; label: string; amount: string; paidTo: string };
+type ItemRow = { key: number; serviceId: string; title: string; amount: string };
 
 function Select({
   label,
@@ -106,9 +108,28 @@ export function OrderForm({
   const [clientId, setClientId] = useState(initial.clientId);
   const [title, setTitle] = useState(initial.title);
   const [kind, setKind] = useState<OrderKind>(initial.kind);
-  const [serviceId, setServiceId] = useState(initial.serviceId ?? "");
-  const service = services.find((x) => x.id === serviceId);
-  const [amount, setAmount] = useState(moneyFieldValue(initial.amountGrosze));
+  // Pozycje zlecenia: kilka usług, cena każdej osobno (stare zlecenie = jedna pozycja).
+  const [items, setItems] = useState<ItemRow[]>(() =>
+    initial.items && initial.items.length > 0
+      ? initial.items.map((x, i) => ({
+          key: i,
+          serviceId: x.serviceId ?? "",
+          title: x.title,
+          amount: moneyFieldValue(x.amountGrosze),
+        }))
+      : [
+          {
+            key: 0,
+            serviceId: initial.serviceId ?? "",
+            title: initial.title,
+            amount: moneyFieldValue(initial.amountGrosze),
+          },
+        ],
+  );
+  const [itemKey, setItemKey] = useState(10);
+  const itemAmounts = items.map((x) => parseMoneyField(x.amount));
+  const patchItem = (key: number, patch: Partial<ItemRow>) =>
+    setItems(items.map((x) => (x.key === key ? { ...x, ...patch } : x)));
   // Прямые расходы строками; старый заказ с одной суммой → одна строка.
   const [costRows, setCostRows] = useState<CostRow[]>(() =>
     (initial.costs.length
@@ -146,7 +167,31 @@ export function OrderForm({
   );
   const [nextKey, setNextKey] = useState(100);
 
-  const amountGrosze = parseMoneyField(amount);
+  const amountGrosze = itemAmounts.some((a) => Number.isNaN(a))
+    ? Number.NaN
+    : itemAmounts.reduce((sum, a) => sum + a, 0);
+  // Właściciele usług dostają 65 % proporcjonalnie do cen swoich pozycji.
+  const ownerLines = (() => {
+    const by = new Map<string, number>();
+    items.forEach((it, i) => {
+      const owner = services.find((x) => x.id === it.serviceId)?.owner_id;
+      const a = itemAmounts[i];
+      if (owner && !Number.isNaN(a)) by.set(owner, (by.get(owner) ?? 0) + a);
+    });
+    const total = [...by.values()].reduce((n, x) => n + x, 0);
+    return [...by.entries()].map(([userId, a]) => ({
+      userId,
+      hours: total > 0 ? (a / total) * 100 : 100 / by.size,
+    }));
+  })();
+  const itemTitle = (x: ItemRow) =>
+    x.title.trim() || services.find((sv) => sv.id === x.serviceId)?.name || title.trim();
+  const effectiveTitle =
+    title.trim() ||
+    items
+      .map((x) => itemTitle(x))
+      .filter(Boolean)
+      .join(" + ");
   const costAmounts = costRows.map((c) => parseMoneyField(c.amount));
   const costsGrosze = costAmounts.some((a) => Number.isNaN(a))
     ? Number.NaN
@@ -162,8 +207,11 @@ export function OrderForm({
 
   const errors: Record<string, string | undefined> = {
     clientId: clientId ? undefined : t("agency.form.errClient"),
-    title: title.trim() ? undefined : t("agency.form.errTitle"),
-    amount: Number.isNaN(amountGrosze) ? t("agency.form.errAmount") : undefined,
+    title: effectiveTitle ? undefined : t("agency.form.errTitle"),
+    amount:
+      Number.isNaN(amountGrosze) || items.some((x) => !itemTitle(x))
+        ? t("agency.form.errAmount")
+        : undefined,
     costs: Number.isNaN(costsGrosze)
       ? t("agency.form.errAmount")
       : costsGrosze > (Number.isNaN(amountGrosze) ? 0 : amountGrosze)
@@ -185,7 +233,8 @@ export function OrderForm({
     Number.isNaN(h) || h <= 0 || h > 100 ? t("agency.form.errShare") : undefined,
   );
   const valid =
-    Object.values(errors).every((e) => !e) && (service ? true : hourErrors.every((e) => !e));
+    Object.values(errors).every((e) => !e) &&
+    (ownerLines.length > 0 ? true : hourErrors.every((e) => !e));
   const show = (key: string) => (submitted ? errors[key] : undefined);
 
   // Живой расчёт: неверные поля считаем нулём, чтобы превью не «прыгало» в ошибку.
@@ -199,11 +248,12 @@ export function OrderForm({
         sellers: sellers
           .map((x, i) => ({ userId: x.userId, shareBp: sellerBp[i] }))
           .filter((x) => x.shareBp > 0),
-        work: service
-          ? [{ userId: service.owner_id, hours: 100 }]
-          : work
-              .map((w, i) => ({ userId: w.userId, hours: hours[i] }))
-              .filter((w) => w.hours > 0 && w.hours <= 500),
+        work:
+          ownerLines.length > 0
+            ? ownerLines
+            : work
+                .map((w, i) => ({ userId: w.userId, hours: hours[i] }))
+                .filter((w) => w.hours > 0 && w.hours <= 500),
       },
       shares,
     );
@@ -227,14 +277,19 @@ export function OrderForm({
       const result = await saveOrderAction({
         id: initial.id,
         clientId,
-        title,
+        title: effectiveTitle,
         kind,
         amountGrosze,
         directCostsGrosze: costsGrosze,
         adBudgetGrosze: adGrosze,
         sellers: sellers.map((x, i) => ({ userId: x.userId, shareBp: sellerBp[i] })),
         workBasis,
-        serviceId: serviceId || null,
+        serviceId: null,
+        items: items.map((x, i) => ({
+          serviceId: x.serviceId || null,
+          title: itemTitle(x),
+          amountGrosze: itemAmounts[i],
+        })),
         costs: costRows.map((c, i) => ({
           label: c.label.trim(),
           amountGrosze: costAmounts[i],
@@ -283,29 +338,6 @@ export function OrderForm({
               ))}
             </Select>
             <Select
-              className="sm:col-span-2"
-              label={t("agency.form.service")}
-              value={serviceId}
-              onChange={(e) => {
-                // Услуга подставляет тип, название и цену клиента; 65 % — её ответственному.
-                const id = e.target.value;
-                setServiceId(id);
-                const sv = services.find((x) => x.id === id);
-                if (!sv) return;
-                setKind(sv.kind);
-                if (!title.trim()) setTitle(sv.name);
-              }}
-              disabled={pending}
-              name="serviceId"
-            >
-              <option value="">{t("agency.form.serviceNone")}</option>
-              {services.map((sv) => (
-                <option key={sv.id} value={sv.id}>
-                  {sv.name}
-                </option>
-              ))}
-            </Select>
-            <Select
               label={t("agency.form.kind")}
               value={kind}
               onChange={(e) => setKind(e.target.value as OrderKind)}
@@ -322,22 +354,16 @@ export function OrderForm({
               className="sm:col-span-2"
               label={t("agency.form.title")}
               hint={t("agency.form.titleHint")}
+              placeholder={items
+                .map((x) => x.title.trim())
+                .filter(Boolean)
+                .join(" + ")}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               error={show("title")}
               maxLength={200}
               disabled={pending}
               name="title"
-            />
-            <Field
-              label={t("agency.form.amount")}
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              error={show("amount") ?? (amount && errors.amount ? errors.amount : undefined)}
-              inputMode="decimal"
-              placeholder="0"
-              disabled={pending}
-              name="amount"
             />
             <Field
               label={t("agency.form.adBudget")}
@@ -351,6 +377,87 @@ export function OrderForm({
               name="adBudget"
             />
           </div>
+        </Card>
+
+        <Card title={t("agency.form.items")}>
+          <p className="text-ink-soft -mt-1 mb-4 text-[13px]">{t("agency.form.itemsHint")}</p>
+          <ul className="grid gap-3" aria-label={t("agency.form.items")}>
+            {items.map((row, i) => (
+              <li
+                key={row.key}
+                className="grid items-end gap-2 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1.3fr)_7rem_2.75rem]"
+              >
+                <Select
+                  label={t("agency.form.service")}
+                  aria-label={`${t("agency.form.service")} ${i + 1}`}
+                  value={row.serviceId}
+                  onChange={(e) => {
+                    const sv = services.find((x) => x.id === e.target.value);
+                    patchItem(row.key, {
+                      serviceId: e.target.value,
+                      title: row.title.trim() ? row.title : (sv?.name ?? ""),
+                    });
+                    if (sv && i === 0) setKind(sv.kind);
+                  }}
+                  disabled={pending}
+                  name={`item-service-${i}`}
+                >
+                  <option value="">{t("agency.form.serviceNone")}</option>
+                  {services.map((sv) => (
+                    <option key={sv.id} value={sv.id}>
+                      {sv.name}
+                    </option>
+                  ))}
+                </Select>
+                <Field
+                  label={t("agency.form.itemName")}
+                  aria-label={`${t("agency.form.itemName")} ${i + 1}`}
+                  value={row.title}
+                  onChange={(e) => patchItem(row.key, { title: e.target.value })}
+                  maxLength={200}
+                  disabled={pending}
+                />
+                <Field
+                  label={t("agency.form.itemPrice")}
+                  aria-label={`${t("agency.form.itemPriceAria")} ${i + 1}`}
+                  value={row.amount}
+                  onChange={(e) => patchItem(row.key, { amount: e.target.value })}
+                  inputMode="decimal"
+                  placeholder="0"
+                  disabled={pending}
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  aria-label={t("agency.form.itemRemove")}
+                  disabled={pending || items.length === 1}
+                  onClick={() => setItems(items.filter((x) => x.key !== row.key))}
+                >
+                  <Trash2 />
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={pending || items.length >= 20}
+              onClick={() => {
+                setItems([...items, { key: itemKey, serviceId: "", title: "", amount: "" }]);
+                setItemKey(itemKey + 1);
+              }}
+            >
+              <Plus />
+              {t("agency.form.addItem")}
+            </Button>
+            <p className="text-[14px] font-semibold" data-testid="order-total">
+              {t("agency.form.total", {
+                amount: formatMoney(Number.isNaN(amountGrosze) ? 0 : amountGrosze),
+              })}
+            </p>
+          </div>
+          {show("amount") ? <p className="text-urgent mt-2 text-[13px]">{show("amount")}</p> : null}
         </Card>
 
         <Card title={t("agency.form.sellers")}>
@@ -520,11 +627,16 @@ export function OrderForm({
           </Button>
         </Card>
 
-        {service ? (
+        {ownerLines.length > 0 ? (
           <Card title={t("agency.form.work")}>
-            <p className="text-[13.5px]">
-              {t("agency.form.serviceOwner", { name: nameOf(service.owner_id) })}
-            </p>
+            <ul className="grid gap-1 text-[13.5px]">
+              {ownerLines.map((l) => (
+                <li key={l.userId}>
+                  {t("agency.form.serviceOwner", { name: nameOf(l.userId) })}
+                  {ownerLines.length > 1 ? ` · ${Math.round(l.hours * 100) / 100}%` : ""}
+                </li>
+              ))}
+            </ul>
           </Card>
         ) : (
           <Card title={t("agency.form.work")}>

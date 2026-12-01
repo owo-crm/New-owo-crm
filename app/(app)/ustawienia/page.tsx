@@ -16,8 +16,9 @@ import { Button } from "@/components/ui/button";
 import { AvatarUpload } from "@/components/settings/avatar-upload";
 import { uploadProfileAvatar } from "@/lib/avatars/actions";
 import { avatarUrl } from "@/lib/avatars/image";
-import { requireOrganization } from "@/lib/auth/session";
-import { isAgency, isRealEstate } from "@/lib/presets";
+import { getOrganizations, requireOrganization } from "@/lib/auth/session";
+import { BusinessSwitcher } from "@/components/app-shell/business-switcher";
+import { isAgency, isCabinetUi, isRealEstate } from "@/lib/presets";
 import { signOut } from "@/lib/auth/actions";
 import { t, type MessageKey } from "@/lib/i18n";
 
@@ -63,6 +64,7 @@ const LINKS: Partial<Record<string, string>> = {
 
 export default async function SettingsPage() {
   const { user, organization } = await requireOrganization();
+  const organizations = await getOrganizations();
   // Agent nieruchomości: bez szablonu umowy eventowej i bez importu z arkusza bota Barowo.
   const hidden: MessageKey[] = isRealEstate(organization.industryPreset)
     ? ["settings.templates", "settings.import"]
@@ -72,6 +74,20 @@ export default async function SettingsPage() {
   return (
     <>
       <PageHeader title={t("settings.title")} />
+      {/* Przełącznik kabinetów schowany z menu: kabinet agencji wchodzi do kabinetu klienta z karty klienta. */}
+      {isCabinetUi(organization.industryPreset) &&
+      (organizations.length > 1 || user.isPlatformAdmin) ? (
+        <div className="bg-surface border-line mb-4 max-w-sm rounded-xl border p-2">
+          <p className="text-ink-faint px-2 pt-1 text-[11px] font-bold tracking-[0.08em] uppercase">
+            {t("cab.switchCabinet")}
+          </p>
+          <BusinessSwitcher
+            current={organization}
+            organizations={organizations}
+            canCreate={user.isPlatformAdmin}
+          />
+        </div>
+      ) : null}
       <ul className="divide-line border-line bg-surface divide-y overflow-hidden rounded-xl border">
         {SECTIONS.filter((s) => !hidden.includes(s.title)).map(({ title, text, icon: Icon }) => (
           <li key={title} className="flex items-center gap-4 px-5 py-4">

@@ -8,6 +8,11 @@ _(пусто — если задача прервана, описать здес
 
 ---
 
+## 2026-12-01 (ночь) · Claude · Один экран лид/клиент, удаление, «+» по вкладкам, Poczta, Zlecenia
+
+Миграции 0053 (удаление), 0054 (позиции заказа). `LeadCard`: Lead/Klient, Ustawienia, вход в кабинет клиента, удаление. Убраны Zadania и Agencja (в Pulpit). `CabinetFab` по вкладкам. Poczta со всеми лидами. `/agencja/zlecenia` (список), заказ с несколькими услугами и письмом клиенту (`OrderMailPanel`). Тесты: db 12, e2e 14×2 + весь набор зелёный. Не слито в main.
+
+
 ## 2026-12-01 (вечер) · Claude · Новый интерфейс OWO Ads/Adam 1:1 по прототипу
 
 Миграция 0052 (подзадачи, комментарии, шаблоны этапов и для real-estate). Новый каркас/меню (`CABINET_GROUPS`), Pulpit, Leady, Klienci, Zadania, Kalendarz, карточка `LeadCard`, глобальный «+», палитра и Newsreader. Прототип и письмо — `docs/design/`. Тесты: db agency-tasks (10), unit tasks-logic, e2e agency-tasks (5×2). Не слито в main — ждём скриншоты и «ок» владельца. Осталось: внутренняя вёрстка Poczta/Reklama/Zlecenia/Zespół/Ustawienia в стиле прототипа; письмо в настоящую почту CRM.

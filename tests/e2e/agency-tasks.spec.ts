@@ -58,7 +58,7 @@ test("karta klienta: oś etapów, zadania, bramka, podzadania i komentarze, «+�
 }, info) => {
   await login(page);
   await page.goto(`/leady/${leadId}`);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Auto-Serwis Tasks");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Auto-Serwis Tasks");
   // Bez starych bloków Barowo.
   for (const h of ["Szybkie działania", "Wydarzenie", "Dane do umowy"])
     await expect(page.getByRole("heading", { name: h, exact: true })).toHaveCount(0);
@@ -111,15 +111,11 @@ test("karta klienta: oś etapów, zadania, bramka, podzadania i komentarze, «+�
   await expect(spine.getByRole("checkbox", { name: "Przeprowadzić spotkanie" })).toBeVisible();
 });
 
-test("Zadania i Kalendarz to listy zadań", async ({ page }, info) => {
+test("Kalendarz to lista zadań z terminami (bez osobnej zakładki Zadania)", async ({
+  page,
+}, info) => {
   await login(page);
-  await page.goto("/zadania");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zadania zespołu");
-  await expect(page.getByText("Przeprowadzić spotkanie").first()).toBeVisible();
-  await page.screenshot({
-    path: `tests/screenshots/cabinet-zadania-${info.project.name}.png`,
-    fullPage: true,
-  });
+  await expect(page.getByRole("link", { name: "Zadania", exact: true })).toHaveCount(0);
   await page.goto("/kalendarz");
   await expect(page.getByText("Przeprowadzić spotkanie").first()).toBeVisible();
   await page.screenshot({
@@ -156,6 +152,80 @@ test("konfiguracja etapów: nowy etap i nowe zadanie szablonowe", async ({ page 
   await expect(page.getByLabel("Nazwa zadania").first()).toHaveValue("Nowe zadanie");
   await page.screenshot({
     path: `tests/screenshots/cabinet-config-${info.project.name}.png`,
+    fullPage: true,
+  });
+});
+
+test("lead → klient, ustawienia, usuwanie; Poczta pokazuje lead bez korespondencji", async ({
+  page,
+}, info) => {
+  const tag = `${info.project.name}${Date.now() % 100000}`;
+  const id = await db(async (c) => {
+    const org = (await c.query("select id from public.organizations where slug='owo-ads-e2e'"))
+      .rows[0].id;
+    return (
+      await c.query(
+        "insert into public.leads (organization_id, client_name, phone_e164, email, stage_key) values ($1,$2,'+48600100111',$3,'new') returning id",
+        [org, `Do usunięcia ${tag}`, `del-${tag}@example.com`],
+      )
+    ).rows[0].id as string;
+  });
+  await login(page);
+  // Poczta: lead jest na liście od razu, choć nikt nic nie napisał.
+  await page.goto("/poczta");
+  await expect(page.getByText(`Do usunięcia ${tag}`).first()).toBeVisible();
+  await page.goto(`/leady/${id}`);
+  await expect(page.getByText("Lead", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Ustawienia" }).click();
+  await expect(page.getByRole("dialog").getByText("Usługi")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.mouse.click(5, 5);
+  await page.getByRole("button", { name: "Przekształć w klienta" }).click();
+  await expect(page.getByText(/Klient od/).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ustawienia klienta" })).toBeVisible();
+  // Klient bez zleceń usuwa się razem z leadem.
+  await page.getByRole("button", { name: "Usuń" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Usuń" }).click();
+  await expect(page).toHaveURL(/\/leady$/);
+  await expect(page.getByText(`Do usunięcia ${tag}`)).toHaveCount(0);
+});
+
+test("Zlecenia: lista otwiera się, zlecenie z kilkoma usługami i wysyłka podsumowania", async ({
+  page,
+}, info) => {
+  await login(page);
+  const res = await page.goto("/agencja/zlecenia");
+  expect(res?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Zlecenia");
+  const client = `Multi ${info.project.name} ${Date.now() % 100000}`;
+  await page.goto("/agencja/klienci/nowy");
+  await page.getByLabel("Nazwa firmy").fill(client);
+  await page.getByRole("button", { name: "Zapisz klienta" }).click();
+  await page.getByRole("link", { name: "Nowe zlecenie" }).first().click();
+  await page.getByLabel("Cena pozycji 1").fill("1000");
+  await page.getByLabel("Nazwa pozycji 1").fill("Pozycjonowanie");
+  await page.getByRole("button", { name: "Dodaj usługę" }).click();
+  await page.getByLabel("Nazwa pozycji 2").fill("Logo");
+  await page.getByLabel("Cena pozycji 2").fill("500");
+  await expect(page.getByTestId("order-total")).toContainText(/1500,00\s*zł/);
+  const orderName = `Pakiet ${info.project.name} ${Date.now() % 100000}`;
+  await page.getByLabel("Nazwa zlecenia").fill(orderName);
+  // Bez usługi trzeba wskazać wykonawcę 65 %.
+  await page.getByRole("button", { name: "Dodaj wykonawcę" }).click();
+  await page.getByRole("button", { name: "Zapisz zlecenie" }).click();
+  await expect(page.getByTestId("client-orders")).toContainText(orderName);
+  await page.goto("/agencja/zlecenia");
+  await expect(page.getByText(orderName)).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: new RegExp(orderName) }).getByText(/2 usług/),
+  ).toBeVisible();
+  await page.getByRole("link", { name: new RegExp(orderName) }).click();
+  await expect(page.getByLabel("Nazwa pozycji 2")).toHaveValue("Logo");
+  await page.getByRole("button", { name: "Wyślij klientowi" }).click();
+  await expect(page.getByLabel("Treść")).toHaveValue(/Pozycjonowanie — 1000,00\s*zł/);
+  await expect(page.getByLabel("Treść")).toHaveValue(/Razem netto: 1500,00\s*zł/);
+  await page.screenshot({
+    path: `tests/screenshots/cabinet-zlecenie-${info.project.name}.png`,
     fullPage: true,
   });
 });

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BarChart3, Briefcase, CalendarDays, Inbox, LayoutDashboard, Menu, X } from "lucide-react";
+import { BarChart3, CalendarDays, Inbox, LayoutDashboard, Menu, X } from "lucide-react";
 import { NAV_ALL, groupsFor, visible, type NavContext, type NavItem } from "./nav-items";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
@@ -125,9 +125,10 @@ export function BottomNav({
       document.body.style.overflow = "";
     };
   }, [open]);
-  const fourth = ctx.agency
-    ? { href: "/agencja", label: t("nav.agency"), icon: Briefcase }
-    : { href: "/statystyka", label: t("nav.stats"), icon: BarChart3 };
+  const fourth =
+    ctx.agency || ctx.preset === "real-estate"
+      ? { href: "/dzisiaj", label: t("nav.dashboard"), icon: LayoutDashboard }
+      : { href: "/statystyka", label: t("nav.stats"), icon: BarChart3 };
   // Как в мобильном макете (решение 048): Leady · Kalendarz · Statystyka · Menu,
   // «＋ Nowy lead» — в верхней панели. Без модуля календаря второй вкладкой идёт Pulpit.
   const tabs = [

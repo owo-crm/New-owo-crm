@@ -28,6 +28,9 @@ import {
   getStageTemplates,
 } from "@/lib/tasks/queries";
 import { getCabinetLeadData } from "@/lib/cabinet/lead-page";
+import { getLeadDetails } from "@/lib/agency/leads";
+import { listServices } from "@/lib/agency/services";
+import { getOrderFormData } from "@/lib/agency/repository";
 export default async function LeadPage({ params, searchParams }: PageProps<"/leady/[id]">) {
   const { id } = await params;
   const { dokument } = await searchParams;
@@ -48,6 +51,23 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/lea
       getStageTemplates(),
       getCabinetLeadData(id, agencyClient),
     ]);
+    const [details, services, formData] = agency
+      ? await Promise.all([getLeadDetails(id), listServices(), getOrderFormData()])
+      : [null, [], null];
+    const settings =
+      details && formData
+        ? {
+            contactName: details.contactName ?? "",
+            referredBy: details.referredBy ?? "",
+            serviceIds: details.services.map((x) => x.service_id),
+            budgetGrosze: details.monthlyBudgetGrosze,
+            note: details.note ?? "",
+            services: services
+              .filter((x) => x.active)
+              .map((x) => ({ id: x.id, name: x.name, system_key: x.system_key })),
+            members: formData.members,
+          }
+        : null;
     const templateCounts: Record<string, number> = {};
     for (const tpl of templates)
       templateCounts[tpl.stage_key] = (templateCounts[tpl.stage_key] ?? 0) + 1;
@@ -84,6 +104,17 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/lea
             created_at: e.created_at,
           }))}
           agency={agency}
+          client={
+            extra.client
+              ? {
+                  id: extra.client.id,
+                  orgId: extra.client.client_org_id,
+                  since: extra.client.started_at,
+                }
+              : null
+          }
+          settings={settings}
+          canDelete={session.organization.role !== "member"}
         />
         <LeadFab
           leadId={id}

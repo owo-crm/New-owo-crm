@@ -57,7 +57,26 @@ export const orderInputSchema = z
     dueDate: isoDate.nullable(),
     note: z.string().trim().max(4000).optional().default(""),
     work: workLineSchema.array().max(30),
+    /** Pozycje zlecenia: kilka usług, cena każdej osobno. Kwota zlecenia = suma pozycji. */
+    items: z
+      .object({
+        serviceId: z.uuid().nullable(),
+        title: z.string().trim().min(1).max(200),
+        amountGrosze: grosze,
+      })
+      .array()
+      .max(20)
+      .optional()
+      .default([]),
   })
+  .refine(
+    (o) =>
+      o.items.length === 0 || o.items.reduce((n, i) => n + i.amountGrosze, 0) === o.amountGrosze,
+    {
+      path: ["amountGrosze"],
+      message: "items_sum",
+    },
+  )
   .refine((o) => o.directCostsGrosze <= o.amountGrosze, {
     path: ["directCostsGrosze"],
     message: "costs_over_amount",

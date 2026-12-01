@@ -182,3 +182,51 @@ export function getDashboard(): Promise<Dash> {
     };
   });
 }
+
+export type OrderListRow = {
+  id: string;
+  title: string;
+  client_id: string;
+  client_name: string;
+  kind: "retainer" | "project";
+  amount_grosze: number;
+  status: "draft" | "invoiced" | "paid" | "cancelled";
+  period_month: string;
+  due_date: string | null;
+  items: number;
+};
+
+/** Список zleceń za miesiąc (strona «Zlecenia»). */
+export function getOrderList(month: string) {
+  return withOrg(async (tx, { organization }) => {
+    const { rows } = await tx.query<OrderListRow>(
+      `select o.id, o.title, o.client_id, c.name as client_name, o.kind, o.amount_grosze::int as amount_grosze,
+              o.status, o.period_month::text, o.due_date::text,
+              (select count(*)::int from public.agency_order_items i where i.organization_id = o.organization_id and i.order_id = o.id) as items
+         from public.agency_orders o
+         join public.agency_clients c on c.organization_id = o.organization_id and c.id = o.client_id
+        where o.organization_id = $1 and o.period_month = $2::date
+        order by o.created_at desc`,
+      [organization.id, month],
+    );
+    return rows;
+  });
+}
+
+export type ClientContact = {
+  id: string;
+  name: string;
+  email: string | null;
+  lead_id: string | null;
+  contact_name: string | null;
+};
+
+export function getClientContact(clientId: string) {
+  return withOrg(async (tx, { organization }) => {
+    const { rows } = await tx.query<ClientContact>(
+      "select id, name, email, lead_id, contact_name from public.agency_clients where organization_id=$1 and id=$2",
+      [organization.id, clientId],
+    );
+    return rows[0] ?? null;
+  });
+}

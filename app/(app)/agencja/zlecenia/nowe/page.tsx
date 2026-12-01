@@ -23,7 +23,7 @@ export default async function NewOrderPage({ searchParams }: PageProps<"/agencja
   return (
     <>
       <PageHeader
-        back={{ href: "/agencja", label: t("nav.agency") }}
+        back={{ href: "/dzisiaj", label: t("nav.dashboard") }}
         title={t("agency.form.titleNew")}
         subtitle={t("agency.form.intro")}
       />

@@ -169,3 +169,8 @@ create policy "members update" on leads for update using (is_member(organization
 - `lead_tasks.parent_id` (один уровень, тот же лид; триггер `lead_tasks_check_parent`), `unique (organization_id, id)`.
 - `task_comments` — комментарии к задаче: читают участники, добавляет автор (`author_user_id = auth.uid()`), удаляет автор или owner/admin.
 - `instantiate_stage_tasks` и `agency_stage_*` теперь работают для пресетов `agency` и `real-estate`.
+
+### Удаление лида и позиции заказа (миграции 0053, 0054)
+
+- `cabinet_delete_lead(org, lead)` — owner/admin, пресеты agency и real-estate: мягкое удаление лида; клиент агентства без заказов удаляется, с заказами — ошибка 23503.
+- `agency_order_items` — позиции заказа (service_id, title, amount_grosze, position); `agency_orders.amount_grosze` = сумма позиций; существующие заказы получили по одной позиции. `agency_repeat_retainers` копирует позиции и service_id.

@@ -20,6 +20,8 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import { googleConfigured, metaConfigured } from "@/lib/ads/platforms";
 import { withOrg } from "@/lib/db/user";
+import { requireOrganization } from "@/lib/auth/session";
+import { isCabinetUi } from "@/lib/presets";
 import { formatMoney } from "@/lib/finance/money";
 import { addMonths, warsawToday } from "@/lib/format";
 import { t, type MessageKey } from "@/lib/i18n";
@@ -64,6 +66,7 @@ export default async function AdsPage({ searchParams }: PageProps<"/reklama">) {
     typeof raw === "string" && /^\d{4}-\d{2}$/.test(raw)
       ? `${raw}-01`
       : `${warsawToday().slice(0, 7)}-01`;
+  const cabinet = isCabinetUi((await requireOrganization()).organization.industryPreset);
   const { report, accounts, canEdit } = await withOrg(async (tx, { organization }) => {
     const { rows } = await tx.query<{ d: Report }>(
       "select public.ads_report($1,$2::date,$3::date) as d",
@@ -257,9 +260,9 @@ export default async function AdsPage({ searchParams }: PageProps<"/reklama">) {
                 <SyncNowButton />
               </div>
             ) : null}
-            {canEdit ? <AddAccountForm /> : null}
+            {canEdit && !cabinet ? <AddAccountForm /> : null}
           </Card>
-          {canEdit ? (
+          {canEdit && !cabinet ? (
             <Card title={t("ads.manualTitle")}>
               <p className="text-ink-soft -mt-1 mb-3 text-[13px]">{t("ads.manualHint")}</p>
               <ManualSpendForm month={month.slice(0, 7)} />

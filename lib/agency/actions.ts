@@ -387,3 +387,64 @@ export async function removeAdAccountAction(clientId: string, id: string): Promi
     return fail(error, "ad account");
   }
 }
+
+/** «Przekształć w klienta»: клиент агентства из лида, без перехода на другой экран. */
+export async function convertLeadAction(leadId: string): Promise<ActionResult> {
+  if (!z.uuid().safeParse(leadId).success) return { error: t("agency.errors.invalid") };
+  try {
+    const id = await clientFromLead(leadId);
+    refresh(id);
+    revalidatePath("/leady");
+    revalidatePath(`/leady/${leadId}`);
+    return { ok: true, id };
+  } catch (error) {
+    return fail(error, "convert lead");
+  }
+}
+
+/** Настройки лида агентства из карточки: контакт, кто привёл, услуги, бюджет, заметка. */
+export async function saveLeadSettingsAction(leadId: string, raw: unknown): Promise<ActionResult> {
+  const parsed = z
+    .object({
+      referredBy: z.uuid().nullable(),
+      contactName: z.string().trim().max(200).nullable(),
+      monthlyBudgetGrosze: z.number().int().min(0).max(10_000_000_000).nullable(),
+      note: z.string().trim().max(2000).nullable(),
+      serviceIds: z.array(z.uuid()).max(20),
+    })
+    .safeParse(raw);
+  if (!z.uuid().safeParse(leadId).success || !parsed.success)
+    return { error: t("agency.errors.invalid") };
+  try {
+    const { saveLeadDetails } = await import("./leads");
+    await saveLeadDetails(leadId, parsed.data);
+    revalidatePath(`/leady/${leadId}`);
+    return { ok: true };
+  } catch (error) {
+    return fail(error, "lead settings");
+  }
+}
+
+/** Удаление лида (и клиента без заказов) из карточки. Владелец/админ; клиент с заказами не удаляется. */
+export async function deleteLeadAction(leadId: string): Promise<ActionResult> {
+  if (!z.uuid().safeParse(leadId).success) return { error: t("agency.errors.invalid") };
+  try {
+    const { withOrg } = await import("@/lib/db/user");
+    await withOrg((tx, { organization }) =>
+      tx.query("select public.cabinet_delete_lead($1,$2)", [organization.id, leadId]),
+    );
+  } catch (error) {
+    const state = sqlState(error);
+    return {
+      error: t(
+        state === "23503"
+          ? "cab.deleteHasOrders"
+          : state === "42501"
+            ? "cab.deleteForbidden"
+            : "common.unknownError",
+      ),
+    };
+  }
+  revalidatePath("/", "layout");
+  redirect("/leady");
+}

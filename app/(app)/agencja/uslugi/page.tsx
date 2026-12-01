@@ -25,7 +25,7 @@ export default async function ServicesPage() {
   return (
     <>
       <PageHeader
-        back={{ href: "/agencja", label: t("nav.agency") }}
+        back={{ href: "/dzisiaj", label: t("nav.dashboard") }}
         title={t("agency.services.title")}
         subtitle={t("agency.services.intro")}
         aside={<AgencyTabs current="services" />}

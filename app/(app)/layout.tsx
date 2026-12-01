@@ -18,7 +18,8 @@ import { getWorkQueue } from "@/lib/leads/dashboard";
 import { t } from "@/lib/i18n";
 import { isAgency, isCabinetUi } from "@/lib/presets";
 import { OrgMark } from "@/components/ui/avatar";
-import { LeadFab } from "@/components/tasks/fab";
+import { CabinetFab } from "@/components/cabinet/cabinet-fab";
+import { warsawToday } from "@/lib/format";
 import { getAssignees } from "@/lib/tasks/queries";
 import { getCabinetLeads } from "@/lib/cabinet/queries";
 import { PresetTheme } from "@/components/app-shell/preset-theme";
@@ -116,7 +117,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             )}
             <NavToggle className="text-ink-faint hover:text-ink hover:bg-surface-2 flex size-8 shrink-0 items-center justify-center rounded-lg transition-colors" />
           </div>
-          {cabinet && organizations.length < 2 && !user.isPlatformAdmin ? null : (
+          {cabinet ? null : (
             <BusinessSwitcher
               current={organization}
               organizations={organizations}
@@ -190,10 +191,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       </div>
 
       {cabinet ? (
-        <LeadFab
+        <CabinetFab
           team={fabTeam}
           leads={fabLeads.map((l) => ({ id: l.id, name: l.client_name }))}
           currentUserId={user.id}
+          canEditAds={organization.role !== "member"}
+          month={warsawToday().slice(0, 7)}
         />
       ) : null}
       <BottomNav ctx={ctx} waiting={queue.waiting_count} unreadMail={unreadMail} />

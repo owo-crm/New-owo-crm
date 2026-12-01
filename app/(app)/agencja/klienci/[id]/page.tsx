@@ -94,7 +94,7 @@ export default async function ClientPage({ params }: PageProps<"/agencja/klienci
   return (
     <>
       <PageHeader
-        back={{ href: "/agencja", label: t("nav.agency") }}
+        back={{ href: "/dzisiaj", label: t("nav.dashboard") }}
         title={client.name}
         subtitle={undefined}
         aside={

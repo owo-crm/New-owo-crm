@@ -19,6 +19,14 @@ export function getCabinetLeadData(leadId: string, agencyClientId: string | null
           )
         ).rows
       : null;
+    const client = agencyClientId
+      ? ((
+          await tx.query<{ id: string; client_org_id: string | null; started_at: string | null }>(
+            "select id, client_org_id, started_at::text from public.agency_clients where organization_id=$1 and id=$2",
+            [organization.id, agencyClientId],
+          )
+        ).rows[0] ?? null)
+      : null;
     const stages = await tx.query<{ stage: string; created_at: string }>(
       `select payload->'patch'->>'stage_key' as stage, created_at from public.lead_events
         where organization_id=$1 and lead_id=$2 and type='stage_changed' order by created_at`,
@@ -26,6 +34,6 @@ export function getCabinetLeadData(leadId: string, agencyClientId: string | null
     );
     const entered: Record<string, string> = {};
     for (const r of stages.rows) if (r.stage) entered[r.stage] = r.created_at;
-    return { contactName: details.rows[0]?.contact_name ?? null, orders, entered };
+    return { contactName: details.rows[0]?.contact_name ?? null, orders, entered, client };
   });
 }

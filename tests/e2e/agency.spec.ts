@@ -55,7 +55,7 @@ test("клиент → заказ с расчётом до сохранения 
   await page.getByRole("link", { name: "Nowe zlecenie" }).click();
   await expect(page).toHaveURL(/zlecenia\/nowe\?klient=/);
   await page.getByLabel("Nazwa zlecenia").fill("Landing page");
-  await page.getByLabel("Kwota netto (zł)").fill("1100");
+  await page.getByLabel("Cena pozycji 1").fill("1100");
   // Прямые расходы строкой: логистика оплачивается партнёру и идёт ему, а не в 65 %.
   await page.getByRole("button", { name: "Dodaj koszt" }).click();
   await page.getByLabel("Za co").fill("Transport sprzętu");
@@ -87,7 +87,7 @@ test("клиент → заказ с расчётом до сохранения 
     fullPage: true,
   });
 
-  await page.goto("/agencja");
+  await page.goto("/dzisiaj");
   const split = page.getByTestId("agency-split");
   await expect(split).toContainText("E2E Tester");
   await expect(split).toContainText("Koszty zewnętrzne");
@@ -191,7 +191,7 @@ test("услуги: каталог с ответственными → услу�
 
   // Цены у услуги нет: сумма заказа договорная и вводится руками (решение владельца 12.11).
   await panel.getByRole("link", { name: "Utwórz zlecenie" }).click();
-  await page.getByLabel("Kwota netto (zł)").fill("3500");
+  await page.getByLabel("Cena pozycji 1").fill("3500");
   await expect(page.getByText(/65 % otrzymuje osoba odpowiedzialna/)).toBeVisible();
   await expect(page.getByTestId("split-preview")).toContainText(/Ty dostaniesz: 2625,00\s*zł/);
   await page.screenshot({

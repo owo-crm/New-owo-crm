@@ -795,7 +795,15 @@
       "errShare": "Udział: od 0,01 do 100 %",
       "service": "Usługa",
       "serviceNone": "— bez usługi (podział ręczny) —",
-      "serviceOwner": "65 % otrzymuje osoba odpowiedzialna za usługę: {name}."
+      "serviceOwner": "65 % otrzymuje osoba odpowiedzialna za usługę: {name}.",
+      "items": "Usługi w zleceniu",
+      "itemsHint": "Dodaj kilka usług i ustaw cenę każdej. Kwota zlecenia to suma; 65 % dzieli się między właścicieli usług proporcjonalnie do cen.",
+      "itemName": "Nazwa pozycji",
+      "itemPrice": "Cena (zł)",
+      "itemRemove": "Usuń pozycję",
+      "addItem": "Dodaj usługę",
+      "total": "Razem netto: {amount}",
+      "itemPriceAria": "Cena pozycji"
     },
     "client": {
       "titleNew": "Nowy klient",
@@ -999,6 +1007,26 @@
       "hasOwner": "Klient ma już dostęp jako właściciel.",
       "exists": "Ten CRM ma już właściciela.",
       "notClient": "Ten CRM nie jest połączony z agencją jako klient."
+    },
+    "mail": {
+      "send": "Wyślij klientowi",
+      "title": "Wiadomość do klienta z podsumowaniem",
+      "hint": "Klient zobaczy usługi, ceny i sumę — wie, za co płaci. Sprawdź treść i kliknij „Wyślij”.",
+      "to": "Do",
+      "subject": "Temat",
+      "body": "Treść",
+      "go": "Wyślij",
+      "sent": "Wysłano do {email}.",
+      "noEmail": "Klient nie ma adresu e-mail — dodaj go w ustawieniach klienta.",
+      "sending": "Wysyłanie…",
+      "close": "Zwiń",
+      "intro": "Dzień dobry {imie},\n\nponiżej podsumowanie zlecenia „{title}” za {month}.",
+      "scope": "Zakres i ceny:",
+      "total": "Razem netto: {amount}",
+      "due": "Termin płatności: {date}",
+      "ads": "Budżet reklamowy ({amount}) płacisz bezpośrednio platformie reklamowej — nie wchodzi do kwoty powyżej.",
+      "outro": "Pytania? Odpowiedz na tę wiadomość.",
+      "subjectDefault": "Zlecenie „{title}” — podsumowanie"
     }
   },
   "billing": {
@@ -1650,6 +1678,37 @@
     "noMeetings": "Brak zaplanowanych spotkań.",
     "noTodo": "Nic do zrobienia — świetnie.",
     "agencyCrumb": "OWO Ads · kabinet agencji",
-    "agentCrumb": "Kabinet agenta"
+    "agentCrumb": "Kabinet agenta",
+    "switchCabinet": "Zmień kabinet",
+    "statusClientSince": "Klient od {date}",
+    "statusLeadHint": "Klientem staje się na etapie „{stage}” — albo kliknij przycisk.",
+    "toClient": "Przekształć w klienta",
+    "becameClient": "Lead został klientem agencji.",
+    "clientSettings": "Ustawienia klienta",
+    "leadSettings": "Ustawienia",
+    "enterCabinet": "Wejdź do kabinetu klienta",
+    "noCabinet": "Kabinet CRM klienta nie jest jeszcze podłączony — połącz go w Ustawieniach klienta.",
+    "delete": "Usuń",
+    "deleteTitle": "Usunąć {name}?",
+    "deleteText": "Lead zniknie z listy. Klient bez zleceń zostanie usunięty razem z nim; historia zleceń nigdy nie jest kasowana.",
+    "deleteConfirm": "Usuń",
+    "deleteHasOrders": "Klient ma zlecenia — historii finansowej nie kasujemy. Zmień status klienta na utracony.",
+    "deleteForbidden": "Usuwać może właściciel lub administrator.",
+    "contactName": "Osoba kontaktowa",
+    "referredBy": "Kto przyprowadził",
+    "servicesPick": "Usługi",
+    "monthlyBudget": "Miesięczny budżet reklamowy (zł)",
+    "note": "Notatka",
+    "nobody": "— nikt —",
+    "leadBadge": "Lead",
+    "statusPanel": "Status klienta",
+    "adsFab": {
+      "open": "Dodaj",
+      "account": "Podłącz konto reklamowe",
+      "spend": "Dodaj wydatek ręczny"
+    },
+    "ordersSub": "{month} · razem {total}",
+    "noOrdersMonth": "Brak zleceń w tym miesiącu.",
+    "itemsCount": "{count} usług"
   }
 }

@@ -10,6 +10,7 @@ import { getTopicStats, getWorkQueue } from "@/lib/leads/dashboard";
 import { getLeadOptions } from "@/lib/leads/queries";
 import { isAgency, isCabinetUi, isRealEstate } from "@/lib/presets";
 import Link2 from "next/link";
+import { AgencyBrain } from "@/components/agency/brain";
 import { CabHead } from "@/components/cabinet/head";
 import { TodoRow, WeekBars } from "@/components/cabinet/dashboard";
 import { getCabinetLeads, getDashboard } from "@/lib/cabinet/queries";
@@ -23,7 +24,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: t("nav.dashboard") };
 
-export default async function TodayPage() {
+export default async function TodayPage({ searchParams }: PageProps<"/dzisiaj">) {
   const { organization, user } = await requireOrganization();
   if (isCabinetUi(organization.industryPreset))
     return (
@@ -31,6 +32,7 @@ export default async function TodayPage() {
         agency={isAgency(organization.industryPreset)}
         name={(user.fullName || user.email).split(" ")[0]}
         orgId={organization.id}
+        month={(await searchParams).m}
       />
     );
   const realEstate = isRealEstate(organization.industryPreset);
@@ -279,10 +281,12 @@ async function CabinetDashboard({
   agency,
   name,
   orgId,
+  month,
 }: {
   agency: boolean;
   name: string;
   orgId: string;
+  month?: string | string[];
 }) {
   const [d, newest, options] = await Promise.all([
     getDashboard(),
@@ -351,7 +355,7 @@ async function CabinetDashboard({
         >
           <div className="mb-2 flex items-baseline justify-between">
             <h2 className="font-serif text-[17px] font-semibold">{t("cab.todoNow")}</h2>
-            <Link2 href="/zadania" className="text-ink-soft text-[12.5px] underline">
+            <Link2 href="/kalendarz" className="text-ink-soft text-[12.5px] underline">
               {t("cab.allTasks")}
             </Link2>
           </div>
@@ -451,6 +455,12 @@ async function CabinetDashboard({
           )}
         </section>
       </div>
+      {agency ? (
+        <section className="mt-10" aria-label={t("agency.pageTitle")}>
+          <h2 className="mb-3 font-serif text-[22px] font-medium">{t("agency.pageTitle")}</h2>
+          <AgencyBrain monthParam={month} />
+        </section>
+      ) : null}
     </>
   );
 }

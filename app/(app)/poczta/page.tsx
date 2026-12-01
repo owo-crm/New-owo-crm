@@ -10,6 +10,7 @@ import { AutoRefresh } from "@/components/inbox/auto-refresh";
 import { buttonVariants } from "@/components/ui/button";
 import { moduleAccess } from "@/lib/billing/gate";
 import { requireOrganization } from "@/lib/auth/session";
+import { isCabinetUi } from "@/lib/presets";
 import { getDb } from "@/lib/db";
 import { loadMailSettings } from "@/lib/mail/service";
 import { getThread, listThreads } from "@/lib/mail/inbox-read";
@@ -130,7 +131,7 @@ export default async function MailingPage({ searchParams }: PageProps<"/poczta">
   if (fromLead?.email) counterpart = fromLead.email;
 
   const [threads, templates, thread] = await Promise.all([
-    listThreads(),
+    listThreads(isCabinetUi(organization.industryPreset)),
     listTemplates("all"),
     counterpart ? getThread(counterpart) : Promise.resolve(null),
   ]);

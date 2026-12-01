@@ -3,7 +3,6 @@ import {
   Bell,
   Briefcase,
   CalendarDays,
-  CheckSquare,
   Receipt,
   CreditCard,
   FileSignature,
@@ -63,7 +62,6 @@ export const CALENDAR: NavItem = {
   module: "calendar",
 };
 /** Новый интерфейс (OWO Ads, Adam): отдельные пункты по прототипу. */
-export const TASKS: NavItem = { href: "/zadania", label: "nav.tasks", icon: CheckSquare };
 export const CLIENTS: NavItem = {
   href: "/agencja/klienci",
   label: "nav.clients",
@@ -148,7 +146,7 @@ export const SETTINGS_ONLY: NavItem[] = [CHANNELS, NOTIFICATIONS, IMPORT, SUBSCR
 
 /** Меню нового интерфейса (прототип): Praca · Pieniądze · Firma. */
 export const CABINET_GROUPS: NavGroup[] = [
-  { label: "nav.groupWork", items: [DASHBOARD, LEADS, CLIENTS, TASKS, CALENDAR, MAIL] },
+  { label: "nav.groupWork", items: [DASHBOARD, LEADS, CLIENTS, CALENDAR, MAIL] },
   { label: "nav.groupMoney", items: [ADS, ORDERS] },
   { label: "nav.groupCompany", items: [TEAM, SETTINGS] },
 ];
