@@ -52,7 +52,7 @@ const PALETTE = {
     line: "#26262c",
     scheme: "dark",
   },
-  // Granat z logo OWO Ads: tło #000022 z turkusową i fioletową poświatą (gradient + kolor zapasowy).
+  // Granat z logo OWO Ads: płaskie tło #000022, bez gradientów, ramek i zaokrągleń.
   navy: {
     page: "#0a0b1a",
     card: "#000022",
@@ -63,9 +63,6 @@ const PALETTE = {
     scheme: "dark",
   },
 } as const;
-
-const NAVY_GLOW =
-  "radial-gradient(120% 60% at 0% 0%,rgba(40,100,130,0.55) 0%,rgba(0,0,34,0) 55%),radial-gradient(90% 50% at 100% 100%,rgba(70,66,120,0.55) 0%,rgba(0,0,34,0) 60%)";
 
 const escapeHtml = (s: string) =>
   s.replace(
@@ -133,20 +130,20 @@ export function renderLetter(
   const button =
     letter.buttonText && buttonUrl
       ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 26px">
-  <tr><td style="background:${buttonBg};border-radius:999px">
-    <a href="${escapeHtml(buttonUrl)}" style="display:inline-block;padding:15px 30px;font-family:${font};color:${buttonInk};font-weight:700;font-size:15px;letter-spacing:0.2px;text-decoration:none;border-radius:999px">${escapeHtml(letter.buttonText)}&nbsp;&nbsp;&rarr;</a>
+  <tr><td style="background:${buttonBg};border-radius:${navy ? "4px" : "999px"}">
+    <a href="${escapeHtml(buttonUrl)}" style="display:inline-block;padding:15px 30px;font-family:${font};color:${buttonInk};font-weight:700;font-size:15px;letter-spacing:0.2px;text-decoration:none;border-radius:${navy ? "4px" : "999px"}">${escapeHtml(letter.buttonText)}&nbsp;&nbsp;&rarr;</a>
   </td></tr>
 </table>`
       : "";
 
   const logo = look.logoUrl
-    ? `<img src="${escapeHtml(look.logoUrl)}" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border-radius:9px;border:0">`
-    : `<div style="width:36px;height:36px;border-radius:9px;background:${buttonBg};color:${buttonInk};font:700 17px/36px ${font};text-align:center">${escapeHtml((context.brand.trim()[0] ?? "•").toUpperCase())}</div>`;
+    ? `<img src="${escapeHtml(look.logoUrl)}" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border-radius:${navy ? "0" : "9px"};border:0">`
+    : `<div style="width:36px;height:36px;border-radius:${navy ? "0" : "9px"};background:${buttonBg};color:${buttonInk};font:700 17px/36px ${font};text-align:center">${escapeHtml((context.brand.trim()[0] ?? "•").toUpperCase())}</div>`;
 
   const signature = look.signature.trim()
     ? `<tr><td style="padding:0 36px 30px">
-    <table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td style="border-top:1px solid ${c.line};padding-top:20px;font-family:${font};font-size:14px;line-height:1.6;color:${c.muted}">
-      <span style="display:inline-block;width:18px;height:3px;background:${accent};border-radius:2px;margin-bottom:10px"></span><br>
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr><td style="${navy ? "" : `border-top:1px solid ${c.line};`}padding-top:${navy ? "4px" : "20px"};font-family:${font};font-size:14px;line-height:1.6;color:${c.muted}">
+      ${navy ? "" : `<span style="display:inline-block;width:18px;height:3px;background:${accent};border-radius:2px;margin-bottom:10px"></span><br>`}
       ${escapeHtml(look.signature.trim()).replace(/\n/g, "<br>")}
     </td></tr></table>
   </td></tr>`
@@ -171,9 +168,9 @@ export function renderLetter(
       <td style="vertical-align:middle;padding-left:12px;font-family:${font};font-size:15px;font-weight:700;color:${c.text}">${escapeHtml(context.brand)}</td>
     </tr></table>
   </td></tr>
-  <tr><td style="background:${c.card};${navy ? `background-image:${NAVY_GLOW};` : ""}border-radius:18px;overflow:hidden">
+  <tr><td style="background:${c.card};border-radius:${navy ? "0" : "18px"};overflow:hidden">
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
-      <tr><td style="height:4px;background:${accent};font-size:0;line-height:0">&nbsp;</td></tr>
+      ${navy ? "" : `<tr><td style="height:4px;background:${accent};font-size:0;line-height:0">&nbsp;</td></tr>`}
       <tr><td style="padding:38px 36px 14px;font-family:${font}">
         ${heading}
         ${paragraphs}

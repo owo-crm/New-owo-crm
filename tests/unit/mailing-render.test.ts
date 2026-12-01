@@ -74,7 +74,7 @@ describe("письмо рассылки", () => {
     expect(checkUnsubscribeToken(ORG, "ewa@example.com", "nie")).toBe(false);
   });
 
-  it("motyw navy: granat z poświatą, biały przycisk, turkusowy akcent", () => {
+  it("motyw navy: płaski granat bez gradientów, biały przycisk, turkusowy akcent", () => {
     const letter = renderLetter(
       {
         subject: "Oferta",
@@ -94,7 +94,8 @@ describe("письмо рассылки", () => {
       },
     );
     expect(letter.html).toContain("#000022");
-    expect(letter.html).toContain("radial-gradient");
+    expect(letter.html).not.toContain("gradient");
+    expect(letter.html).not.toContain("border-radius:18px");
     expect(letter.html).toContain("#7fd0e8");
     expect(letter.html).not.toContain("#e8000d"); // akcent z ustawień nie nadpisuje turkusu
     expect(letter.html).toContain("Dzień dobry Jan");
