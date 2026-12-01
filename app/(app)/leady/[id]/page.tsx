@@ -16,6 +16,11 @@ import { loadPaymentPlan } from "@/lib/finance/payments";
 import { LeadClientCard } from "@/components/agency/lead-client-card";
 import { clientIdForLead } from "@/lib/agency/repository";
 import { listAttachments } from "@/lib/documents/attachments";
+import { requireOrganization } from "@/lib/auth/session";
+import { warsawToday } from "@/lib/format";
+import { LeadJourney } from "@/components/tasks/lead-journey";
+import { LeadFab } from "@/components/tasks/fab";
+import { getAssignees, getLeadTasks } from "@/lib/tasks/queries";
 export default async function LeadPage({ params, searchParams }: PageProps<"/leady/[id]">) {
   const { id } = await params;
   const { dokument } = await searchParams;
@@ -45,6 +50,10 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/lea
       listTemplates("all"),
     ]);
   // Агентство: на этапе «Klient» (или если клиент уже заведён) — кнопка клиента агентства.
+  const isAgencyOrg = docs.agency;
+  const [journeyTasks, assignees, session] = isAgencyOrg
+    ? await Promise.all([getLeadTasks(id), getAssignees(), requireOrganization()])
+    : [[], [], null];
   const showAgency = docs.agency && (lead.stage_key === "client" || agencyClient !== null);
   return (
     <div className="grid items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]" data-lead-split>
@@ -57,6 +66,27 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/lea
       />
       <div className="min-w-0">
         <LeadEditor
+          journey={
+            isAgencyOrg && session ? (
+              <div className="mb-4">
+                <LeadJourney
+                  leadId={id}
+                  version={lead.updated_at}
+                  stageKey={lead.stage_key}
+                  stages={options.stages}
+                  tasks={journeyTasks}
+                  team={assignees}
+                  today={warsawToday()}
+                />
+                <LeadFab
+                  leadId={id}
+                  team={assignees}
+                  currentUserId={session.user.id}
+                  agencyClientId={agencyClient}
+                />
+              </div>
+            ) : null
+          }
           lead={lead}
           serverNow={new Date().toISOString()}
           mailProblem={mailProblem}

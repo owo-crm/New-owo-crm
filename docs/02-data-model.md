@@ -155,3 +155,11 @@ create policy "members update" on leads for update using (is_member(organization
 
 - `organization_avatars` — `organization_id` (PK), `content_type` (png/jpeg/webp), `size_bytes` ≤ 256 КБ, `content bytea`, `updated_by`, `updated_at`. Читают члены кабинета, пишут owner/admin.
 - `profile_avatars` — `user_id` (PK), те же поля. Читают сам человек и коллеги (`shares_organization`), пишет только он сам.
+
+### Задачи кабинета агентства (миграция 051)
+
+- `lead_tasks` + `assigned_to` (участник той же фирмы), `stage_key`, `required`, `auto_action` (call/meeting/message/note/order), `template_id`, `created_by`.
+- `stage_task_templates` — шаблоны задач этапа: исполнитель по умолчанию, срок в днях, автодействие, «обязательная». Читают участники, меняют owner/admin.
+- Триггер `leads_stage_tasks`: при входе лида на этап создаёт задачи из шаблонов (только пресет `agency`, без дублей открытых).
+- Функции `agency_stage_add/delete/reorder` (owner/admin, только агентство): новый этап встаёт перед финальными; нельзя удалить этап с лидами, `new`, `contacted` и финальные.
+- Новые типы событий истории: `meeting`, `message`, `reminder`, `task_done`.

@@ -123,6 +123,10 @@ const eventLabels: Record<string, MessageKey> = {
   contacted: "leads.history.contacted",
   call: "leads.history.call",
   document_generated: "leads.history.document_generated",
+  meeting: "leads.history.meeting",
+  message: "leads.history.message",
+  reminder: "leads.history.reminder",
+  task_done: "leads.history.task_done",
 };
 const eventIcons: Record<string, LucideIcon> = {
   created: Globe,
@@ -152,6 +156,7 @@ export function LeadEditor({
   quickActions = [],
   attachmentsCard,
   agencyCard,
+  journey,
   serverNow,
   mailProblem,
   preset,
@@ -173,6 +178,8 @@ export function LeadEditor({
   quickActions?: QuickAction[];
   attachmentsCard?: React.ReactNode;
   agencyCard?: React.ReactNode;
+  /** Karta «Droga» kabinetu agencji — zaraz pod nagłówkiem. */
+  journey?: React.ReactNode;
 }) {
   const [current, optimistic] = useOptimistic(lead, (state: Lead, patch: Partial<Lead>) => ({
     ...state,
@@ -492,6 +499,8 @@ export function LeadEditor({
           </div>
         </div>
       </header>
+
+      {journey}
 
       {error ? (
         <p role="alert" className="text-urgent">

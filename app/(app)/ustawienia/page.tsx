@@ -6,6 +6,7 @@ import {
   Building2,
   CreditCard,
   FileStack,
+  ListChecks,
   LogOut,
   PlugZap,
   Upload,
@@ -16,7 +17,7 @@ import { AvatarUpload } from "@/components/settings/avatar-upload";
 import { uploadProfileAvatar } from "@/lib/avatars/actions";
 import { avatarUrl } from "@/lib/avatars/image";
 import { requireOrganization } from "@/lib/auth/session";
-import { isRealEstate } from "@/lib/presets";
+import { isAgency, isRealEstate } from "@/lib/presets";
 import { signOut } from "@/lib/auth/actions";
 import { t, type MessageKey } from "@/lib/i18n";
 
@@ -32,6 +33,7 @@ const SECTIONS: {
   { title: "settings.channels", text: "settings.channelsText", icon: PlugZap },
   { title: "settings.notifications", text: "settings.notificationsText", icon: Bell },
   { title: "settings.import", text: "settings.importText", icon: Upload },
+  { title: "tasks.cfg.title", text: "tasks.cfg.settingsText", icon: ListChecks },
   { title: "billing.settings.title", text: "billing.settings.text", icon: CreditCard },
   // На телефоне у агентства в нижней панели «Agencja» — статистика доступна отсюда.
   { title: "nav.stats", text: "settings.statsText", icon: BarChart3 },
@@ -54,6 +56,7 @@ const LINKS: Partial<Record<string, string>> = {
   "settings.notifications": "/ustawienia/powiadomienia",
   "settings.channels": "/ustawienia/zrodla",
   "settings.import": "/ustawienia/import",
+  "tasks.cfg.title": "/ustawienia/etapy",
   "billing.settings.title": "/ustawienia/abonament",
   "nav.stats": "/statystyka",
 };
@@ -64,6 +67,8 @@ export default async function SettingsPage() {
   const hidden: MessageKey[] = isRealEstate(organization.industryPreset)
     ? ["settings.templates", "settings.import"]
     : [];
+  // Etapy i szablony zadań — tylko kabinet agencji.
+  if (!isAgency(organization.industryPreset)) hidden.push("tasks.cfg.title");
   return (
     <>
       <PageHeader title={t("settings.title")} />

@@ -1,0 +1,191 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import type { PGlite } from "@electric-sql/pglite";
+import { asUser, createTestDb, createUser } from "./harness";
+
+/** Kabinet agencji: zadania z wykonawcą, szablony na etapach, zarządzanie etapami. */
+const IWAN = "c0000000-0000-4000-8000-000000000001";
+const NIKON = "c0000000-0000-4000-8000-000000000002";
+const OBCY = "c0000000-0000-4000-8000-000000000003";
+
+let db: PGlite;
+let org: string;
+let events: string;
+
+beforeAll(async () => {
+  db = await createTestDb();
+  for (const id of [IWAN, NIKON, OBCY]) await createUser(db, id);
+  const make = async (user: string, slug: string, preset: string) =>
+    (
+      await asUser(db, user, () =>
+        db.query<{ id: string }>("select public.create_organization($1,$2,$3) as id", [
+          slug,
+          slug,
+          preset,
+        ]),
+      )
+    ).rows[0].id;
+  org = await make(IWAN, "owo-ads-tasks", "agency");
+  events = await make(OBCY, "event-tasks", "event-services");
+  await db.query(
+    "insert into public.memberships (organization_id, user_id, role) values ($1,$2,'member')",
+    [org, NIKON],
+  );
+});
+afterAll(() => db.close());
+
+const newLead = async (o: string, stage = "new") =>
+  (
+    await db.query<{ id: string }>(
+      `insert into public.leads (organization_id, client_name, stage_key, phone_e164) values ($1,'Klient',$2,'+48600100200') returning id`,
+      [o, stage],
+    )
+  ).rows[0].id;
+
+describe("szablony zadań", () => {
+  it("nowa agencja dostaje domyślne szablony, inne presety nie", async () => {
+    const a = await db.query("select 1 from public.stage_task_templates where organization_id=$1", [
+      org,
+    ]);
+    const b = await db.query("select 1 from public.stage_task_templates where organization_id=$1", [
+      events,
+    ]);
+    expect(a.rows.length).toBeGreaterThan(3);
+    expect(b.rows.length).toBe(0);
+  });
+
+  it("wejście na etap tworzy zadania z wykonawcą i terminem", async () => {
+    await db.query(
+      "update public.stage_task_templates set assignee_user_id=$2 where organization_id=$1 and stage_key='contacted' and position=0",
+      [org, NIKON],
+    );
+    const lead = await newLead(org);
+    await db.query("update public.leads set stage_key='contacted' where id=$1", [lead]);
+    const { rows } = await db.query<{
+      title: string;
+      assigned_to: string | null;
+      required: boolean;
+      auto_action: string | null;
+    }>(
+      "select title,assigned_to,required,auto_action from public.lead_tasks where lead_id=$1 and stage_key='contacted' order by title",
+      [lead],
+    );
+    expect(rows.length).toBe(2);
+    const call = rows.find((r) => r.auto_action === "call")!;
+    expect(call.assigned_to).toBe(NIKON);
+    expect(call.required).toBe(true);
+  });
+
+  it("powrót na ten sam etap nie dubluje otwartych zadań", async () => {
+    const lead = await newLead(org);
+    await db.query("update public.leads set stage_key='contacted' where id=$1", [lead]);
+    await db.query("update public.leads set stage_key='meeting' where id=$1", [lead]);
+    await db.query("update public.leads set stage_key='contacted' where id=$1", [lead]);
+    const { rows } = await db.query(
+      "select 1 from public.lead_tasks where lead_id=$1 and stage_key='contacted'",
+      [lead],
+    );
+    expect(rows.length).toBe(2);
+  });
+
+  it("w firmie innego presetu zadania się nie tworzą", async () => {
+    const lead = await newLead(events);
+    await db.query("update public.leads set stage_key='contacted' where id=$1", [lead]);
+    const { rows } = await db.query("select 1 from public.lead_tasks where lead_id=$1", [lead]);
+    expect(rows.length).toBe(0);
+  });
+
+  it("zwykły członek nie edytuje szablonów, admin tak; obcy nie widzi", async () => {
+    const own = await asUser(db, NIKON, () =>
+      db.query(
+        "update public.stage_task_templates set title='x' where organization_id=$1 returning id",
+        [org],
+      ),
+    );
+    expect(own.rows.length).toBe(0);
+    const owner = await asUser(db, IWAN, () =>
+      db.query(
+        "update public.stage_task_templates set due_days=4 where organization_id=$1 and stage_key='meeting' returning id",
+        [org],
+      ),
+    );
+    expect(owner.rows.length).toBeGreaterThan(0);
+    const foreign = await asUser(db, OBCY, () =>
+      db.query("select 1 from public.stage_task_templates where organization_id=$1", [org]),
+    );
+    expect(foreign.rows.length).toBe(0);
+  });
+});
+
+describe("zadania z wykonawcą", () => {
+  it("członek zmienia wykonawcę i termin, ale nie cudzego organizacji", async () => {
+    const lead = await newLead(org);
+    const t = (
+      await asUser(db, NIKON, () =>
+        db.query<{ id: string }>(
+          "insert into public.lead_tasks (organization_id,lead_id,title,due_at,assigned_to,created_by) values ($1,$2,'Test',now(),$3,$3) returning id",
+          [org, lead, NIKON],
+        ),
+      )
+    ).rows[0].id;
+    await asUser(db, NIKON, () =>
+      db.query("update public.lead_tasks set assigned_to=$2 where id=$1", [t, IWAN]),
+    );
+    expect(
+      (
+        await db.query<{ assigned_to: string }>(
+          "select assigned_to from public.lead_tasks where id=$1",
+          [t],
+        )
+      ).rows[0].assigned_to,
+    ).toBe(IWAN);
+    await expect(
+      db.query("update public.lead_tasks set assigned_to=$2 where id=$1", [t, OBCY]),
+    ).rejects.toThrow();
+  });
+});
+
+describe("zarządzanie etapami", () => {
+  it("admin dodaje etap przed końcowymi, zmienia kolejność i usuwa pusty etap", async () => {
+    const key = (
+      await asUser(db, IWAN, () =>
+        db.query<{ k: string }>("select public.agency_stage_add($1,'Wdrożenie') as k", [org]),
+      )
+    ).rows[0].k;
+    const stages = async () =>
+      (
+        await db.query<{ key: string; kind: string }>(
+          "select key,kind from public.pipeline_stages where organization_id=$1 order by position",
+          [org],
+        )
+      ).rows;
+    let s = await stages();
+    const idx = s.findIndex((x) => x.key === key);
+    expect(s[idx + 1].kind).not.toBe("open");
+    const open = s.filter((x) => x.kind === "open").map((x) => x.key);
+    const reversed = [open[0], ...open.slice(1).reverse()];
+    await asUser(db, IWAN, () =>
+      db.query("select public.agency_stage_reorder($1,$2::text[])", [org, reversed]),
+    );
+    s = await stages();
+    expect(s.filter((x) => x.kind === "open").map((x) => x.key)).toEqual(reversed);
+    await asUser(db, IWAN, () => db.query("select public.agency_stage_delete($1,$2)", [org, key]));
+    expect((await stages()).some((x) => x.key === key)).toBe(false);
+  });
+
+  it("nie usuwa etapu z leadami, etapów chronionych ani nie pozwala zwykłemu członkowi", async () => {
+    const lead = await newLead(org, "meeting");
+    await expect(
+      asUser(db, IWAN, () => db.query("select public.agency_stage_delete($1,'meeting')", [org])),
+    ).rejects.toThrow();
+    await expect(
+      asUser(db, IWAN, () => db.query("select public.agency_stage_delete($1,'client')", [org])),
+    ).rejects.toThrow();
+    await expect(
+      asUser(db, NIKON, () => db.query("select public.agency_stage_add($1,'Hack')", [org])),
+    ).rejects.toThrow();
+    await expect(
+      asUser(db, OBCY, () => db.query("select public.agency_stage_add($1,'X')", [events])),
+    ).rejects.toThrow();
+    expect(lead).toBeTruthy();
+  });
+});

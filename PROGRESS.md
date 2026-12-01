@@ -8,6 +8,11 @@ _(пусто — если задача прервана, описать здес
 
 ---
 
+## 2026-12-01 · Claude · OWO Ads: карточка «Droga», задачи с исполнителями, календарь-список, этапы
+
+Миграция 051, `lib/tasks/*`, `components/tasks/*`, `/ustawienia/etapy`, `/kalendarz` для агентства. Тесты: tests/db/agency-tasks, tests/unit/tasks-logic, e2e agency-tasks. Известно: golden `work_queue`/`finance_summary`/`agency_summary` зависят от даты (начало месяца) — не связано. Не слито в main (ждём команду).
+
+
 ## 2026-11-20 · Claude · Zestaw startowy szablonów i poprawki telefonu
 
 - «Ustawienia → Poczta → Szablony»: przycisk «Dodaj zestaw startowy» (firma z generatorem Barowo, bez szablonów dokumentów, owner/admin) — ten sam import co `templates:import`, bez nadpisywania.
