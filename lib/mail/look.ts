@@ -11,6 +11,12 @@ export async function loadLetterLook(
   organizationId: string,
   origin: string,
 ): Promise<LetterLook> {
+  const preset = await one<{ industry_preset: string }>(
+    db,
+    "select industry_preset from public.organizations where id = $1",
+    [organizationId],
+  );
+  const cabinet = preset?.industry_preset === "agency" || preset?.industry_preset === "real-estate";
   const row = await one<{
     letter_theme: LetterLook["theme"] | null;
     letter_accent: string | null;
@@ -26,11 +32,11 @@ export async function loadLetterLook(
       where o.id = $1`,
     [organizationId],
   );
-  if (!row) return DEFAULT_LOOK;
+  if (!row) return cabinet ? { ...DEFAULT_LOOK, theme: "navy" } : DEFAULT_LOOK;
   // Картинка в письме имеет смысл только с настоящего https-адреса (не localhost).
   const publicOrigin = /^https:\/\//.test(origin) ? origin.replace(/\/$/, "") : null;
   return {
-    theme: row.letter_theme ?? DEFAULT_LOOK.theme,
+    theme: row.letter_theme ?? (cabinet ? "navy" : DEFAULT_LOOK.theme),
     accent: row.letter_accent ?? DEFAULT_LOOK.accent,
     signature: row.letter_signature ?? "",
     logoUrl:

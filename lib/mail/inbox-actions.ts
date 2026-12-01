@@ -48,7 +48,7 @@ export async function saveInboundSecretAction(
 }
 
 const lookInput = z.object({
-  theme: z.enum(["light", "dark"]),
+  theme: z.enum(["light", "dark", "navy"]),
   accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   signature: z.string().max(500),
 });

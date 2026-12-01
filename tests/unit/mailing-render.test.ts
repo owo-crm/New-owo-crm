@@ -73,4 +73,30 @@ describe("письмо рассылки", () => {
     expect(checkUnsubscribeToken(ORG, "inny@example.com", token)).toBe(false);
     expect(checkUnsubscribeToken(ORG, "ewa@example.com", "nie")).toBe(false);
   });
+
+  it("motyw navy: granat z poświatą, biały przycisk, turkusowy akcent", () => {
+    const letter = renderLetter(
+      {
+        subject: "Oferta",
+        heading1: "OWO Ads",
+        heading2: "Twoja oferta",
+        body: "Dzień dobry {imie}",
+        buttonText: "Zobacz",
+        buttonUrl: "https://example.com/o",
+      },
+      { name: "Jan Nowak", email: "jan@example.com" },
+      {
+        organizationId: ORG,
+        origin: "https://owocrm.com",
+        brand: "OWO Ads",
+        unsubscribe: false,
+        look: { theme: "navy", accent: "#e8000d", signature: "", logoUrl: null },
+      },
+    );
+    expect(letter.html).toContain("#000022");
+    expect(letter.html).toContain("radial-gradient");
+    expect(letter.html).toContain("#7fd0e8");
+    expect(letter.html).not.toContain("#e8000d"); // akcent z ustawień nie nadpisuje turkusu
+    expect(letter.html).toContain("Dzień dobry Jan");
+  });
 });

@@ -30,7 +30,7 @@ export default async function MailSettingsPage() {
           last_test_at: string | null;
           last_test_ok: boolean | null;
           last_test_error: string | null;
-          letter_theme: "light" | "dark" | null;
+          letter_theme: "light" | "dark" | "navy" | null;
           letter_accent: string | null;
           letter_signature: string | null;
           inbound_last_at: string | null;
@@ -71,7 +71,11 @@ export default async function MailSettingsPage() {
       return {
         inbound: { secretSet: Boolean(inboundSet), lastAt: row?.inbound_last_at ?? null },
         look: {
-          theme: row?.letter_theme ?? ("light" as const),
+          theme:
+            row?.letter_theme ??
+            (["agency", "real-estate"].includes(organization.industryPreset)
+              ? ("navy" as const)
+              : ("light" as const)),
           accent: row?.letter_accent ?? "#e8000d",
           signature: row?.letter_signature ?? "",
         },

@@ -17,7 +17,7 @@ export type Letter = {
 };
 
 export type LetterLook = {
-  theme: "light" | "dark";
+  theme: "light" | "dark" | "navy";
   /** Цвет кнопок и первой строки заголовка, #rrggbb. */
   accent: string;
   /** Подпись под письмом: имя, телефон, сайт — несколько строк. */
@@ -52,7 +52,20 @@ const PALETTE = {
     line: "#26262c",
     scheme: "dark",
   },
+  // Granat z logo OWO Ads: tło #000022 z turkusową i fioletową poświatą (gradient + kolor zapasowy).
+  navy: {
+    page: "#0a0b1a",
+    card: "#000022",
+    text: "#ffffff",
+    soft: "#c3c8dc",
+    muted: "#8f95b3",
+    line: "#1c1f3a",
+    scheme: "dark",
+  },
 } as const;
+
+const NAVY_GLOW =
+  "radial-gradient(120% 60% at 0% 0%,rgba(40,100,130,0.55) 0%,rgba(0,0,34,0) 55%),radial-gradient(90% 50% at 100% 100%,rgba(70,66,120,0.55) 0%,rgba(0,0,34,0) 60%)";
 
 const escapeHtml = (s: string) =>
   s.replace(
@@ -89,7 +102,11 @@ export function renderLetter(
 ) {
   const look = context.look ?? DEFAULT_LOOK;
   const c = PALETTE[look.theme] ?? PALETTE.light;
-  const accent = safeColor(look.accent);
+  const navy = look.theme === "navy";
+  // W motywie navy akcent to turkus z logo, a przycisk jest biały (czytelny na granacie).
+  const accent = navy ? "#7fd0e8" : safeColor(look.accent);
+  const buttonBg = navy ? "#ffffff" : accent;
+  const buttonInk = navy ? "#000022" : onAccent(accent);
   const withOptOut = context.unsubscribe ?? true;
   const font = "'Helvetica Neue',Helvetica,Arial,sans-serif";
 
@@ -116,15 +133,15 @@ export function renderLetter(
   const button =
     letter.buttonText && buttonUrl
       ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 26px">
-  <tr><td style="background:${accent};border-radius:999px">
-    <a href="${escapeHtml(buttonUrl)}" style="display:inline-block;padding:15px 30px;font-family:${font};color:${onAccent(accent)};font-weight:700;font-size:15px;letter-spacing:0.2px;text-decoration:none;border-radius:999px">${escapeHtml(letter.buttonText)}&nbsp;&nbsp;&rarr;</a>
+  <tr><td style="background:${buttonBg};border-radius:999px">
+    <a href="${escapeHtml(buttonUrl)}" style="display:inline-block;padding:15px 30px;font-family:${font};color:${buttonInk};font-weight:700;font-size:15px;letter-spacing:0.2px;text-decoration:none;border-radius:999px">${escapeHtml(letter.buttonText)}&nbsp;&nbsp;&rarr;</a>
   </td></tr>
 </table>`
       : "";
 
   const logo = look.logoUrl
     ? `<img src="${escapeHtml(look.logoUrl)}" width="36" height="36" alt="" style="display:block;width:36px;height:36px;border-radius:9px;border:0">`
-    : `<div style="width:36px;height:36px;border-radius:9px;background:${accent};color:${onAccent(accent)};font:700 17px/36px ${font};text-align:center">${escapeHtml((context.brand.trim()[0] ?? "•").toUpperCase())}</div>`;
+    : `<div style="width:36px;height:36px;border-radius:9px;background:${buttonBg};color:${buttonInk};font:700 17px/36px ${font};text-align:center">${escapeHtml((context.brand.trim()[0] ?? "•").toUpperCase())}</div>`;
 
   const signature = look.signature.trim()
     ? `<tr><td style="padding:0 36px 30px">
@@ -154,7 +171,7 @@ export function renderLetter(
       <td style="vertical-align:middle;padding-left:12px;font-family:${font};font-size:15px;font-weight:700;color:${c.text}">${escapeHtml(context.brand)}</td>
     </tr></table>
   </td></tr>
-  <tr><td style="background:${c.card};border-radius:18px;overflow:hidden">
+  <tr><td style="background:${c.card};${navy ? `background-image:${NAVY_GLOW};` : ""}border-radius:18px;overflow:hidden">
     <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
       <tr><td style="height:4px;background:${accent};font-size:0;line-height:0">&nbsp;</td></tr>
       <tr><td style="padding:38px 36px 14px;font-family:${font}">
