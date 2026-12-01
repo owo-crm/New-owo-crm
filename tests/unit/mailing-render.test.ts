@@ -94,10 +94,9 @@ describe("письмо рассылки", () => {
       },
     );
     expect(letter.html).toContain("#000022");
-    expect(letter.html).not.toContain("gradient");
-    expect(letter.html).not.toContain("border-radius:18px");
-    expect(letter.html).toContain("#7fd0e8");
-    expect(letter.html).not.toContain("#e8000d"); // akcent z ustawień nie nadpisuje turkusu
+    expect(letter.html).toContain("rgba(40,100,130,0.22)"); // delikatna poświata
+    expect(letter.html).not.toContain("border-radius:18px"); // bez osobnej ramki
+    expect(letter.html).not.toContain("#e8000d"); // akcent z ustawień nie nadpisuje motywu
     expect(letter.html).toContain("Dzień dobry Jan");
   });
 });
