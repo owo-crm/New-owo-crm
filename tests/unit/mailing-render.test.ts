@@ -74,14 +74,14 @@ describe("письмо рассылки", () => {
     expect(checkUnsubscribeToken(ORG, "ewa@example.com", "nie")).toBe(false);
   });
 
-  it("motyw navy: płaski granat bez gradientów, biały przycisk, turkusowy akcent", () => {
+  it("motyw owo: jasna karta, czarny przycisk, fioletowa linia, podpis z osobami i stroną", () => {
     const letter = renderLetter(
       {
         subject: "Oferta",
-        heading1: "OWO Ads",
-        heading2: "Twoja oferta",
-        body: "Dzień dobry {imie}",
-        buttonText: "Zobacz",
+        heading1: "Oferta współpracy",
+        heading2: "Oferta dla Twojej firmy",
+        body: "Cześć {imie},\n\nprzesyłamy ofertę.",
+        buttonText: "Zobacz ofertę",
         buttonUrl: "https://example.com/o",
       },
       { name: "Jan Nowak", email: "jan@example.com" },
@@ -90,13 +90,21 @@ describe("письмо рассылки", () => {
         origin: "https://owocrm.com",
         brand: "OWO Ads",
         unsubscribe: false,
-        look: { theme: "navy", accent: "#e8000d", signature: "", logoUrl: null },
+        look: {
+          theme: "owo",
+          accent: "#e8000d",
+          signature: "Nikon\nWeb & CRM\n+48 512 345 678\n\nIvan\nMarketing\n\nowoads.pl",
+          logoUrl: null,
+        },
       },
     );
-    expect(letter.html).toContain("#000022");
-    expect(letter.html).toContain("rgba(40,100,130,0.22)"); // delikatna poświata
-    expect(letter.html).not.toContain("border-radius:18px"); // bez osobnej ramki
-    expect(letter.html).not.toContain("#e8000d"); // akcent z ustawień nie nadpisuje motywu
-    expect(letter.html).toContain("Dzień dobry Jan");
+    expect(letter.html).toContain("#6a4cff");
+    expect(letter.html).toContain("#111114");
+    expect(letter.html).toContain("Cześć Jan,");
+    expect(letter.html).toContain("Nikon");
+    expect(letter.html).toContain("Ivan");
+    expect(letter.html).toContain("owoads.pl");
+    expect(letter.html).not.toContain("#e8000d"); // kolor akcentu z ustawień nie nadpisuje motywu
+    expect(letter.html).not.toContain("gradient");
   });
 });

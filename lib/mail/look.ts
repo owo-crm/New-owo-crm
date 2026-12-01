@@ -32,11 +32,11 @@ export async function loadLetterLook(
       where o.id = $1`,
     [organizationId],
   );
-  if (!row) return cabinet ? { ...DEFAULT_LOOK, theme: "navy" } : DEFAULT_LOOK;
+  if (!row) return cabinet ? { ...DEFAULT_LOOK, theme: "owo" } : DEFAULT_LOOK;
   // Картинка в письме имеет смысл только с настоящего https-адреса (не localhost).
   const publicOrigin = /^https:\/\//.test(origin) ? origin.replace(/\/$/, "") : null;
   return {
-    theme: row.letter_theme ?? (cabinet ? "navy" : DEFAULT_LOOK.theme),
+    theme: row.letter_theme ?? (cabinet ? "owo" : DEFAULT_LOOK.theme),
     accent: row.letter_accent ?? DEFAULT_LOOK.accent,
     signature: row.letter_signature ?? "",
     logoUrl:

@@ -90,7 +90,7 @@ export function LetterLookForm({
   initial,
   canEdit,
 }: {
-  initial: { theme: "light" | "dark" | "navy"; accent: string; signature: string };
+  initial: { theme: "light" | "dark" | "owo"; accent: string; signature: string };
   canEdit: boolean;
 }) {
   const [state, save] = useActionState(saveLetterLookAction, {});
@@ -121,7 +121,7 @@ export function LetterLookForm({
         <span className="text-[13px] font-semibold">{t("inbox.theme")}</span>
         <input type="hidden" name="theme" value={look.theme} />
         <div className="flex gap-2">
-          {(["light", "dark", "navy"] as const).map((theme) => (
+          {(["light", "dark", "owo"] as const).map((theme) => (
             <button
               key={theme}
               type="button"
@@ -137,14 +137,14 @@ export function LetterLookForm({
                 className="size-4 rounded-full border"
                 style={{
                   background:
-                    theme === "dark" ? "#141417" : theme === "navy" ? "#000022" : "#ffffff",
+                    theme === "dark" ? "#141417" : theme === "owo" ? "#6a4cff" : "#ffffff",
                 }}
               />
               {t(
                 theme === "dark"
                   ? "inbox.themeDark"
-                  : theme === "navy"
-                    ? "inbox.themeNavy"
+                  : theme === "owo"
+                    ? "inbox.themeOwo"
                     : "inbox.themeLight",
               )}
             </button>
