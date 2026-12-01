@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { asUser, createTestDb, createUser } from "../harness";
 
@@ -79,6 +79,9 @@ const as = <T>(user: string, sql: string, params: unknown[] = []) =>
   asUser(db, user, () => db.query<T>(sql, params)).then((r) => r.rows);
 
 beforeAll(async () => {
+  // Фиксируем «сегодня» на середине месяца: отчёты считают просрочку и «в этом месяце» от now(),
+  // поэтому в 1–2-е число месяца снимок иначе расходился бы (CI падал 1 декабря).
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-15T12:00:00Z") });
   db = await createTestDb();
   const ym = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw" })
     .format(new Date())
@@ -293,7 +296,10 @@ beforeAll(async () => {
     [ag, NIKON, d(0, 1), ts(0, 7)],
   );
 });
-afterAll(() => db.close());
+afterAll(async () => {
+  vi.useRealTimers();
+  await db.close();
+});
 
 const snap = (rows: unknown) => expect(normalize(rows)).toMatchSnapshot();
 
