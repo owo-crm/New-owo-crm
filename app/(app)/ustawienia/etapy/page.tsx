@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/app-shell/page";
 import { StageConfig } from "@/components/tasks/stage-config";
 import { requireOrganization } from "@/lib/auth/session";
 import { getLeadOptions } from "@/lib/leads/queries";
-import { isAgency } from "@/lib/presets";
+import { isCabinetUi } from "@/lib/presets";
 import { getAssignees, getStageTemplates } from "@/lib/tasks/queries";
 import { t } from "@/lib/i18n";
 
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: t("tasks.cfg.title") };
 /** Etapy lejka i szablony zadań kabinetu agencji. Zmiany: owner/admin (pilnuje baza). */
 export default async function StagesPage() {
   const { organization } = await requireOrganization();
-  if (!isAgency(organization.industryPreset)) notFound();
+  if (!isCabinetUi(organization.industryPreset)) notFound();
   const [options, templates, team] = await Promise.all([
     getLeadOptions(),
     getStageTemplates(),

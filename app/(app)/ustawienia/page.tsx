@@ -67,7 +67,7 @@ export default async function SettingsPage() {
     ? ["settings.templates", "settings.import"]
     : [];
   // Etapy i szablony zadań — tylko kabinet agencji.
-  if (!isAgency(organization.industryPreset)) hidden.push("tasks.cfg.title");
+  if (!isCabinetUi(organization.industryPreset)) hidden.push("tasks.cfg.title");
   return (
     <>
       <PageHeader title={t("settings.title")} />
@@ -141,21 +141,23 @@ export default async function SettingsPage() {
           </Button>
         </form>
       </section>
-      <section
-        className="bg-surface border-line mt-8 max-w-xl rounded-xl border p-4"
-        aria-label={t("cab.cabinetDelete.section")}
-      >
-        <h2 className="text-[15px] font-semibold">{t("cab.cabinetDelete.section")}</h2>
-        <p className="text-ink-soft mt-1 text-[13px]">{t("cab.cabinetDelete.sectionText")}</p>
-        <ul className="divide-line mt-2 divide-y">
-          {organizations.map((o) => (
-            <li key={o.id} className="flex items-center justify-between gap-3 py-2.5 text-[14px]">
-              <span className="truncate">{o.name}</span>
-              <DeleteCabinetButton orgId={o.id} orgName={o.name} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      {user.isPlatformAdmin ? (
+        <section
+          className="bg-surface border-line mt-8 max-w-xl rounded-xl border p-4"
+          aria-label={t("cab.cabinetDelete.section")}
+        >
+          <h2 className="text-[15px] font-semibold">{t("cab.cabinetDelete.section")}</h2>
+          <p className="text-ink-soft mt-1 text-[13px]">{t("cab.cabinetDelete.sectionText")}</p>
+          <ul className="divide-line mt-2 divide-y">
+            {organizations.map((o) => (
+              <li key={o.id} className="flex items-center justify-between gap-3 py-2.5 text-[14px]">
+                <span className="truncate">{o.name}</span>
+                <DeleteCabinetButton orgId={o.id} orgName={o.name} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </>
   );
 }

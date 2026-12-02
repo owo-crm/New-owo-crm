@@ -26,13 +26,22 @@ export function ClientDanger({
         disabled={pending}
         onClick={() =>
           start(async () => {
-            await setClientStatusLostAction(clientId, !lost);
-            router.refresh();
+            const r = await setClientStatusLostAction(clientId, !lost);
+            if (r.error) setError(r.error);
+            else {
+              setError("");
+              router.refresh();
+            }
           })
         }
       >
         {t(lost ? "cab.restoreClient" : "cab.markLost")}
       </Button>
+      {error && !confirm ? (
+        <p role="alert" className="text-urgent text-[13px]">
+          {error}
+        </p>
+      ) : null}
       <button
         type="button"
         onClick={() => setConfirm(true)}

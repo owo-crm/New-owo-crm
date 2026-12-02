@@ -1577,6 +1577,12 @@
     "noOrders": "Brak zleceń. „+” → Zlecenie.",
     "teamAtClient": "Zespół przy kliencie",
     "openOf": "{open} otwarte / {total}",
+    "calls": "Rozmowy",
+    "notes": "Notatki",
+    "callReached": "Rozmowa odbyta",
+    "callNoAnswer": "Brak odpowiedzi",
+    "logEmpty": "Brak wpisów.",
+    "close": "Zamknij",
     "history": "Historia",
     "hist": {
       "stage": "Etap: {stage}",

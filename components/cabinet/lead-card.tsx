@@ -100,6 +100,7 @@ export function LeadCard({
   client,
   settings,
   canDelete,
+  canDeleteCabinet,
 }: {
   lead: CardLead;
   stages: PipelineStage[];
@@ -121,8 +122,10 @@ export function LeadCard({
   } | null;
   settings: LeadSettings | null;
   canDelete: boolean;
+  canDeleteCabinet: boolean;
 }) {
   const router = useRouter();
+  const [log, setLog] = useState<"call" | "note" | null>(null);
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [undo, setUndo] = useState<string | null>(null);
@@ -490,8 +493,12 @@ export function LeadCard({
                   disabled={pending}
                   onClick={() =>
                     start(async () => {
-                      await setClientLostAction(lead.id, client.status !== "lost");
-                      router.refresh();
+                      const r = await setClientLostAction(lead.id, client.status !== "lost");
+                      if (r.error) setError(r.error);
+                      else {
+                        setError("");
+                        router.refresh();
+                      }
                     })
                   }
                 >
@@ -510,7 +517,7 @@ export function LeadCard({
                 ) : (
                   <p className="text-ink-faint text-[12.5px]">{t("cab.noCabinet")}</p>
                 )}
-                {client.orgId && client.orgName ? (
+                {canDeleteCabinet && client.orgId && client.orgName ? (
                   <DeleteCabinetButton
                     orgId={client.orgId}
                     orgName={client.orgName}
@@ -595,6 +602,14 @@ export function LeadCard({
           <p className={eyebrow}>
             {t("cab.history")} · {events.length}
           </p>
+          <div className="mt-2 flex gap-2">
+            {(["call", "note"] as const).map((k) => (
+              <Button key={k} size="sm" variant="secondary" onClick={() => setLog(k)}>
+                {t(k === "call" ? "cab.calls" : "cab.notes")} ·{" "}
+                {events.filter((e) => e.type === k).length}
+              </Button>
+            ))}
+          </div>
           <ol className="mt-1 max-h-72 overflow-auto">
             {events.map((e) => (
               <li
@@ -619,6 +634,14 @@ export function LeadCard({
           </ol>
         </section>
       </aside>
+
+      {log ? (
+        <EventLogDialog
+          kind={log}
+          events={events.filter((e) => e.type === log)}
+          onClose={() => setLog(null)}
+        />
+      ) : null}
 
       {editing ? (
         <EditDialog
@@ -764,6 +787,55 @@ const FIELDS: {
   { field: "budget_grosze", label: "cab.budget" },
   { field: "message", label: "cab.message" },
 ];
+
+function EventLogDialog({
+  kind,
+  events,
+  onClose,
+}: {
+  kind: "call" | "note";
+  events: CardEvent[];
+  onClose: () => void;
+}) {
+  const title = t(kind === "call" ? "cab.calls" : "cab.notes");
+  return (
+    <div
+      className="fixed inset-0 z-40 grid place-items-end bg-black/40 sm:place-items-center"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onClick={(e) => e.stopPropagation()}
+        className="bg-surface grid max-h-[90dvh] w-full max-w-lg gap-3 overflow-auto rounded-t-2xl p-5 shadow-[var(--shadow-pop)] sm:rounded-2xl"
+      >
+        <h2 className="font-serif text-[20px] font-semibold">{title}</h2>
+        {events.length === 0 ? (
+          <p className="text-ink-soft text-[13px]">{t("cab.logEmpty")}</p>
+        ) : null}
+        <ul>
+          {events.map((e) => (
+            <li key={e.id} className="border-line border-b py-2.5 last:border-0">
+              <p className="text-ink-faint text-[12px]">
+                {plTime(e.created_at)}
+                {kind === "call"
+                  ? ` · ${t(e.payload.result === "no_answer" ? "cab.callNoAnswer" : "cab.callReached")}`
+                  : ""}
+              </p>
+              <p className="mt-1 text-[13.5px] break-words whitespace-pre-wrap">
+                {typeof e.payload.text === "string" && e.payload.text ? e.payload.text : "—"}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <Button type="button" variant="secondary" onClick={onClose}>
+          {t("cab.close")}
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 function EditDialog({
   lead,

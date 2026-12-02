@@ -287,8 +287,38 @@ describe("usuwanie leada / klienta", () => {
   });
 });
 
+describe("szablony real-estate", () => {
+  it("nowy kabinet agenta dostaje własne szablony; ponowne zasianie ich nie nadpisuje", async () => {
+    const re = (
+      await asUser(db, OBCY, () =>
+        db.query<{ id: string }>(
+          "select public.create_organization('Agent','agent-re','real-estate') as id",
+        ),
+      )
+    ).rows[0].id;
+    const n = async () =>
+      (
+        await db.query<{ title: string }>(
+          "select title from public.stage_task_templates where organization_id=$1",
+          [re],
+        )
+      ).rows;
+    const first = await n();
+    expect(first.length).toBeGreaterThan(3);
+    expect(first.some((r) => r.title === "Wysłać ofertę")).toBe(false);
+    await db.query(
+      "update public.stage_task_templates set title='Własne' where organization_id=$1 and stage_key='new'",
+      [re],
+    );
+    await db.query("select public.seed_real_estate_task_templates($1)", [re]);
+    const after = await n();
+    expect(after.length).toBe(first.length);
+    expect(after.some((r) => r.title === "Własne")).toBe(true);
+  });
+});
+
 describe("usuwanie kabinetu", () => {
-  it("właściciel usuwa kabinet razem z danymi; zwykły członek i obcy nie mogą", async () => {
+  it("tylko administrator platformy usuwa kabinet; właściciel, członek i obcy nie mogą", async () => {
     const tmp = (
       await asUser(db, IWAN, () =>
         db.query<{ id: string }>(
@@ -321,6 +351,11 @@ describe("usuwanie kabinetu", () => {
     await expect(
       asUser(db, OBCY, () => db.query("select public.delete_organization_cabinet($1)", [tmp])),
     ).rejects.toThrow();
+    // IWAN jest właścicielem, ale nie administratorem platformy — odmowa.
+    await expect(
+      asUser(db, IWAN, () => db.query("select public.delete_organization_cabinet($1)", [tmp])),
+    ).rejects.toThrow();
+    await db.query("update auth.users set is_platform_admin = true where id = $1", [IWAN]);
     await asUser(db, IWAN, () => db.query("select public.delete_organization_cabinet($1)", [tmp]));
     expect(
       (await db.query("select 1 from public.organizations where id=$1", [tmp])).rows.length,

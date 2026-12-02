@@ -117,6 +117,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/lea
           }
           settings={settings}
           canDelete={session.organization.role !== "member"}
+          canDeleteCabinet={session.user.isPlatformAdmin}
         />
         <LeadFab
           leadId={id}
