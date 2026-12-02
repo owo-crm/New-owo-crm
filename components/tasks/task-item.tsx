@@ -90,7 +90,11 @@ export function TaskItem({
         <CheckCircle
           checked={!!task.done_at}
           label={task.title}
-          onChange={(next) => run(() => setTaskDone(task.id, next))}
+          onChange={(next) =>
+            next && children.some((c) => !c.done_at)
+              ? onError?.(t("tasks.openSubtasks"))
+              : run(() => setTaskDone(task.id, next))
+          }
         />
         <div className="min-w-0 flex-1 basis-52">
           <p

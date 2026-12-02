@@ -335,15 +335,7 @@
       "listopad",
       "grudzień"
     ],
-    "weekdays": [
-      "pon",
-      "wt",
-      "śr",
-      "czw",
-      "pt",
-      "sob",
-      "ndz"
-    ],
+    "weekdays": ["pon", "wt", "śr", "czw", "pt", "sob", "ndz"],
     "showPast": "Pokaż minione",
     "onlyAhead": "Tylko nadchodzące",
     "monthCount": "{days} dni · {events} wydarzeń",
@@ -1438,6 +1430,7 @@
     "error": "Nie udało się zapisać zmiany.",
     "errorInUse": "Etap ma klientów lub jest chroniony — nie można go usunąć.",
     "invalid": "Sprawdź wprowadzone dane.",
+    "openSubtasks": "Najpierw zakończ wszystkie podzadania — dopiero potem zadanie główne.",
     "journey": "Droga klienta",
     "required": "Wymagane",
     "assignee": "Wykonawca",

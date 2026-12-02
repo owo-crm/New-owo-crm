@@ -88,6 +88,27 @@ export async function addTask(input: {
 export async function setTaskDone(id: string, done: boolean): Promise<TaskResult> {
   if (!uuid.safeParse(id).success) return { error: t("tasks.invalid") };
   return run(async (tx, { organization, user }) => {
+    // Блокируем запись задачи, чтобы проверка подзадач и изменение шли без гонок.
+    const cur = await one<{ parent_id: string | null }>(
+      tx,
+      "select parent_id from public.lead_tasks where organization_id=$1 and id=$2 for update",
+      [organization.id, id],
+    );
+    if (!cur) return {};
+    if (done) {
+      const open = await one<{ n: number }>(
+        tx,
+        "select count(*)::int as n from public.lead_tasks where organization_id=$1 and parent_id=$2 and done_at is null",
+        [organization.id, id],
+      );
+      if ((open?.n ?? 0) > 0) return { error: t("tasks.openSubtasks") };
+    } else if (cur.parent_id) {
+      // Подзадачу открыли снова: родитель тоже снова открыт.
+      await tx.query(
+        "update public.lead_tasks set done_at=null where organization_id=$1 and id=$2",
+        [organization.id, cur.parent_id],
+      );
+    }
     const row = await one<{ lead_id: string; title: string }>(
       tx,
       `update public.lead_tasks set done_at = case when $3 then now() else null end

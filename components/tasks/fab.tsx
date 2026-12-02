@@ -5,7 +5,6 @@ import {
   Bell,
   CalendarPlus,
   ListPlus,
-  MessageSquare,
   Phone,
   Plus,
   ShoppingBag,
@@ -21,12 +20,11 @@ import { addTask, logLeadAction } from "@/lib/tasks/actions";
 import { dueInDays, dueOnDate } from "@/lib/tasks/logic";
 import type { Person } from "./task-item";
 
-type Kind = "task" | "call" | "meeting" | "message" | "note" | "order" | "reminder";
+type Kind = "task" | "call" | "meeting" | "note" | "order" | "reminder";
 const ACTIONS: { kind: Kind; icon: LucideIcon; label: MessageKey }[] = [
   { kind: "task", icon: ListPlus, label: "tasks.fab.task" },
   { kind: "call", icon: Phone, label: "tasks.fab.call" },
   { kind: "meeting", icon: CalendarPlus, label: "tasks.fab.meeting" },
-  { kind: "message", icon: MessageSquare, label: "tasks.fab.message" },
   { kind: "note", icon: StickyNote, label: "tasks.fab.note" },
   { kind: "order", icon: ShoppingBag, label: "tasks.fab.order" },
   { kind: "reminder", icon: Bell, label: "tasks.fab.reminder" },
@@ -139,12 +137,6 @@ export function LeadFab({
         });
       else if (form === "meeting")
         r = await logLeadAction(leadId, { kind: "meeting", title, at, text });
-      else if (form === "message")
-        r = await logLeadAction(leadId, {
-          kind: "message",
-          channel: channel as "email" | "sms" | "chat",
-          text,
-        });
       else if (form === "note") r = await logLeadAction(leadId, { kind: "note", text });
       else if (form === "reminder")
         r = await logLeadAction(leadId, { kind: "reminder", title, at });
@@ -322,20 +314,7 @@ export function LeadFab({
                 </Picker>
               </Label>
             ) : null}
-            {form === "message" ? (
-              <Label text={t("tasks.form.channel")}>
-                <Picker
-                  value={channel}
-                  onChange={(e) => setChannel(e.target.value)}
-                  aria-label={t("tasks.form.channel")}
-                >
-                  <option value="email">E-mail</option>
-                  <option value="sms">SMS</option>
-                  <option value="chat">Messenger / WhatsApp</option>
-                </Picker>
-              </Label>
-            ) : null}
-            {form === "call" || form === "meeting" || form === "message" || form === "note" ? (
+            {form === "call" || form === "meeting" || form === "note" ? (
               <Label text={form === "note" ? t("tasks.form.noteText") : t("tasks.form.note")}>
                 <textarea
                   name="text"

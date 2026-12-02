@@ -163,11 +163,6 @@ export function LeadCard({
       else {
         setError("");
         if (r.updatedAt) setVersion(r.updatedAt);
-        // Etap «wygrany» = klient: lead sam staje się klientem agencji.
-        if (agency && !client && next?.key === key && next.kind === "won") {
-          const c = await convertLeadAction(lead.id);
-          if (c.ok) flash(t("cab.becameClient"));
-        }
         setUndo(r.eventId ?? null);
         router.refresh();
         setTimeout(() => setUndo(null), 8000);
@@ -320,14 +315,15 @@ export function LeadCard({
                         <Phone className="size-4" aria-hidden />
                         {t("cab.logCall")}
                       </Button>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() => openLeadAction("message")}
-                      >
-                        <Mail className="size-4" aria-hidden />
-                        {t("cab.writeMessage")}
-                      </Button>
+                      {lead.email ? (
+                        <Link
+                          href={`/poczta?c=${encodeURIComponent(lead.email.toLowerCase())}`}
+                          className="border-line bg-surface hover:bg-surface-2 inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-[13px] font-medium"
+                        >
+                          <Mail className="size-4" aria-hidden />
+                          {t("cab.writeMessage")}
+                        </Link>
+                      ) : null}
                     </div>
                     {next ? (
                       <div className="border-line mt-4 flex flex-wrap items-center gap-3 border-t border-dashed pt-4">
