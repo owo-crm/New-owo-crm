@@ -267,3 +267,22 @@ button:has(> svg.lucide-trash-2):hover {
   font-weight: 500;
   letter-spacing: -0.02em;
 }
+
+/* Логотип OWO Ads: чёрный на светлой теме, белый на тёмной. */
+.logo-dark {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .logo-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .logo-dark {
+    display: block;
+  }
+}
+:root[data-theme="dark"] .logo-light {
+  display: none;
+}
+:root[data-theme="dark"] .logo-dark {
+  display: block;
+}

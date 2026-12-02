@@ -77,24 +77,56 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
                 title={organization.name}
                 className="flex min-w-0 flex-1 items-center gap-2.5 px-1 group-data-[nav=rail]/shell:flex-none group-data-[nav=rail]/shell:px-0"
               >
-                <OrgMark
-                  id={organization.id}
-                  name={organization.name}
-                  src={avatarUrl("o", organization.id, organization.avatarVersion)}
-                  size={34}
-                />
-                <span className="min-w-0 group-data-[nav=rail]/shell:hidden">
-                  <span className="block truncate font-serif text-[16px] leading-tight font-semibold">
-                    {organization.name}
-                  </span>
-                  <span className="text-ink-faint block text-[11.5px]">
-                    {t(
-                      isAgency(organization.industryPreset)
-                        ? "nav.cabinetAgency"
-                        : "nav.cabinetAgent",
-                    )}
-                  </span>
-                </span>
+                {isAgency(organization.industryPreset) ? (
+                  <>
+                    <span className="hidden group-data-[nav=rail]/shell:block">
+                      <OrgMark
+                        id={organization.id}
+                        name={organization.name}
+                        src={avatarUrl("o", organization.id, organization.avatarVersion)}
+                        size={34}
+                      />
+                    </span>
+                    <span className="min-w-0 group-data-[nav=rail]/shell:hidden">
+                      {/* eslint-disable @next/next/no-img-element -- статичный логотип: чёрный для светлой темы, белый для тёмной */}
+                      <img
+                        src="/logo/owo-ads-black.png"
+                        alt={organization.name}
+                        width={800}
+                        height={292}
+                        className="logo-light h-9 w-auto"
+                      />
+                      <img
+                        src="/logo/owo-ads-white.png"
+                        alt={organization.name}
+                        width={800}
+                        height={292}
+                        className="logo-dark h-9 w-auto"
+                      />
+                      {/* eslint-enable @next/next/no-img-element */}
+                      <span className="text-ink-faint mt-0.5 block text-[11.5px]">
+                        {t("nav.cabinetAgency")}
+                      </span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <OrgMark
+                      id={organization.id}
+                      name={organization.name}
+                      src={avatarUrl("o", organization.id, organization.avatarVersion)}
+                      size={34}
+                    />
+                    <span className="min-w-0 group-data-[nav=rail]/shell:hidden">
+                      <span className="block truncate font-serif text-[16px] leading-tight font-semibold">
+                        {organization.name}
+                      </span>
+                      <span className="text-ink-faint block text-[11.5px]">
+                        {t("nav.cabinetAgent")}
+                      </span>
+                    </span>
+                  </>
+                )}
               </Link>
             ) : (
               <Link
