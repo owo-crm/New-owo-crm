@@ -70,7 +70,7 @@ export default async function SettingsPage() {
   if (!isCabinetUi(organization.industryPreset)) hidden.push("tasks.cfg.title");
   return (
     <>
-      <PageHeader title={t("settings.title")} />
+      <PageHeader title={t("settings.title")} subtitle={t("settings.sub")} />
       {/* Przełącznik kabinetów schowany z menu: kabinet agencji wchodzi do kabinetu klienta z karty klienta. */}
       {isCabinetUi(organization.industryPreset) &&
       (organizations.length > 1 || user.isPlatformAdmin) ? (

@@ -83,13 +83,15 @@ export function StageConfig({
   return (
     <div className={cn("grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]", pending && "opacity-70")}>
       <section aria-label={t("tasks.cfg.stages")}>
-        <h2 className="mb-2 text-[14px] font-semibold">{t("tasks.cfg.stages")}</h2>
+        <h2 className="text-ink-faint mb-2 text-[11px] font-bold tracking-[0.08em] uppercase">
+          {t("tasks.cfg.stages")}
+        </h2>
         <ul className="grid gap-1.5">
           {sorted.map((s) => (
             <li
               key={s.key}
               className={cn(
-                "bg-surface border-line flex items-center gap-1 rounded-lg border pl-3",
+                "bg-surface border-line flex items-center gap-1 rounded-[14px] border pl-3",
                 s.key === selected && "border-accent",
               )}
             >
@@ -171,7 +173,9 @@ export function StageConfig({
         {stage ? (
           <>
             <div className="mb-2 flex items-center gap-3">
-              <h2 className="text-[14px] font-semibold">{t("tasks.cfg.tasksOf")}</h2>
+              <h2 className="text-ink-faint text-[11px] font-bold tracking-[0.08em] uppercase">
+                {t("tasks.cfg.tasksOf")}
+              </h2>
               <input
                 key={stage.key}
                 defaultValue={stage.label_pl}

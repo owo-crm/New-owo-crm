@@ -347,6 +347,7 @@
     "emptyText": "Tu znajdziesz wszystkie wygenerowane oferty i umowy: PDF, Word i status u klienta."
   },
   "settings": {
+    "sub": "Firma, zespół, źródła leadów i konfiguracja etapów.",
     "title": "Ustawienia",
     "company": "Firma",
     "companyText": "Dane do umów i faktur, kolor marki.",
@@ -1121,6 +1122,7 @@
     "badText": "Ten link do wypisania jest niekompletny albo nieaktualny. Odpowiedz na dowolną naszą wiadomość, a usuniemy adres ręcznie."
   },
   "mailing": {
+    "sub": "Rozmowy z klientami, wysyłka z adresu firmy i rozsyłki.",
     "title": "Poczta",
     "intro": "Wiadomości do klientów: wolne terminy, nowości, podziękowania.",
     "recipients": "Odbiorcy",
@@ -1244,6 +1246,7 @@
     "photoHint": "Widoczne dla zespołu obok Twojego imienia."
   },
   "ads": {
+    "sub": "Wydatki, kliknięcia i koszt zapytania z reklam.",
     "title": "Reklama",
     "spend": "Wydano",
     "leads": "Zapytania z reklamy",

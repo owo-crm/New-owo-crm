@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 
 export function PageHeader({
   title,
+  subtitle,
   aside,
   back,
 }: {
@@ -15,15 +16,28 @@ export function PageHeader({
 }) {
   // Название раздела уже видно в меню, поэтому вверху его не повторяем: заголовок
   // остаётся только у вложенных экранов, где он говорит, что именно открыто.
+  // В кабинетах (data-preset) заголовок и подпись показываются и на верхнем уровне (стили в globals.css).
+  const sub = subtitle ? (
+    <p className="cab-only text-ink-soft mt-1.5 text-[14px]">{subtitle}</p>
+  ) : null;
   if (!back)
-    return aside ? (
-      <header className="mb-4 flex flex-wrap items-center justify-end gap-x-6 gap-y-3">
-        {aside}
+    return (
+      <header
+        className={cn(
+          "page-head mb-4 flex-wrap items-end justify-between gap-x-6 gap-y-3",
+          aside ? "flex" : "cab-flex",
+        )}
+      >
+        <div className="cab-only min-w-0">
+          <h1 className="page-title">{title}</h1>
+          {sub}
+        </div>
+        {aside ? <div className="ml-auto">{aside}</div> : null}
       </header>
-    ) : null;
+    );
 
   return (
-    <header className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+    <header className="page-head mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="max-w-full min-w-0">
         <nav aria-label="breadcrumb" className="text-ink-faint mb-1 text-[13px]">
           <Link
@@ -34,7 +48,10 @@ export function PageHeader({
             {back.label}
           </Link>
         </nav>
-        <h1 className="text-[24px] leading-8 font-bold tracking-[-0.02em] break-words">{title}</h1>
+        <h1 className="page-title text-[24px] leading-8 font-bold tracking-[-0.02em] break-words">
+          {title}
+        </h1>
+        {sub}
       </div>
       {aside}
     </header>

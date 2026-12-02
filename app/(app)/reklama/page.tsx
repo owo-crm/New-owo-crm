@@ -100,6 +100,7 @@ export default async function AdsPage({ searchParams }: PageProps<"/reklama">) {
   return (
     <>
       <PageHeader
+        subtitle={t("ads.sub")}
         title={`${t("ads.title")} · ${t(`agency.months.${m}` as MessageKey)} ${y}`}
         aside={
           <div className="flex items-center gap-2">

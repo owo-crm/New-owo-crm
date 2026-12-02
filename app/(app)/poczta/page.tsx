@@ -78,6 +78,7 @@ export default async function MailingPage({ searchParams }: PageProps<"/poczta">
   const header = (
     <PageHeader
       title={t("mailing.title")}
+      subtitle={t("mailing.sub")}
       aside={
         <Link
           href="/ustawienia/poczta"
