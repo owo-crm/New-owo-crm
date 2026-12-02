@@ -1497,6 +1497,8 @@
       "pickClient": "Wybierz klienta"
     },
     "cfg": {
+      "tasksShort": "zad.",
+      "autosaved": "Zapisano automatycznie",
       "title": "Etapy i zadania",
       "settingsText": "Etapy lejka i zadania, które tworzą się przy wejściu klienta na etap.",
       "intro": "Ustaw etapy i zadania szablonowe. Zadania powstają, gdy klient wchodzi na etap; istniejące zadania się nie zmieniają.",

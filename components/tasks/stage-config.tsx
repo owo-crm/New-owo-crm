@@ -24,6 +24,8 @@ import { Stepper, Switch } from "./ui";
 import type { Person } from "./task-item";
 
 const NONE = "none";
+const COLS =
+  "grid gap-2 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_auto_minmax(0,1fr)_5.5rem_2.25rem] md:items-center md:gap-3";
 const field =
   "border-line-strong bg-surface h-9 rounded-lg border px-3 text-[13.5px] focus:border-ink focus:outline-none";
 
@@ -87,7 +89,7 @@ export function StageConfig({
           {t("tasks.cfg.stages")}
         </h2>
         <ul className="grid gap-1.5">
-          {sorted.map((s) => (
+          {sorted.map((s, idx) => (
             <li
               key={s.key}
               className={cn(
@@ -100,7 +102,13 @@ export function StageConfig({
                 className="h-10 min-w-0 flex-1 truncate text-left text-[14px]"
                 onClick={() => setSelected(s.key)}
               >
-                {s.label_pl}
+                <span className="font-medium">
+                  {idx + 1}. {s.label_pl}
+                </span>
+                <small className="text-ink-faint ml-2 text-[12px]">
+                  {templates.filter((x) => x.stage_key === s.key).length}{" "}
+                  {t("tasks.cfg.tasksShort")}
+                </small>
               </button>
               {s.kind === "open" ? (
                 <>
@@ -169,7 +177,10 @@ export function StageConfig({
         </form>
       </section>
 
-      <section aria-label={t("tasks.cfg.tasks")}>
+      <section
+        aria-label={t("tasks.cfg.tasks")}
+        className="bg-surface border-line rounded-[18px] border p-5 sm:p-6"
+      >
         {stage ? (
           <>
             <div className="mb-2 flex items-center gap-3">
@@ -190,12 +201,22 @@ export function StageConfig({
               />
             </div>
             <p className="text-ink-soft mb-3 text-[13px]">{t("tasks.cfg.hint")}</p>
-            <ul className="grid gap-2">
+            <div
+              className={cn(
+                COLS,
+                "text-ink-faint hidden px-0.5 text-[11px] font-bold tracking-[0.08em] uppercase md:grid",
+              )}
+            >
+              <span>{t("tasks.form.title")}</span>
+              <span>{t("tasks.assignee")}</span>
+              <span>{t("tasks.cfg.dueDays")}</span>
+              <span>{t("tasks.cfg.auto")}</span>
+              <span className="text-center whitespace-nowrap">{t("tasks.required")}</span>
+              <span />
+            </div>
+            <ul>
               {rows.map((row) => (
-                <li
-                  key={row.id}
-                  className="bg-surface border-line grid gap-2 rounded-xl border p-3 md:grid-cols-[minmax(0,1fr)_auto]"
-                >
+                <li key={row.id} className={cn(COLS, "border-line border-b border-dashed py-3")}>
                   <input
                     defaultValue={row.title}
                     maxLength={200}
@@ -207,6 +228,55 @@ export function StageConfig({
                       save(row, { title: e.target.value })
                     }
                   />
+                  <Picker
+                    aria-label={t("tasks.assignee")}
+                    value={row.assignee_user_id ?? NONE}
+                    onChange={(e) =>
+                      save(row, {
+                        assignee_user_id: e.target.value === NONE ? null : e.target.value,
+                      })
+                    }
+                  >
+                    <option value={NONE}>{t("tasks.unassigned")}</option>
+                    {team.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </Picker>
+                  <Stepper
+                    value={row.due_days}
+                    onChange={(n) => save(row, { due_days: n })}
+                    format={days}
+                    label={t("tasks.cfg.dueDays")}
+                  />
+                  <Picker
+                    aria-label={t("tasks.cfg.auto")}
+                    value={row.auto_action ?? NONE}
+                    onChange={(e) =>
+                      save(row, {
+                        auto_action:
+                          e.target.value === NONE
+                            ? null
+                            : (e.target.value as StageTemplate["auto_action"]),
+                      })
+                    }
+                  >
+                    <option value={NONE}>{t("tasks.cfg.autoNone")}</option>
+                    {TASK_ACTIONS.map((a) => (
+                      <option key={a} value={a}>
+                        {t(`tasks.auto.${a}` as MessageKey)}
+                      </option>
+                    ))}
+                  </Picker>
+                  <label className="flex items-center justify-between gap-2 text-[13px] md:justify-center">
+                    <span className="md:sr-only">{t("tasks.required")}</span>
+                    <Switch
+                      checked={row.required}
+                      onChange={(v) => save(row, { required: v })}
+                      label={t("tasks.required")}
+                    />
+                  </label>
                   <button
                     type="button"
                     aria-label={t("tasks.cfg.deleteTask")}
@@ -215,57 +285,6 @@ export function StageConfig({
                   >
                     <Trash2 className="size-4" aria-hidden />
                   </button>
-                  <div className="flex flex-wrap items-center gap-3 md:col-span-2">
-                    <Picker
-                      aria-label={t("tasks.assignee")}
-                      value={row.assignee_user_id ?? NONE}
-                      onChange={(e) =>
-                        save(row, {
-                          assignee_user_id: e.target.value === NONE ? null : e.target.value,
-                        })
-                      }
-                    >
-                      <option value={NONE}>{t("tasks.unassigned")}</option>
-                      {team.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </Picker>
-                    <Stepper
-                      value={row.due_days}
-                      onChange={(n) => save(row, { due_days: n })}
-                      format={days}
-                      label={t("tasks.cfg.dueDays")}
-                    />
-                    <Picker
-                      aria-label={t("tasks.cfg.auto")}
-                      value={row.auto_action ?? NONE}
-                      onChange={(e) =>
-                        save(row, {
-                          auto_action:
-                            e.target.value === NONE
-                              ? null
-                              : (e.target.value as StageTemplate["auto_action"]),
-                        })
-                      }
-                    >
-                      <option value={NONE}>{t("tasks.cfg.autoNone")}</option>
-                      {TASK_ACTIONS.map((a) => (
-                        <option key={a} value={a}>
-                          {t(`tasks.auto.${a}` as MessageKey)}
-                        </option>
-                      ))}
-                    </Picker>
-                    <label className="ml-auto flex items-center gap-2 text-[13px]">
-                      {t("tasks.required")}
-                      <Switch
-                        checked={row.required}
-                        onChange={(v) => save(row, { required: v })}
-                        label={t("tasks.required")}
-                      />
-                    </label>
-                  </div>
                 </li>
               ))}
             </ul>
@@ -288,6 +307,7 @@ export function StageConfig({
               <Plus className="size-4" aria-hidden />
               {t("tasks.cfg.addTask")}
             </Button>
+            <p className="text-ink-faint mt-3 text-right text-[12px]">{t("tasks.cfg.autosaved")}</p>
           </>
         ) : null}
         {error ? (

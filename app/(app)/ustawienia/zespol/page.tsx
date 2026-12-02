@@ -2,6 +2,8 @@ import { Card, PageHeader } from "@/components/app-shell/page";
 import { InviteForm, MemberControls, RevokeButton } from "@/components/team/forms";
 import { withOrg } from "@/lib/db/user";
 import { t, type MessageKey } from "@/lib/i18n";
+import { Avatar } from "@/components/ui/avatar";
+import { avatarUrl } from "@/lib/avatars/image";
 
 type Member = {
   user_id: string;
@@ -9,6 +11,9 @@ type Member = {
   name: string;
   login: string;
   is_service: boolean;
+  avatar_version: number | null;
+  open_tasks: number;
+  total_tasks: number;
 };
 type Invite = { id: string; role: string; note: string | null; expires_at: string };
 
@@ -17,7 +22,11 @@ export default async function TeamPage() {
     const admin = ["owner", "admin"].includes(organization.role);
     const members = (
       await tx.query<Member>(
-        "select user_id, role, name, login, is_service from public.team_members($1)",
+        `select t.user_id, t.role, t.name, t.login, t.is_service,
+                (select extract(epoch from a.updated_at)::int from public.profile_avatars a where a.user_id = t.user_id) as avatar_version,
+                (select count(*)::int from public.lead_tasks x where x.organization_id = $1 and x.assigned_to = t.user_id and x.done_at is null) as open_tasks,
+                (select count(*)::int from public.lead_tasks x where x.organization_id = $1 and x.assigned_to = t.user_id) as total_tasks
+           from public.team_members($1) t`,
         [organization.id],
       )
     ).rows;
@@ -44,10 +53,10 @@ export default async function TeamPage() {
       new Date(d),
     );
   return (
-    <div className="grid max-w-3xl gap-5">
+    <div className="grid max-w-4xl gap-5">
       <PageHeader
         back={{ href: "/ustawienia", label: t("nav.settings") }}
-        title={`${t("team.title")} · ${data.org}`}
+        title={t("team.title")}
         subtitle={t("team.intro")}
       />
       <Card>
@@ -57,7 +66,12 @@ export default async function TeamPage() {
               key={m.user_id}
               className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
             >
-              <div className="min-w-0">
+              <Avatar
+                name={m.name || m.login}
+                src={avatarUrl("u", m.user_id, m.avatar_version)}
+                size={38}
+              />
+              <div className="min-w-0 flex-1">
                 <p className="truncate font-semibold">
                   {m.name}
                   {m.user_id === data.me ? (
@@ -69,6 +83,19 @@ export default async function TeamPage() {
                   <p className="text-ink-faint mt-0.5 text-xs">{t("team.service")}</p>
                 ) : null}
               </div>
+              {m.total_tasks > 0 ? (
+                <div className="hidden w-44 sm:block">
+                  <p className="text-ink-soft text-[12px]">
+                    {t("cab.openOf", { open: m.open_tasks, total: m.total_tasks })}
+                  </p>
+                  <div className="bg-surface-2 mt-1 h-1.5 overflow-hidden rounded-full">
+                    <div
+                      className="bg-accent h-full"
+                      style={{ width: `${(m.open_tasks / m.total_tasks) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              ) : null}
               <MemberControls
                 userId={m.user_id}
                 role={m.role}

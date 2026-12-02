@@ -94,17 +94,17 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
                         alt={organization.name}
                         width={800}
                         height={292}
-                        className="logo-light h-9 w-auto"
+                        className="logo-light h-8 w-auto"
                       />
                       <img
                         src="/logo/owo-ads-white.png"
                         alt={organization.name}
                         width={800}
                         height={292}
-                        className="logo-dark h-9 w-auto"
+                        className="logo-dark h-8 w-auto"
                       />
                       {/* eslint-enable @next/next/no-img-element */}
-                      <span className="text-ink-faint mt-0.5 block text-[11.5px]">
+                      <span className="text-ink-faint mt-2 block pl-0.5 text-[11.5px]">
                         {t("nav.cabinetAgency")}
                       </span>
                     </span>
