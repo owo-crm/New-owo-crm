@@ -61,12 +61,24 @@ export type ClientCardRow = {
   next_due: string | null;
   services: string[];
   people: string[];
+  topic: string | null;
+  stage_label: string | null;
+  orders_count: number;
+  orders_total: number;
+  done_tasks: number;
+  all_tasks: number;
 };
 
 export function getClientCards(includeLost = false) {
   return withOrg(async (tx, { organization }) => {
     const { rows } = await tx.query<ClientCardRow>(
       `select c.id, c.name, c.status, c.city, c.lead_id,
+              (select l.topic from public.leads l where l.organization_id = c.organization_id and l.id = c.lead_id) as topic,
+              (select s.label_pl from public.leads l join public.pipeline_stages s on s.organization_id = l.organization_id and s.key = l.stage_key where l.organization_id = c.organization_id and l.id = c.lead_id) as stage_label,
+              (select count(*)::int from public.agency_orders o where o.organization_id = c.organization_id and o.client_id = c.id and o.status <> 'cancelled') as orders_count,
+              (select coalesce(sum(o.amount_grosze), 0)::bigint::float8 from public.agency_orders o where o.organization_id = c.organization_id and o.client_id = c.id and o.status <> 'cancelled') as orders_total,
+              (select count(*)::int from public.lead_tasks t where t.organization_id = c.organization_id and t.lead_id = c.lead_id and t.parent_id is null and t.done_at is not null) as done_tasks,
+              (select count(*)::int from public.lead_tasks t where t.organization_id = c.organization_id and t.lead_id = c.lead_id and t.parent_id is null) as all_tasks,
               coalesce((select count(*) from public.lead_tasks t where t.organization_id = c.organization_id and t.lead_id = c.lead_id and t.done_at is null and t.parent_id is null), 0)::int as open_tasks,
               (select t.title from public.lead_tasks t where t.organization_id = c.organization_id and t.lead_id = c.lead_id and t.done_at is null order by t.due_at limit 1) as next_title,
               (select t.due_at from public.lead_tasks t where t.organization_id = c.organization_id and t.lead_id = c.lead_id and t.done_at is null order by t.due_at limit 1) as next_due,

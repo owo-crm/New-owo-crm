@@ -29,7 +29,9 @@ export function PageHeader({
         )}
       >
         <div className="cab-only min-w-0">
-          <h1 className="page-title">{title}</h1>
+          <p role="heading" aria-level={2} className="page-title">
+            {title}
+          </p>
           {sub}
         </div>
         {aside ? <div className="ml-auto">{aside}</div> : null}

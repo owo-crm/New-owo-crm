@@ -1620,6 +1620,7 @@
     "clientsTitle": "Klienci",
     "clientsSub": "{count} klientów agencji",
     "openTasks": "Otwarte zadania",
+    "orders": "Zlecenia",
     "statusLead": "wdrożenie",
     "statusActive": "aktywny",
     "statusPaused": "wstrzymany",

@@ -4,14 +4,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
+  Bell,
   Briefcase,
+  CalendarDays,
   Check,
+  CheckCircle2,
   Clock,
   Mail,
   Pencil,
   Phone,
+  PhoneOff,
+  Plus,
   Settings,
+  StickyNote,
   Trash2,
+  type LucideIcon,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -610,27 +617,38 @@ export function LeadCard({
               </Button>
             ))}
           </div>
-          <ol className="mt-1 max-h-72 overflow-auto">
-            {events.map((e) => (
-              <li
-                key={e.id}
-                className="border-line flex gap-2.5 border-b py-2 text-[13px] last:border-0"
-              >
-                <Check className="text-accent mt-0.5 size-3.5 shrink-0" aria-hidden />
-                <span className="min-w-0">
-                  <b className="font-semibold">{eventTitle(e, stages)}</b>
-                  {typeof e.payload.text === "string" && e.payload.text ? (
-                    <span className="text-ink-soft block break-words">{e.payload.text}</span>
-                  ) : null}
-                  {typeof e.payload.title === "string" ? (
-                    <span className="text-ink-soft block">{e.payload.title}</span>
-                  ) : null}
-                  <small className="text-ink-faint block text-[11.5px]">
-                    {plTime(e.created_at)}
-                  </small>
-                </span>
-              </li>
-            ))}
+          <ol className="mt-2 max-h-[30rem] overflow-auto">
+            {events.map((e) => {
+              const st = eventStyle(e);
+              const Icon = st.icon;
+              return (
+                <li
+                  key={e.id}
+                  className="border-line flex gap-3 border-b py-2.5 text-[13px] last:border-0"
+                >
+                  <span
+                    className={cn(
+                      "mt-0.5 grid size-7 shrink-0 place-items-center rounded-full",
+                      st.tone,
+                    )}
+                  >
+                    <Icon className="size-3.5" aria-hidden />
+                  </span>
+                  <span className="min-w-0">
+                    <b className="font-semibold">{eventTitle(e, stages)}</b>
+                    {typeof e.payload.text === "string" && e.payload.text ? (
+                      <span className="text-ink-soft block break-words">{e.payload.text}</span>
+                    ) : null}
+                    {typeof e.payload.title === "string" ? (
+                      <span className="text-ink-soft block">{e.payload.title}</span>
+                    ) : null}
+                    <small className="text-ink-faint block text-[11.5px]">
+                      {plTime(e.created_at)}
+                    </small>
+                  </span>
+                </li>
+              );
+            })}
           </ol>
         </section>
       </aside>
@@ -740,6 +758,33 @@ export function LeadCard({
       ) : null}
     </div>
   );
+}
+
+function eventStyle(e: CardEvent): { icon: LucideIcon; tone: string } {
+  switch (e.type) {
+    case "call":
+      return e.payload.result === "no_answer"
+        ? { icon: PhoneOff, tone: "bg-urgent/10 text-urgent" }
+        : { icon: Phone, tone: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" };
+    case "meeting":
+      return { icon: CalendarDays, tone: "bg-blue-500/15 text-blue-700 dark:text-blue-400" };
+    case "note":
+      return { icon: StickyNote, tone: "bg-amber-500/20 text-amber-700 dark:text-amber-400" };
+    case "message":
+    case "email_sent":
+      return { icon: Mail, tone: "bg-violet-500/15 text-violet-700 dark:text-violet-400" };
+    case "task_done":
+      return {
+        icon: CheckCircle2,
+        tone: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
+      };
+    case "reminder":
+      return { icon: Bell, tone: "bg-urgent/10 text-urgent" };
+    case "created":
+      return { icon: Plus, tone: "bg-surface-2 text-ink-soft" };
+    default:
+      return { icon: Check, tone: "bg-accent/12 text-accent" };
+  }
 }
 
 function eventTitle(e: CardEvent, stages: PipelineStage[]): string {

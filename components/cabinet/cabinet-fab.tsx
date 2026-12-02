@@ -6,6 +6,7 @@ import { AddAccountForm, ManualSpendForm } from "@/components/ads/forms";
 import { LeadFab } from "@/components/tasks/fab";
 import type { Person } from "@/components/tasks/task-item";
 import { t } from "@/lib/i18n";
+import { FabMenu } from "@/components/cabinet/fab-menu";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -36,36 +37,24 @@ function AdsFab({ month }: { month: string }) {
   ];
   return (
     <>
-      <div className="fixed right-4 bottom-20 z-30 flex flex-col items-end gap-2 lg:right-8 lg:bottom-8">
-        {menu ? (
-          <ul
-            role="menu"
-            className="bg-surface border-line grid min-w-60 gap-0.5 rounded-xl border p-1.5 shadow-[var(--shadow-pop)]"
-          >
-            {items.map(({ key, icon: Icon, label }) => (
-              <li key={key} role="none">
-                <button
-                  role="menuitem"
-                  type="button"
-                  className="hover:bg-surface-2 flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[14px]"
-                  onClick={() => {
-                    setMenu(false);
-                    setForm(key);
-                  }}
-                >
-                  <Icon className="text-ink-soft size-4" aria-hidden />
-                  {label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+      <div className="pointer-events-none fixed right-4 bottom-20 z-30 flex flex-col items-end gap-2 lg:right-8 lg:bottom-8">
+        <FabMenu
+          open={menu}
+          items={items}
+          onPick={(k) => {
+            setMenu(false);
+            setForm(k as "account" | "spend");
+          }}
+        />
         <button
           type="button"
           aria-label={t("cab.adsFab.open")}
           aria-expanded={menu}
           onClick={() => setMenu((m) => !m)}
-          className="bg-accent text-accent-ink grid size-14 place-items-center rounded-full shadow-[var(--shadow-pop)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+          className={cn(
+            "bg-accent text-accent-ink pointer-events-auto grid size-14 place-items-center rounded-full shadow-[var(--shadow-pop)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
+            menu && "bg-ink text-bg",
+          )}
         >
           <Plus
             className={cn("size-6 transition-transform duration-150", menu && "rotate-45")}

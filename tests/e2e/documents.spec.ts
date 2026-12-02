@@ -72,6 +72,7 @@ test("zespół: link zaproszenia tworzy konto w tym samym biznesie", async ({
   await expect(page).toHaveURL(/\/dzisiaj/);
 
   await page.goto("/ustawienia/zespol");
+  await page.getByText("Zaproś osobę").first().click();
   await page.getByLabel("Dla kogo (notatka)").fill(`Artem ${info.project.name}`);
   await page.getByRole("button", { name: "Utwórz link zaproszenia" }).click();
   const url = await page.getByTestId("invite-url").innerText();

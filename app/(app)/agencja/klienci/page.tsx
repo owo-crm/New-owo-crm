@@ -7,7 +7,7 @@ import { CabHead } from "@/components/cabinet/head";
 import { getClientCards } from "@/lib/cabinet/queries";
 import { requireAgency } from "@/lib/agency/repository";
 import { warsawDay } from "@/lib/tasks/logic";
-import { warsawToday } from "@/lib/format";
+import { plDate, warsawToday } from "@/lib/format";
 import { t, type MessageKey } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -69,10 +69,14 @@ export default async function ClientsPage({ searchParams }: PageProps<"/agencja/
                           : "bg-surface-2 text-ink-soft",
                       )}
                     >
-                      {t(STATUS[c.status])}
+                      {c.stage_label && c.status === "lead" ? c.stage_label : t(STATUS[c.status])}
                     </span>
                   </div>
-                  {c.city ? <p className="text-ink-soft text-[13px]">{c.city}</p> : null}
+                  {c.topic || c.city ? (
+                    <p className="text-ink-soft text-[13px]">
+                      {[c.topic, c.city].filter(Boolean).join(" · ")}
+                    </p>
+                  ) : null}
                   {c.services.length ? (
                     <p className="mt-3 flex flex-wrap gap-1.5">
                       {c.services.map((s) => (
@@ -87,8 +91,19 @@ export default async function ClientsPage({ searchParams }: PageProps<"/agencja/
                   ) : null}
                   <dl className="mt-3 text-[13.5px]">
                     <div className="border-line flex justify-between border-b py-2">
+                      <dt className="text-ink-faint">{t("cab.orders")}</dt>
+                      <dd className="font-semibold">
+                        {c.orders_count > 0 ? `${c.orders_count} · ${zl(c.orders_total)}` : "—"}
+                      </dd>
+                    </div>
+                    <div className="border-line flex justify-between border-b py-2">
                       <dt className="text-ink-faint">{t("cab.openTasks")}</dt>
-                      <dd className="font-semibold">{c.open_tasks}</dd>
+                      <dd className="font-semibold">
+                        {c.open_tasks}
+                        {c.all_tasks > 0 ? (
+                          <span className="text-ink-faint font-normal"> / {c.all_tasks}</span>
+                        ) : null}
+                      </dd>
                     </div>
                   </dl>
                   {c.next_title && c.next_due ? (
@@ -98,7 +113,7 @@ export default async function ClientsPage({ searchParams }: PageProps<"/agencja/
                         overdue ? "text-urgent" : "text-ink-soft",
                       )}
                     >
-                      {t("cab.nextLabel")}: {c.next_title}
+                      {t("cab.nextLabel")}: {c.next_title} · {plDate(warsawDay(c.next_due))}
                     </p>
                   ) : null}
                   {c.people.length ? (

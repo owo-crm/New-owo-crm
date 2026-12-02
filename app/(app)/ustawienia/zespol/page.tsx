@@ -2,6 +2,7 @@ import { Card, PageHeader } from "@/components/app-shell/page";
 import { InviteForm, MemberControls, RevokeButton } from "@/components/team/forms";
 import { withOrg } from "@/lib/db/user";
 import { t, type MessageKey } from "@/lib/i18n";
+import { Plus } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { avatarUrl } from "@/lib/avatars/image";
 
@@ -115,9 +116,15 @@ export default async function TeamPage() {
       </Card>
       {data.admin ? (
         <>
-          <Card title={t("team.inviteTitle")}>
-            <InviteForm canInviteOwner={data.owner} />
-          </Card>
+          <details className="group">
+            <summary className="border-line bg-surface hover:bg-surface-2 inline-flex h-9 cursor-pointer list-none items-center gap-2 rounded-lg border px-3 text-[13px] font-semibold [&::-webkit-details-marker]:hidden">
+              <Plus className="size-4" aria-hidden />
+              {t("team.inviteTitle")}
+            </summary>
+            <Card className="mt-3">
+              <InviteForm canInviteOwner={data.owner} />
+            </Card>
+          </details>
           <Card title={t("team.pending")}>
             {data.invites.length === 0 ? (
               <p className="text-ink-soft text-sm">{t("team.noPending")}</p>

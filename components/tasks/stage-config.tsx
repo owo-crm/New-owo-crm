@@ -115,7 +115,7 @@ export function StageConfig({
                   <button
                     type="button"
                     aria-label={t("tasks.cfg.up")}
-                    className="hover:bg-surface-2 grid size-8 place-items-center rounded-md"
+                    className="border-line hover:bg-surface-2 mr-1.5 grid size-7 place-items-center rounded-md border"
                     onClick={() => move(s.key, -1)}
                   >
                     <ArrowUp className="size-3.5" aria-hidden />
@@ -123,26 +123,11 @@ export function StageConfig({
                   <button
                     type="button"
                     aria-label={t("tasks.cfg.down")}
-                    className="hover:bg-surface-2 grid size-8 place-items-center rounded-md"
+                    className="border-line hover:bg-surface-2 mr-1.5 grid size-7 place-items-center rounded-md border"
                     onClick={() => move(s.key, 1)}
                   >
                     <ArrowDown className="size-3.5" aria-hidden />
                   </button>
-                  {s.key !== "new" && s.key !== "contacted" ? (
-                    <button
-                      type="button"
-                      aria-label={t("tasks.cfg.deleteStage")}
-                      className="hover:bg-surface-2 text-ink-soft mr-1 grid size-8 place-items-center rounded-md"
-                      onClick={() =>
-                        run(
-                          () => deleteStage(s.key),
-                          () => setSelected(open[0]?.key),
-                        )
-                      }
-                    >
-                      <Trash2 className="size-3.5" aria-hidden />
-                    </button>
-                  ) : null}
                 </>
               ) : (
                 <span className="text-ink-faint pr-3 text-[12px]">
@@ -183,23 +168,26 @@ export function StageConfig({
       >
         {stage ? (
           <>
-            <div className="mb-2 flex items-center gap-3">
-              <h2 className="text-ink-faint text-[11px] font-bold tracking-[0.08em] uppercase">
-                {t("tasks.cfg.tasksOf")}
-              </h2>
-              <input
-                key={stage.key}
-                defaultValue={stage.label_pl}
-                maxLength={100}
-                aria-label={t("tasks.cfg.stageName")}
-                className={cn(field, "w-56")}
-                onBlur={(e) =>
-                  e.target.value.trim() &&
-                  e.target.value !== stage.label_pl &&
-                  run(() => renameStage(stage.key, e.target.value))
-                }
-              />
+            <div className="mb-4 flex items-end gap-3">
+              <label className="text-ink-soft grid gap-1 text-[12.5px] font-semibold">
+                {t("tasks.cfg.stageName")}
+                <input
+                  key={stage.key}
+                  defaultValue={stage.label_pl}
+                  maxLength={100}
+                  aria-label={t("tasks.cfg.stageName")}
+                  className={cn(field, "w-72 font-normal")}
+                  onBlur={(e) =>
+                    e.target.value.trim() &&
+                    e.target.value !== stage.label_pl &&
+                    run(() => renameStage(stage.key, e.target.value))
+                  }
+                />
+              </label>
             </div>
+            <h2 className="text-ink-faint mt-5 mb-1 text-[11px] font-bold tracking-[0.08em] uppercase">
+              {t("tasks.cfg.tasksOf")}
+            </h2>
             <p className="text-ink-soft mb-3 text-[13px]">{t("tasks.cfg.hint")}</p>
             <div
               className={cn(
@@ -307,7 +295,23 @@ export function StageConfig({
               <Plus className="size-4" aria-hidden />
               {t("tasks.cfg.addTask")}
             </Button>
-            <p className="text-ink-faint mt-3 text-right text-[12px]">{t("tasks.cfg.autosaved")}</p>
+            <p className="text-ink-faint mt-3 flex items-center justify-end gap-4 text-[12px]">
+              {stage.kind === "open" && stage.key !== "new" && stage.key !== "contacted" ? (
+                <button
+                  type="button"
+                  className="hover:text-urgent underline"
+                  onClick={() =>
+                    run(
+                      () => deleteStage(stage.key),
+                      () => setSelected(open[0]?.key),
+                    )
+                  }
+                >
+                  {t("tasks.cfg.deleteStage")}
+                </button>
+              ) : null}
+              {t("tasks.cfg.autosaved")}
+            </p>
           </>
         ) : null}
         {error ? (

@@ -124,30 +124,45 @@ export default async function AdsPage({ searchParams }: PageProps<"/reklama">) {
           </div>
         }
       />
-      <StatCards
-        items={[
-          {
-            label: t("ads.spend"),
-            value: formatMoney(spend),
-            icon: CircleDollarSign,
-            tone: "var(--hold)",
-          },
-          {
-            label: t("ads.clicks"),
-            value: String(n(report.clicks)),
-            icon: MousePointerClick,
-            tone: "#8b6cf0",
-          },
-          { label: t("ads.leads"), value: String(leads), icon: Inbox, tone: "var(--info)" },
-          {
-            label: t("ads.cpl"),
-            value: money(per(spend, leads)),
-            icon: Target,
-            tone: "var(--accent)",
-          },
-          { label: t("ads.cpa"), value: money(per(spend, won)), icon: Trophy, tone: "var(--ok)" },
-        ]}
-      />
+      {cabinet ? (
+        <div className="mb-5 grid gap-4 sm:grid-cols-3">
+          {[
+            [t("ads.spend"), formatMoney(spend)],
+            [t("ads.leads"), String(leads)],
+            [t("ads.cpl"), money(per(spend, leads))],
+          ].map(([label, value]) => (
+            <div key={label} className="bg-surface border-line rounded-[18px] border p-5">
+              <p className="text-ink-soft text-[13px]">{label}</p>
+              <p className="mt-1 font-serif text-[34px] leading-none font-medium">{value}</p>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <StatCards
+          items={[
+            {
+              label: t("ads.spend"),
+              value: formatMoney(spend),
+              icon: CircleDollarSign,
+              tone: "var(--hold)",
+            },
+            {
+              label: t("ads.clicks"),
+              value: String(n(report.clicks)),
+              icon: MousePointerClick,
+              tone: "#8b6cf0",
+            },
+            { label: t("ads.leads"), value: String(leads), icon: Inbox, tone: "var(--info)" },
+            {
+              label: t("ads.cpl"),
+              value: money(per(spend, leads)),
+              icon: Target,
+              tone: "var(--accent)",
+            },
+            { label: t("ads.cpa"), value: money(per(spend, won)), icon: Trophy, tone: "var(--ok)" },
+          ]}
+        />
+      )}
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <Card title={t("ads.campaigns")} data-testid="ads-campaigns">
@@ -156,7 +171,7 @@ export default async function AdsPage({ searchParams }: PageProps<"/reklama">) {
           ) : (
             <div className="-mx-1 overflow-x-auto px-1">
               <table className="w-full min-w-[40rem] text-[13.5px]">
-                <thead className="text-ink-faint text-[12px]">
+                <thead className="text-ink-faint text-[11px] font-bold tracking-[0.08em] uppercase">
                   <tr>
                     <th className="pb-2 text-left font-medium">{t("ads.colCampaign")}</th>
                     <th className="pb-2 pl-3 text-right font-medium">{t("ads.colSpend")}</th>

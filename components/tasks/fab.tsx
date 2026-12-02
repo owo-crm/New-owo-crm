@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { addTask, logLeadAction } from "@/lib/tasks/actions";
 import { dueInDays, dueOnDate } from "@/lib/tasks/logic";
 import type { Person } from "./task-item";
+import { FabMenu } from "@/components/cabinet/fab-menu";
 
 type Kind = "task" | "call" | "meeting" | "note" | "order" | "reminder";
 const ACTIONS: { kind: Kind; icon: LucideIcon; label: MessageKey }[] = [
@@ -154,27 +155,12 @@ export function LeadFab({
   if (!fixedLeadId && /^\/leady\/[0-9a-f-]{36}/.test(pathname)) return null;
   return (
     <>
-      <div className="fixed right-4 bottom-20 z-30 flex flex-col items-end gap-2 lg:right-8 lg:bottom-8">
-        {menu ? (
-          <ul
-            role="menu"
-            className="bg-surface border-line grid min-w-52 gap-0.5 rounded-xl border p-1.5 shadow-[var(--shadow-pop)]"
-          >
-            {ACTIONS.map(({ kind, icon: Icon, label }) => (
-              <li key={kind} role="none">
-                <button
-                  role="menuitem"
-                  type="button"
-                  onClick={() => pick(kind)}
-                  className="hover:bg-surface-2 flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[14px]"
-                >
-                  <Icon className="text-ink-soft size-4" aria-hidden />
-                  {t(label)}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+      <div className="pointer-events-none fixed right-4 bottom-20 z-30 flex flex-col items-end gap-2 lg:right-8 lg:bottom-8">
+        <FabMenu
+          open={menu}
+          items={ACTIONS.map((a) => ({ key: a.kind, icon: a.icon, label: t(a.label) }))}
+          onPick={(k) => pick(k as Kind)}
+        />
         {error && !form ? (
           <p
             role="alert"
@@ -188,7 +174,10 @@ export function LeadFab({
           aria-label={t("tasks.fab.open")}
           aria-expanded={menu}
           onClick={() => setMenu((m) => !m)}
-          className="bg-accent text-accent-ink grid size-14 place-items-center rounded-full shadow-[var(--shadow-pop)] transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
+          className={cn(
+            "bg-accent text-accent-ink pointer-events-auto grid size-14 place-items-center rounded-full shadow-[var(--shadow-pop)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]",
+            menu && "bg-ink text-bg",
+          )}
         >
           <Plus
             className={cn("size-6 transition-transform duration-150", menu && "rotate-45")}
