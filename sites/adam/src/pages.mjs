@@ -37,38 +37,34 @@ const when = [
 const how = [
   ["phone", "Zostawiasz kontakt", "Wystarczy imię i telefon. Nie potrzebuję dokumentów ani danych o kredycie."],
   ["home", "Rozmowa z Adamem", "Poznaję Twoją sytuację, wyjaśniam kolejne kroki i organizuję kontakt ze specjalistami."],
-  ["doc", "Analiza kredytu", "Eksperci Expander analizują obecny kredyt i porównują możliwe warianty."],
+  ["doc", "Analiza kredytu", "Sprawdzam obecne warunki kredytu i zestawiam je z tym, co dziś oferują banki."],
   ["calc", "Decydujesz", "Poznajesz możliwe warunki, koszty i korzyści — i sam wybierasz, czy iść dalej.", "Ostateczną decyzję kredytową podejmuje bank."],
 ];
 const home = {
   path: "/",
-  title: "Refinansowanie kredytu hipotecznego — Trójmiasto | Adam i eksperci Expander",
+  title: "Refinansowanie kredytu hipotecznego — Trójmiasto | Adam",
   description:
-    "Masz kredyt hipoteczny w Trójmieście? Sprawdź z Adamem i ekspertami Expander, czy jego warunki można poprawić. Bezpłatna rozmowa, kalkulatory raty i refinansowania.",
+    "Masz kredyt hipoteczny w Trójmieście? Sprawdź z Adamem, czy jego warunki można poprawić. Bezpłatna rozmowa, kalkulatory raty i refinansowania.",
   nav: "/",
   ogImage: "/img/adam-laptop.webp",
   html: () => `
 <section class="hero lp-hero"><div class="hero-t"><p class="lbl">refinansowanie kredytu hipotecznego · trójmiasto</p>
 <h1>Płacisz za kredyt hipoteczny? <em>Sprawdź, czy możesz płacić mniej.</em></h1>
-<p class="lead">Cześć, jestem Adam. Razem z ekspertami Expander sprawdzam, czy warunki Twojego kredytu można poprawić — spokojnie, krok po kroku i bez zobowiązań.</p>
+<p class="lead">Cześć, jestem Adam. Sprawdzę, czy warunki Twojego kredytu można poprawić — spokojnie, krok po kroku i bez zobowiązań.</p>
 <div class="cta"><a class="btn" href="#kontakt" data-ev="consultation_cta_click">Porozmawiajmy o kredycie</a><a class="btn o" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div>
-<ul class="ticks"><li>Pierwsza rozmowa bezpłatna</li><li>Analiza ekspertów Expander</li><li>Bez zobowiązań</li></ul></div>
+<ul class="ticks"><li>Pierwsza rozmowa bezpłatna</li><li>Szczera ocena, czy to się opłaca</li><li>Bez zobowiązań</li></ul></div>
 <div class="hero-fig"><img class="hero-img arch" src="${adam.photo}" alt="Adam — agent nieruchomości" fetchpriority="high">
 <aside class="ex" aria-label="Przykład obliczenia"><p class="ex-l">Przykład orientacyjny</p><p class="ex-t">${pln(ex.balance)} · ${ex.years} lat</p>
 <p class="ex-r"><s>${pln(exFrom)}</s> <b>${pln(exTo)}</b><span>rata miesięcznie</span></p>
 <p class="ex-d">oprocentowanie ${String(ex.from).replace(".", ",")}% → ${String(ex.to).replace(".", ",")}%: <strong>różnica ok. ${pln(exFrom - exTo)} / mies.</strong></p></aside></div></section>
-<section class="lp-facts"><ul><li class="c-sage"><strong>0 zł</strong>za pomoc Adama w organizacji procesu</li><li class="c-sun"><strong>5 lat</strong>doświadczenia w pracy z klientami</li><li class="c-sea"><strong>Expander</strong>eksperci analizują Twój kredyt</li><li class="c-terra"><strong>3</strong>kalkulatory do własnych wyliczeń</li></ul></section>
-<section id="kiedy"><p class="lbl">kiedy warto sprawdzić</p><h2>Cztery sygnały, że <em>warto policzyć</em></h2>
-<div class="lp-grid4">${when.map(([c, i, t, d]) => `<article class="lp-card c-${c}"><span class="lp-ico">${ICONS[i]}</span><h3>${t}</h3><p>${d}</p></article>`).join("")}</div>
-<p class="muted small lp-disc">To nie są warunki kwalifikacji — ostateczną ocenę przygotowuje specjalista, a decyzję podejmuje bank.</p></section>
-<section id="jak" class="lp-how"><p class="lbl">jak to wygląda</p><h2>Od telefonu do <em>decyzji</em> w czterech krokach</h2>
-<ol class="lp-steps">${how.map(([i, t, d, n], k) => `<li><span class="lp-n">${String(k + 1).padStart(2, "0")}</span><span class="lp-ico">${ICONS[i]}</span><h3>${t}</h3><p>${d}</p>${n ? `<p class="j-note">${n}</p>` : ""}</li>`).join("")}</ol></section>
-<section id="kalkulatory"><div class="sec-h"><div><p class="lbl">kalkulatory</p><h2>Policz sam, <em>zanim zadzwonisz</em></h2></div></div>
-<div class="lp-tools"><a class="lp-tool c-sun" href="/kalkulator-refinansowania-kredytu/"><span class="lp-ico">${ICONS.trend}</span><strong>Refinansowanie</strong><span>Jak zmieniłaby się rata przy niższym oprocentowaniu.</span><i>Policz →</i></a>
-<a class="lp-tool c-sea" href="/kalkulator-raty-kredytu-hipotecznego/"><span class="lp-ico">${ICONS.calc}</span><strong>Rata kredytu</strong><span>Raty równe i malejące, suma odsetek, harmonogram roczny.</span><i>Policz →</i></a>
-<a class="lp-tool c-sage" href="/kalkulator-zdolnosci-kredytowej/"><span class="lp-ico">${ICONS.coins}</span><strong>Zdolność kredytowa</strong><span>Orientacyjny zakres kwoty kredytu przy Twoich dochodach.</span><i>Policz →</i></a></div></section>
-<section id="koszty" class="lp-duo"><article class="lp-card c-sage"><p class="lbl">współpraca</p><h3>Kto analizuje kredyt?</h3><p>W sprawach refinansowania współpracuję z Expander. Eksperci tej firmy analizują obecne warunki kredytu, porównują dostępne oferty banków i pomagają przejść przez proces. Decyzję kredytową zawsze podejmuje bank.</p></article>
-<article class="lp-card c-sun"><p class="lbl">koszty</p><h3>Ile to kosztuje?</h3><p>Pomoc Adama w kontakcie i organizacji procesu jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości — orientacyjnie około 800 zł, płatne bezpośrednio osobie wykonującej wycenę, nie Adamowi. Dokładny koszt potwierdzamy indywidualnie.</p></article></section>
+<section class="lp-facts"><p><strong>0 zł</strong><span>za pomoc w organizacji procesu</span></p><p><strong>5 lat</strong><span>pracy z klientami w Trójmieście</span></p><p><strong>3</strong><span>kalkulatory do własnych wyliczeń</span></p></section>
+<section id="kiedy" class="lp-when"><div class="lp-when-h"><p class="lbl">kiedy warto sprawdzić</p><h2>Cztery sygnały, że <em>warto policzyć</em></h2><p class="muted small">To nie są warunki kwalifikacji — ocenę robimy razem w rozmowie, a decyzję podejmuje bank.</p></div>
+<ol class="lp-rows">${when.map(([c, , t, d], k) => `<li class="c-${c}"><b>${String(k + 1).padStart(2, "0")}</b><div><h3>${t}</h3><p>${d}</p></div></li>`).join("")}</ol></section>
+<section id="jak" class="lp-how"><div class="lp-how-h"><p class="lbl">jak to wygląda</p><h2>Od telefonu do <em>decyzji</em></h2><p>Cztery kroki, żadnych dokumentów na start.</p></div>
+<ol class="lp-steps">${how.map(([, t, d, n], k) => `<li><span class="lp-n">${String(k + 1).padStart(2, "0")}</span><div><h3>${t}</h3><p>${d}</p>${n ? `<p class="j-note">${n}</p>` : ""}</div></li>`).join("")}</ol></section>
+<section id="kalkulatory" class="lp-calc"><div class="lp-calc-main c-sun"><p class="lbl">kalkulator</p><h2>Policz sam, <em>zanim zadzwonisz</em></h2><p>Sprawdź, jak zmieniłaby się Twoja rata przy niższym oprocentowaniu. Wynik pojawia się od razu, a dane zostają w Twojej przeglądarce.</p><a class="btn" href="/kalkulator-refinansowania-kredytu/">Kalkulator refinansowania →</a></div>
+<ul class="lp-calc-more"><li><a href="/kalkulator-raty-kredytu-hipotecznego/"><strong>Rata kredytu</strong><span>Raty równe i malejące, suma odsetek, harmonogram.</span></a></li><li><a href="/kalkulator-zdolnosci-kredytowej/"><strong>Zdolność kredytowa</strong><span>Orientacyjny zakres kwoty kredytu przy Twoich dochodach.</span></a></li></ul></section>
+<section id="koszty" class="lp-cost"><div><p class="lbl">koszty</p><h2>Ile to kosztuje?</h2></div><div><p class="lp-big">Moja pomoc jest <em>bezpłatna</em>.</p><p>W niektórych przypadkach potrzebna jest osobna wycena nieruchomości — orientacyjnie około 800 zł, płatne bezpośrednio osobie wykonującej wycenę, nie mnie. Dokładny koszt i to, czy wycena w ogóle będzie potrzebna, potwierdzamy indywidualnie. Decyzję kredytową zawsze podejmuje bank.</p></div></section>
 <section class="about" id="o-mnie">${img("adam-portret", "Adam — agent nieruchomości", "arch")}
 <div><p class="lbl">o mnie</p><h2>Poznajmy się.</h2>
 <p>Od pięciu lat pracuję w sprzedaży i z klientami w Trójmieście. Zajmuję się nieruchomościami, a dziś pomagam osobom, które spłacają kredyt hipoteczny, sprawdzić, czy da się go poprawić.</p>
@@ -77,9 +73,9 @@ ${shownReviews.length ? `<section><p class="lbl">opinie</p><h2>Słowa klientów<
 ${faq([
     ["Czy refinansowanie zawsze się opłaca?", "Nie. Wszystko zależy od różnicy w oprocentowaniu, pozostałego kapitału i okresu oraz indywidualnej oceny banku. Bywa, że zmiana nie ma sensu — i to też warto wiedzieć."],
     ["Ile to kosztuje?", "Pomoc Adama w kontakcie i organizacji procesu refinansowania jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości — jej orientacyjny koszt to około 800 zł. Opłatę klient przekazuje bezpośrednio osobie wykonującej wycenę, nie Adamowi. Dokładny koszt i konieczność wyceny są potwierdzane indywidualnie."],
-    ["Czy muszę zmieniać bank?", "Niekoniecznie. Czasem wystarczy renegocjacja warunków w obecnym banku. Eksperci pomogą porównać obie drogi."],
-    ["Kto podejmuje decyzję?", "Decyzję kredytową podejmuje bank. Eksperci Expander przygotowują analizę i prowadzą proces, Ty decydujesz, czy z niego skorzystać."],
-    ["Jakie dane muszę podać w formularzu?", "Tylko imię i telefon (e-mail opcjonalnie). Danych o kredycie nie podajesz na stronie — omówisz je bezpośrednio z ekspertem."],
+    ["Czy muszę zmieniać bank?", "Niekoniecznie. Czasem wystarczy renegocjacja warunków w obecnym banku. Porównamy obie drogi."],
+    ["Kto podejmuje decyzję?", "Decyzję kredytową podejmuje bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, Ty decydujesz, czy z niego skorzystać."],
+    ["Jakie dane muszę podać w formularzu?", "Tylko imię i telefon (e-mail opcjonalnie). Danych o kredycie nie podajesz na stronie — omówimy je w rozmowie."],
   ], "Pytania o refinansowanie")}
 ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Porozmawiajmy o Twoim kredycie.", lead: "Zostaw imię i telefon — oddzwonię, poznam Twoją sytuację i wyjaśnię kolejne kroki. Nie podawaj teraz danych o kredycie.", source: "landing refinansowanie", button: "Porozmawiaj z Adamem o refinansowaniu" })}`,
 };
@@ -121,7 +117,7 @@ ${field("rate", "Oprocentowanie (rocznie)", "7", "", "%")}${field("years", "Okre
 <dl><dt>Kwota kredytu</dt><dd data-out="loan">—</dd><dt>Wkład własny</dt><dd data-out="ownPct">—</dd><dt>Ostatnia rata</dt><dd data-out="last">—</dd><dt>Suma odsetek</dt><dd data-out="interest">—</dd><dt>Łącznie do spłaty</dt><dd data-out="total">—</dd></dl>
 <p class="err" data-out="error"></p></div>
 <details class="table"><summary>Harmonogram roczny</summary><table><thead><tr><th>Rok</th><th>Spłacone</th><th>Kapitał</th><th>Odsetki</th><th>Pozostało</th></tr></thead><tbody data-out="years"></tbody></table></details>
-${calcNote}${calcCta("Chcę omówić swoją sytuację", "Chcesz sprawdzić, czy Twój kredyt można poprawić? Eksperci Expander przeanalizują go dla Ciebie.")}</section>
+${calcNote}${calcCta("Chcę omówić swoją sytuację", "Chcesz sprawdzić, czy Twój kredyt można poprawić? Wspólnie to przeliczymy.")}</section>
 <section class="prose"><h2>Jak liczona jest rata</h2><p><strong>Raty równe</strong> mają stałą wysokość przez cały okres (przy niezmiennym oprocentowaniu). Na początku większą część raty stanowią odsetki, później kapitał. Wzór: R = K × i / (1 − (1 + i)<sup>−n</sup>), gdzie K to kwota kredytu, i — miesięczna stopa (roczna / 12), n — liczba rat.</p>
 <p><strong>Raty malejące</strong> składają się ze stałej części kapitałowej (K / n) i odsetek od pozostałego długu. Pierwsza rata jest wyższa, ale łączny koszt odsetek — niższy.</p>
 <h2>Czego kalkulator nie uwzględnia</h2><p>Zmian oprocentowania w czasie, prowizji, ubezpieczeń, kosztów wyceny i innych opłat. Rzeczywisty koszt kredytu określa oferta banku (m.in. RRSO).</p></section>
@@ -145,7 +141,7 @@ ${field("own", "Wkład własny", "100 000", "", "zł")}
 <details class="adv"><summary>Założenia</summary>${field("dsti", "Maks. udział rat w dochodzie", "40", "", "%")}${field("buffer", "Bufor stopy (ostrożny scenariusz)", "2,5", "", "p.p.")}</details></form>
 <div class="calc-out" aria-live="polite"><p class="big" data-out="range">—</p><p class="muted">orientacyjna kwota kredytu</p>
 <dl><dt>Maksymalna rata w scenariuszu</dt><dd data-out="payment">—</dd><dt>Cena nieruchomości z wkładem</dt><dd data-out="price">—</dd></dl><p class="err" data-out="error"></p></div>
-${calcNote}${calcCta("Chcę omówić swoją sytuację", "Rzeczywistą zdolność oceniają eksperci Expander na podstawie Twoich dokumentów i ofert banków.")}</section>
+${calcNote}${calcCta("Chcę omówić swoją sytuację", "Rzeczywistą zdolność ocenia bank na podstawie Twoich dokumentów.")}</section>
 <section class="prose"><h2>Jak powstaje wynik</h2><p>Maksymalną ratę przyjmujemy jako mniejszą z dwóch wartości: <em>dochód × maksymalny udział rat − obecne zobowiązania</em> oraz <em>dochód − zobowiązania − koszty życia wszystkich osób</em>. Z tej raty liczymy kwotę kredytu dwa razy: przy podanym oprocentowaniu (górna granica) i przy oprocentowaniu powiększonym o bufor (dolna granica), bo banki badają zdolność z zapasem na wzrost stóp.</p>
 <h2>Dlaczego wynik może się różnić od banku</h2><p>Banki stosują własne koszty utrzymania, limity, wymagania co do źródła i stażu dochodu, historii kredytowej i wkładu własnego. Kalkulator nie odwzorowuje algorytmu żadnego banku.</p></section>
 ${related([["/kalkulator-raty-kredytu-hipotecznego/", "Kalkulator raty", "Ile wyniesie rata?"]])}
@@ -166,8 +162,8 @@ ${field("cur", "Obecne oprocentowanie", "8", "", "%")}${field("pay", "Obecna rat
 <div class="calc-out" aria-live="polite"><p class="big" data-out="current">—</p><p class="muted" data-out="currentLabel">obecna rata</p>
 <table class="scen"><thead><tr><th>Oprocentowanie</th><th>Rata</th><th>Różnica / mies.</th><th>Różnica / 12 mies.</th></tr></thead><tbody data-out="rows"></tbody></table>
 <p class="err" data-out="error"></p></div>
-<p class="note">To symulacja matematyczna, a nie oferta banku. Rzeczywista rata i dostępne warunki zależą od indywidualnej oceny ekspertów oraz decyzji banku. Symulacja zakłada niezmienne oprocentowanie i ten sam pozostały okres spłaty. Przedstawione obniżki oprocentowania są wyłącznie przykładowymi scenariuszami. Obliczenia wykonują się w Twojej przeglądarce. Aktualizacja: ${site.calcUpdated}.</p>
-${calcCta("Refinansowanie kredytu hipotecznego", "Chcesz wiedzieć, jakie warunki są realne w Twojej sytuacji? Porozmawiaj z Adamem — analizę przygotują eksperci Expander.")}</section>
+<p class="note">To symulacja matematyczna, a nie oferta banku. Rzeczywista rata i dostępne warunki zależą od indywidualnej oceny banku. Symulacja zakłada niezmienne oprocentowanie i ten sam pozostały okres spłaty. Przedstawione obniżki oprocentowania są wyłącznie przykładowymi scenariuszami. Obliczenia wykonują się w Twojej przeglądarce. Aktualizacja: ${site.calcUpdated}.</p>
+${calcCta("Refinansowanie kredytu hipotecznego", "Chcesz wiedzieć, jakie warunki są realne w Twojej sytuacji? Porozmawiaj z Adamem — sprawdzę to z Tobą.")}</section>
 <section class="prose"><h2>Jak liczymy</h2><p>Obecną ratę bierzemy z harmonogramu (jeśli ją podasz) albo wyliczamy dla rat równych z pozostałego kapitału, okresu i oprocentowania. Dla każdego scenariusza liczymy ratę przy oprocentowaniu niższym o 0,5, 1 i 1,5 punktu procentowego — dla <strong>tego samego kapitału i okresu</strong>. Różnica za 12 miesięcy zakłada, że oprocentowanie się nie zmienia.</p>
 <h2>Czego symulacja nie pokazuje</h2><p>Nie zna ofert banków ani Twojej sytuacji, nie uwzględnia ubezpieczeń, produktów dodatkowych ani ewentualnych kosztów zmiany. To nie jest prognoza rynku — tylko przykład, jak oprocentowanie wpływa na ratę.</p></section>
 ${related([["/#jak", "Jak wygląda refinansowanie", "Kroki, koszty i kto prowadzi analizę."], ["/kalkulator-raty-kredytu-hipotecznego/", "Kalkulator raty", "Rata przy dowolnym oprocentowaniu."]])}
@@ -182,7 +178,7 @@ const polityka = {
   html: () => `${intro("informacje", "Polityka prywatności", "Jak przetwarzamy dane z formularza kontaktowego.")}
 <section class="prose"><h2>Administrator</h2><p>Administratorem danych jest Adam — agent nieruchomości${adam.company ? `, ${esc(adam.company)}` : ""}.${adam.email ? ` Kontakt: ${esc(adam.email)}.` : ""}</p>
 <h2>Jakie dane i w jakim celu</h2><p>Imię, numer telefonu, opcjonalnie e-mail i treść wiadomości — wyłącznie w celu kontaktu w sprawie Twojego zapytania (art. 6 ust. 1 lit. a i f RODO). Dane są przechowywane w systemie CRM obsługującym zgłoszenia.</p>
-<h2>Przekazanie danych</h2><p>W sprawach finansowania, wyłącznie za Twoją zgodą wyrażoną w rozmowie, kontakt może zostać przekazany ekspertom Expander.</p>
+<h2>Przekazanie danych</h2><p>Dane nie są przekazywane osobom trzecim bez Twojej zgody.</p>
 <h2>Twoje prawa</h2><p>Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, wycofania zgody w dowolnym momencie oraz wniesienia skargi do Prezesa UODO.</p>
 <h2>Kalkulatory</h2><p>Dane wpisywane do kalkulatorów nie są nigdzie wysyłane — obliczenia wykonują się w Twojej przeglądarce.</p></section>`,
 };

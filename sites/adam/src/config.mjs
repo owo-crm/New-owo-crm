@@ -39,7 +39,6 @@ export const facts = [
   { value: "5 lat", label: "doświadczenia w sprzedaży", confirmed: true },
   { value: "200+", label: "obsłużonych klientów", confirmed: false },
   { value: "Trójmiasto", label: "główny obszar działania", confirmed: true },
-  { value: "Expander", label: "wsparcie w finansowaniu", confirmed: true },
 ];
 
 /**

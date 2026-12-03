@@ -1,4 +1,4 @@
-// Wspólne elementy: <head>, nawigacja, stopka, okruszki, formularz, FAQ, blok Expander.
+// Wspólne elementy: <head>, nawigacja, stopka, okruszki, formularz, FAQ.
 import { site, crm, adam } from "./config.mjs";
 
 export const esc = (s) =>
@@ -105,7 +105,7 @@ export function footer() {
   return `</main><footer class="foot"><div class="foot-g"><div><a class="logo" href="/">Adam</a><p>${esc(adam.role)} · ${esc(adam.area)}</p>
 ${adam.company ? `<p>${esc(adam.company)}</p>` : ""}${adam.phone ? `<p><a href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">${esc(adam.phone)}</a></p>` : ""}</div>
 <div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a><a href="/kalkulator-zdolnosci-kredytowej/">Zdolność kredytowa</a></div>
-<div><p class="lbl lbl-light">informacje</p><a href="/#faq">Pytania i odpowiedzi</a><a href="/polityka-prywatnosci/">Polityka prywatności</a><p class="small">Finansowanie: we współpracy z ekspertami Expander. Adam nie jest doradcą kredytowym.</p></div></div></footer>
+<div><p class="lbl lbl-light">informacje</p><a href="/#faq">Pytania i odpowiedzi</a><a href="/polityka-prywatnosci/">Polityka prywatności</a><p class="small">Adam nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p></div></div></footer>
 <script type="module" src="/assets/app.js"></script></body></html>`;
 }
 
