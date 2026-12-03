@@ -7,17 +7,17 @@ export const esc = (s) =>
 export const abs = (path) => site.url + path;
 
 const NAV = [
-  ["/nieruchomosci/", "Nieruchomości"],
-  ["/zakup-mieszkania-trojmiasto/", "Zakup"],
-  ["/sprzedaz-nieruchomosci-trojmiasto/", "Sprzedaż"],
-  ["/refinansowanie-kredytu-hipotecznego/", "Refinansowanie"],
+  ["/#kiedy", "Kiedy warto"],
+  ["/#jak", "Jak to działa"],
   ["/kalkulatory/", "Kalkulatory"],
+  ["/#koszty", "Koszty"],
   ["/#o-mnie", "O mnie"],
+  ["/#faq", "FAQ"],
 ];
 
 export function head(p) {
   const index = site.env === "production" && !p.noindex;
-  const img = abs(p.ogImage || "/img/gdansk-motlawa.webp");
+  const img = abs(p.ogImage || "/img/adam-laptop.webp");
   const ld = [
     { "@context": "https://schema.org", "@type": "WebPage", name: p.title, description: p.description, url: abs(p.path), inLanguage: "pl-PL" },
     ...(p.crumbs?.length
@@ -48,7 +48,7 @@ export function header(current) {
   const links = NAV.map(([u, n]) => `<li><a href="${u}"${current === u ? ' aria-current="page"' : ""}>${n}</a></li>`).join("");
   return `<a class="skip" href="#tresc">Przejdź do treści</a>
 ${site.env !== "production" ? '<div class="staging-bar">Wersja testowa — niewidoczna dla wyszukiwarek</div>' : ""}
-<header class="nav"><a class="logo" href="/"><span class="logo-m">A</span><span class="logo-t">Adam<small>agent nieruchomości · Trójmiasto</small></span></a>
+<header class="nav"><a class="logo" href="/"><span class="logo-m">A</span><span class="logo-t">Adam<small>refinansowanie kredytu · Trójmiasto</small></span></a>
 <nav aria-label="Główna"><details class="menu"><summary aria-label="Menu">Menu</summary><ul>${links}</ul></details><ul class="menu-wide">${links}</ul></nav>
 <div class="nav-r">${adam.phone ? `<a class="tel" href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm" href="#kontakt" data-ev="consultation_cta_click">Umów konsultację</a></div></header>
 <main id="tresc">`;
@@ -61,12 +61,12 @@ export function crumbs(list) {
     .join("")}</ol></nav>`;
 }
 
-const TOPICS = ["Zakup mieszkania", "Sprzedaż nieruchomości", "Refinansowanie kredytu hipotecznego", "Finansowanie zakupu", "Chcę omówić swoją sytuację"];
+const TOPICS = ["Refinansowanie kredytu hipotecznego", "Chcę omówić swoją sytuację"];
 
 /** Formularz kontaktowy. topic — temat zaznaczony domyślnie; heading/lead — teksty strony. */
 /** propertySlug — formularz ze strony oferty: zgłoszenie trafia do CRM z tematem „Pytanie o ofertę” i slugiem oferty. */
 export function contact({ topic = TOPICS[0], heading = "Porozmawiajmy o Twoich planach.", lead, source, button = "Poproś o kontakt", propertySlug }) {
-  const topics = propertySlug ? ["Pytanie o ofertę", ...TOPICS] : TOPICS;
+  const topics = TOPICS;
   const ready = Boolean(crm.intakeKey);
   return `<section class="end" id="kontakt"><div class="end-t"><p class="lbl lbl-light">kontakt</p>
 <h2>${heading}</h2><p>${lead || "Zostaw kontakt — oddzwonię i ustalimy, jaki powinien być następny krok. Konsultacja jest bezpłatna."}</p>
@@ -104,9 +104,8 @@ export function journey({ id, label, title, lead, steps }) {
 export function footer() {
   return `</main><footer class="foot"><div class="foot-g"><div><a class="logo" href="/">Adam</a><p>${esc(adam.role)} · ${esc(adam.area)}</p>
 ${adam.company ? `<p>${esc(adam.company)}</p>` : ""}${adam.phone ? `<p><a href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">${esc(adam.phone)}</a></p>` : ""}</div>
-<div><p class="lbl lbl-light">usługi</p><a href="/zakup-mieszkania-trojmiasto/">Zakup mieszkania</a><a href="/sprzedaz-nieruchomosci-trojmiasto/">Sprzedaż nieruchomości</a><a href="/refinansowanie-kredytu-hipotecznego/">Refinansowanie kredytu</a><a href="/nieruchomosci/">Nieruchomości</a></div>
-<div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a><a href="/kalkulator-zdolnosci-kredytowej/">Zdolność kredytowa</a><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a></div>
-<div><p class="lbl lbl-light">informacje</p><a href="/uslugi/">Wszystkie usługi</a><a href="/polityka-prywatnosci/">Polityka prywatności</a><p class="small">Finansowanie: we współpracy z ekspertami Expander. Adam nie jest doradcą kredytowym.</p></div></div></footer>
+<div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a><a href="/kalkulator-zdolnosci-kredytowej/">Zdolność kredytowa</a></div>
+<div><p class="lbl lbl-light">informacje</p><a href="/#faq">Pytania i odpowiedzi</a><a href="/polityka-prywatnosci/">Polityka prywatności</a><p class="small">Finansowanie: we współpracy z ekspertami Expander. Adam nie jest doradcą kredytowym.</p></div></div></footer>
 <script type="module" src="/assets/app.js"></script></body></html>`;
 }
 
