@@ -644,3 +644,17 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .calc .note{background:#EDF2F1;border:0;border-radius:16px;padding:18px 20px;color:#5E6A70;font-size:14px}
 .calc-cta{background:#fff;border:1px solid var(--lineS);border-radius:20px}
 @media (max-width:760px){.calc-in{grid-template-columns:1fr;padding:24px 20px}.calc-out{padding:24px 20px}.calc{margin-top:8px!important}}
+
+/* v16: telefon — bez obrazów telefonów, uproszczony hero, ikony menu */
+@media (max-width:760px){
+.phone-img{display:none!important}
+.cc:has(.phone-img){min-height:0!important}
+.cc:has(.phone-img) .cc-t{padding:32px 28px!important}
+.hero2-t .cta .ghost,.hero2 .facts3{display:none!important}
+.hero2-t .cta .btn{width:100%}
+}
+.mnav-c .mi{width:52px;height:52px;background:#DCE6EA;color:#4A5A63}
+.mnav-c .mi svg{width:26px!important;height:26px!important;display:block;stroke:currentColor;stroke-width:1.7}
+.mnav-c a>svg:last-child,.mnav-l a>svg{width:22px;height:22px;color:#6B8190}
+.mnav-b svg{width:22px;height:22px}
+.mnav-c .mi svg{margin:0!important}
