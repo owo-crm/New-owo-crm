@@ -584,3 +584,5 @@ h1,h2{font-weight:600}.logo-t{font-weight:700;font-size:24px}
 .nav-r{display:flex;align-items:center;gap:22px}.nav-r .tel{display:inline-flex!important;align-items:center;gap:8px;font:600 16px var(--sans);color:#3A302B;white-space:nowrap}
 .nav-r .tel:before{content:"";width:8px;height:8px;border-radius:50%;background:#8A9873;box-shadow:0 0 0 4px rgba(138,152,115,.25)}
 @media(max-width:900px){.nav-r .tel{display:none!important}}
+/* v14: mobile — karta z przykładem nie chowa się pod zdjęciem */
+@media (max-width:1100px){.hero2-f{display:flex;flex-direction:column}.hero2-f>.ex{position:relative;left:auto;bottom:auto;width:auto;margin:-28px 14px 0;z-index:2}.hero2-f>img{position:relative;z-index:1}}
