@@ -2,6 +2,7 @@
 import { site, adam, reviews } from "./config.mjs";
 import { esc, page, crumbs, contact, faq } from "./layout.mjs";
 import { annuity } from "./calc.mjs";
+import { articles } from "./articles.mjs";
 
 const shownReviews = reviews.filter((r) => r.consent);
 
@@ -35,11 +36,7 @@ const faqItems = [
   ["Kto podejmuje decyzję?", "Decyzję kredytową podejmuje bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, Ty decydujesz, czy z niego skorzystać."],
   ["Jakie dane muszę podać w formularzu?", "Tylko imię i telefon (e-mail opcjonalnie). Danych o kredycie nie podajesz na stronie — omówimy je w rozmowie."],
 ];
-const guides = [
-  ["/poradnik/czy-refinansowanie-kredytu-sie-oplaca/", "Czy refinansowanie kredytu się opłaca?", "Od czego zależy, czy niższa rata faktycznie przełoży się na oszczędność."],
-  ["/poradnik/refinansowanie-czy-renegocjacja/", "Refinansowanie czy renegocjacja?", "Dwie drogi do lepszych warunków — kiedy wystarczy rozmowa z obecnym bankiem."],
-  ["/poradnik/koszty-zmiany-kredytu-hipotecznego/", "Koszty zmiany kredytu", "Prowizje, wycena, ubezpieczenia — o czym pamiętać, zanim policzysz oszczędność."],
-];
+const guides = articles.slice(0, 3).map((x) => [`/poradnik/${x.slug}/`, x.title, x.lead]);
 const proc = [
   ["Zgłoszenie", "Zostawiasz imię i telefon. Nie potrzebuję dokumentów ani danych o kredycie."],
   ["Analiza", "Rozmawiamy o Twoim kredycie: ile zostało do spłaty, jakie masz oprocentowanie i co chcesz osiągnąć."],
@@ -162,37 +159,65 @@ ${contact({ topic: "Chcę omówić swoją sytuację", heading: "Porozmawiajmy.",
 };
 
 // ───────────────────────── Poradnik ─────────────────────────
-const art = (path, title, lead, body) => {
+const minutes = (x) => Math.max(2, Math.round(x.body.flat().join(" ").split(/\s+/).length / 190));
+const slugify = (t) => t.toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const renderBody = (body) => {
+  const toc = [];
+  const html = body.map(([k, v]) => {
+    if (k === "h2") { const id = slugify(v); toc.push([id, v]); return `<h2 id="${id}">${v}</h2>`; }
+    if (k === "h3") return `<h3>${v}</h3>`;
+    if (k === "ul") return `<ul>${v.map((i) => `<li>${i}</li>`).join("")}</ul>`;
+    return `<p>${v}</p>`;
+  }).join("");
+  return { html, toc };
+};
+const card = (x) => `<a class="pc" href="/poradnik/${x.slug}/"><div class="gc-i"><img src="/img/${x.img}.webp" alt="" loading="lazy"><span>${x.tag}</span></div><div class="pc-b"><small>${minutes(x)} min czytania</small><h3>${x.title}</h3><p>${x.lead}</p><i>Czytaj artykuł ${arrow}</i></div></a>`;
+const guideIndex = {
+  path: "/poradnik/",
+  title: "Poradnik kredytowy: refinansowanie, rata i koszty | Adam",
+  description: "Konkretne odpowiedzi o refinansowaniu kredytu hipotecznego, racie, oprocentowaniu i kosztach zmiany. Bez żargonu, z liczbami.",
+  nav: "/poradnik/",
+  crumbs: [["/poradnik/", "Poradnik"]],
+  html: () => `<section class="ph"><div><p class="eyebrow">poradnik kredytowy</p><h1>Poradnik kredytowy: refinansowanie, rata i koszty.</h1><p class="lead">Konkretne odpowiedzi o kredycie hipotecznym, refinansowaniu, nadpłatach i kosztach zmiany. Bez bankowego żargonu — z liczbami i pytaniami, które warto zadać przed decyzją.</p></div>
+<aside class="ph-q"><small>praktycznie</small><p>Dobra decyzja kredytowa zaczyna się od zrozumienia liczb.</p></aside></section>
+<section class="pgrid">${articles.map(card).join("")}</section>
+${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Masz pytanie o swój kredyt?", source: "poradnik" })}`,
+};
+const articlePages = articles.map((x) => {
+  const { html, toc } = renderBody(x.body);
   const p = {
-    path, title: `${title} | Poradnik Adama`, description: lead, nav: "/poradnik/",
-    crumbs: [["/poradnik/", "Poradnik"], [path, title]],
-    html: () => `${crumbs(p.crumbs)}${intro("poradnik", title, lead)}<section class="prose">${body}</section>
-${related(guides.filter((g) => g[0] !== path).map(([u, t, d]) => [u, t, d]))}
+    path: `/poradnik/${x.slug}/`, title: `${x.title} | Poradnik Adama`, description: x.lead, nav: "/poradnik/", ogImage: `/img/${x.img}.webp`,
+    crumbs: [["/poradnik/", "Poradnik"], [`/poradnik/${x.slug}/`, x.title]],
+    html: () => `<section class="ah"><div><a class="back" href="/poradnik/">← Wróć do poradnika</a><p class="meta"><span>${x.tag}</span><span>Autor: Adam</span><span>${minutes(x)} min czytania</span></p><h1>${x.title}</h1><p class="lead">${x.lead}</p></div><img src="/img/${x.img}.webp" alt=""></section>
+<section class="art"><nav class="toc" aria-label="Spis treści"><p>spis treści</p>${toc.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}</nav><article class="prose2">${html}<p class="art-cta"><a class="btn gold" href="#kontakt">Umów bezpłatną konsultację</a><a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Kalkulator refinansowania</a></p></article></section>
+<section class="blk">${sec("czytaj dalej", "Zobacz też")}<div class="g3">${articles.filter((y) => y.slug !== x.slug).slice(0, 3).map(card).join("")}</div></section>
 ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Chcesz to przeliczyć dla swojego kredytu?", source: "poradnik" })}`,
   };
   return p;
+});
+
+// ───────────────────────── Kalkulatory ─────────────────────────
+const chips3 = ["Bezpłatne narzędzie", "Wynik od razu", "Bez zobowiązań"];
+const calcHero = (eyebrow, title, lead) => `<section class="ch"><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="lead">${lead}</p><ul class="chips2">${chips3.map((c) => `<li>${c}</li>`).join("")}</ul></section>`;
+const CALCFAQ = {
+  refi: ["Refinansowanie kredytu hipotecznego — co warto sprawdzić", [
+    ["Czy refinansowanie zawsze obniża ratę?", "Nie. Nowa rata zależy od salda kredytu, pozostałego okresu, oprocentowania i warunków nowej umowy. Może być niższa także dlatego, że okres spłaty został wydłużony — dlatego wynik warto oceniać razem z całkowitym kosztem."],
+    ["Jak sprawdzić, czy refinansowanie się opłaca?", "Porównaj miesięczną różnicę w racie z jednorazowymi kosztami zmiany: prowizją, wyceną nieruchomości i ewentualną opłatą za wcześniejszą spłatę. Im szybciej oszczędność pokryje koszty, tym większy sens ma zmiana."],
+    ["Lepiej obniżyć ratę czy skrócić okres spłaty?", "To zależy od celu. Niższa rata daje większy luz w budżecie, krótszy okres zwykle mocniej zmniejsza łączny koszt odsetek. Warto policzyć oba warianty."],
+    ["Czy przy stałym oprocentowaniu można refinansować kredyt?", "Zasadniczo tak, ale warunki zależą od umowy i banku. Przy stałej stawce sprawdź zapisy dotyczące wcześniejszej spłaty."],
+    ["Jakie dane przygotować do symulacji?", "Pozostały kapitał, pozostały okres spłaty, obecne oprocentowanie i — opcjonalnie — obecną ratę z harmonogramu."]]],
+  rata: ["Rata kredytu — najczęstsze pytania", [
+    ["Czym różnią się raty równe i malejące?", "Raty równe mają stałą wysokość przez cały okres (przy niezmiennym oprocentowaniu). Raty malejące są na początku wyższe i z czasem maleją, a łączna suma odsetek bywa niższa."],
+    ["Dlaczego suma odsetek jest tak wysoka?", "Przy długim okresie spłaty odsetki naliczane są od salda przez wiele lat. Im dłuższy okres i wyższe oprocentowanie, tym większy koszt całkowity."],
+    ["Czy wynik to ostateczna rata w banku?", "Nie. To wyliczenie orientacyjne. Bank może uwzględnić ubezpieczenia, prowizje i inne elementy, a przy oprocentowaniu zmiennym rata może się zmieniać."],
+    ["Jak zmiana okresu wpływa na ratę?", "Dłuższy okres obniża ratę, ale zwiększa łączny koszt odsetek. Krótszy okres działa odwrotnie."]]],
+  zdolnosc: ["Zdolność kredytowa — najczęstsze pytania", [
+    ["Co wpływa na zdolność kredytową?", "Przede wszystkim dochody, obecne zobowiązania, liczba osób na utrzymaniu oraz historia spłat. Znaczenie mają też okres kredytowania i wymagania konkretnego banku."],
+    ["Czy kalkulator sprawdza BIK?", "Nie. To proste, orientacyjne wyliczenie oparte na podanych przez Ciebie danych. Nie łączy się z żadnymi rejestrami."],
+    ["Dlaczego bank może oszacować zdolność inaczej?", "Każdy bank stosuje własne zasady oceny dochodów i kosztów utrzymania oraz zapas bezpieczeństwa. Dlatego wynik kalkulatora jest tylko punktem wyjścia."],
+    ["Co zrobić, żeby zdolność była wyższa?", "Warto ograniczyć niepotrzebne zobowiązania i limity, uporządkować dokumenty dochodowe i sprawdzić, czy nie ma błędów w historii kredytowej."]]],
 };
-const guideIndex = {
-  path: "/poradnik/",
-  title: "Poradnik — refinansowanie kredytu hipotecznego | Adam",
-  description: "Krótkie, praktyczne teksty o refinansowaniu kredytu hipotecznego.",
-  nav: "/poradnik/",
-  crumbs: [["/poradnik/", "Poradnik"]],
-  html: () => `${crumbs(guideIndex.crumbs)}${intro("poradnik", "Wiedza, która oszczędza pieniądze i nerwy", "Krótkie teksty o kredycie hipotecznym — bez żargonu.")}
-<section class="guides"><div class="guides-g">${guides.map(([u, t, d]) => `<a href="${u}"><strong>${t}</strong><span>${d}</span><i>Czytaj →</i></a>`).join("")}</div></section>`,
-};
-const g1 = art(guides[0][0], guides[0][1], guides[0][2],
-  `<h2>Sama niższa rata to jeszcze nie oszczędność</h2><p>Niższe oprocentowanie obniża ratę, ale zmiana kredytu wiąże się z kosztami. Opłaca się wtedy, gdy miesięczna różnica w racie z czasem przewyższa jednorazowe koszty zmiany.</p>
-<h2>Na co patrzeć</h2><p>Pozostały kapitał, okres spłaty, różnica w oprocentowaniu oraz koszty: prowizje, wycena nieruchomości, ubezpieczenia. Im więcej kapitału i czasu zostało, tym bardziej różnica w oprocentowaniu odbija się na budżecie.</p>
-<h2>Policz orientacyjnie</h2><p>Skorzystaj z <a href="/kalkulator-refinansowania-kredytu/">kalkulatora refinansowania</a>. Wynik jest orientacyjny — rzeczywiste warunki zależą od oceny banku.</p>`);
-const g2 = art(guides[1][0], guides[1][1], guides[1][2],
-  `<h2>Dwie drogi do lepszych warunków</h2><p>Refinansowanie oznacza przeniesienie kredytu do innego banku. Renegocjacja to rozmowa z obecnym bankiem o zmianie warunków, np. marży.</p>
-<h2>Kiedy wystarczy renegocjacja</h2><p>Gdy bank jest skłonny obniżyć oprocentowanie w odpowiedzi na ofertę konkurencji lub Twoją dobrą historię spłaty. Oszczędzasz wtedy część formalności i kosztów.</p>
-<h2>Kiedy lepsza zmiana banku</h2><p>Gdy różnica w warunkach jest wyraźna, a obecny bank nie chce jej wyrównać. Warto porównać obie drogi, zanim zdecydujesz.</p>`);
-const g3 = art(guides[2][0], guides[2][1], guides[2][2],
-  `<h2>Z jakimi kosztami się liczyć</h2><p>Zmiana kredytu może wiązać się z prowizją za udzielenie nowego kredytu, wyceną nieruchomości, ubezpieczeniami i opłatami związanymi z ustanowieniem zabezpieczeń.</p>
-<h2>Wcześniejsza spłata</h2><p>W początkowym okresie obowiązywania umowy bank może pobrać prowizję za wcześniejszą spłatę. Sprawdź zapisy swojej umowy, zanim zaczniesz liczyć oszczędność.</p>
-<h2>Pomoc w organizacji</h2><p>Moja pomoc w kontakcie i organizacji procesu jest bezpłatna. Wycena nieruchomości, jeśli jest potrzebna, to orientacyjnie ok. 800 zł, płatne osobie wykonującej wycenę.</p>`);
+const calcFaq = (k) => faq(CALCFAQ[k][1], CALCFAQ[k][0]);
 
 const calcNote = `<p class="note">Wyniki są orientacyjne i zakładają stałe parametry przez cały okres. Nie są ofertą banku ani decyzją kredytową. Obliczenia wykonują się w Twojej przeglądarce — nic nie jest wysyłane. Aktualizacja założeń: ${site.calcUpdated}.</p>`;
 const field = (name, label, value, attrs = "", suffix = "") =>
@@ -206,11 +231,12 @@ const kalkulatory = {
   description: "Bezpłatne kalkulatory: rata kredytu hipotecznego, orientacyjna zdolność kredytowa i symulacja refinansowania. Wyniki od razu, bez podawania telefonu.",
   nav: "/kalkulatory/",
   crumbs: [["/kalkulatory/", "Kalkulatory"]],
-  html: () => `${crumbs(kalkulatory.crumbs)}
-${intro("kalkulatory", "Policz, zanim podejmiesz decyzję", "Proste narzędzia do pierwszych wyliczeń. Wynik zobaczysz od razu — bez zostawiania danych kontaktowych.")}
-<section><ul class="tools big"><li><a href="/kalkulator-raty-kredytu-hipotecznego/"><strong>Kalkulator raty kredytu hipotecznego</strong><span>Raty równe i malejące, suma odsetek, harmonogram roczny.</span></a></li>
-<li><a href="/kalkulator-zdolnosci-kredytowej/"><strong>Kalkulator zdolności kredytowej</strong><span>Orientacyjny zakres kwoty kredytu przy Twoich dochodach i kosztach.</span></a></li>
-<li><a href="/kalkulator-refinansowania-kredytu/"><strong>Kalkulator refinansowania kredytu</strong><span>Jak zmieniłaby się rata przy niższym oprocentowaniu.</span></a></li></ul></section>
+  html: () => `${calcHero("kalkulatory", "Policz, zanim podejmiesz decyzję", "Proste narzędzia do pierwszych wyliczeń. Wynik zobaczysz od razu — bez zostawiania danych kontaktowych.")}
+<section class="blk calcs-idx"><div class="g3">${[
+    ["/kalkulator-refinansowania-kredytu/", "Kalkulator refinansowania", "Zobacz, czy zmiana warunków naprawdę się opłaca. Porównaj ratę i różnicę w kosztach.", ICONS.trend],
+    ["/kalkulator-raty-kredytu-hipotecznego/", "Kalkulator raty kredytu", "Raty równe i malejące, suma odsetek, harmonogram roczny.", ICONS.calc],
+    ["/kalkulator-zdolnosci-kredytowej/", "Kalkulator zdolności kredytowej", "Orientacyjny zakres kwoty kredytu przy Twoich dochodach i kosztach.", ICONS.coins],
+  ].map(([u, t, d, i]) => `<a class="cic" href="${u}"><span class="gi">${i}</span><h3>${t}</h3><p>${d}</p><i>Otwórz kalkulator ${arrow}</i></a>`).join("")}</div></section>
 ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Wolisz porozmawiać?", source: "kalkulatory" })}`,
 };
 
@@ -220,8 +246,7 @@ const kRata = {
   description: "Oblicz ratę kredytu hipotecznego: raty równe lub malejące, suma odsetek i harmonogram. Wynik od razu, obliczenia w przeglądarce.",
   nav: "/kalkulatory/",
   crumbs: [["/kalkulatory/", "Kalkulatory"], ["/kalkulator-raty-kredytu-hipotecznego/", "Rata kredytu"]],
-  html: () => `${crumbs(kRata.crumbs)}
-${intro("kalkulator", "Kalkulator raty kredytu hipotecznego", "Podaj cenę, wkład własny, oprocentowanie i okres — zobaczysz ratę, sumę odsetek i harmonogram spłaty.")}
+  html: () => `${calcHero("kalkulator", "Kalkulator raty kredytu hipotecznego", "Podaj cenę, wkład własny, oprocentowanie i okres — zobaczysz ratę, sumę odsetek i harmonogram spłaty.")}
 <section class="calc" data-calc="rata"><form class="calc-in" novalidate>
 ${field("price", "Cena nieruchomości", "600 000", "", "zł")}${field("own", "Wkład własny", "120 000", "", "zł")}
 ${field("rate", "Oprocentowanie (rocznie)", "7", "", "%")}${field("years", "Okres kredytu", "30", "", "lat")}
@@ -232,10 +257,7 @@ ${field("rate", "Oprocentowanie (rocznie)", "7", "", "%")}${field("years", "Okre
 <p class="err" data-out="error"></p></div>
 <details class="table"><summary>Harmonogram roczny</summary><table><thead><tr><th>Rok</th><th>Spłacone</th><th>Kapitał</th><th>Odsetki</th><th>Pozostało</th></tr></thead><tbody data-out="years"></tbody></table></details>
 ${calcNote}${calcCta("Chcę omówić swoją sytuację", "Chcesz sprawdzić, czy Twój kredyt można poprawić? Wspólnie to przeliczymy.")}</section>
-<section class="prose"><h2>Jak liczona jest rata</h2><p><strong>Raty równe</strong> mają stałą wysokość przez cały okres (przy niezmiennym oprocentowaniu). Na początku większą część raty stanowią odsetki, później kapitał. Wzór: R = K × i / (1 − (1 + i)<sup>−n</sup>), gdzie K to kwota kredytu, i — miesięczna stopa (roczna / 12), n — liczba rat.</p>
-<p><strong>Raty malejące</strong> składają się ze stałej części kapitałowej (K / n) i odsetek od pozostałego długu. Pierwsza rata jest wyższa, ale łączny koszt odsetek — niższy.</p>
-<h2>Czego kalkulator nie uwzględnia</h2><p>Zmian oprocentowania w czasie, prowizji, ubezpieczeń, kosztów wyceny i innych opłat. Rzeczywisty koszt kredytu określa oferta banku (m.in. RRSO).</p></section>
-${related([["/kalkulator-zdolnosci-kredytowej/", "Zdolność kredytowa", "Ile możesz pożyczyć?"]])}
+${calcFaq("rata")}
 ${contact({ topic: "Chcę omówić swoją sytuację", heading: "Porozmawiajmy o Twoim kredycie.", source: "kalkulator raty" })}`,
 };
 
@@ -245,8 +267,7 @@ const kZdolnosc = {
   description: "Sprawdź orientacyjny zakres kredytu hipotecznego przy Twoich dochodach, kosztach i zobowiązaniach. Scenariusz z buforem stopy, bez podawania danych kontaktowych.",
   nav: "/kalkulatory/",
   crumbs: [["/kalkulatory/", "Kalkulatory"], ["/kalkulator-zdolnosci-kredytowej/", "Zdolność kredytowa"]],
-  html: () => `${crumbs(kZdolnosc.crumbs)}
-${intro("kalkulator", "Kalkulator zdolności kredytowej", "Orientacyjny zakres kwoty kredytu. To scenariusz oparty na prostych założeniach — każdy bank ocenia zdolność według własnych zasad.")}
+  html: () => `${calcHero("kalkulator", "Kalkulator zdolności kredytowej", "Orientacyjny zakres kwoty kredytu. To scenariusz oparty na prostych założeniach — każdy bank ocenia zdolność według własnych zasad.")}
 <section class="calc" data-calc="zdolnosc"><form class="calc-in" novalidate>
 ${field("income", "Dochód netto gospodarstwa (miesięcznie)", "10 000", "", "zł")}${field("obligations", "Raty i inne zobowiązania (miesięcznie)", "0", "", "zł")}
 ${field("people", "Liczba osób w gospodarstwie", "2", 'inputmode="numeric"')}${field("living", "Koszty życia na osobę (założenie)", "1 500", "", "zł")}
@@ -256,9 +277,7 @@ ${field("own", "Wkład własny", "100 000", "", "zł")}
 <div class="calc-out" aria-live="polite"><p class="big" data-out="range">—</p><p class="muted">orientacyjna kwota kredytu</p>
 <dl><dt>Maksymalna rata w scenariuszu</dt><dd data-out="payment">—</dd><dt>Cena nieruchomości z wkładem</dt><dd data-out="price">—</dd></dl><p class="err" data-out="error"></p></div>
 ${calcNote}${calcCta("Chcę omówić swoją sytuację", "Rzeczywistą zdolność ocenia bank na podstawie Twoich dokumentów.")}</section>
-<section class="prose"><h2>Jak powstaje wynik</h2><p>Maksymalną ratę przyjmujemy jako mniejszą z dwóch wartości: <em>dochód × maksymalny udział rat − obecne zobowiązania</em> oraz <em>dochód − zobowiązania − koszty życia wszystkich osób</em>. Z tej raty liczymy kwotę kredytu dwa razy: przy podanym oprocentowaniu (górna granica) i przy oprocentowaniu powiększonym o bufor (dolna granica), bo banki badają zdolność z zapasem na wzrost stóp.</p>
-<h2>Dlaczego wynik może się różnić od banku</h2><p>Banki stosują własne koszty utrzymania, limity, wymagania co do źródła i stażu dochodu, historii kredytowej i wkładu własnego. Kalkulator nie odwzorowuje algorytmu żadnego banku.</p></section>
-${related([["/kalkulator-raty-kredytu-hipotecznego/", "Kalkulator raty", "Ile wyniesie rata?"]])}
+${calcFaq("zdolnosc")}
 ${contact({ topic: "Chcę omówić swoją sytuację", heading: "Porozmawiajmy o Twoim kredycie.", source: "kalkulator zdolności" })}`,
 };
 
@@ -268,8 +287,7 @@ const kRefi = {
   description: "Zobacz, jak zmieniłaby się rata kredytu hipotecznego przy oprocentowaniu niższym o 0,5, 1 i 1,5 punktu procentowego. Ten sam kapitał i okres, obliczenia w przeglądarce.",
   nav: "/kalkulatory/",
   crumbs: [["/kalkulatory/", "Kalkulatory"], ["/kalkulator-refinansowania-kredytu/", "Refinansowanie"]],
-  html: () => `${crumbs(kRefi.crumbs)}
-${intro("kalkulator", "Kalkulator refinansowania kredytu", "Podaj pozostały kapitał, okres i obecne oprocentowanie — pokażemy, jak zmieniłaby się rata przy trzech przykładowych obniżkach oprocentowania.")}
+  html: () => `${calcHero("kalkulator", "Kalkulator refinansowania kredytu", "Podaj pozostały kapitał, okres i obecne oprocentowanie — pokażemy, jak zmieniłaby się rata przy trzech przykładowych obniżkach oprocentowania.")}
 <section class="calc" data-calc="refi"><form class="calc-in" novalidate>
 ${field("balance", "Pozostały kapitał", "400 000", "", "zł")}${field("months", "Pozostały okres", "300", 'inputmode="numeric"', "mies.")}
 ${field("cur", "Obecne oprocentowanie", "8", "", "%")}${field("pay", "Obecna rata z harmonogramu (opcjonalnie)", "", "", "zł")}</form>
@@ -278,9 +296,7 @@ ${field("cur", "Obecne oprocentowanie", "8", "", "%")}${field("pay", "Obecna rat
 <p class="err" data-out="error"></p></div>
 <p class="note">To symulacja matematyczna, a nie oferta banku. Rzeczywista rata i dostępne warunki zależą od indywidualnej oceny banku. Symulacja zakłada niezmienne oprocentowanie i ten sam pozostały okres spłaty. Przedstawione obniżki oprocentowania są wyłącznie przykładowymi scenariuszami. Obliczenia wykonują się w Twojej przeglądarce. Aktualizacja: ${site.calcUpdated}.</p>
 ${calcCta("Refinansowanie kredytu hipotecznego", "Chcesz wiedzieć, jakie warunki są realne w Twojej sytuacji? Porozmawiaj z Adamem — sprawdzę to z Tobą.")}</section>
-<section class="prose"><h2>Jak liczymy</h2><p>Obecną ratę bierzemy z harmonogramu (jeśli ją podasz) albo wyliczamy dla rat równych z pozostałego kapitału, okresu i oprocentowania. Dla każdego scenariusza liczymy ratę przy oprocentowaniu niższym o 0,5, 1 i 1,5 punktu procentowego — dla <strong>tego samego kapitału i okresu</strong>. Różnica za 12 miesięcy zakłada, że oprocentowanie się nie zmienia.</p>
-<h2>Czego symulacja nie pokazuje</h2><p>Nie zna ofert banków ani Twojej sytuacji, nie uwzględnia ubezpieczeń, produktów dodatkowych ani ewentualnych kosztów zmiany. To nie jest prognoza rynku — tylko przykład, jak oprocentowanie wpływa na ratę.</p></section>
-${related([["/#jak", "Jak wygląda refinansowanie", "Kroki, koszty i kto prowadzi analizę."], ["/kalkulator-raty-kredytu-hipotecznego/", "Kalkulator raty", "Rata przy dowolnym oprocentowaniu."]])}
+${calcFaq("refi")}
 ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Porozmawiajmy o Twoim kredycie.", source: "kalkulator refinansowania", button: "Porozmawiaj z Adamem o refinansowaniu" })}`,
 };
 
@@ -305,6 +321,6 @@ export const notFound = {
   html: () => `${intro("404", "Tej strony nie ma", "Mogła zostać przeniesiona albo oferta jest już nieaktualna.")}<section class="cta"><a class="btn" href="/">Strona główna</a> <a class="btn o" href="/kalkulatory/">Kalkulatory</a></section>`,
 };
 
-export const pages = [home, offerIndex, offerRefi, aboutPage, guideIndex, g1, g2, g3, kalkulatory, kRata, kZdolnosc, kRefi, polityka];
+export const pages = [home, offerIndex, offerRefi, aboutPage, guideIndex, ...articlePages, kalkulatory, kRata, kZdolnosc, kRefi, polityka];
 
 export const render = (p) => page(p, p.html());
