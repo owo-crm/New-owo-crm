@@ -667,3 +667,15 @@ html.menu-open,html.menu-open body{overflow:hidden}
 .btn svg{flex:none}
 @media (max-width:760px){.hero2-t .cta .btn,.end-cta .btn,.mnav-b{width:100%;min-height:60px}}
 .w-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media(max-width:860px){.w-cards{grid-template-columns:1fr!important}}
+
+/* v18: panel menu na cały ekran niezależnie od strony (fixed, bez backdrop-filter na nagłówku) */
+@media (max-width:1100px){
+html.menu-open .navw{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#FBF9EE!important}
+.mnav{position:fixed!important;left:0;right:0;top:76px!important;bottom:0!important;height:auto!important;min-height:calc(100vh - 76px);z-index:60;background:#FBF9EE!important;overscroll-behavior:contain}
+.navw{z-index:70!important}
+}
+@media (max-width:1100px){
+html.menu-open,html.menu-open body{overflow:hidden}
+html.menu-open .navw{position:fixed!important;top:0;left:0;right:0}
+html.menu-open body{padding-top:76px}
+}
