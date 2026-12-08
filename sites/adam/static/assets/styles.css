@@ -540,3 +540,11 @@ dialog.goal{max-width:980px;padding:0;overflow:visible;margin:auto}
 .end-cta{grid-template-columns:1.4fr 1fr;align-items:center}.end-a{display:grid;gap:14px;justify-items:start}.end-a .small{color:#cdb9ac;font-size:13px;max-width:320px}
 @media(max-width:1100px){.rv,.end-cta{grid-template-columns:minmax(0,1fr)}}
 dialog.goal[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 24px);transform:none}
+
+/* v9 — telefony jako obrazy (PNG/WebP z przezroczystością) */
+.phone-img{display:block;align-self:end;justify-self:center;width:100%;max-width:400px;height:auto;margin:0 0 -70px;filter:drop-shadow(0 30px 40px rgba(40,28,22,.25))}
+.cc{overflow:hidden}
+@media(max-width:1100px){.phone-img{max-width:340px;margin:10px auto -60px}}
+.cc:has(.phone-img){grid-template-columns:1fr 1fr;min-height:440px}
+.phone-img{width:min(100%,330px);max-width:none;margin:30px 24px -110px 0}
+@media(max-width:1100px){.cc:has(.phone-img){grid-template-columns:minmax(0,1fr)}.phone-img{width:min(86%,320px);margin:0 auto -90px}}
