@@ -1,5 +1,9 @@
 // Artykuły poradnika. Format treści: ["h2"|"h3"|"p"|"ul", tekst | [punkty]]. Teksty ogólne, bez gwarancji wyników.
-export const articles = [
+import more from "./articles-more.mjs";
+import more3 from "./articles-more3.mjs";
+import more2 from "./articles-more2.mjs";
+
+const base = [
   {
     slug: "jak-zmniejszyc-rate-kredytu-hipotecznego",
     title: "Jak zmniejszyć ratę kredytu hipotecznego?",
@@ -152,3 +156,11 @@ export const articles = [
     ],
   },
 ];
+
+// Rozszerzenia wstawiamy przed ostatnią sekcją (odesłanie do kalkulatora / konsultacji).
+export const articles = base.map((a) => {
+  const extra = [...(more[a.slug] || []), ...(more3[a.slug] || []), ...(more2[a.slug] || [])];
+  if (!extra.length) return a;
+  const at = a.body.map((b) => b[0]).lastIndexOf("h2");
+  return { ...a, body: [...a.body.slice(0, at), ...extra, ...a.body.slice(at)] };
+});
