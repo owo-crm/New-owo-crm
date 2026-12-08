@@ -1,6 +1,6 @@
 // Wielokrokowy formularz w oknie „Wybierz cel kontaktu”: karty celu → kroki z paskiem postępu → podziękowanie.
 // Wysyła zgłoszenie na ten sam endpoint co krótki formularz (form.lead[data-endpoint]); dane kredytu trafiają do custom_fields.
-import { refinanceScenarios } from "./calc.mjs?v=fab72ab592";
+import { refinanceScenarios } from "./calc.mjs?v=298f9e5201";
 
 const DRAFT = "adam_wizard_v1";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -44,27 +44,27 @@ const FLOWS = {
       { title: "Jak się z Tobą skontaktować?", sub: "Oddzwonię i omówimy wyniki. Konsultacja jest bezpłatna.", contact: true },
     ],
   },
-  reneg: {
-    topic: "Renegocjacja warunków kredytu",
-    steps: null, // te same kroki co refinansowanie — ustawiane niżej
-  },
-  other: {
-    topic: "Chcę omówić swoją sytuację",
+  sale: {
+    topic: "Sprzedaż mieszkania",
     steps: [
-      { title: "Twoja sytuacja", sub: "Wybierz, co najlepiej opisuje Twój przypadek.", fields: [
-        { n: "situation", l: "Czego dotyczy sprawa?", t: "pills", opts: ["Mam kredyt i chcę go zmienić", "Planuję zakup nieruchomości", "Rata jest dla mnie za wysoka", "Chcę nadpłacić kredyt", "Coś innego"], req: 1 },
-        { n: "note", l: "Opisz krótko swoją sytuację (opcjonalnie)", t: "text", ph: "Jedno–dwa zdania wystarczą" },
+      { title: "Twoja nieruchomość", sub: "Zacznijmy od podstaw — co i gdzie chcesz sprzedać.", fields: [
+        { n: "ptype", l: "Rodzaj nieruchomości", t: "pills", opts: ["Mieszkanie", "Dom", "Działka", "Inna"], req: 1 },
+        { n: "city", l: "Gdzie jest nieruchomość?", t: "select", opts: CITIES, req: 1 },
+        { n: "district", l: "Dzielnica lub ulica (opcjonalnie)", t: "text", ph: "np. Gdańsk Przymorze" },
+        { n: "area", l: "Powierzchnia w m² (opcjonalnie)", t: "text", ph: "np. 54" },
       ] },
-      { title: "Jak się z Tobą skontaktować?", sub: "Oddzwonię i ustalimy, od czego zacząć.", contact: true },
+      { title: "Plan sprzedaży", sub: "Dzięki temu przygotuję się do rozmowy.", fields: [
+        { n: "price", l: "Oczekiwana cena (opcjonalnie)", t: "money", ph: "np. 650 000", min: 10000, max: 50000000 },
+        { n: "mortgage", l: "Czy nieruchomość jest obciążona kredytem hipotecznym?", t: "pills", opts: ["Tak", "Nie", "Nie wiem"], req: 1 },
+        { n: "timing", l: "Kiedy chcesz sprzedać?", t: "select", opts: ["Jak najszybciej", "W ciągu 1–3 miesięcy", "W ciągu 3–6 miesięcy", "Na razie chcę poznać wycenę"], req: 1 },
+        { n: "note", l: "Dodatkowe informacje (opcjonalnie)", t: "text", ph: "Stan, piętro, parking, szczególne okoliczności" },
+      ] },
+      { title: "Jak się z Tobą skontaktować?", sub: "Oddzwonię i omówimy sprzedaż. Rozmowa jest bezpłatna.", contact: true },
     ],
   },
-};
-FLOWS.reneg.steps = FLOWS.refi.steps;
-
-const CARDS = [
+};const CARDS = [
   { k: "refi", kick: "Masz już kredyt hipoteczny", title: "Refinansowanie kredytu hipotecznego", text: "Sprawdzę, czy zmiana banku rzeczywiście poprawi Twoją sytuację — z uwzględnieniem raty, kosztów i całego okresu kredytowania.", ico: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>' },
-  { k: "reneg", kick: "Wolisz zostać w obecnym banku", title: "Renegocjacja warunków", text: "Przygotuję argumenty i porównanie ofert, żebyś mógł negocjować marżę lub warunki bez zmiany banku.", ico: '<path d="M4 12h16M14 6l6 6-6 6M10 6L4 12l6 6"/>' },
-  { k: "other", kick: "Nie wiesz, od czego zacząć", title: "Chcę omówić swoją sytuację", text: "Opowiedz krótko, w czym problem — wskażę możliwe kierunki i powiem wprost, czy jest sens cokolwiek zmieniać.", ico: '<path d="M21 12a8 8 0 0 1-11.7 7L3 21l2-6.2A8 8 0 1 1 21 12z"/>' },
+  { k: "sale", kick: "Chcę sprzedać nieruchomość", title: "Sprzedaż mieszkania", text: "Opowiedz o nieruchomości i planach — przygotuję się do rozmowy i omówimy kolejne kroki sprzedaży.", ico: '<path d="M4 8l8-5 8 5v12H4z"/><path d="M4 8h16M9 13h6"/><circle cx="12" cy="16" r="0.6"/>' },
 ];
 
 export function initWizard(dlg) {
@@ -176,7 +176,7 @@ ${last ? `<label class="w-cs"><input type="checkbox" name="consent"${state.data.
   function summary() {
     const d = state.data, L = [];
     const add = (k, v) => v && L.push(`${k}: ${v}`);
-    if (state.flow === "other") { add("Sprawa", d.situation); add("Opis", d.note); }
+    if (state.flow === "sale") { add("Rodzaj", d.ptype); add("Lokalizacja", d.city); add("Dzielnica / ulica", d.district); add("Powierzchnia", d.area && `${d.area} m²`); add("Oczekiwana cena", d.price && zl(num(d.price))); add("Kredyt hipoteczny", d.mortgage); add("Termin sprzedaży", d.timing); add("Dodatkowe informacje", d.note); }
     else {
       add("Kapitał do spłaty", d.balance && zl(num(d.balance))); add("Rata", d.payment && zl(num(d.payment)));
       add("Cel", d.goal); add("Dodatkowe środki", d.extra === "1" ? zl(num(d.extra_amount)) : ""); add("Oprocentowanie", d.rate && `${d.rate}% (${(d.ratetype || "").toLowerCase()})`); add("Pozostały okres", d.months && `${d.months} lat`);
@@ -197,7 +197,7 @@ ${last ? `<label class="w-cs"><input type="checkbox" name="consent"${state.data.
     let utm = {}; try { utm = JSON.parse(sessionStorage.getItem("adam_utm") || "{}"); } catch {}
     const custom = { temat: topic, zrodlo: "strona Adama — formularz wielokrokowy", strona_wejscia: utm.landing };
     const digits = (x) => (x ? String(x).replace(/\s/g, "") : x);
-    for (const [k, v] of Object.entries({ kapital: digits(d.balance), rata: digits(d.payment), oprocentowanie: d.rate, typ_oprocentowania: d.ratetype, okres_lat: d.months, wartosc_nieruchomosci: digits(d.value), miasto: d.city, bank: d.bank, cel: d.goal, dodatkowe_srodki: d.extra === "1" ? digits(d.extra_amount) : undefined, kredytobiorcy: d.borrowers, kredytobiorca_1: d.age1 && `${d.age1} lat, ${d.income1}`, kredytobiorca_2: d.age2 && `${d.age2} lat, ${d.income2}`, kredytobiorca_3: d.age3 && `${d.age3} lat, ${d.income3}`, inne_zobowiazania: d.other, forma_rozmowy: d.mode, zrodlo_wiedzy: d.source, sytuacja: d.situation, kontakt_pora: d.when })) if (v) custom[k] = v;
+    for (const [k, v] of Object.entries({ kapital: digits(d.balance), rata: digits(d.payment), oprocentowanie: d.rate, typ_oprocentowania: d.ratetype, okres_lat: d.months, wartosc_nieruchomosci: digits(d.value || d.price), rodzaj_nieruchomosci: d.ptype, termin_sprzedazy: d.timing, miasto: d.city, bank: d.bank, cel: d.goal, dodatkowe_srodki: d.extra === "1" ? digits(d.extra_amount) : undefined, kredytobiorcy: d.borrowers, kredytobiorca_1: d.age1 && `${d.age1} lat, ${d.income1}`, kredytobiorca_2: d.age2 && `${d.age2} lat, ${d.income2}`, kredytobiorca_3: d.age3 && `${d.age3} lat, ${d.income3}`, inne_zobowiazania: d.other, forma_rozmowy: d.mode, zrodlo_wiedzy: d.source, sytuacja: d.situation, kontakt_pora: d.when })) if (v) custom[k] = v;
     const payload = { name: d.name, phone: d.phone, email: d.email || undefined, website: honey,
       message: [`Temat: ${topic}`, ...lines].join("\n"), topic, consent: true, page_url: location.href, referrer: document.referrer || undefined,
       submission_id: crypto.randomUUID?.(), custom_fields: custom, utm: Object.fromEntries(Object.entries(utm).filter(([k]) => k.startsWith("utm_"))) };
