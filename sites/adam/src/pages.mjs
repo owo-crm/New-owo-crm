@@ -52,13 +52,6 @@ const calcCards = [
 const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const calIco = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>';
 const sec = (label, title, right = "") => `<div class="sh"><div><p class="eyebrow">${label}</p><h2>${title}</h2></div>${right}</div>`;
-const tiles = [
-  ["Kiedy", "warto sprawdzić refinansowanie", "Sygnały, że warto policzyć"],
-  ["Koszty", "zmiany banku", "Co realnie wchodzi w rachunek"],
-  ["Rozmowa", "czy renegocjacja?", "Dwie drogi do niższej raty"],
-  ["Mały", "pozostały kapitał", "Czy zmiana ma wtedy sens"],
-  ["3 pytania", "przed decyzją", "Zanim cokolwiek podpiszesz"],
-];
 const home = {
   path: "/",
   title: "Refinansowanie kredytu hipotecznego — Trójmiasto | Adam",
@@ -99,24 +92,22 @@ const home = {
 <article class="cc"><div class="cc-t"><span class="gi">${ICONS.calc}</span><h3>Kalkulator raty kredytu</h3><p>Raty równe i malejące, suma odsetek i harmonogram roczny — wynik od razu, w Twojej przeglądarce.</p><a class="btn gold" href="/kalkulator-raty-kredytu-hipotecznego/">Otwórz kalkulator ${arrow}</a></div>
 <div class="phone"><div class="scr"><small>Rata miesięczna</small><b>${pln(exFrom)}</b><div class="bar"><i style="width:62%"></i><i style="width:38%"></i></div><div class="row"><span>Kapitał</span><b>62%</b></div><div class="row"><span>Odsetki</span><b>38%</b></div></div></div></article></div></section>
 
-<section class="dark talk"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">krótkie wskazówki</p><h2>O kredytach normalnym językiem.</h2><p class="sh-p">Tematy, o które klienci pytają najczęściej przed refinansowaniem: kiedy ma sens, ile kosztuje i czym różni się od renegocjacji.</p></div><a class="btn ghost lt" href="/poradnik/">Zobacz poradnik</a></div>
-<div class="tiles">${tiles.map(([a, b, c]) => `<a href="/poradnik/"><strong>${a}</strong><em>${b}</em><span>${c}</span></a>`).join("")}</div></div></section>
-${shownReviews.length ? `<section class="blk">${sec("opinie klientów", "Co mówią osoby, które przeszły ten proces")}<div class="notes">${shownReviews.map((r) => `<figure><blockquote>${esc(r.text)}</blockquote><figcaption>— ${esc(r.author)}${r.city ? `, ${esc(r.city)}` : ""}</figcaption></figure>`).join("")}</div></section>` : ""}
+${reviewsBlock()}
 
 <section class="blk">${sec("trójmiasto i online", "Zacznij od rozmowy, nie od wniosku.")}<p class="sec-p">Nie musisz mieć przygotowanych dokumentów ani znać wszystkich odpowiedzi. Wybierz wygodną formę pierwszego kontaktu — a ustalimy, co warto sprawdzić w Twojej sytuacji.</p>
 <div class="calc2 two">
-<article class="cc dk"><div class="cc-t"><span class="pill">01</span><h3>Formularz kontaktowy</h3><p>Zostaw imię i telefon. Dzięki temu wrócę do Ciebie przygotowany do rozmowy.</p><a class="btn gold" href="#kontakt">Wypełnij formularz ${arrow}</a></div><div class="phone"><div class="scr"><small>Formularz</small><b>Imię i telefon</b><div class="row"><span>Imię</span><b>…</b></div><div class="row"><span>Telefon</span><b>…</b></div><span class="chip">Zajmie 1 minutę</span></div></div></article>
+<article class="cc dk"><div class="cc-t"><span class="pill">01</span><h3>Formularz kontaktowy</h3><p>Wybierz cel i uzupełnij kilka kroków. Dzięki temu wrócę do Ciebie przygotowany do rozmowy.</p><a class="btn gold" href="#kontakt">Wypełnij formularz ${arrow}</a></div><div class="phone"><div class="scr"><small>Formularz</small><b>Imię i telefon</b><div class="row"><span>Imię</span><b>…</b></div><div class="row"><span>Telefon</span><b>…</b></div><span class="chip">Zajmie 1 minutę</span></div></div></article>
 <article class="cc"><div class="cc-t"><span class="pill">02</span><h3>Rozmowa telefoniczna</h3><p>Wybierz dogodny termin krótkiej, bezpłatnej rozmowy. Spokojnie omówimy Twoją sytuację i ustalimy, od czego zacząć.</p><a class="btn gold" href="${adam.phone ? "tel:" + adam.phone.replace(/\s/g, "") : "#kontakt"}">Umów rozmowę ${arrow}</a></div><div class="phone"><div class="scr"><small>Rozmowa</small><b>30 minut</b><div class="row"><span>Forma</span><b>telefon</b></div><div class="row"><span>Koszt</span><b>0 zł</b></div><span class="chip">Bez zobowiązań</span></div></div></article></div></section>
 
 <section class="blk">${sec("poradnik", "Wiedza, która oszczędza pieniądze i nerwy", `<a class="btn ghost" href="/poradnik/">Przejdź do poradnika ${arrow}</a>`)}
 <div class="g3">${guides.map(([u, t, d], k) => `<a class="gc" href="${u}"><div class="gc-i"><img src="/img/${["wnetrze-proste", "kuchnia-salon", "salon-jasny"][k]}.webp" alt="" loading="lazy"><span>Kredyt hipoteczny</span></div><div class="gc-b"><h3>${t}</h3><p>${d}</p><small>Poradnik · 3 min czytania</small></div></a>`).join("")}</div></section>
 ${faq(faqItems, "O to pytają najczęściej")}
-${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Zacznijmy od rozmowy, która nic Cię nie kosztuje", lead: "Zostaw imię i telefon — oddzwonię, poznam Twoją sytuację i wyjaśnię kolejne kroki. Nie podawaj teraz danych o kredycie.", source: "landing refinansowanie", button: "Porozmawiaj z Adamem o refinansowaniu" })}`,
+${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Zacznijmy od rozmowy, która nic Cię nie kosztuje", lead: "Wybierz cel kontaktu i zostaw dane — oddzwonię, poznam Twoją sytuację i wyjaśnię kolejne kroki. Bez zobowiązań.", source: "landing refinansowanie", button: "Porozmawiaj z Adamem o refinansowaniu" })}`,
 };
 
 // ───────────────────────── Strony usług ─────────────────────────
 const pageHero = ({ eyebrow, title, lead, img: im, imgAlt = "", cta = true }) => `<section class="ah ph2"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="lead">${lead}</p>${cta ? `<div class="cta"><a class="btn gold" href="#kontakt" data-open="goal" data-open="goal" data-ev="consultation_cta_click">${calIco}Bezpłatna konsultacja</a><a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div>` : ""}<ul class="chips2">${chips3.map((c) => `<li>${c}</li>`).join("")}</ul></div>${im ? `<img src="${im}" alt="${imgAlt}" fetchpriority="high">` : ""}</section>`;
-const reviewsBlock = () => (shownReviews.length ? `<section class="blk">${sec("opinie klientów", "Co mówią osoby, które przeszły ten proces")}<div class="notes">${shownReviews.map((r) => `<figure><blockquote>${esc(r.text)}</blockquote><figcaption>— ${esc(r.author)}${r.city ? `, ${esc(r.city)}` : ""}</figcaption></figure>`).join("")}</div></section>` : "");
+const reviewsBlock = () => (shownReviews.length ? `<section class="blk">${sec("opinie klientów", "Co mówią osoby, które przeszły ten proces")}<div class="rv">${shownReviews.map((r) => `<figure><span class="rv-q" aria-hidden="true">“</span><blockquote>${esc(r.text)}</blockquote><figcaption><span class="rv-a" aria-hidden="true">${esc(r.author[0])}</span><b>${esc(r.author)}</b>${r.city ? `<small>${esc(r.city)}</small>` : ""}</figcaption></figure>`).join("")}</div></section>` : "");
 const calcPromo = () => `<section class="blk">${sec("przydatne narzędzia — kalkulatory", "Zobacz, czy Twój kredyt może kosztować mniej", `<a class="btn ghost" href="/kalkulatory/">${arrow}Wszystkie kalkulatory</a>`)}<div class="g3">${calcList.map(([u, t, d, i]) => `<a class="cic" href="${u}"><span class="gi">${i}</span><h3>${t}</h3><p>${d}</p><i>Otwórz kalkulator ${arrow}</i></a>`).join("")}</div></section>`;
 const calcList = [
   ["/kalkulator-refinansowania-kredytu/", "Kalkulator refinansowania", "Zobacz, czy zmiana warunków naprawdę się opłaca. Porównaj ratę i różnicę w kosztach.", ICONS.trend],
@@ -182,7 +173,7 @@ const consult = {
   crumbs: [["/bezplatna-konsultacja/", "Bezpłatna konsultacja"]],
   html: () => `${pageHero({ eyebrow: "bezpłatna konsultacja", title: "Bezpłatna konsultacja kredytowa w Trójmieście i online", lead: "Opowiedz o swoim kredycie, a ja sprawdzę, czy zmiana warunków ma sens. Bez dokumentów, bez presji i bez zobowiązań.", cta: false })}
 <section class="blk">${sec("jak zacząć", "Wybierz sposób rozmowy, <br>który jest dla Ciebie wygodny.")}
-<div class="calc2 two"><article class="cc dk"><div class="cc-t"><span class="pill">01</span><h3>Formularz kontaktowy</h3><p>Zostaw imię i telefon. Dzięki temu wrócę do Ciebie przygotowany do rozmowy.</p><a class="btn gold" href="#kontakt">Wypełnij formularz ${arrow}</a></div><div class="phone"><div class="scr"><small>Formularz</small><b>Imię i telefon</b><div class="row"><span>Czas</span><b>1 minuta</b></div><span class="chip">Bez zobowiązań</span></div></div></article>
+<div class="calc2 two"><article class="cc dk"><div class="cc-t"><span class="pill">01</span><h3>Formularz kontaktowy</h3><p>Wybierz cel i uzupełnij kilka kroków. Dzięki temu wrócę do Ciebie przygotowany do rozmowy.</p><a class="btn gold" href="#kontakt">Wypełnij formularz ${arrow}</a></div><div class="phone"><div class="scr"><small>Formularz</small><b>Imię i telefon</b><div class="row"><span>Czas</span><b>1 minuta</b></div><span class="chip">Bez zobowiązań</span></div></div></article>
 <article class="cc"><div class="cc-t"><span class="pill">02</span><h3>Rozmowa telefoniczna</h3><p>Wybierz dogodny termin krótkiej, bezpłatnej rozmowy i omówmy Twoją sytuację.</p><a class="btn gold" href="${adam.phone ? "tel:" + adam.phone.replace(/\s/g, "") : "#kontakt"}">Umów rozmowę ${arrow}</a></div><div class="phone"><div class="scr"><small>Rozmowa</small><b>Telefon</b><div class="row"><span>Koszt</span><b>0 zł</b></div><span class="chip">Bezpłatnie</span></div></div></article></div></section>
 <section id="proces" class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">proces</p><h2>Cały proces prowadzę razem z Tobą</h2></div><p class="sh-r">Pięć kroków, żadnych dokumentów na start.</p></div><ol class="steps5">${proc.map(([t, d], k) => `<li><span class="pill">Etap 0${k + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
 <section class="blk">${sec("zanim wyślesz formularz", "Zanim wyślesz formularz")}<div class="cmp">${[

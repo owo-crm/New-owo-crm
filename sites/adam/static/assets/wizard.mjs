@@ -67,9 +67,8 @@ const CARDS = [
   { k: "other", kick: "Nie wiesz, od czego zacząć", title: "Chcę omówić swoją sytuację", text: "Opowiedz krótko, w czym problem — wskażę możliwe kierunki i powiem wprost, czy jest sens cokolwiek zmieniać.", ico: '<path d="M21 12a8 8 0 0 1-11.7 7L3 21l2-6.2A8 8 0 1 1 21 12z"/>' },
 ];
 
-export function initWizard(form) {
-  const dlg = document.getElementById("goal");
-  if (!dlg || !form) return null;
+export function initWizard(dlg) {
+  if (!dlg) return null;
   const body = dlg.querySelector("[data-goal-body]");
   const state = { view: "choose", flow: null, step: 0, data: {}, sent: false };
 
@@ -191,7 +190,7 @@ ${last ? `<label class="w-cs"><input type="checkbox" name="consent"${state.data.
   async function submit() {
     const btn = body.querySelector("button[type=submit]"), msg = body.querySelector(".w-msg"), label = btn.textContent;
     const honey = body.querySelector("input[name=website]")?.value || "";
-    const endpoint = form.dataset.endpoint;
+    const endpoint = dlg.dataset.endpoint;
     if (!endpoint) { msg.className = "w-msg err"; msg.textContent = "Formularz jest w przygotowaniu — spróbuj później."; return; }
     btn.disabled = true; btn.textContent = "Wysyłanie…";
     const d = state.data, topic = FLOWS[state.flow].topic, lines = summary();

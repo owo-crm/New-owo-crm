@@ -13,9 +13,9 @@ try { if (Object.keys(utmNow).length) sessionStorage.setItem(UTM_KEY, JSON.strin
 const utm = () => { try { return JSON.parse(sessionStorage.getItem(UTM_KEY) || "{}"); } catch { return {}; } };
 
 // Okno „Wybierz cel kontaktu” + formularz wielokrokowy (wizard.mjs): otwiera się z przycisków konsultacji, gdy na stronie jest formularz kontaktowy.
-const wizard = typeof HTMLDialogElement === "function" ? initWizard(document.querySelector("form.lead")) : null;
+const wizard = typeof HTMLDialogElement === "function" ? initWizard(document.getElementById("goal")) : null;
 document.addEventListener("click", (e) => {
-  const op = e.target.closest("[data-open=goal]");
+  const op = e.target.closest("[data-open=goal],a[href=\"#kontakt\"]");
   if (op && wizard) { e.preventDefault(); wizard.open(true); }
 });
 document.addEventListener("click", (e) => {

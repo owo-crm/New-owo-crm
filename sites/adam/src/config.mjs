@@ -50,4 +50,8 @@ import { loaded } from "./offers.mjs";
 export const offers = loaded.offers;
 
 /** Opinie — tylko prawdziwe, za zgodą klienta: { text, author: "Marta K.", city, date, consent: true }. */
-export const reviews = [];
+export const reviews = [
+  { author: "Julia", consent: true, text: "Od dłuższego czasu zastanawiałam się nad refinansowaniem kredytu hipotecznego, ale nie wiedziałam, od czego zacząć. Adam spokojnie wyjaśnił mi dostępne możliwości i pomógł uporządkować wszystkie kolejne kroki. Cała współpraca przebiegła sprawnie i w bardzo miłej atmosferze." },
+  { author: "Klaudia", consent: true, text: "Nigdy wcześniej nie interesowałam się refinansowaniem kredytu hipotecznego. Nie wiedziałam, że można przenieść kredyt do innego banku i spróbować uzyskać korzystniejsze warunki. Dopiero po rozmowie z Adamem zrozumiałam, na czym polega cały proces i jakie możliwości mogę mieć. Wszystko zostało mi spokojnie wyjaśnione, bez skomplikowanych terminów i niepotrzebnego stresu." },
+  { author: "Bartosz", consent: true, text: "Przez kilka lat nie zwracałem większej uwagi na warunki mojego kredytu hipotecznego. Dopiero rozmowa z Adamem uświadomiła mi, że nie muszę ograniczać się do umowy, którą podpisałem kilka lat temu. Dowiedziałem się, czym jest refinansowanie i jakie możliwości warto sprawdzić. Adam wszystko wyjaśnił mi prostym językiem i pomógł zrobić pierwszy krok. Bardzo doceniam taką pomoc." },
+];

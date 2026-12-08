@@ -69,23 +69,12 @@ const TOPICS = ["Refinansowanie kredytu hipotecznego", "Chcę omówić swoją sy
 
 /** Formularz kontaktowy. topic — temat zaznaczony domyślnie; heading/lead — teksty strony. */
 /** propertySlug — formularz ze strony oferty: zgłoszenie trafia do CRM z tematem „Pytanie o ofertę” i slugiem oferty. */
-export function contact({ topic = TOPICS[0], heading = "Porozmawiajmy o Twoich planach.", lead, source, button = "Poproś o kontakt", propertySlug }) {
-  const topics = TOPICS;
-  const ready = Boolean(crm.intakeKey);
-  return `<section class="end" id="kontakt"><div class="end-t"><p class="lbl lbl-light">kontakt</p>
-<h2>${heading}</h2><p>${lead || "Zostaw kontakt — oddzwonię i ustalimy, jaki powinien być następny krok. Konsultacja jest bezpłatna."}</p>
+export function contact({ topic = TOPICS[0], heading = "Porozmawiajmy o Twoich planach.", lead, source, button = "Umów bezpłatną konsultację", propertySlug }) {
+  return `<section class="end end-cta" id="kontakt"><div class="end-t"><p class="lbl lbl-light">kontakt</p>
+<h2>${heading}</h2><p>${lead || "Wybierz cel rozmowy i zostaw kontakt — oddzwonię i ustalimy, jaki powinien być następny krok. Konsultacja jest bezpłatna."}</p>
 ${adam.phone ? `<p class="end-phone"><a href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">${esc(adam.phone)}</a></p>` : ""}
 ${adam.email ? `<p><a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a></p>` : ""}</div>
-<form class="lead" novalidate data-endpoint="${ready ? `${crm.url}/api/intake/${crm.intakeKey}` : ""}" data-source="${esc(source)}"${propertySlug ? ` data-property-slug="${esc(propertySlug)}"` : ""}><div class="fields">
-<div class="fl"><label for="f-name">Imię</label><input id="f-name" name="name" autocomplete="given-name" required></div>
-<div class="fl"><label for="f-phone">Numer telefonu</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></div>
-<div class="fl"><label for="f-email">E-mail (opcjonalnie)</label><input id="f-email" name="email" type="email" autocomplete="email"></div>
-<input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-<fieldset class="pills"><legend>W czym mogę pomóc?</legend>${topics.map((t) => `<label><input type="radio" name="temat" value="${t}"${t === topic ? " checked" : ""}><span>${t}</span></label>`).join("")}</fieldset>
-<div class="fl"><label for="f-msg">Dodatkowa wiadomość (opcjonalnie)</label><textarea id="f-msg" name="message" rows="2"></textarea></div>
-<label class="cs"><input type="checkbox" name="consent" required><span>Wyrażam zgodę na kontakt telefoniczny lub mailowy w sprawie mojego zapytania. Szczegóły w <a href="/polityka-prywatnosci/">polityce prywatności</a>.</span></label>
-<button class="btn full" type="submit">${button}</button><p class="msg" role="status" aria-live="polite">${ready ? "" : "Formularz jest w przygotowaniu."}</p>
-<p class="small">Nie podawaj w formularzu danych finansowych ani numerów dokumentów — omówimy je w rozmowie.</p></div></form></section>`;
+<div class="end-a"><a class="btn gold" href="#kontakt" data-open="goal" data-source="${esc(source || "")}" data-ev="consultation_cta_click">${button}</a><p class="small">Formularz zajmuje około minuty. Nie podajemy numerów dokumentów ani loginów do bankowości.</p></div></section>`;
 }
 
 export function faq(items, title = "Najczęściej zadawane pytania") {
@@ -113,7 +102,7 @@ export function footer() {
 <div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a><a href="/kalkulator-nadplat-kredytu-hipotecznego/">Nadpłata</a><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a><a href="/kalkulator-zdolnosci-kredytowej/">Zdolność kredytowa</a></div>
 <div><p class="lbl lbl-light">kontakt</p><p class="strong">Adam</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}${adam.email ? `<a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : ""}<a href="/bezplatna-konsultacja/">Bezpłatna konsultacja</a><a href="/#kontakt">Formularz kontaktowy</a><p>${esc(adam.area)}</p></div></div>
 <div class="foot-b"><p>Wszystkie prawa zastrzeżone. © 2026 Adam. Adam nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a><a href="/rodo/">RODO</a><a href="/o-mnie/">O mnie</a></p></div></div></footer>
-<dialog class="goal" id="goal" aria-labelledby="goal-t"><div data-goal-body></div></dialog>
+<dialog class="goal" id="goal" aria-labelledby="goal-t" data-endpoint="${crm.intakeKey ? `${crm.url}/api/intake/${crm.intakeKey}` : ""}"><div data-goal-body></div></dialog>
 <script type="module" src="/assets/app.js"></script></body></html>`;
 }
 

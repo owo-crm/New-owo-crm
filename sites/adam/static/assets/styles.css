@@ -530,3 +530,13 @@ dialog.goal{max-width:980px;padding:0;overflow:visible;margin:auto}
 .w-form{max-width:640px}.w-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.w-grid>*{grid-column:1/-1}.w-grid>.w-half{grid-column:auto}
 .w-chk{display:flex;gap:10px;align-items:center;margin:2px 0 18px;font-size:15px;cursor:pointer}.w-chk input{width:20px;height:20px;accent-color:#4A3B34}
 @media(max-width:560px){.w-grid{grid-template-columns:1fr}.w-grid>.w-half{grid-column:1/-1}}
+
+/* v8 — opinie, CTA zamiast formularza */
+.rv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.rv figure{margin:0;background:#fff;border:1px solid var(--lineS);border-radius:24px;padding:30px;display:flex;flex-direction:column;gap:18px;position:relative;border-left:4px solid #D4A890}
+.rv-q{font:700 54px/1 var(--sans);color:#D4A890;height:28px}.rv blockquote{margin:0;font:400 16px/1.65 var(--sans);color:#4A3B34;flex:1}
+.rv figcaption{display:flex;align-items:center;gap:12px}.rv-a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#4A3B34;color:#FBF8EE;font-weight:700}
+.rv figcaption b{font-size:16px}.rv small{color:#8A7E75}
+.end-cta{grid-template-columns:1.4fr 1fr;align-items:center}.end-a{display:grid;gap:14px;justify-items:start}.end-a .small{color:#cdb9ac;font-size:13px;max-width:320px}
+@media(max-width:1100px){.rv,.end-cta{grid-template-columns:minmax(0,1fr)}}
+dialog.goal[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 24px);transform:none}
