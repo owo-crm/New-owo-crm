@@ -200,3 +200,14 @@ for (const bar of document.querySelectorAll(".city-filter")) {
     cards.forEach((c) => { c.hidden = Boolean(btn.dataset.city) && c.dataset.city !== btn.dataset.city; });
   });
 }
+
+// Menu mobilne: hamburger ↔ krzyżyk, panel na całą szerokość.
+(() => {
+  const btn = document.querySelector(".burger"), panel = document.getElementById("mnav");
+  if (!btn || !panel) return;
+  const set = (open) => { btn.setAttribute("aria-expanded", open ? "true" : "false"); panel.hidden = !open; document.documentElement.classList.toggle("menu-open", open); };
+  btn.addEventListener("click", () => set(btn.getAttribute("aria-expanded") !== "true"));
+  panel.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
+  matchMedia("(min-width:1101px)").addEventListener("change", (m) => { if (m.matches) set(false); });
+})();
