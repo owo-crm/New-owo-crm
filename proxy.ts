@@ -5,7 +5,27 @@ import { isPublicPath } from "@/lib/auth/paths";
 // настоящая проверка (сессия в базе) — в requireUser() на каждой закрытой странице.
 const SESSION_COOKIE = "owo_session";
 
+// Собственный домен сайта Адама: отдаём статичную сборку из public/agent-site/ (build:agent), CRM-страницы на этом домене закрыты.
+const AGENT_HOSTS = new Set(["agentwkapeluszu.pl", "www.agentwkapeluszu.pl"]);
+
 export function proxy(request: NextRequest) {
+  const host = (request.headers.get("host") || "").toLowerCase().split(":")[0];
+  if (AGENT_HOSTS.has(host)) {
+    const { pathname, search } = request.nextUrl;
+    if (host.startsWith("www.")) {
+      const url = request.nextUrl.clone();
+      url.host = "agentwkapeluszu.pl";
+      url.port = "";
+      return NextResponse.redirect(url, 308);
+    }
+    if (pathname.startsWith("/api/intake/") || pathname.startsWith("/embed/")) return NextResponse.next();
+    const url = request.nextUrl.clone();
+    const hasExt = /\.[a-z0-9]+$/i.test(pathname);
+    url.pathname = "/agent-site" + (hasExt ? pathname : pathname.replace(/\/$/, "") + "/index.html");
+    url.search = search;
+    return NextResponse.rewrite(url);
+  }
+  if (/^\/(favicon\.ico|manifest\.webmanifest|icons\/)|\.(svg|png|jpg|jpeg|gif|webp|ico|woff2?)$/.test(request.nextUrl.pathname)) return NextResponse.next();
   const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
   const { pathname, search } = request.nextUrl;
 
@@ -25,6 +45,6 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Всё, кроме статики, картинок и файлов из public/.
-    "/((?!_next/static|_next/image|favicon.ico|manifest.webmanifest|icons/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
+    "/((?!_next/static|_next/image).*)",
   ],
 };
