@@ -20,14 +20,14 @@ const exFrom = annuity(ex.balance, ex.from, ex.years * 12);
 const exTo = annuity(ex.balance, ex.to, ex.years * 12);
 const ico = (d) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICONS = {
-  clock: ico('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-  coins: ico('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>'),
-  trend: ico('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
-  shield: ico('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
-  calc: ico('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/>'),
-  home: ico('<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>'),
-  phone: ico('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>'),
-  doc: ico('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'),
+  clock: ico('<path d="M4 12a8 8 0 1 0 2.3-5.6"/><circle cx="12" cy="12" r="5" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M12 8v4.2l3 1.8"/><path d="M3 4.5v3.8h3.8"/>'),
+  coins: ico('<ellipse cx="9.5" cy="16.5" rx="6.5" ry="2.6" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M3 16.5v-3.2c0 1.4 2.9 2.6 6.5 2.6s6.5-1.2 6.5-2.6v3.2"/><ellipse cx="14.5" cy="9" rx="6.5" ry="2.6"/><path d="M8 9v4.3M21 9v4.3c0 1.4-2.9 2.6-6.5 2.6"/>'),
+  trend: ico('<path d="M3.5 20.5V15M9 20.5V11M14.5 20.5v-6" /><path d="M3 9.5c3.5 0 4.5-3.8 8-3.8 2.6 0 3.2 2.2 5.5 2.2 1.7 0 2.7-1.1 4-3" /><path d="M17.5 4.6h3.6v3.6"/><rect x="17" y="12" width="4" height="8.5" rx="1" fill="currentColor" fill-opacity=".2" stroke="none"/>'),
+  shield: ico('<path d="M12 2.8 4.6 5.6v6c0 4.6 3.2 7.8 7.4 9.2 4.2-1.4 7.4-4.6 7.4-9.2v-6z"/><path d="M12 2.8v18.4c-4.2-1.4-7.4-4.6-7.4-9.2v-6z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M9 11.6l2.2 2.2 4-4.2"/>'),
+  calc: ico('<rect x="4.5" y="3" width="15" height="18" rx="3.5"/><rect x="7.5" y="6" width="9" height="4" rx="1.2" fill="currentColor" fill-opacity=".2" stroke="none"/><circle cx="8.6" cy="14" r=".6"/><circle cx="12" cy="14" r=".6"/><circle cx="15.4" cy="14" r=".6"/><circle cx="8.6" cy="17.4" r=".6"/><circle cx="12" cy="17.4" r=".6"/><path d="M14.6 17.4h1.6"/>'),
+  home: ico('<path d="M3 11.2 12 3.5l9 7.7"/><path d="M5.5 9.6V20.5h13V9.6" /><path d="M10 20.5v-5a2 2 0 0 1 4 0v5" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M10 20.5v-5a2 2 0 0 1 4 0v5"/>'),
+  phone: ico('<path d="M6.2 3.5h3l1.6 4-2 1.4a10 10 0 0 0 4.3 4.3l1.4-2 4 1.6v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.2 5.7 2 2 0 0 1 6.2 3.5z" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M6.2 3.5h3l1.6 4-2 1.4a10 10 0 0 0 4.3 4.3l1.4-2 4 1.6v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.2 5.7 2 2 0 0 1 6.2 3.5z"/><path d="M15 4.2a5 5 0 0 1 4.8 4.8M15 7.6a1.8 1.8 0 0 1 1.4 1.4"/>'),
+  doc: ico('<path d="M6.5 3h7.2l4.8 4.8V20a1 1 0 0 1-1 1H6.5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M13.7 3v4.8h4.8" fill="currentColor" fill-opacity=".2" stroke="none"/><path d="M8.5 12.5h7M8.5 16h4.4"/>'),
 };
 const faqItems = [
   ["Czy refinansowanie zawsze się opłaca?", "Nie. Wszystko zależy od różnicy w oprocentowaniu, pozostałego kapitału i okresu oraz indywidualnej oceny banku. Bywa, że zmiana nie ma sensu — i to też warto wiedzieć."],
@@ -88,9 +88,9 @@ const home = {
 <section id="kalkulatory" class="blk">${sec("przydatne narzędzia — kalkulatory", "Zobacz, czy Twój kredyt może kosztować mniej", `<a class="btn ghost" href="/kalkulatory/">${arrow}Wszystkie kalkulatory</a>`)}
 <div class="calc2">
 <article class="cc"><div class="cc-t"><span class="gi">${ICONS.trend}</span><h3>Kalkulator refinansowania</h3><p>Zobacz, czy zmiana warunków naprawdę się opłaca. Porównaj ratę i całkowity koszt kredytu.</p><a class="btn gold" href="/kalkulator-refinansowania-kredytu/">Otwórz kalkulator ${arrow}</a></div>
-<img class="phone-img" src="/img/phone-refi.webp" alt="Przykład: nowa rata po refinansowaniu" width="750" height="880" loading="lazy"></article>
+<img class="phone-img" src="/img/phone-refi.webp" alt="Przykład: nowa rata po refinansowaniu" width="560" height="660" loading="lazy"></article>
 <article class="cc"><div class="cc-t"><span class="gi">${ICONS.calc}</span><h3>Kalkulator raty kredytu</h3><p>Raty równe i malejące, suma odsetek i harmonogram roczny — wynik od razu, w Twojej przeglądarce.</p><a class="btn gold" href="/kalkulator-raty-kredytu-hipotecznego/">Otwórz kalkulator ${arrow}</a></div>
-<img class="phone-img" src="/img/phone-rata.webp" alt="Przykład: rata i koszt odsetek" width="750" height="880" loading="lazy"></article></div></section>
+<img class="phone-img" src="/img/phone-rata.webp" alt="Przykład: rata i koszt odsetek" width="560" height="660" loading="lazy"></article></div></section>
 
 ${reviewsBlock()}
 

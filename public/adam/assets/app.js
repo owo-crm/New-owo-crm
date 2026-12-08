@@ -1,6 +1,6 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
-import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=05dd0624b4";
-import { initWizard } from "./wizard.mjs?v=05dd0624b4";
+import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=75d70d664e";
+import { initWizard } from "./wizard.mjs?v=75d70d664e";
 
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => window.dataLayer.push({ event, ...data });
