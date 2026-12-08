@@ -527,3 +527,6 @@ dialog.goal{max-width:980px;padding:0;overflow:visible;margin:auto}
 .w-sum{background:#fff;border:1px solid var(--lineS);border-radius:18px;padding:16px 20px;text-align:left;margin:14px 0}.w-sum b{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#967163}.w-sum ul{margin:8px 0 0;padding-left:18px;font-size:14.5px}
 .w-next{list-style:none;padding:0;margin:0 0 22px;text-align:left;display:grid;gap:8px;font-size:15px}.w-next b{color:#967163;margin-right:6px}
 @media(max-width:860px){.w-cards{grid-template-columns:1fr}[data-goal-body]{padding:56px 20px 24px}.w-nav .btn{min-width:0;flex:1}}
+.w-form{max-width:640px}.w-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.w-grid>*{grid-column:1/-1}.w-grid>.w-half{grid-column:auto}
+.w-chk{display:flex;gap:10px;align-items:center;margin:2px 0 18px;font-size:15px;cursor:pointer}.w-chk input{width:20px;height:20px;accent-color:#4A3B34}
+@media(max-width:560px){.w-grid{grid-template-columns:1fr}.w-grid>.w-half{grid-column:1/-1}}

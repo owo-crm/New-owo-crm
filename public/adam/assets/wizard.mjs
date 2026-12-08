@@ -23,17 +23,24 @@ const FLOWS = {
         { n: "rate", l: "Obecne oprocentowanie", t: "pct", ph: "np. 7,2", req: 1, min: 0.1, max: 30 },
         { n: "months", l: "Pozostały okres spłaty", t: "years", ph: "np. 22", req: 1, min: 1, max: 50, hint: "W latach — wystarczy przybliżona wartość." },
         { n: "ratetype", l: "Rodzaj oprocentowania", t: "pills", opts: ["Zmienne", "Stałe", "Nie wiem"], req: 1 },
+        { n: "goal", l: "Na czym Ci zależy?", t: "select", opts: ["Obniżyć ratę i zachować okres", "Skrócić okres spłaty", "Zmniejszyć całkowity koszt kredytu", "Przejść ze zmiennego na stałe oprocentowanie", "Nie wiem — chcę się zorientować"], req: 1 },
+        { n: "extra", l: "Chcę dobrać dodatkowe środki w ramach refinansowania", t: "check", rr: 1 },
+        { n: "extra_amount", l: "Ile dodatkowych środków? (maks. 30% wartości nieruchomości)", t: "money", ph: "np. 50 000", min: 1000, max: 5000000, showIf: (d) => d.extra === "1", req: 1 },
       ], estimate: true },
       { title: "Nieruchomość i bank", sub: "Wartość mieszkania i bank wpływają na dostępne oferty.", fields: [
         { n: "value", l: "Szacunkowa wartość nieruchomości", t: "money", ph: "np. 650 000", req: 1, min: 50000, max: 50000000 },
         { n: "city", l: "Gdzie jest nieruchomość?", t: "select", opts: CITIES, req: 1 },
         { n: "bank", l: "Obecny bank kredytu", t: "select", opts: BANKS, req: 1 },
       ] },
-      { title: "Kredytobiorcy", sub: "Kilka informacji o osobach i dochodach — bez dokumentów.", fields: [
-        { n: "borrowers", l: "Ilu jest kredytobiorców?", t: "pills", opts: ["1 osoba", "2 osoby", "3 lub więcej"], req: 1 },
-        { n: "income", l: "Główne źródło dochodu", t: "select", opts: ["Umowa o pracę", "Działalność gospodarcza (B2B)", "Umowa o pracę i działalność", "Emerytura lub renta", "Inne"], req: 1 },
-        { n: "other", l: "Czy masz inne kredyty lub limity?", t: "pills", opts: ["Nie", "Tak, kredyt ratalny", "Tak, karta lub limit", "Kilka zobowiązań"], req: 1 },
-      ] },
+      { title: "Kredytobiorcy", sub: "Kilka informacji o osobach i dochodach — bez dokumentów.", dyn: (d) => {
+        const cnt = d.borrowers === "3 lub więcej" ? 3 : d.borrowers === "2 osoby" ? 2 : d.borrowers ? 1 : 0;
+        const f = [{ n: "borrowers", l: "Ilu jest kredytobiorców?", t: "pills", opts: ["1 osoba", "2 osoby", "3 lub więcej"], req: 1, rr: 1 }];
+        for (let i = 1; i <= cnt; i++) f.push(
+          { n: `age${i}`, l: `Kredytobiorca ${i}: wiek`, t: "years", ph: "np. 38", req: 1, min: 18, max: 85, half: 1 },
+          { n: `income${i}`, l: `Kredytobiorca ${i}: główne źródło dochodu`, t: "select", opts: ["Umowa o pracę", "Działalność gospodarcza (B2B)", "Umowa o pracę i działalność", "Emerytura lub renta", "Inne"], req: 1, half: 1 });
+        if (cnt) f.push({ n: "other", l: "Czy macie inne kredyty, raty lub limity?", t: "pills", opts: ["Nie", "Tak, kredyt ratalny", "Tak, karta lub limit", "Kilka zobowiązań"], req: 1 });
+        return f;
+      } },
       { title: "Jak się z Tobą skontaktować?", sub: "Oddzwonię i omówimy wyniki. Konsultacja jest bezpłatna.", contact: true },
     ],
   },
@@ -79,20 +86,25 @@ export function initWizard(form) {
     const id = `w-${f.n}`;
     const hint = f.hint ? `<small>${esc(f.hint)}</small>` : "";
     const req = f.req ? "*" : "";
-    if (f.t === "pills") return `<fieldset class="w-f w-pills" data-f="${f.n}"><legend>${esc(f.l)}${req}</legend><div>${f.opts.map((o) => `<label><input type="radio" name="${f.n}" value="${esc(o)}"${v === o ? " checked" : ""}><span>${esc(o)}</span></label>`).join("")}</div>${hint}<em class="w-err" role="alert"></em></fieldset>`;
-    if (f.t === "select") return `<div class="w-f" data-f="${f.n}"><label for="${id}">${esc(f.l)}${req}</label><select id="${id}" name="${f.n}"><option value="">Wybierz z listy</option>${f.opts.map((o) => `<option${v === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>${hint}<em class="w-err" role="alert"></em></div>`;
+    if (f.t === "pills") return `<fieldset class="w-f w-pills${f.half ? " w-half" : ""}" data-f="${f.n}"><legend>${esc(f.l)}${req}</legend><div>${f.opts.map((o) => `<label><input type="radio" name="${f.n}" value="${esc(o)}"${v === o ? " checked" : ""}${f.rr ? " data-rr" : ""}><span>${esc(o)}</span></label>`).join("")}</div>${hint}<em class="w-err" role="alert"></em></fieldset>`;
+    if (f.t === "check") return `<label class="w-chk" data-f="${f.n}"><input type="checkbox" name="${f.n}"${v === "1" ? " checked" : ""}${f.rr ? " data-rr" : ""}><span>${esc(f.l)}</span></label>`;
+    if (f.t === "select") return `<div class="w-f${f.half ? " w-half" : ""}" data-f="${f.n}"><label for="${id}">${esc(f.l)}${req}</label><select id="${id}" name="${f.n}"><option value="">Wybierz z listy</option>${f.opts.map((o) => `<option${v === o ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>${hint}<em class="w-err" role="alert"></em></div>`;
     const suffix = { money: "zł", pct: "%", years: "lat" }[f.t];
     const mode = f.t === "money" ? "numeric" : f.t === "pct" || f.t === "years" ? "decimal" : f.t === "tel" ? "tel" : "text";
     const type = f.t === "email" ? "email" : f.t === "tel" ? "tel" : "text";
-    return `<div class="w-f" data-f="${f.n}"><label for="${id}">${esc(f.l)}${req}</label><div class="w-in"><input id="${id}" name="${f.n}" type="${type}" inputmode="${mode}" placeholder="${esc(f.ph || "")}" value="${esc(v)}" autocomplete="${f.ac || "off"}" data-t="${f.t}">${suffix ? `<b>${suffix}</b>` : ""}</div>${hint}<em class="w-err" role="alert"></em></div>`;
+    return `<div class="w-f${f.half ? " w-half" : ""}" data-f="${f.n}"><label for="${id}">${esc(f.l)}${req}</label><div class="w-in"><input id="${id}" name="${f.n}" type="${type}" inputmode="${mode}" placeholder="${esc(f.ph || "")}" value="${esc(v)}" autocomplete="${f.ac || "off"}" data-t="${f.t}">${suffix ? `<b>${suffix}</b>` : ""}</div>${hint}<em class="w-err" role="alert"></em></div>`;
   }
 
   const CONTACT = [
     { n: "name", l: "Imię", t: "text", req: 1, ac: "given-name", ph: "Twoje imię" },
     { n: "phone", l: "Numer telefonu", t: "tel", req: 1, ac: "tel", ph: "np. 500 600 700" },
     { n: "email", l: "E-mail (opcjonalnie)", t: "email", ac: "email", ph: "np. imie@poczta.pl" },
+    { n: "mode", l: "Jak wolisz prowadzić rozmowę?", t: "pills", opts: ["Telefon", "Wideorozmowa", "Spotkanie w Trójmieście", "Mail / wiadomość"] },
     { n: "when", l: "Kiedy najlepiej zadzwonić?", t: "pills", opts: ["Rano (8–12)", "Popołudniu (12–17)", "Wieczorem (17–20)", "Obojętnie"] },
+    { n: "source", l: "Skąd o mnie wiesz?", t: "select", opts: ["Google", "Facebook / Instagram", "Polecenie znajomych", "Kalkulator na stronie", "Inne"] },
+    { n: "extra_info", l: "Informacje dodatkowe (opcjonalnie)", t: "text", ph: "Jeśli jest coś ważnego, napisz tutaj" },
   ];
+  const fieldsOf = (st) => (st.contact ? CONTACT : st.dyn ? st.dyn(state.data) : st.fields).filter((f) => !f.showIf || f.showIf(state.data));
 
   const shell = (inner) => `<div class="w-top"><button class="goal-x" type="button" data-w="close" aria-label="Zamknij">×</button></div>${inner}`;
 
@@ -113,12 +125,12 @@ export function initWizard(form) {
   function renderStep() {
     state.view = "step";
     const list = steps(), st = list[state.step], total = list.length;
-    const fields = st.contact ? CONTACT : st.fields;
+    const fields = fieldsOf(st);
     const last = state.step === total - 1;
     const pct = Math.round(((state.step + 1) / total) * 100);
     body.innerHTML = shell(`<div class="w-head"><span class="w-badge">${String(state.step + 1).padStart(2, "0")}</span><h2 id="goal-t">${esc(st.title)}</h2><p class="w-lead">${esc(st.sub)}</p>
 <p class="w-prog"><span>Krok ${state.step + 1} z ${total}</span></p><div class="w-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${state.step + 1}"><i style="width:${pct}%"></i></div></div>
-<form class="w-form" novalidate>${fields.map(fieldHtml).join("")}${st.estimate ? `<div data-w-est>${estimateHtml()}</div>` : ""}
+<form class="w-form" novalidate><div class="w-grid">${fields.map(fieldHtml).join("")}</div>${st.estimate ? `<div data-w-est>${estimateHtml()}</div>` : ""}
 ${last ? `<label class="w-cs"><input type="checkbox" name="consent"${state.data.consent ? " checked" : ""}><span>Wyrażam zgodę na kontakt telefoniczny lub mailowy w sprawie mojego zapytania i na przetwarzanie podanych danych w tym celu. Szczegóły w <a href="/polityka-prywatnosci/" target="_blank" rel="noopener">polityce prywatności</a>.</span></label><em class="w-err w-cerr" role="alert"></em><input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">` : ""}
 <p class="w-msg" role="status" aria-live="polite"></p>
 <div class="w-nav">${state.step > 0 ? '<button type="button" class="btn ghost" data-w="back">Wstecz</button>' : '<button type="button" class="btn ghost" data-w="home">Zmień cel</button>'}<button type="submit" class="btn gold">${last ? "Wyślij zgłoszenie" : "Następny krok →"}</button></div></form>`);
@@ -138,9 +150,10 @@ ${last ? `<label class="w-cs"><input type="checkbox" name="consent"${state.data.
 
   function validate() {
     const st = steps()[state.step];
-    const fields = st.contact ? CONTACT : st.fields;
+    const fields = fieldsOf(st);
     let ok = true, firstBad = null;
     for (const f of fields) {
+      if (f.t === "check") continue;
       const box = body.querySelector(`[data-f="${f.n}"]`), err = box.querySelector(".w-err");
       const v = String(state.data[f.n] || "");
       let m = "";
@@ -167,11 +180,11 @@ ${last ? `<label class="w-cs"><input type="checkbox" name="consent"${state.data.
     if (state.flow === "other") { add("Sprawa", d.situation); add("Opis", d.note); }
     else {
       add("Kapitał do spłaty", d.balance && zl(num(d.balance))); add("Rata", d.payment && zl(num(d.payment)));
-      add("Oprocentowanie", d.rate && `${d.rate}% (${(d.ratetype || "").toLowerCase()})`); add("Pozostały okres", d.months && `${d.months} lat`);
+      add("Cel", d.goal); add("Dodatkowe środki", d.extra === "1" ? zl(num(d.extra_amount)) : ""); add("Oprocentowanie", d.rate && `${d.rate}% (${(d.ratetype || "").toLowerCase()})`); add("Pozostały okres", d.months && `${d.months} lat`);
       add("Wartość nieruchomości", d.value && zl(num(d.value))); add("Lokalizacja", d.city); add("Obecny bank", d.bank);
-      add("Kredytobiorcy", d.borrowers); add("Dochód", d.income); add("Inne zobowiązania", d.other);
+      add("Kredytobiorcy", d.borrowers); for (let i = 1; i <= 3; i++) if (d[`age${i}`]) add(`Kredytobiorca ${i}`, `${d[`age${i}`]} lat, ${d[`income${i}`] || "—"}`); add("Inne zobowiązania", d.other);
     }
-    add("Preferowany kontakt", d.when);
+    add("Forma rozmowy", d.mode); add("Preferowana pora", d.when); add("Skąd wie o Adamie", d.source); add("Dodatkowe informacje", d.extra_info);
     return L;
   }
 
@@ -185,7 +198,7 @@ ${last ? `<label class="w-cs"><input type="checkbox" name="consent"${state.data.
     let utm = {}; try { utm = JSON.parse(sessionStorage.getItem("adam_utm") || "{}"); } catch {}
     const custom = { temat: topic, zrodlo: "strona Adama — formularz wielokrokowy", strona_wejscia: utm.landing };
     const digits = (x) => (x ? String(x).replace(/\s/g, "") : x);
-    for (const [k, v] of Object.entries({ kapital: digits(d.balance), rata: digits(d.payment), oprocentowanie: d.rate, typ_oprocentowania: d.ratetype, okres_lat: d.months, wartosc_nieruchomosci: digits(d.value), miasto: d.city, bank: d.bank, kredytobiorcy: d.borrowers, dochod: d.income, inne_zobowiazania: d.other, sytuacja: d.situation, kontakt_pora: d.when })) if (v) custom[k] = v;
+    for (const [k, v] of Object.entries({ kapital: digits(d.balance), rata: digits(d.payment), oprocentowanie: d.rate, typ_oprocentowania: d.ratetype, okres_lat: d.months, wartosc_nieruchomosci: digits(d.value), miasto: d.city, bank: d.bank, cel: d.goal, dodatkowe_srodki: d.extra === "1" ? digits(d.extra_amount) : undefined, kredytobiorcy: d.borrowers, kredytobiorca_1: d.age1 && `${d.age1} lat, ${d.income1}`, kredytobiorca_2: d.age2 && `${d.age2} lat, ${d.income2}`, kredytobiorca_3: d.age3 && `${d.age3} lat, ${d.income3}`, inne_zobowiazania: d.other, forma_rozmowy: d.mode, zrodlo_wiedzy: d.source, sytuacja: d.situation, kontakt_pora: d.when })) if (v) custom[k] = v;
     const payload = { name: d.name, phone: d.phone, email: d.email || undefined, website: honey,
       message: [`Temat: ${topic}`, ...lines].join("\n"), topic, consent: true, page_url: location.href, referrer: document.referrer || undefined,
       submission_id: crypto.randomUUID?.(), custom_fields: custom, utm: Object.fromEntries(Object.entries(utm).filter(([k]) => k.startsWith("utm_"))) };
@@ -244,6 +257,7 @@ ${lines.length ? `<div class="w-sum"><b>Co przekazałeś</b><ul>${lines.map((l) 
     const box = el.closest(".w-f"); if (box) { box.classList.remove("bad"); box.querySelector(".w-err").textContent = ""; }
     if (state.view === "step") { readStep(); save(); const slot = body.querySelector("[data-w-est]"); if (slot) slot.innerHTML = estimateHtml(); }
   });
+  dlg.addEventListener("change", (e) => { if (state.view === "step" && e.target.matches("[data-rr]")) { readStep(); save(); const y = body.scrollTop; renderStep(); body.scrollTop = y; } });
   dlg.addEventListener("submit", (e) => {
     e.preventDefault();
     if (!e.target.classList.contains("w-form")) return;
