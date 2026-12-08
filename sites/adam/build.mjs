@@ -1,5 +1,6 @@
 // Buduje statyczną stronę do dist/. Użycie: SITE_ENV=production SITE_URL=https://... CRM_URL=... INTAKE_KEY=... node build.mjs
-import { mkdir, rm, writeFile, cp } from "node:fs/promises";
+import { mkdir, rm, writeFile, cp, readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { site, crm, offersSource } from "./src/config.mjs";
@@ -18,13 +19,23 @@ await mkdir(join(out, "assets"), { recursive: true });
 await cp(join(root, "static"), out, { recursive: true });
 await cp(join(root, "src/calc.mjs"), join(out, "assets/calc.mjs"));
 
+// Wersjonowanie zasobów: przeglądarka i CDN trzymają /assets długo, więc po każdej zmianie zmieniamy adres (?v=hash).
+const hash = createHash("sha1");
+for (const f of ["styles.css", "app.js", "wizard.mjs", "calc.mjs"]) hash.update(await readFile(join(out, "assets", f)));
+const V = hash.digest("hex").slice(0, 10);
+for (const f of ["app.js", "wizard.mjs"]) {
+  const file = join(out, "assets", f);
+  await writeFile(file, (await readFile(file, "utf8")).replace(/from "(\.\/(?:calc|wizard)\.mjs)"/g, `from "$1?v=${V}"`));
+}
+const versioned = (html) => html.replace(/(\/assets\/(?:styles\.css|app\.js))"/g, `$1?v=${V}"`);
+
 const paths = new Set();
 for (const p of [...pages, notFound]) {
   if (paths.has(p.path)) throw new Error(`Duplikat ścieżki: ${p.path}`);
   paths.add(p.path);
   const file = p.path.endsWith(".html") ? join(out, p.path) : join(out, p.path, "index.html");
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, withBase(render(p)));
+  await writeFile(file, versioned(withBase(render(p))));
 }
 
 const indexable = site.env === "production" ? pages.filter((p) => !p.noindex) : [];
