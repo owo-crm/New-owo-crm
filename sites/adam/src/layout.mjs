@@ -38,7 +38,7 @@ export function head(p) {
 <meta name="theme-color" content="#25352B">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/styles.css">
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head><body${site.env !== "production" ? ' class="is-staging"' : ""}>`;
@@ -53,10 +53,10 @@ export function header(current) {
   const links = flat.map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join("");
   return `<a class="skip" href="#tresc">Przejdź do treści</a>
 ${site.env !== "production" ? '<div class="staging-bar">Wersja testowa — niewidoczna dla wyszukiwarek</div>' : ""}
-<div class="topbar"><p>Trójmiasto — Gdańsk, Sopot, Gdynia · rozmowa bezpłatna i bez zobowiązań</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}</div>
-<header class="nav"><a class="logo" href="/"><span class="logo-m">A</span><span class="logo-t">Adam<small>refinansowanie kredytu · Trójmiasto</small></span></a>
+<div class="topbar"><p><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Trójmiasto i online — Gdańsk, Sopot, Gdynia oraz rozmowy zdalne w całej Polsce</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}</div>
+<header class="navw"><div class="nav"><a class="logo" href="/"><span class="logo-m">A</span><span class="logo-t">Adam<small>refinansowanie kredytu · Trójmiasto</small></span></a>
 <nav aria-label="Główna"><details class="menu"><summary aria-label="Menu">Menu</summary><ul>${links}</ul></details><ul class="menu-wide">${wide}</ul></nav>
-<div class="nav-r">${tel ? `<a class="tel" href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm" href="/#kontakt" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div></header>
+<div class="nav-r">${tel ? `<a class="tel" href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm" href="/#kontakt" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div></div></header>
 <main id="tresc">`;
 }
 
@@ -91,7 +91,7 @@ ${adam.email ? `<p><a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a></p
 }
 
 export function faq(items, title = "Najczęściej zadawane pytania") {
-  return `<section class="faq" id="faq"><div><p class="lbl">pytania</p><h2>${title}</h2></div><div>${items
+  return `<section class="faq" id="faq"><div><p class="eyebrow">najczęstsze pytania</p><h2>${title}</h2><p class="faq-p">Nie znalazłeś odpowiedzi? Napisz jedno zdanie o swojej sytuacji. Odpowiem konkretnie, bez wciągania Cię w proces sprzedażowy.</p><a class="btn ghost" href="#kontakt">Umów bezpłatną konsultację</a></div><div>${items
     .map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${q}</summary><p>${a}</p></details>`)
     .join("")}</div></section>`;
 }
@@ -109,12 +109,12 @@ export function journey({ id, label, title, lead, steps }) {
 
 export function footer() {
   const tel = adam.phone ? adam.phone.replace(/\s/g, "") : "";
-  return `</main><section class="cta-band"><p>Porozmawiajmy o Twoich możliwościach — zdalnie, bezpłatnie i bez zobowiązań.</p><a class="btn" href="/#kontakt" data-ev="consultation_cta_click">Umów bezpłatną konsultację</a></section>
-<footer class="foot"><div class="foot-g"><div><a class="logo" href="/">Adam</a><p>${esc(adam.role)} · ${esc(adam.area)}</p>
-${adam.company ? `<p>${esc(adam.company)}</p>` : ""}<p class="small">Adam nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p></div>
-<div><p class="lbl lbl-light">oferta</p><a href="/oferta/refinansowanie-kredytu-hipotecznego/">Refinansowanie kredytu</a><a href="/oferta/#renegocjacja">Renegocjacja warunków</a><a href="/poradnik/">Poradnik</a></div>
+  return `</main><footer class="foot"><div class="foot-in"><div class="foot-cta"><p>Porozmawiajmy o Twoich możliwościach — zdalnie, bezpłatnie i bez zobowiązań.</p><a class="btn" href="/#kontakt" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div>
+<div class="foot-g"><div><a class="logo" href="/"><span class="logo-m">A</span><span class="logo-t">Adam</span></a><p>Refinansowanie kredytu hipotecznego w Trójmieście i online. Sprawdzam, czy zmiana warunków ma sens — i prowadzę przez cały proces.</p>${adam.company ? `<p>${esc(adam.company)}</p>` : ""}</div>
+<div><p class="lbl lbl-light">oferta</p><a href="/oferta/refinansowanie-kredytu-hipotecznego/">Refinansowanie kredytu</a><a href="/oferta/#renegocjacja">Renegocjacja warunków</a><p class="lbl lbl-light sp">narzędzia i wiedza</p><a href="/kalkulatory/">Kalkulatory</a><a href="/poradnik/">Poradnik</a></div>
 <div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a><a href="/kalkulator-zdolnosci-kredytowej/">Zdolność kredytowa</a></div>
-<div><p class="lbl lbl-light">kontakt</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}${adam.email ? `<a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : ""}<a href="/#kontakt">Formularz kontaktowy</a><a href="/o-mnie/">O mnie</a><a href="/polityka-prywatnosci/">Polityka prywatności</a></div></div></footer>
+<div><p class="lbl lbl-light">kontakt</p><p class="strong">Adam</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}${adam.email ? `<a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : ""}<a href="/#kontakt">Formularz kontaktowy</a><p>${esc(adam.area)}</p></div></div>
+<div class="foot-b"><p>Wszystkie prawa zastrzeżone. © 2026 Adam. Adam nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a><a href="/o-mnie/">O mnie</a></p></div></div></footer>
 <script type="module" src="/assets/app.js"></script></body></html>`;
 }
 
