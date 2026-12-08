@@ -54,7 +54,7 @@ const calIco = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stro
 const sec = (label, title, right = "") => `<div class="sh"><div><p class="eyebrow">${label}</p><h2>${title}</h2></div>${right}</div>`;
 const home = {
   path: "/",
-  title: "Refinansowanie kredytu hipotecznego — Trójmiasto | Adam",
+  title: "Refinansowanie kredytu hipotecznego — Trójmiasto | Adam Dąbrówka",
   description:
     "Masz kredyt hipoteczny w Trójmieście? Sprawdź z Adamem, czy jego warunki można poprawić. Bezpłatna rozmowa, kalkulatory raty i refinansowania.",
   nav: "/",
@@ -124,7 +124,7 @@ const offerFaq = [
 ];
 const offerIndex = {
   path: "/oferta/",
-  title: "Oferta — refinansowanie kredytu hipotecznego | Adam",
+  title: "Oferta — refinansowanie kredytu hipotecznego | Adam Dąbrówka",
   description: "W czym pomagam: refinansowanie kredytu hipotecznego, renegocjacja warunków w obecnym banku i bezpłatna rozmowa o Twojej sytuacji.",
   nav: "/oferta/",
   crumbs: [["/oferta/", "Oferta"]],
@@ -148,7 +148,7 @@ const compare = [
 ];
 const offerRefi = {
   path: "/oferta/refinansowanie-kredytu-hipotecznego/",
-  title: "Refinansowanie kredytu hipotecznego — Trójmiasto | Adam",
+  title: "Refinansowanie kredytu hipotecznego — Trójmiasto | Adam Dąbrówka",
   description: "Na czym polega refinansowanie kredytu hipotecznego, kiedy się opłaca i jak wygląda współpraca z Adamem. Bezpłatna rozmowa.",
   nav: "/oferta/",
   crumbs: [["/oferta/", "Oferta"], ["/oferta/refinansowanie-kredytu-hipotecznego/", "Refinansowanie"]],
@@ -167,7 +167,7 @@ ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Porozmawiajm
 // ───────────────────────── Bezpłatna konsultacja ─────────────────────────
 const consult = {
   path: "/bezplatna-konsultacja/",
-  title: "Bezpłatna konsultacja kredytowa — Trójmiasto i online | Adam",
+  title: "Bezpłatna konsultacja kredytowa — Trójmiasto i online | Adam Dąbrówka",
   description: "Bezpłatna rozmowa o Twoim kredycie hipotecznym: zostaw numer lub zadzwoń. Bez dokumentów, bez zobowiązań.",
   nav: "/oferta/",
   crumbs: [["/bezplatna-konsultacja/", "Bezpłatna konsultacja"]],
@@ -210,7 +210,7 @@ ${contact({ topic: "Chcę omówić swoją sytuację", heading: "Porozmawiajmy o 
 // ───────────────────────── RODO ─────────────────────────
 const rodo = {
   path: "/rodo/",
-  title: "RODO — klauzula informacyjna | Adam",
+  title: "RODO — klauzula informacyjna | Adam Dąbrówka",
   description: "Klauzula informacyjna RODO: kto jest administratorem, w jakim celu przetwarzamy dane z formularza i jakie masz prawa.",
   nav: "/",
   noindex: true,
@@ -268,7 +268,7 @@ const renderBody = (body) => {
 const card = (x) => `<a class="pc" href="/poradnik/${x.slug}/"><div class="gc-i"><img src="/img/${x.img}.webp" alt="" loading="lazy"><span>${x.tag}</span></div><div class="pc-b"><small>${minutes(x)} min czytania</small><h3>${x.title}</h3><p>${x.lead}</p><i>Czytaj artykuł ${arrow}</i></div></a>`;
 const guideIndex = {
   path: "/poradnik/",
-  title: "Poradnik kredytowy: refinansowanie, rata i koszty | Adam",
+  title: "Poradnik kredytowy: refinansowanie, rata i koszty | Adam Dąbrówka",
   description: "Konkretne odpowiedzi o refinansowaniu kredytu hipotecznego, racie, oprocentowaniu i kosztach zmiany. Bez żargonu, z liczbami.",
   nav: "/poradnik/",
   crumbs: [["/poradnik/", "Poradnik"]],
@@ -282,7 +282,7 @@ const articlePages = articles.map((x) => {
   const p = {
     path: `/poradnik/${x.slug}/`, title: `${x.title} | Poradnik Adama`, description: x.lead, nav: "/poradnik/", ogImage: `/img/${x.img}.webp`,
     crumbs: [["/poradnik/", "Poradnik"], [`/poradnik/${x.slug}/`, x.title]],
-    html: () => `<section class="ah"><div><a class="back" href="/poradnik/">← Wróć do poradnika</a><p class="meta"><span>${x.tag}</span><span>Autor: Adam</span><span>${minutes(x)} min czytania</span></p><h1>${x.title}</h1><p class="lead">${x.lead}</p></div><img src="/img/${x.img}.webp" alt=""></section>
+    html: () => `<section class="ah"><div><a class="back" href="/poradnik/">← Wróć do poradnika</a><p class="meta"><span>${x.tag}</span><span>Autor: Adam Dąbrówka</span><span>${minutes(x)} min czytania</span></p><h1>${x.title}</h1><p class="lead">${x.lead}</p></div><img src="/img/${x.img}.webp" alt=""></section>
 <section class="art"><nav class="toc" aria-label="Spis treści"><p>spis treści</p>${toc.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}</nav><article class="prose2">${html}<p class="art-cta"><a class="btn gold" href="#kontakt">Umów bezpłatną konsultację</a><a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Kalkulator refinansowania</a></p></article></section>
 <section class="blk">${sec("czytaj dalej", "Zobacz też")}<div class="g3">${articles.filter((y) => y.slug !== x.slug).slice(0, 3).map(card).join("")}</div></section>
 ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Chcesz to przeliczyć dla swojego kredytu?", source: "poradnik" })}`,
@@ -397,7 +397,7 @@ ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Porozmawiajm
 
 const polityka = {
   path: "/polityka-prywatnosci/",
-  title: "Polityka prywatności | Adam — agent nieruchomości",
+  title: "Polityka prywatności | Adam Dąbrówka",
   description: "Informacje o przetwarzaniu danych osobowych przekazanych przez formularz kontaktowy.",
   noindex: true,
   html: () => `${intro("informacje", "Polityka prywatności", "Jak przetwarzamy dane z formularza kontaktowego.")}
@@ -410,7 +410,7 @@ const polityka = {
 
 export const notFound = {
   path: "/404.html",
-  title: "Nie znaleziono strony | Adam — agent nieruchomości",
+  title: "Nie znaleziono strony | Adam Dąbrówka",
   description: "Strona nie istnieje.",
   noindex: true,
   html: () => `${intro("404", "Tej strony nie ma", "Mogła zostać przeniesiona albo oferta jest już nieaktualna.")}<section class="cta"><a class="btn" href="/">Strona główna</a> <a class="btn o" href="/kalkulatory/">Kalkulatory</a></section>`,

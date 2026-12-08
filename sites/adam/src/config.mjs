@@ -9,7 +9,7 @@ export const site = {
   url: (env.SITE_URL || "http://localhost:4300").replace(/\/+$/, ""),
   /** Prefiks ścieżek, gdy strona działa w podkatalogu (np. "/adam" w OWO CRM). Na własnej domenie — pusty. */
   basePath: (env.BASE_PATH || "").replace(/\/+$/, ""),
-  name: "Adam — agent nieruchomości",
+  name: "Adam Dąbrówka — refinansowanie kredytu hipotecznego",
   locale: "pl_PL",
   /** Data ostatniej weryfikacji założeń kalkulatorów. */
   calcUpdated: "2026-11-24",
@@ -25,10 +25,10 @@ export const crm = {
 /** Dane Adama. null = jeszcze nie dostarczone → element nie jest wyświetlany. */
 export const adam = {
   name: "Adam",
-  surname: null,
+  surname: "Dąbrówka",
   role: "Agent nieruchomości",
   area: "Trójmiasto — Gdańsk, Sopot, Gdynia i okolice",
-  phone: null, // np. "+48 600 000 000"
+  phone: "123 123 123", // PRZYKŁAD — podmienić na prawdziwy numer
   email: null,
   photo: "/img/adam-laptop.webp", // prawdziwe zdjęcie Adama (strona główna)
   company: null,

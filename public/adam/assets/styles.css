@@ -575,3 +575,12 @@ dialog.goal[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-heig
 .calc2:has(.phone-img){margin-top:0;margin-bottom:0}
 @media(max-width:1100px){.cc:has(.phone-img){min-height:0}.phone-img{width:min(86%,320px);margin:10px auto -110px}}
 .cc:has(.phone-img){min-height:520px}.phone-img{width:min(100%,390px);margin:40px 0 -140px}
+
+/* v13 — unikalna czcionka nagłówków, półprzezroczysta nawigacja, telefon w nagłówku */
+:root{--head:'Bricolage Grotesque','Figtree',system-ui,sans-serif}
+h1,h2,h3,.logo-t,.hero2 h1,.stats4 b,.hero b,.scr>b,.sc h3,.cc h3,.w-card strong,#goal-t,.rv b,.faq summary,.j-step h3,.tiles strong{font-family:var(--head)!important;letter-spacing:-.03em}
+h1,h2{font-weight:600}.logo-t{font-weight:700;font-size:24px}
+.navw{background:rgba(255,255,255,.7)!important;backdrop-filter:blur(18px) saturate(1.4)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important;border-bottom:1px solid rgba(232,223,208,.7)}
+.nav-r{display:flex;align-items:center;gap:22px}.nav-r .tel{display:inline-flex!important;align-items:center;gap:8px;font:600 16px var(--sans);color:#3A302B;white-space:nowrap}
+.nav-r .tel:before{content:"";width:8px;height:8px;border-radius:50%;background:#8A9873;box-shadow:0 0 0 4px rgba(138,152,115,.25)}
+@media(max-width:900px){.nav-r .tel{display:none!important}}
