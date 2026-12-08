@@ -34,7 +34,7 @@ const faqItems = [
   ["Ile to kosztuje?", "Moja pomoc w kontakcie i organizacji procesu refinansowania jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości — jej orientacyjny koszt to około 800 zł. Opłatę klient przekazuje bezpośrednio osobie wykonującej wycenę, nie mnie. Dokładny koszt i konieczność wyceny są potwierdzane indywidualnie."],
   ["Czy muszę zmieniać bank?", "Niekoniecznie. Czasem wystarczy renegocjacja warunków w obecnym banku. Porównamy obie drogi."],
   ["Kto podejmuje decyzję?", "Decyzję kredytową podejmuje bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, Ty decydujesz, czy z niego skorzystać."],
-  ["Jakie dane muszę podać w formularzu?", "Tylko imię i telefon (e-mail opcjonalnie). Danych o kredycie nie podajesz na stronie — omówimy je w rozmowie."],
+  ["Jakie dane muszę podać w formularzu?", "W krótkim formularzu tylko imię i telefon (e-mail opcjonalnie). W formularzu wielokrokowym możesz dodatkowo podać orientacyjne dane kredytu — kwotę, ratę, oprocentowanie — żebym przygotował się do rozmowy. Nigdy nie prosimy o numery dokumentów ani loginy do bankowości."],
 ];
 const guides = articles.slice(0, 3).map((x) => [`/poradnik/${x.slug}/`, x.title, x.lead]);
 const proc = [
@@ -226,7 +226,7 @@ const rodo = {
   html: () => `<section class="ph"><div><p class="eyebrow">informacje</p><h1>RODO — klauzula informacyjna</h1><p class="lead">Jak przetwarzamy dane osobowe przekazane przez formularz kontaktowy.</p></div></section>
 <section class="art one"><article class="prose2"><h2>1. Kto jest administratorem danych</h2><p>Administratorem danych jest Adam — agent nieruchomości${adam.company ? `, ${esc(adam.company)}` : ""}.${adam.email ? ` Kontakt: ${esc(adam.email)}.` : ""}</p>
 <h2>2. W jakich celach i na jakiej podstawie przetwarzamy dane</h2><p>Dane przetwarzamy w celu odpowiedzi na Twoje zapytanie i kontaktu w sprawie refinansowania kredytu (art. 6 ust. 1 lit. a RODO — zgoda) oraz w celu ustalenia, dochodzenia lub obrony roszczeń (art. 6 ust. 1 lit. f RODO).</p>
-<h2>3. Jakie dane otrzymujemy i skąd</h2><p>Otrzymujemy dane, które sam podajesz w formularzu: imię, numer telefonu, opcjonalnie adres e-mail i treść wiadomości. Prosimy, aby nie podawać w formularzu danych finansowych ani numerów dokumentów.</p>
+<h2>3. Jakie dane otrzymujemy i skąd</h2><p>Otrzymujemy dane, które sam podajesz w formularzu: imię, numer telefonu, opcjonalnie adres e-mail, treść wiadomości oraz — w formularzu wielokrokowym — orientacyjne informacje o kredycie i nieruchomości (kwota, rata, oprocentowanie, bank, liczba kredytobiorców). Prosimy, aby nie podawać w formularzu danych finansowych ani numerów dokumentów.</p>
 <h2>4. Komu możemy przekazać dane</h2><p>Dane są przechowywane w systemie CRM obsługującym zgłoszenia. Nie przekazujemy ich osobom trzecim bez Twojej zgody, z wyjątkiem podmiotów, które technicznie obsługują system (dostawca hostingu i narzędzi), na podstawie umów powierzenia.</p>
 <h2>5. Jak długo przechowujemy dane</h2><p>Dane przechowujemy do czasu załatwienia sprawy, a następnie nie dłużej niż do wycofania zgody lub przedawnienia ewentualnych roszczeń.</p>
 <h2>6. Jakie masz prawa</h2><p>Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia, wycofania zgody w dowolnym momencie (bez wpływu na zgodność z prawem wcześniejszego przetwarzania) oraz wniesienia skargi do Prezesa UODO.</p>
@@ -411,7 +411,7 @@ const polityka = {
   noindex: true,
   html: () => `${intro("informacje", "Polityka prywatności", "Jak przetwarzamy dane z formularza kontaktowego.")}
 <section class="prose"><h2>Administrator</h2><p>Administratorem danych jest Adam — agent nieruchomości${adam.company ? `, ${esc(adam.company)}` : ""}.${adam.email ? ` Kontakt: ${esc(adam.email)}.` : ""}</p>
-<h2>Jakie dane i w jakim celu</h2><p>Imię, numer telefonu, opcjonalnie e-mail i treść wiadomości — wyłącznie w celu kontaktu w sprawie Twojego zapytania (art. 6 ust. 1 lit. a i f RODO). Dane są przechowywane w systemie CRM obsługującym zgłoszenia.</p>
+<h2>Jakie dane i w jakim celu</h2><p>Imię, numer telefonu, opcjonalnie e-mail, treść wiadomości i orientacyjne dane kredytu podane w formularzu wielokrokowym — wyłącznie w celu kontaktu w sprawie Twojego zapytania (art. 6 ust. 1 lit. a i f RODO). Dane są przechowywane w systemie CRM obsługującym zgłoszenia.</p>
 <h2>Przekazanie danych</h2><p>Dane nie są przekazywane osobom trzecim bez Twojej zgody.</p>
 <h2>Twoje prawa</h2><p>Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, wycofania zgody w dowolnym momencie oraz wniesienia skargi do Prezesa UODO.</p>
 <h2>Kalkulatory</h2><p>Dane wpisywane do kalkulatorów nie są nigdzie wysyłane — obliczenia wykonują się w Twojej przeglądarce.</p></section>`,

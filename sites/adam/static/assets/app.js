@@ -1,5 +1,6 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
 import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs";
+import { initWizard } from "./wizard.mjs";
 
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => window.dataLayer.push({ event, ...data });
@@ -11,17 +12,11 @@ const utmNow = Object.fromEntries([...params].filter(([k]) => k.startsWith("utm_
 try { if (Object.keys(utmNow).length) sessionStorage.setItem(UTM_KEY, JSON.stringify({ ...utmNow, landing: location.pathname })); } catch {}
 const utm = () => { try { return JSON.parse(sessionStorage.getItem(UTM_KEY) || "{}"); } catch { return {}; } };
 
-// Okno „Wybierz cel kontaktu”: otwiera się z przycisków konsultacji, gdy na stronie jest formularz; wybór ustawia temat i przewija do formularza.
-const goal = document.getElementById("goal");
+// Okno „Wybierz cel kontaktu” + formularz wielokrokowy (wizard.mjs): otwiera się z przycisków konsultacji, gdy na stronie jest formularz kontaktowy.
+const wizard = typeof HTMLDialogElement === "function" ? initWizard(document.querySelector("form.lead")) : null;
 document.addEventListener("click", (e) => {
   const op = e.target.closest("[data-open=goal]");
-  if (op && goal && typeof goal.showModal === "function" && document.querySelector("form.lead")) { e.preventDefault(); goal.showModal(); return; }
-  if (goal?.open && e.target.closest("#goal a[data-topic]")) {
-    const r = document.querySelector(`form.lead input[name=temat][value="${e.target.closest("a").dataset.topic}"]`);
-    if (r) r.checked = true;
-    e.preventDefault(); goal.close(); document.getElementById("kontakt")?.scrollIntoView(); return;
-  }
-  if (goal?.open && e.target === goal) goal.close();
+  if (op && wizard) { e.preventDefault(); wizard.open(true); }
 });
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-ev],[data-topic]");
