@@ -65,7 +65,7 @@ const home = {
 <p class="lead">Zanim podpiszesz cokolwiek nowego, sprawdzę Twoją sytuację i porównam warunki. Powiem wprost, czy zmiana ma sens — spokojnie, krok po kroku i bez zobowiązań.</p>
 <div class="cta"><a class="btn gold" href="#kontakt" data-open="goal" data-ev="consultation_cta_click">${calIco}Bezpłatna konsultacja</a><a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div>
 <div class="facts3"><div><small>Pomoc</small><b>0 zł</b><span>bezpłatna rozmowa</span></div><div><small>Doświadczenie</small><b>5 lat</b><span>pracy z klientami</span></div><div><small>Obszar</small><b>Trójmiasto</b><span>i online w całej Polsce</span></div></div></div>
-<div class="hero2-f"><img src="${adam.photo}" alt="Adam — agent nieruchomości" fetchpriority="high">
+<div class="hero2-f"><img src="${adam.photo}" alt="Adam Dąbrówka" fetchpriority="high">
 <aside class="ex" aria-label="Przykład obliczenia"><p class="ex-l">Przykład orientacyjny</p><p class="ex-t">${pln(ex.balance)} · ${ex.years} lat</p>
 <p class="ex-r"><s>${pln(exFrom)}</s> <b>${pln(exTo)}</b><span>rata miesięcznie</span></p>
 <p class="ex-d">oprocentowanie ${String(ex.from).replace(".", ",")}% → ${String(ex.to).replace(".", ",")}%: <strong>różnica ok. ${pln(exFrom - exTo)} / mies.</strong></p></aside></div></section>
@@ -79,7 +79,7 @@ const home = {
 <section id="proces" class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">proces</p><h2>Cały proces prowadzę razem z Tobą</h2></div><p class="sh-r">Nie kończę na pierwszej rozmowie. Kredyt hipoteczny bierze się raz, ale pracuje się nad nim przez lata.</p></div>
 <ol class="steps5">${proc.map(([t, d], k) => `<li><span class="pill">Etap 0${k + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
 
-<section id="o-mnie" class="blk who"><img src="/img/adam-portret.webp" alt="Adam — agent nieruchomości" loading="lazy" decoding="async">
+<section id="o-mnie" class="blk who"><img src="/img/adam-portret.webp" alt="Adam Dąbrówka" loading="lazy" decoding="async">
 <div><p class="eyebrow">kto prowadzi Twój proces</p><h2>Bank widzi wniosek. Ja patrzę na całą sytuację.</h2><p class="sub">Adam — pomagam przy refinansowaniu kredytu w Trójmieście</p>
 <p>Od pięciu lat pracuję z klientami w Trójmieście. Analizuję Twoją sytuację, porównuję realne warianty i jasno mówię, co ma sens — również wtedy, gdy najlepszą decyzją jest jeszcze poczekać.</p>
 <p class="q">„Kredyt to nie wniosek, tylko kilkanaście lat Twojego budżetu. Zanim cokolwiek podpiszesz, chcę, żebyś rozumiał, za co płacisz.”</p>
@@ -152,7 +152,7 @@ const offerRefi = {
   description: "Na czym polega refinansowanie kredytu hipotecznego, kiedy się opłaca i jak wygląda współpraca z Adamem. Bezpłatna rozmowa.",
   nav: "/oferta/",
   crumbs: [["/oferta/", "Oferta"], ["/oferta/refinansowanie-kredytu-hipotecznego/", "Refinansowanie"]],
-  html: () => `${pageHero({ eyebrow: "refinansowanie kredytu hipotecznego", title: "Refinansowanie kredytu hipotecznego — sprawdź, czy zmiana banku ma sens.", lead: "Spłacasz kredyt i chcesz sprawdzić, czy da się to robić taniej? Porównam warunki, policzę koszty i powiem wprost, czy to się opłaca.", img: "/img/adam-laptop.webp", imgAlt: "Adam — agent nieruchomości" })}
+  html: () => `${pageHero({ eyebrow: "refinansowanie kredytu hipotecznego", title: "Refinansowanie kredytu hipotecznego — sprawdź, czy zmiana banku ma sens.", lead: "Spłacasz kredyt i chcesz sprawdzić, czy da się to robić taniej? Porównam warunki, policzę koszty i powiem wprost, czy to się opłaca.", img: "/img/adam-laptop.webp", imgAlt: "Adam Dąbrówka" })}
 <section class="blk who2"><div><p class="eyebrow">czym jest refinansowanie</p><h2>Czym jest refinansowanie kredytu hipotecznego?</h2></div><div><p>Refinansowanie to spłata obecnego kredytu środkami z nowego, zaciągniętego na lepszych warunkach — zwykle w innym banku. Celem jest niższa rata, niższy łączny koszt albo bezpieczniejsze warunki spłaty.</p><p>Warto to sprawdzić, gdy od uruchomienia kredytu minęło kilka miesięcy, zostało jeszcze sporo kapitału, a Twoja marża lub oprocentowanie wyraźnie różnią się od dzisiejszych ofert. Pomaga też stabilna sytuacja zawodowa i dochodowa. Decyzję kredytową zawsze podejmuje bank.</p></div></section>
 <section class="blk">${sec("dwa kierunki", "Niższa rata <br>lub krótsza spłata")}<div class="two-opt"><article class="sc c1"><h3>Zmniejsz miesięczną ratę</h3><p>Okres spłaty zostaje podobny, a niższe oprocentowanie lub marża obniża miesięczne obciążenie. Daje większy luz w budżecie.</p></article><article class="sc c2"><h3>Skróć okres spłaty</h3><p>Rata zostaje zbliżona, ale kredyt spłacasz szybciej i płacisz mniej odsetek w całym okresie.</p></article></div></section>
 <section class="blk">${sec("co sprawdzam", "Co porównuję <br>przy refinansowaniu")}<div class="cmp">${compare.map(([t, d], k) => `<div><b>0${k + 1}</b><h3>${t}</h3><p>${d}</p></div>`).join("")}</div></section>
@@ -200,7 +200,7 @@ const aboutPage = {
   description: "Kim jest Adam i jak pracuje: pięć lat doświadczenia w pracy z klientami w Trójmieście, jedna osoba do kontaktu od początku do końca.",
   nav: "/o-mnie/",
   crumbs: [["/o-mnie/", "O mnie"]],
-  html: () => `${pageHero({ eyebrow: "o mnie", title: "Za Twoim kredytem stoi konkretna osoba.", lead: "Jestem Adam. Od pięciu lat pracuję z klientami w Trójmieście, a dziś pomagam osobom, które spłacają kredyt hipoteczny, sprawdzić, czy da się go poprawić.", img: "/img/adam-portret.webp", imgAlt: "Adam — agent nieruchomości" })}
+  html: () => `${pageHero({ eyebrow: "o mnie", title: "Za Twoim kredytem stoi konkretna osoba.", lead: "Jestem Adam. Od pięciu lat pracuję z klientami w Trójmieście, a dziś pomagam osobom, które spłacają kredyt hipoteczny, sprawdzić, czy da się go poprawić.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka" })}
 <section class="blk who2"><div><p class="eyebrow">jak pracuję</p><h2>Bank widzi wniosek. Ja patrzę na całą sytuację.</h2></div><div><p>Zależy mi na tym, żeby dobrze zrozumieć Twoją sytuację i uczciwie powiedzieć, co jest możliwe — także wtedy, gdy zmiana nie ma sensu.</p><p class="q">„Kredyt to nie wniosek, tylko kilkanaście lat Twojego budżetu. Zanim cokolwiek podpiszesz, chcę, żebyś rozumiał, za co płacisz.”</p><div class="stats4"><div><i>${ICONS.shield}</i><b>5 lat</b><span>doświadczenia</span></div><div><i>${ICONS.coins}</i><b>0 zł</b><span>za moją pomoc</span></div><div><i>${ICONS.calc}</i><b>3</b><span>kalkulatory</span></div><div><i>${ICONS.home}</i><b>Trójmiasto</b><span>obszar działania</span></div></div></div></section>
 <section class="blk">${sec("moje podejście", "Co biorę na siebie <br>w każdej sprawie.")}<div class="cmp">${duties.map(([t, d], k) => `<div><b>0${k + 1}</b><h3>${t}</h3><p>${d}</p></div>`).join("")}</div></section>
 ${reviewsBlock()}
@@ -215,7 +215,7 @@ const rodo = {
   nav: "/",
   noindex: true,
   html: () => `<section class="ph"><div><p class="eyebrow">informacje</p><h1>RODO — klauzula informacyjna</h1><p class="lead">Jak przetwarzamy dane osobowe przekazane przez formularz kontaktowy.</p></div></section>
-<section class="art one"><article class="prose2"><h2>1. Kto jest administratorem danych</h2><p>Administratorem danych jest Adam — agent nieruchomości${adam.company ? `, ${esc(adam.company)}` : ""}.${adam.email ? ` Kontakt: ${esc(adam.email)}.` : ""}</p>
+<section class="art one"><article class="prose2"><h2>1. Kto jest administratorem danych</h2><p>Administratorem danych jest Adam Dąbrówka${adam.company ? `, ${esc(adam.company)}` : ""}.${adam.email ? ` Kontakt: ${esc(adam.email)}.` : ""}</p>
 <h2>2. W jakich celach i na jakiej podstawie przetwarzamy dane</h2><p>Dane przetwarzamy w celu odpowiedzi na Twoje zapytanie i kontaktu w sprawie refinansowania kredytu (art. 6 ust. 1 lit. a RODO — zgoda) oraz w celu ustalenia, dochodzenia lub obrony roszczeń (art. 6 ust. 1 lit. f RODO).</p>
 <h2>3. Jakie dane otrzymujemy i skąd</h2><p>Otrzymujemy dane, które sam podajesz w formularzu: imię, numer telefonu, opcjonalnie adres e-mail, treść wiadomości oraz — w formularzu wielokrokowym — orientacyjne informacje o kredycie i nieruchomości (kwota, rata, oprocentowanie, bank, liczba kredytobiorców). Prosimy, aby nie podawać w formularzu danych finansowych ani numerów dokumentów.</p>
 <h2>4. Komu możemy przekazać dane</h2><p>Dane są przechowywane w systemie CRM obsługującym zgłoszenia. Nie przekazujemy ich osobom trzecim bez Twojej zgody, z wyjątkiem podmiotów, które technicznie obsługują system (dostawca hostingu i narzędzi), na podstawie umów powierzenia.</p>
@@ -401,7 +401,7 @@ const polityka = {
   description: "Informacje o przetwarzaniu danych osobowych przekazanych przez formularz kontaktowy.",
   noindex: true,
   html: () => `${intro("informacje", "Polityka prywatności", "Jak przetwarzamy dane z formularza kontaktowego.")}
-<section class="prose"><h2>Administrator</h2><p>Administratorem danych jest Adam — agent nieruchomości${adam.company ? `, ${esc(adam.company)}` : ""}.${adam.email ? ` Kontakt: ${esc(adam.email)}.` : ""}</p>
+<section class="prose"><h2>Administrator</h2><p>Administratorem danych jest Adam Dąbrówka${adam.company ? `, ${esc(adam.company)}` : ""}.${adam.email ? ` Kontakt: ${esc(adam.email)}.` : ""}</p>
 <h2>Jakie dane i w jakim celu</h2><p>Imię, numer telefonu, opcjonalnie e-mail, treść wiadomości i orientacyjne dane kredytu podane w formularzu wielokrokowym — wyłącznie w celu kontaktu w sprawie Twojego zapytania (art. 6 ust. 1 lit. a i f RODO). Dane są przechowywane w systemie CRM obsługującym zgłoszenia.</p>
 <h2>Przekazanie danych</h2><p>Dane nie są przekazywane osobom trzecim bez Twojej zgody.</p>
 <h2>Twoje prawa</h2><p>Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, wycofania zgody w dowolnym momencie oraz wniesienia skargi do Prezesa UODO.</p>
