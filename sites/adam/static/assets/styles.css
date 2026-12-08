@@ -467,3 +467,4 @@ h1 em,h2 em{font-style:normal}
 .cic h3{font-size:26px;line-height:1.15}.cic p{color:#6F635B;flex:1}.cic i{font-style:normal;font-weight:700;display:flex;align-items:center;gap:8px}
 @media (max-width:1100px){.ph,.ah,.art{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr 1fr}.toc{position:static}.calc{padding:28px 20px!important}}
 @media (max-width:760px){.pgrid{grid-template-columns:1fr;padding:32px var(--pad)}.ch{padding:40px var(--pad) 8px}}
+body.is-staging{--bar:0px}

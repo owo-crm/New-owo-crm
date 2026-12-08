@@ -52,9 +52,7 @@ export function header(current) {
       : `<li><a href="${u}"${current === u ? ' aria-current="page"' : ""}>${n}</a></li>`).join("");
   const links = flat.map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join("");
   return `<a class="skip" href="#tresc">Przejdź do treści</a>
-${site.env !== "production" ? '<div class="staging-bar">Wersja testowa — niewidoczna dla wyszukiwarek</div>' : ""}
-<div class="topbar"><p><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Trójmiasto i online — Gdańsk, Sopot, Gdynia oraz rozmowy zdalne w całej Polsce</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}</div>
-<header class="navw"><div class="nav"><a class="logo" href="/"><span class="logo-m">A</span><span class="logo-t">Adam<small>refinansowanie kredytu · Trójmiasto</small></span></a>
+<header class="navw"><div class="nav"><a class="logo" href="/"><span class="logo-t">Adam<small>refinansowanie kredytu · Trójmiasto</small></span></a>
 <nav aria-label="Główna"><details class="menu"><summary aria-label="Menu">Menu</summary><ul>${links}</ul></details><ul class="menu-wide">${wide}</ul></nav>
 <div class="nav-r">${tel ? `<a class="tel" href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm" href="/#kontakt" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div></div></header>
 <main id="tresc">`;
@@ -110,7 +108,7 @@ export function journey({ id, label, title, lead, steps }) {
 export function footer() {
   const tel = adam.phone ? adam.phone.replace(/\s/g, "") : "";
   return `</main><footer class="foot"><div class="foot-in"><div class="foot-cta"><p>Porozmawiajmy o Twoich możliwościach — zdalnie, bezpłatnie i bez zobowiązań.</p><a class="btn" href="/#kontakt" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div>
-<div class="foot-g"><div><a class="logo" href="/"><span class="logo-m">A</span><span class="logo-t">Adam</span></a><p>Refinansowanie kredytu hipotecznego w Trójmieście i online. Sprawdzam, czy zmiana warunków ma sens — i prowadzę przez cały proces.</p>${adam.company ? `<p>${esc(adam.company)}</p>` : ""}</div>
+<div class="foot-g"><div><a class="logo" href="/"><span class="logo-t">Adam</span></a><p>Refinansowanie kredytu hipotecznego w Trójmieście i online. Sprawdzam, czy zmiana warunków ma sens — i prowadzę przez cały proces.</p>${adam.company ? `<p>${esc(adam.company)}</p>` : ""}</div>
 <div><p class="lbl lbl-light">oferta</p><a href="/oferta/refinansowanie-kredytu-hipotecznego/">Refinansowanie kredytu</a><a href="/oferta/#renegocjacja">Renegocjacja warunków</a><p class="lbl lbl-light sp">narzędzia i wiedza</p><a href="/kalkulatory/">Kalkulatory</a><a href="/poradnik/">Poradnik</a></div>
 <div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a><a href="/kalkulator-zdolnosci-kredytowej/">Zdolność kredytowa</a></div>
 <div><p class="lbl lbl-light">kontakt</p><p class="strong">Adam</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}${adam.email ? `<a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : ""}<a href="/#kontakt">Formularz kontaktowy</a><p>${esc(adam.area)}</p></div></div>
