@@ -1,5 +1,5 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
-import { schedule, capacity, refinanceScenarios } from "./calc.mjs";
+import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs";
 
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => window.dataLayer.push({ event, ...data });
@@ -11,6 +11,18 @@ const utmNow = Object.fromEntries([...params].filter(([k]) => k.startsWith("utm_
 try { if (Object.keys(utmNow).length) sessionStorage.setItem(UTM_KEY, JSON.stringify({ ...utmNow, landing: location.pathname })); } catch {}
 const utm = () => { try { return JSON.parse(sessionStorage.getItem(UTM_KEY) || "{}"); } catch { return {}; } };
 
+// Okno „Wybierz cel kontaktu”: otwiera się z przycisków konsultacji, gdy na stronie jest formularz; wybór ustawia temat i przewija do formularza.
+const goal = document.getElementById("goal");
+document.addEventListener("click", (e) => {
+  const op = e.target.closest("[data-open=goal]");
+  if (op && goal && typeof goal.showModal === "function" && document.querySelector("form.lead")) { e.preventDefault(); goal.showModal(); return; }
+  if (goal?.open && e.target.closest("#goal a[data-topic]")) {
+    const r = document.querySelector(`form.lead input[name=temat][value="${e.target.closest("a").dataset.topic}"]`);
+    if (r) r.checked = true;
+    e.preventDefault(); goal.close(); document.getElementById("kontakt")?.scrollIntoView(); return;
+  }
+  if (goal?.open && e.target === goal) goal.close();
+});
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-ev],[data-topic]");
   if (!el) return;
@@ -70,6 +82,13 @@ const zl = (v) => new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 }).f
 const zl2 = (v) => new Intl.NumberFormat("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + " zł";
 
 const calcs = {
+  nadplata(v, out) {
+    const r = overpayment({ balance: n(v.balance), ratePct: n(v.rate), months: n(v.months), oneOff: n(v.oneoff) || 0, monthly: n(v.monthly) || 0, mode: v.mode });
+    if (!r) return "Uzupełnij kapitał, oprocentowanie i okres. Nadpłata jednorazowa musi być mniejsza niż saldo.";
+    const dur = (m) => `${Math.floor(m / 12)} lat ${m % 12} mies.`;
+    out({ saved: zl(Math.max(0, r.saved)), savedLabel: v.mode === "rata" ? `rata niższa o ${zl2(Math.max(0, r.paymentDrop))} miesięcznie` : `kredyt krócej o ${dur(Math.max(0, r.monthsSaved))}`,
+      basePay: zl2(r.base.payment), nowPay: zl2(r.now.payment), baseTime: dur(r.base.months), nowTime: dur(r.now.months), baseInt: zl(r.base.interest), nowInt: zl(r.now.interest) });
+  },
   rata(v, out) {
     const price = n(v.price), own = n(v.own), loan = price - own;
     if (!(price > 0) || !(own >= 0) || !(loan > 0)) return "Wkład własny musi być mniejszy niż cena nieruchomości.";

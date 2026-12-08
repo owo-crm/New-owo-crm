@@ -82,3 +82,31 @@ export function refinanceScenarios({ balance, ratePct, months, currentPayment, c
     });
   return { current, calcCurrent, usedGiven: current !== calcCurrent, scenarios };
 }
+
+/**
+ * Nadpłata — symulacja przy stałym oprocentowaniu.
+ * mode "okres": rata bez zmian, nadpłata jednorazowa (na starcie) + miesięczna skraca okres.
+ * mode "rata": nadpłata jednorazowa zmniejsza ratę przy niezmienionym okresie (nadpłata miesięczna ignorowana).
+ * Zwraca koszt odsetek i czas spłaty bez nadpłaty oraz z nadpłatą.
+ */
+export function overpayment({ balance, ratePct, months, oneOff = 0, monthly = 0, mode = "okres" }) {
+  const B = num(balance), r = num(ratePct), n = Math.round(num(months));
+  const one = num(oneOff) || 0, extra = num(monthly) || 0;
+  if (!valid(B, r, n) || B <= 0 || n <= 0 || n > 600 || r < 0 || r > 50 || one < 0 || extra < 0 || one >= B) return null;
+  const i = r / 100 / 12;
+  const pay = annuity(B, r, n);
+  const base = { months: n, interest: pay * n - B, payment: pay };
+  let bal = B - one, interest = 0, m = 0, newPay = pay;
+  if (mode === "rata") {
+    newPay = annuity(bal, r, n);
+    interest = newPay * n - bal; m = n;
+  } else {
+    while (bal > 0.005 && m < 1200) {
+      const int = bal * i;
+      const paid = Math.min(bal + int, pay + extra);
+      if (paid <= int) return null; // rata nie pokrywa odsetek
+      interest += int; bal = bal + int - paid; m++;
+    }
+  }
+  return { base, now: { months: m, interest, payment: mode === "rata" ? newPay : pay + extra }, saved: base.interest - interest, monthsSaved: n - m, paymentDrop: pay - newPay };
+}

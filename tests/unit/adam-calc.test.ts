@@ -3,7 +3,7 @@ import * as calcModule from "../../sites/adam/src/calc.mjs";
 
 // Moduł JS strony Adama (sites/adam) — bez deklaracji typów.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const { annuity, principalFor, schedule, capacity, refinanceScenarios } = calcModule as any;
+const { annuity, principalFor, schedule, capacity, refinanceScenarios, overpayment } = calcModule as any;
 
 /** Kalkulatory strony Adama: kontrolne przykłady liczone niezależnie. */
 
@@ -94,5 +94,26 @@ describe("refinansowanie — scenariusze obniżki oprocentowania", () => {
     expect(refinanceScenarios({ balance: 0, ratePct: 8, months: 300 })).toBeNull();
     expect(refinanceScenarios({ balance: 1000, ratePct: -1, months: 300 })).toBeNull();
     expect(refinanceScenarios({ balance: 1000, ratePct: 8, months: "" })).toBeNull();
+  });
+});
+
+describe("nadpłata", () => {
+  it("bez nadpłaty: te same odsetki i okres", () => {
+    const r = overpayment({ balance: 300000, ratePct: 7, months: 360 });
+    expect(r.monthsSaved).toBe(0);
+    expect(r.saved).toBeCloseTo(0, 0);
+  });
+  it("nadpłata miesięczna skraca okres i zmniejsza odsetki", () => {
+    const r = overpayment({ balance: 300000, ratePct: 7, months: 360, monthly: 500 });
+    expect(r.monthsSaved).toBeGreaterThan(60);
+    expect(r.saved).toBeGreaterThan(50000);
+  });
+  it("nadpłata jednorazowa w trybie rata obniża ratę przy tym samym okresie", () => {
+    const r = overpayment({ balance: 300000, ratePct: 7, months: 360, oneOff: 50000, mode: "rata" });
+    expect(r.now.months).toBe(360);
+    expect(r.paymentDrop).toBeCloseTo(annuity(300000, 7, 360) - annuity(250000, 7, 360), 6);
+  });
+  it("nadpłata jednorazowa ≥ saldo jest odrzucona", () => {
+    expect(overpayment({ balance: 100000, ratePct: 7, months: 120, oneOff: 100000 })).toBeNull();
   });
 });

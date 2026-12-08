@@ -9,7 +9,7 @@ export const abs = (path) => site.url + path;
 // Menu: pozycje z listą rozwijaną (desktop: najechanie/fokus; mobile: płaska lista).
 const NAV = [
   ["/oferta/", "Oferta", [["/oferta/refinansowanie-kredytu-hipotecznego/", "Refinansowanie kredytu hipotecznego"], ["/oferta/#renegocjacja", "Renegocjacja warunków"]]],
-  ["/kalkulatory/", "Kalkulatory", [["/kalkulator-refinansowania-kredytu/", "Refinansowanie"], ["/kalkulator-raty-kredytu-hipotecznego/", "Rata kredytu"], ["/kalkulator-zdolnosci-kredytowej/", "Zdolność kredytowa"]]],
+  ["/kalkulatory/", "Kalkulatory", [["/kalkulator-refinansowania-kredytu/", "Refinansowanie"], ["/kalkulator-nadplat-kredytu-hipotecznego/", "Nadpłata"], ["/kalkulator-raty-kredytu-hipotecznego/", "Rata kredytu"], ["/kalkulator-zdolnosci-kredytowej/", "Zdolność kredytowa"]]],
   ["/poradnik/", "Poradnik"],
   ["/o-mnie/", "O mnie"],
 ];
@@ -54,7 +54,7 @@ export function header(current) {
   return `<a class="skip" href="#tresc">Przejdź do treści</a>
 <header class="navw"><div class="nav"><a class="logo" href="/"><span class="logo-t">Adam<small>refinansowanie kredytu · Trójmiasto</small></span></a>
 <nav aria-label="Główna"><details class="menu"><summary aria-label="Menu">Menu</summary><ul>${links}</ul></details><ul class="menu-wide">${wide}</ul></nav>
-<div class="nav-r">${tel ? `<a class="tel" href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm" href="/#kontakt" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div></div></header>
+<div class="nav-r">${tel ? `<a class="tel" href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm" href="/#kontakt" data-open="goal" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div></div></header>
 <main id="tresc">`;
 }
 
@@ -107,12 +107,14 @@ export function journey({ id, label, title, lead, steps }) {
 
 export function footer() {
   const tel = adam.phone ? adam.phone.replace(/\s/g, "") : "";
-  return `</main><footer class="foot"><div class="foot-in"><div class="foot-cta"><p>Porozmawiajmy o Twoich możliwościach — zdalnie, bezpłatnie i bez zobowiązań.</p><a class="btn" href="/#kontakt" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div>
+  return `</main><footer class="foot"><div class="foot-in"><div class="foot-cta"><p>Porozmawiajmy o Twoich możliwościach — zdalnie, bezpłatnie i bez zobowiązań.</p><a class="btn" href="/#kontakt" data-open="goal" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div>
 <div class="foot-g"><div><a class="logo" href="/"><span class="logo-t">Adam</span></a><p>Refinansowanie kredytu hipotecznego w Trójmieście i online. Sprawdzam, czy zmiana warunków ma sens — i prowadzę przez cały proces.</p>${adam.company ? `<p>${esc(adam.company)}</p>` : ""}</div>
 <div><p class="lbl lbl-light">oferta</p><a href="/oferta/refinansowanie-kredytu-hipotecznego/">Refinansowanie kredytu</a><a href="/oferta/#renegocjacja">Renegocjacja warunków</a><p class="lbl lbl-light sp">narzędzia i wiedza</p><a href="/kalkulatory/">Kalkulatory</a><a href="/poradnik/">Poradnik</a></div>
-<div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a><a href="/kalkulator-zdolnosci-kredytowej/">Zdolność kredytowa</a></div>
-<div><p class="lbl lbl-light">kontakt</p><p class="strong">Adam</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}${adam.email ? `<a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : ""}<a href="/#kontakt">Formularz kontaktowy</a><p>${esc(adam.area)}</p></div></div>
-<div class="foot-b"><p>Wszystkie prawa zastrzeżone. © 2026 Adam. Adam nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a><a href="/o-mnie/">O mnie</a></p></div></div></footer>
+<div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a><a href="/kalkulator-nadplat-kredytu-hipotecznego/">Nadpłata</a><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a><a href="/kalkulator-zdolnosci-kredytowej/">Zdolność kredytowa</a></div>
+<div><p class="lbl lbl-light">kontakt</p><p class="strong">Adam</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}${adam.email ? `<a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : ""}<a href="/bezplatna-konsultacja/">Bezpłatna konsultacja</a><a href="/#kontakt">Formularz kontaktowy</a><p>${esc(adam.area)}</p></div></div>
+<div class="foot-b"><p>Wszystkie prawa zastrzeżone. © 2026 Adam. Adam nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a><a href="/rodo/">RODO</a><a href="/o-mnie/">O mnie</a></p></div></div></footer>
+<dialog class="goal" id="goal" aria-labelledby="goal-t"><form method="dialog"><button class="goal-x" aria-label="Zamknij">×</button></form><p class="eyebrow">bezpłatna konsultacja</p><h2 id="goal-t">Wybierz cel kontaktu</h2><p>Dzięki temu będę przygotowany do rozmowy.</p>
+<div class="goal-o"><a href="#kontakt" data-topic="Refinansowanie kredytu hipotecznego"><strong>Refinansowanie kredytu</strong><span>Chcę sprawdzić, czy zmiana banku się opłaca</span></a><a href="#kontakt" data-topic="Refinansowanie kredytu hipotecznego"><strong>Renegocjacja warunków</strong><span>Wolę zostać w obecnym banku</span></a><a href="#kontakt" data-topic="Chcę omówić swoją sytuację"><strong>Nie wiem, od czego zacząć</strong><span>Chcę omówić swoją sytuację</span></a></div></dialog>
 <script type="module" src="/assets/app.js"></script></body></html>`;
 }
 
