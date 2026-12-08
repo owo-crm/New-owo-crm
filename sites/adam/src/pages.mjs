@@ -28,17 +28,29 @@ const ICONS = {
   phone: ico('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>'),
   doc: ico('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'),
 };
-const when = [
-  ["sage", "clock", "Kredyt jest już kilka miesięcy", "Od uruchomienia minęło co najmniej kilka miesięcy, a przed Tobą wciąż długi okres spłaty."],
-  ["sun", "coins", "Do spłaty zostało sporo kapitału", "Im większy pozostały kapitał, tym bardziej różnica w oprocentowaniu odbija się na racie."],
-  ["sea", "trend", "Marża odbiega od obecnych ofert", "Twoja marża lub oprocentowanie wyraźnie różnią się od tego, co banki proponują dziś."],
-  ["terra", "shield", "Dochody są stabilne", "Stabilna sytuacja zawodowa i dochodowa ułatwia rozmowę z bankiem o nowych warunkach."],
+const faqItems = [
+  ["Czy refinansowanie zawsze się opłaca?", "Nie. Wszystko zależy od różnicy w oprocentowaniu, pozostałego kapitału i okresu oraz indywidualnej oceny banku. Bywa, że zmiana nie ma sensu — i to też warto wiedzieć."],
+  ["Ile to kosztuje?", "Moja pomoc w kontakcie i organizacji procesu refinansowania jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości — jej orientacyjny koszt to około 800 zł. Opłatę klient przekazuje bezpośrednio osobie wykonującej wycenę, nie mnie. Dokładny koszt i konieczność wyceny są potwierdzane indywidualnie."],
+  ["Czy muszę zmieniać bank?", "Niekoniecznie. Czasem wystarczy renegocjacja warunków w obecnym banku. Porównamy obie drogi."],
+  ["Kto podejmuje decyzję?", "Decyzję kredytową podejmuje bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, Ty decydujesz, czy z niego skorzystać."],
+  ["Jakie dane muszę podać w formularzu?", "Tylko imię i telefon (e-mail opcjonalnie). Danych o kredycie nie podajesz na stronie — omówimy je w rozmowie."],
 ];
-const how = [
-  ["phone", "Zostawiasz kontakt", "Wystarczy imię i telefon. Nie potrzebuję dokumentów ani danych o kredycie."],
-  ["home", "Rozmowa z Adamem", "Poznaję Twoją sytuację, wyjaśniam kolejne kroki i organizuję kontakt ze specjalistami."],
-  ["doc", "Analiza kredytu", "Sprawdzam obecne warunki kredytu i zestawiam je z tym, co dziś oferują banki."],
-  ["calc", "Decydujesz", "Poznajesz możliwe warunki, koszty i korzyści — i sam wybierasz, czy iść dalej.", "Ostateczną decyzję kredytową podejmuje bank."],
+const guides = [
+  ["/poradnik/czy-refinansowanie-kredytu-sie-oplaca/", "Czy refinansowanie kredytu się opłaca?", "Od czego zależy, czy niższa rata faktycznie przełoży się na oszczędność."],
+  ["/poradnik/refinansowanie-czy-renegocjacja/", "Refinansowanie czy renegocjacja?", "Dwie drogi do lepszych warunków — kiedy wystarczy rozmowa z obecnym bankiem."],
+  ["/poradnik/koszty-zmiany-kredytu-hipotecznego/", "Koszty zmiany kredytu", "Prowizje, wycena, ubezpieczenia — o czym pamiętać, zanim policzysz oszczędność."],
+];
+const proc = [
+  ["Zgłoszenie", "Zostawiasz imię i telefon. Nie potrzebuję dokumentów ani danych o kredycie."],
+  ["Analiza", "Rozmawiamy o Twoim kredycie: ile zostało do spłaty, jakie masz oprocentowanie i co chcesz osiągnąć."],
+  ["Porównanie", "Zestawiam obecne warunki z tym, co dziś oferują banki, i liczę, czy zmiana ma sens."],
+  ["Proces bankowy", "Jeśli się zdecydujesz, wyjaśniam kolejne kroki i pilnuję terminów."],
+  ["Decyzja", "Ty wybierasz, czy iść dalej. Ostateczną decyzję kredytową zawsze podejmuje bank."],
+];
+const calcCards = [
+  ["/kalkulator-refinansowania-kredytu/", "Refinansowanie", "Jak zmieniłaby się rata przy niższym oprocentowaniu.", ICONS.trend],
+  ["/kalkulator-raty-kredytu-hipotecznego/", "Rata kredytu", "Raty równe i malejące, suma odsetek, harmonogram roczny.", ICONS.calc],
+  ["/kalkulator-zdolnosci-kredytowej/", "Zdolność kredytowa", "Orientacyjny zakres kwoty kredytu przy Twoich dochodach.", ICONS.coins],
 ];
 const home = {
   path: "/",
@@ -49,36 +61,110 @@ const home = {
   ogImage: "/img/adam-laptop.webp",
   html: () => `
 <section class="hero lp-hero"><div class="hero-t"><p class="lbl">refinansowanie kredytu hipotecznego · trójmiasto</p>
-<h1>Płacisz za kredyt hipoteczny? <em>Sprawdź, czy możesz płacić mniej.</em></h1>
-<p class="lead">Cześć, jestem Adam. Sprawdzę, czy warunki Twojego kredytu można poprawić — spokojnie, krok po kroku i bez zobowiązań.</p>
-<div class="cta"><a class="btn" href="#kontakt" data-ev="consultation_cta_click">Porozmawiajmy o kredycie</a><a class="btn o" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div>
-<ul class="ticks"><li>Pierwsza rozmowa bezpłatna</li><li>Szczera ocena, czy to się opłaca</li><li>Bez zobowiązań</li></ul></div>
+<h1>Adam — pomogę sprawdzić, <em>czy możesz płacić mniej.</em></h1>
+<p class="lead">Płacisz za kredyt hipoteczny i zastanawiasz się, czy jego warunki można poprawić? Sprawdzę to z Tobą — spokojnie, krok po kroku i bez zobowiązań.</p>
+<div class="cta"><a class="btn" href="#kontakt" data-ev="consultation_cta_click">Bezpłatna konsultacja</a><a class="btn o" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div>
+<ul class="chips"><li><b>0 zł</b>za moją pomoc</li><li><b>5 lat</b>pracy z klientami</li><li><b>Trójmiasto</b>Gdańsk · Sopot · Gdynia</li></ul></div>
 <div class="hero-fig"><img class="hero-img arch" src="${adam.photo}" alt="Adam — agent nieruchomości" fetchpriority="high">
 <aside class="ex" aria-label="Przykład obliczenia"><p class="ex-l">Przykład orientacyjny</p><p class="ex-t">${pln(ex.balance)} · ${ex.years} lat</p>
 <p class="ex-r"><s>${pln(exFrom)}</s> <b>${pln(exTo)}</b><span>rata miesięcznie</span></p>
 <p class="ex-d">oprocentowanie ${String(ex.from).replace(".", ",")}% → ${String(ex.to).replace(".", ",")}%: <strong>różnica ok. ${pln(exFrom - exTo)} / mies.</strong></p></aside></div></section>
-<section class="lp-facts"><p><strong>0 zł</strong><span>za pomoc w organizacji procesu</span></p><p><strong>5 lat</strong><span>pracy z klientami w Trójmieście</span></p><p><strong>3</strong><span>kalkulatory do własnych wyliczeń</span></p></section>
-<section id="kiedy" class="lp-when"><div class="lp-when-h"><p class="lbl">kiedy warto sprawdzić</p><h2>Cztery sygnały, że <em>warto policzyć</em></h2><p class="muted small">To nie są warunki kwalifikacji — ocenę robimy razem w rozmowie, a decyzję podejmuje bank.</p></div>
-<ol class="lp-rows">${when.map(([c, , t, d], k) => `<li class="c-${c}"><b>${String(k + 1).padStart(2, "0")}</b><div><h3>${t}</h3><p>${d}</p></div></li>`).join("")}</ol></section>
-<section id="jak" class="lp-how"><div class="lp-how-h"><p class="lbl">jak to wygląda</p><h2>Od telefonu do <em>decyzji</em></h2><p>Cztery kroki, żadnych dokumentów na start.</p></div>
-<ol class="lp-steps">${how.map(([, t, d, n], k) => `<li><span class="lp-n">${String(k + 1).padStart(2, "0")}</span><div><h3>${t}</h3><p>${d}</p>${n ? `<p class="j-note">${n}</p>` : ""}</div></li>`).join("")}</ol></section>
-<section id="kalkulatory" class="lp-calc"><div class="lp-calc-main c-sun"><p class="lbl">kalkulator</p><h2>Policz sam, <em>zanim zadzwonisz</em></h2><p>Sprawdź, jak zmieniłaby się Twoja rata przy niższym oprocentowaniu. Wynik pojawia się od razu, a dane zostają w Twojej przeglądarce.</p><a class="btn" href="/kalkulator-refinansowania-kredytu/">Kalkulator refinansowania →</a></div>
-<ul class="lp-calc-more"><li><a href="/kalkulator-raty-kredytu-hipotecznego/"><strong>Rata kredytu</strong><span>Raty równe i malejące, suma odsetek, harmonogram.</span></a></li><li><a href="/kalkulator-zdolnosci-kredytowej/"><strong>Zdolność kredytowa</strong><span>Orientacyjny zakres kwoty kredytu przy Twoich dochodach.</span></a></li></ul></section>
-<section id="koszty" class="lp-cost"><div><p class="lbl">koszty</p><h2>Ile to kosztuje?</h2></div><div><p class="lp-big">Moja pomoc jest <em>bezpłatna</em>.</p><p>W niektórych przypadkach potrzebna jest osobna wycena nieruchomości — orientacyjnie około 800 zł, płatne bezpośrednio osobie wykonującej wycenę, nie mnie. Dokładny koszt i to, czy wycena w ogóle będzie potrzebna, potwierdzamy indywidualnie. Decyzję kredytową zawsze podejmuje bank.</p></div></section>
-<section class="about" id="o-mnie">${img("adam-portret", "Adam — agent nieruchomości", "arch")}
-<div><p class="lbl">o mnie</p><h2>Poznajmy się.</h2>
-<p>Od pięciu lat pracuję w sprzedaży i z klientami w Trójmieście. Zajmuję się nieruchomościami, a dziś pomagam osobom, które spłacają kredyt hipoteczny, sprawdzić, czy da się go poprawić.</p>
-<p>Zależy mi na tym, żeby dobrze zrozumieć Twoją sytuację i uczciwie powiedzieć, co jest możliwe — także wtedy, gdy zmiana nie ma sensu. Jedna osoba do kontaktu od pierwszej rozmowy do finału.</p></div></section>
-${shownReviews.length ? `<section><p class="lbl">opinie</p><h2>Słowa klientów</h2><div class="notes">${shownReviews.map((r) => `<figure><blockquote>${esc(r.text)}</blockquote><figcaption>— ${esc(r.author)}${r.city ? `, ${esc(r.city)}` : ""}</figcaption></figure>`).join("")}</div></section>` : ""}
-${faq([
-    ["Czy refinansowanie zawsze się opłaca?", "Nie. Wszystko zależy od różnicy w oprocentowaniu, pozostałego kapitału i okresu oraz indywidualnej oceny banku. Bywa, że zmiana nie ma sensu — i to też warto wiedzieć."],
-    ["Ile to kosztuje?", "Pomoc Adama w kontakcie i organizacji procesu refinansowania jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości — jej orientacyjny koszt to około 800 zł. Opłatę klient przekazuje bezpośrednio osobie wykonującej wycenę, nie Adamowi. Dokładny koszt i konieczność wyceny są potwierdzane indywidualnie."],
-    ["Czy muszę zmieniać bank?", "Niekoniecznie. Czasem wystarczy renegocjacja warunków w obecnym banku. Porównamy obie drogi."],
-    ["Kto podejmuje decyzję?", "Decyzję kredytową podejmuje bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, Ty decydujesz, czy z niego skorzystać."],
-    ["Jakie dane muszę podać w formularzu?", "Tylko imię i telefon (e-mail opcjonalnie). Danych o kredycie nie podajesz na stronie — omówimy je w rozmowie."],
-  ], "Pytania o refinansowanie")}
+<section id="oferta" class="svc"><div class="sec-h"><p class="lbl">w czym pomagam</p><h2>Spłacasz już hipotekę <em>i chcesz płacić mniej?</em></h2></div>
+<div class="svc-g"><a class="svc-c big" href="/oferta/refinansowanie-kredytu-hipotecznego/"><span class="lp-ico">${ICONS.home}</span><h3>Refinansowanie kredytu hipotecznego</h3><p>Przeniesienie kredytu do banku z lepszymi warunkami — gdy różnica w racie i kosztach naprawdę się opłaca.</p><i>Dowiedz się więcej →</i></a>
+<a class="svc-c" href="/oferta/#renegocjacja"><span class="lp-ico">${ICONS.phone}</span><h3>Renegocjacja warunków</h3><p>Czasem wystarczy rozmowa z obecnym bankiem. Sprawdzimy, czy to wystarczy.</p><i>Szczegóły →</i></a>
+<a class="svc-c" href="#kontakt"><span class="lp-ico">${ICONS.doc}</span><h3>Przegląd Twojej sytuacji</h3><p>Bezpłatna rozmowa: poznam Twój kredyt i powiem uczciwie, czy zmiana ma sens.</p><i>Umów rozmowę →</i></a></div></section>
+<section id="proces" class="lp-how"><div class="lp-how-h"><p class="lbl">jak pracuję</p><h2>Cały proces <em>prowadzę z Tobą</em></h2><p>Pięć kroków, żadnych dokumentów na start.</p></div>
+<ol class="lp-steps">${proc.map(([t, d], k) => `<li><span class="lp-n">${String(k + 1).padStart(2, "0")}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join("")}</ol></section>
+<section class="view"><div><p class="lbl">dwa spojrzenia</p><h2>Bank widzi wniosek. <em>Ja patrzę na całą sytuację.</em></h2></div>
+<div><p>Dla banku liczy się wniosek i jego parametry. Dla Ciebie liczy się to, ile faktycznie zapłacisz w całym okresie i czy zmiana ma sens w Twoim przypadku.</p><p>Dlatego zaczynam od rozmowy, a nie od dokumentów. Powiem wprost, także wtedy, gdy refinansowanie się nie opłaca. Jedna osoba do kontaktu od pierwszej rozmowy do końca.</p><a class="btn o" href="/o-mnie/">Poznaj mnie</a></div></section>
+<section id="kalkulatory" class="calcs"><div class="sec-h"><p class="lbl">kalkulatory</p><h2>Zobacz, czy Twój kredyt <em>może kosztować mniej</em></h2></div>
+<div class="calcs-g">${calcCards.map(([u, t, d, i], k) => `<a class="calc-c c-${["sun", "sea", "sage"][k]}" href="${u}"><span class="lp-ico">${i}</span><strong>${t}</strong><span>${d}</span><i>Policz →</i></a>`).join("")}</div></section>
+<section class="plain"><p class="lbl">normalnym językiem</p><blockquote>„Kredyt to nie wniosek, tylko kilkanaście lat Twojego budżetu. Zanim cokolwiek podpiszesz, chcę, żebyś rozumiał, za co płacisz.”</blockquote><p class="muted">— Adam</p></section>
+${shownReviews.length ? `<section><p class="lbl">opinie</p><h2>Co mówią osoby, które przeszły ten proces</h2><div class="notes">${shownReviews.map((r) => `<figure><blockquote>${esc(r.text)}</blockquote><figcaption>— ${esc(r.author)}${r.city ? `, ${esc(r.city)}` : ""}</figcaption></figure>`).join("")}</div></section>` : ""}
+<section class="how-start"><div class="sec-h"><p class="lbl">zacznij od rozmowy</p><h2>Zacznij od rozmowy, <em>nie od wniosku.</em></h2></div>
+<div class="how-g"><div class="how-c c-sage"><b>1</b><h3>Zostaw numer</h3><p>Wystarczy imię i telefon. Oddzwonię w dogodnym dla Ciebie czasie.</p></div><div class="how-c c-sun"><b>2</b><h3>Porozmawiajmy</h3><p>Opowiesz o kredycie, ja zadam kilka pytań i wyjaśnię, co jest możliwe.</p></div><div class="how-c c-terra"><b>3</b><h3>Zdecyduj spokojnie</h3><p>Dostajesz jasną odpowiedź: czy zmiana ma sens i jakie są kolejne kroki.</p></div></div></section>
+<section class="guides"><div class="sec-h"><p class="lbl">poradnik</p><h2>Wiedza, która oszczędza <em>pieniądze i nerwy</em></h2></div>
+<div class="guides-g">${guides.map(([u, t, d]) => `<a href="${u}"><strong>${t}</strong><span>${d}</span><i>Czytaj →</i></a>`).join("")}</div></section>
+${faq(faqItems, "O to pytają najczęściej")}
 ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Porozmawiajmy o Twoim kredycie.", lead: "Zostaw imię i telefon — oddzwonię, poznam Twoją sytuację i wyjaśnię kolejne kroki. Nie podawaj teraz danych o kredycie.", source: "landing refinansowanie", button: "Porozmawiaj z Adamem o refinansowaniu" })}`,
 };
+
+// ───────────────────────── Oferta ─────────────────────────
+const offerIndex = {
+  path: "/oferta/",
+  title: "Oferta — refinansowanie kredytu hipotecznego | Adam",
+  description: "W czym pomagam: refinansowanie kredytu hipotecznego i renegocjacja warunków w obecnym banku.",
+  nav: "/oferta/",
+  crumbs: [["/oferta/", "Oferta"]],
+  html: () => `${crumbs(offerIndex.crumbs)}
+${intro("oferta", "W czym mogę Ci pomóc", "Skupiam się na jednym: sprawdzeniu, czy Twój kredyt hipoteczny można spłacać taniej.")}
+<section class="svc"><div class="svc-g two"><a class="svc-c big" href="/oferta/refinansowanie-kredytu-hipotecznego/"><span class="lp-ico">${ICONS.home}</span><h3>Refinansowanie kredytu hipotecznego</h3><p>Przeniesienie kredytu do banku z lepszymi warunkami. Policzymy, czy różnica w racie i kosztach naprawdę się opłaca.</p><i>Dowiedz się więcej →</i></a>
+<article id="renegocjacja" class="svc-c"><span class="lp-ico">${ICONS.phone}</span><h3>Renegocjacja warunków</h3><p>Czasem wystarczy rozmowa z obecnym bankiem — o marży, oprocentowaniu lub innych warunkach. Pomogę ocenić, czy to dobra droga, i porównać ją ze zmianą banku.</p></article></div></section>
+${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Porozmawiajmy o Twoim kredycie.", source: "oferta" })}`,
+};
+const offerRefi = {
+  path: "/oferta/refinansowanie-kredytu-hipotecznego/",
+  title: "Refinansowanie kredytu hipotecznego — Trójmiasto | Adam",
+  description: "Na czym polega refinansowanie kredytu hipotecznego, kiedy się opłaca i jak wygląda współpraca z Adamem. Bezpłatna rozmowa.",
+  nav: "/oferta/",
+  crumbs: [["/oferta/", "Oferta"], ["/oferta/refinansowanie-kredytu-hipotecznego/", "Refinansowanie"]],
+  html: () => `${crumbs(offerRefi.crumbs)}
+${intro("oferta", "Refinansowanie kredytu hipotecznego", "Spłacasz kredyt i chcesz sprawdzić, czy da się to robić taniej? Zacznijmy od rozmowy.")}
+<section class="prose"><h2>Na czym to polega</h2><p>Refinansowanie to spłata obecnego kredytu środkami z nowego, zaciągniętego na lepszych warunkach — zwykle w innym banku. Celem jest niższa rata, niższy łączny koszt albo bezpieczniejsze warunki spłaty.</p>
+<h2>Kiedy warto to sprawdzić</h2><p>Gdy od uruchomienia kredytu minęło kilka miesięcy, zostało jeszcze sporo kapitału do spłaty, a Twoja marża lub oprocentowanie wyraźnie różnią się od tego, co banki proponują dziś. Pomaga też stabilna sytuacja zawodowa i dochodowa.</p>
+<h2>Ile to kosztuje</h2><p>Moja pomoc jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości (orientacyjnie ok. 800 zł, płatna osobie wykonującej wycenę). Dokładny koszt potwierdzamy indywidualnie.</p>
+<h2>Uczciwie</h2><p>Refinansowanie nie zawsze się opłaca. Jeśli po policzeniu okaże się, że zmiana nie ma sensu — powiem Ci to wprost. Decyzję kredytową zawsze podejmuje bank.</p></section>
+${related([["/kalkulator-refinansowania-kredytu/", "Kalkulator refinansowania", "Zobacz orientacyjną różnicę w racie."], ["/poradnik/koszty-zmiany-kredytu-hipotecznego/", "Koszty zmiany kredytu", "O czym pamiętać przed decyzją."], ["/o-mnie/", "O mnie", "Kim jestem i jak pracuję."]])}
+${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Sprawdźmy Twój kredyt.", source: "oferta refinansowanie" })}`,
+};
+
+// ───────────────────────── O mnie ─────────────────────────
+const aboutPage = {
+  path: "/o-mnie/",
+  title: "O mnie — Adam, refinansowanie kredytu w Trójmieście",
+  description: "Kim jest Adam i jak pracuje: pięć lat doświadczenia w pracy z klientami w Trójmieście, jedna osoba do kontaktu od początku do końca.",
+  nav: "/o-mnie/",
+  crumbs: [["/o-mnie/", "O mnie"]],
+  html: () => `${crumbs(aboutPage.crumbs)}
+<section class="about">${img("adam-portret", "Adam — agent nieruchomości", "arch", false)}
+<div><p class="lbl">o mnie</p><h1 class="h2">Poznajmy się.</h1>
+<p>Od pięciu lat pracuję w sprzedaży i z klientami w Trójmieście. Zajmuję się nieruchomościami, a dziś pomagam osobom, które spłacają kredyt hipoteczny, sprawdzić, czy da się go poprawić.</p>
+<p>Zależy mi na tym, żeby dobrze zrozumieć Twoją sytuację i uczciwie powiedzieć, co jest możliwe — także wtedy, gdy zmiana nie ma sensu. Jedna osoba do kontaktu od pierwszej rozmowy do końca.</p></div></section>
+${contact({ topic: "Chcę omówić swoją sytuację", heading: "Porozmawiajmy.", source: "o mnie" })}`,
+};
+
+// ───────────────────────── Poradnik ─────────────────────────
+const art = (path, title, lead, body) => {
+  const p = {
+    path, title: `${title} | Poradnik Adama`, description: lead, nav: "/poradnik/",
+    crumbs: [["/poradnik/", "Poradnik"], [path, title]],
+    html: () => `${crumbs(p.crumbs)}${intro("poradnik", title, lead)}<section class="prose">${body}</section>
+${related(guides.filter((g) => g[0] !== path).map(([u, t, d]) => [u, t, d]))}
+${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Chcesz to przeliczyć dla swojego kredytu?", source: "poradnik" })}`,
+  };
+  return p;
+};
+const guideIndex = {
+  path: "/poradnik/",
+  title: "Poradnik — refinansowanie kredytu hipotecznego | Adam",
+  description: "Krótkie, praktyczne teksty o refinansowaniu kredytu hipotecznego.",
+  nav: "/poradnik/",
+  crumbs: [["/poradnik/", "Poradnik"]],
+  html: () => `${crumbs(guideIndex.crumbs)}${intro("poradnik", "Wiedza, która oszczędza pieniądze i nerwy", "Krótkie teksty o kredycie hipotecznym — bez żargonu.")}
+<section class="guides"><div class="guides-g">${guides.map(([u, t, d]) => `<a href="${u}"><strong>${t}</strong><span>${d}</span><i>Czytaj →</i></a>`).join("")}</div></section>`,
+};
+const g1 = art(guides[0][0], guides[0][1], guides[0][2],
+  `<h2>Sama niższa rata to jeszcze nie oszczędność</h2><p>Niższe oprocentowanie obniża ratę, ale zmiana kredytu wiąże się z kosztami. Opłaca się wtedy, gdy miesięczna różnica w racie z czasem przewyższa jednorazowe koszty zmiany.</p>
+<h2>Na co patrzeć</h2><p>Pozostały kapitał, okres spłaty, różnica w oprocentowaniu oraz koszty: prowizje, wycena nieruchomości, ubezpieczenia. Im więcej kapitału i czasu zostało, tym bardziej różnica w oprocentowaniu odbija się na budżecie.</p>
+<h2>Policz orientacyjnie</h2><p>Skorzystaj z <a href="/kalkulator-refinansowania-kredytu/">kalkulatora refinansowania</a>. Wynik jest orientacyjny — rzeczywiste warunki zależą od oceny banku.</p>`);
+const g2 = art(guides[1][0], guides[1][1], guides[1][2],
+  `<h2>Dwie drogi do lepszych warunków</h2><p>Refinansowanie oznacza przeniesienie kredytu do innego banku. Renegocjacja to rozmowa z obecnym bankiem o zmianie warunków, np. marży.</p>
+<h2>Kiedy wystarczy renegocjacja</h2><p>Gdy bank jest skłonny obniżyć oprocentowanie w odpowiedzi na ofertę konkurencji lub Twoją dobrą historię spłaty. Oszczędzasz wtedy część formalności i kosztów.</p>
+<h2>Kiedy lepsza zmiana banku</h2><p>Gdy różnica w warunkach jest wyraźna, a obecny bank nie chce jej wyrównać. Warto porównać obie drogi, zanim zdecydujesz.</p>`);
+const g3 = art(guides[2][0], guides[2][1], guides[2][2],
+  `<h2>Z jakimi kosztami się liczyć</h2><p>Zmiana kredytu może wiązać się z prowizją za udzielenie nowego kredytu, wyceną nieruchomości, ubezpieczeniami i opłatami związanymi z ustanowieniem zabezpieczeń.</p>
+<h2>Wcześniejsza spłata</h2><p>W początkowym okresie obowiązywania umowy bank może pobrać prowizję za wcześniejszą spłatę. Sprawdź zapisy swojej umowy, zanim zaczniesz liczyć oszczędność.</p>
+<h2>Pomoc w organizacji</h2><p>Moja pomoc w kontakcie i organizacji procesu jest bezpłatna. Wycena nieruchomości, jeśli jest potrzebna, to orientacyjnie ok. 800 zł, płatne osobie wykonującej wycenę.</p>`);
 
 const calcNote = `<p class="note">Wyniki są orientacyjne i zakładają stałe parametry przez cały okres. Nie są ofertą banku ani decyzją kredytową. Obliczenia wykonują się w Twojej przeglądarce — nic nie jest wysyłane. Aktualizacja założeń: ${site.calcUpdated}.</p>`;
 const field = (name, label, value, attrs = "", suffix = "") =>
@@ -191,6 +277,6 @@ export const notFound = {
   html: () => `${intro("404", "Tej strony nie ma", "Mogła zostać przeniesiona albo oferta jest już nieaktualna.")}<section class="cta"><a class="btn" href="/">Strona główna</a> <a class="btn o" href="/kalkulatory/">Kalkulatory</a></section>`,
 };
 
-export const pages = [home, kalkulatory, kRata, kZdolnosc, kRefi, polityka];
+export const pages = [home, offerIndex, offerRefi, aboutPage, guideIndex, g1, g2, g3, kalkulatory, kRata, kZdolnosc, kRefi, polityka];
 
 export const render = (p) => page(p, p.html());

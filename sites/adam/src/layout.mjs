@@ -6,14 +6,14 @@ export const esc = (s) =>
 
 export const abs = (path) => site.url + path;
 
+// Menu: pozycje z listą rozwijaną (desktop: najechanie/fokus; mobile: płaska lista).
 const NAV = [
-  ["/#kiedy", "Kiedy warto"],
-  ["/#jak", "Jak to działa"],
-  ["/kalkulatory/", "Kalkulatory"],
-  ["/#koszty", "Koszty"],
-  ["/#o-mnie", "O mnie"],
-  ["/#faq", "FAQ"],
+  ["/oferta/", "Oferta", [["/oferta/refinansowanie-kredytu-hipotecznego/", "Refinansowanie kredytu hipotecznego"], ["/oferta/#renegocjacja", "Renegocjacja warunków"]]],
+  ["/kalkulatory/", "Kalkulatory", [["/kalkulator-refinansowania-kredytu/", "Refinansowanie"], ["/kalkulator-raty-kredytu-hipotecznego/", "Rata kredytu"], ["/kalkulator-zdolnosci-kredytowej/", "Zdolność kredytowa"]]],
+  ["/poradnik/", "Poradnik"],
+  ["/o-mnie/", "O mnie"],
 ];
+const flat = NAV.flatMap(([u, n, sub]) => (sub ? [[u, n], ...sub] : [[u, n]]));
 
 export function head(p) {
   const index = site.env === "production" && !p.noindex;
@@ -45,12 +45,18 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
 }
 
 export function header(current) {
-  const links = NAV.map(([u, n]) => `<li><a href="${u}"${current === u ? ' aria-current="page"' : ""}>${n}</a></li>`).join("");
+  const tel = adam.phone ? adam.phone.replace(/\s/g, "") : "";
+  const wide = NAV.map(([u, n, sub]) =>
+    sub
+      ? `<li class="has-sub"><a href="${u}"${current === u ? ' aria-current="page"' : ""}>${n}<i aria-hidden="true"></i></a><ul class="sub">${sub.map(([su, sn]) => `<li><a href="${su}">${sn}</a></li>`).join("")}</ul></li>`
+      : `<li><a href="${u}"${current === u ? ' aria-current="page"' : ""}>${n}</a></li>`).join("");
+  const links = flat.map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join("");
   return `<a class="skip" href="#tresc">Przejdź do treści</a>
 ${site.env !== "production" ? '<div class="staging-bar">Wersja testowa — niewidoczna dla wyszukiwarek</div>' : ""}
+<div class="topbar"><p>Trójmiasto — Gdańsk, Sopot, Gdynia · rozmowa bezpłatna i bez zobowiązań</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}</div>
 <header class="nav"><a class="logo" href="/"><span class="logo-m">A</span><span class="logo-t">Adam<small>refinansowanie kredytu · Trójmiasto</small></span></a>
-<nav aria-label="Główna"><details class="menu"><summary aria-label="Menu">Menu</summary><ul>${links}</ul></details><ul class="menu-wide">${links}</ul></nav>
-<div class="nav-r">${adam.phone ? `<a class="tel" href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm" href="#kontakt" data-ev="consultation_cta_click">Umów konsultację</a></div></header>
+<nav aria-label="Główna"><details class="menu"><summary aria-label="Menu">Menu</summary><ul>${links}</ul></details><ul class="menu-wide">${wide}</ul></nav>
+<div class="nav-r">${tel ? `<a class="tel" href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm" href="/#kontakt" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div></header>
 <main id="tresc">`;
 }
 
@@ -102,10 +108,13 @@ export function journey({ id, label, title, lead, steps }) {
 }
 
 export function footer() {
-  return `</main><footer class="foot"><div class="foot-g"><div><a class="logo" href="/">Adam</a><p>${esc(adam.role)} · ${esc(adam.area)}</p>
-${adam.company ? `<p>${esc(adam.company)}</p>` : ""}${adam.phone ? `<p><a href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">${esc(adam.phone)}</a></p>` : ""}</div>
+  const tel = adam.phone ? adam.phone.replace(/\s/g, "") : "";
+  return `</main><section class="cta-band"><p>Porozmawiajmy o Twoich możliwościach — zdalnie, bezpłatnie i bez zobowiązań.</p><a class="btn" href="/#kontakt" data-ev="consultation_cta_click">Umów bezpłatną konsultację</a></section>
+<footer class="foot"><div class="foot-g"><div><a class="logo" href="/">Adam</a><p>${esc(adam.role)} · ${esc(adam.area)}</p>
+${adam.company ? `<p>${esc(adam.company)}</p>` : ""}<p class="small">Adam nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p></div>
+<div><p class="lbl lbl-light">oferta</p><a href="/oferta/refinansowanie-kredytu-hipotecznego/">Refinansowanie kredytu</a><a href="/oferta/#renegocjacja">Renegocjacja warunków</a><a href="/poradnik/">Poradnik</a></div>
 <div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a><a href="/kalkulator-zdolnosci-kredytowej/">Zdolność kredytowa</a></div>
-<div><p class="lbl lbl-light">informacje</p><a href="/#faq">Pytania i odpowiedzi</a><a href="/polityka-prywatnosci/">Polityka prywatności</a><p class="small">Adam nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p></div></div></footer>
+<div><p class="lbl lbl-light">kontakt</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}${adam.email ? `<a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : ""}<a href="/#kontakt">Formularz kontaktowy</a><a href="/o-mnie/">O mnie</a><a href="/polityka-prywatnosci/">Polityka prywatności</a></div></div></footer>
 <script type="module" src="/assets/app.js"></script></body></html>`;
 }
 
