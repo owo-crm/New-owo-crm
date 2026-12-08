@@ -554,3 +554,4 @@ dialog.goal[open]{position:fixed;inset:0;margin:auto;height:fit-content;max-heig
 .phone-img{width:min(104%,400px);max-width:none;margin:-80px -10px -80px 0;filter:drop-shadow(0 40px 50px rgba(40,28,22,.35));justify-self:end;align-self:center;position:relative;z-index:2}
 .calc2:has(.phone-img){margin-top:100px;margin-bottom:60px}
 @media(max-width:1100px){.cc:has(.phone-img){grid-template-columns:minmax(0,1fr);min-height:0}.phone-img{width:min(92%,380px);margin:10px auto -30px;justify-self:center}.calc2:has(.phone-img){margin-top:20px}}
+.cc:not(:has(.phone-img)){grid-template-columns:minmax(0,1fr);min-height:0}.cc:not(:has(.phone-img)) .cc-t{padding:36px;max-width:560px}
