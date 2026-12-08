@@ -28,8 +28,10 @@ export const adam = {
   surname: "Dąbrówka",
   role: "Agent nieruchomości",
   area: "Trójmiasto — Gdańsk, Sopot, Gdynia i okolice",
-  phone: "123 123 123", // PRZYKŁAD — podmienić na prawdziwy numer
-  email: null,
+  phone: "+48 660 480 415",
+  email: "Adam.dabrowka@expander.pl",
+  maps: "https://share.google/35wJXyTaKH1TW3aJz",
+  instagram: "https://www.instagram.com/agentwkapeluszu",
   photo: "/img/adam-laptop.webp", // prawdziwe zdjęcie Adama (strona główna)
   company: null,
 };
