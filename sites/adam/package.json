@@ -8,7 +8,7 @@
     "build": "node build.mjs",
     "start": "node server.mjs",
     "dev": "node build.mjs && node server.mjs",
-    "build:agent": "SITE_ENV=production SITE_URL=https://agentwkapeluszu.pl OUT_DIR=../../public/agent-site node build.mjs",
+    "build:agent": "INTAKE_KEY=${INTAKE_KEY:-baf24db7-6075-4ef8-b1cc-586341f44fea} SITE_ENV=production SITE_URL=https://agentwkapeluszu.pl OUT_DIR=../../public/agent-site node build.mjs",
     "build:crm": "BASE_PATH=/adam SITE_URL=https://owocrm.com/adam OUT_DIR=../../public/adam node build.mjs"
   }
 }

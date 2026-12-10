@@ -1,6 +1,6 @@
 // Wielokrokowy formularz w oknie „Wybierz cel kontaktu”: karty celu → kroki z paskiem postępu → podziękowanie.
 // Wysyła zgłoszenie na ten sam endpoint co krótki formularz (form.lead[data-endpoint]); dane kredytu trafiają do custom_fields.
-import { refinanceScenarios } from "./calc.mjs?v=dd330eb26e";
+import { refinanceScenarios } from "./calc.mjs?v=d1a3d34613";
 
 const DRAFT = "adam_wizard_v1";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -75,7 +75,7 @@ export function initWizard(dlg) {
   const save = () => { try { sessionStorage.setItem(DRAFT, JSON.stringify({ flow: state.flow, step: state.step, data: state.data })); } catch {} };
   const clear = () => { try { sessionStorage.removeItem(DRAFT); } catch {} };
   const load = () => { try { return JSON.parse(sessionStorage.getItem(DRAFT) || "null"); } catch { return null; } };
-  const track = (e, d = {}) => (window.dataLayer = window.dataLayer || []).push({ event: e, ...d });
+  const track = (e, d = {}) => (window.owoTrack ? window.owoTrack(e, d) : (window.dataLayer = window.dataLayer || []).push({ event: e, ...d }));
 
   const steps = () => FLOWS[state.flow].steps;
   const dirty = () => state.view === "step" && Object.keys(state.data).some((k) => state.data[k]);
