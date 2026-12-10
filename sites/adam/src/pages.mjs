@@ -53,7 +53,7 @@ const calIco = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stro
 const sec = (label, title, right = "") => `<div class="sh"><div><p class="eyebrow">${label}</p><h2>${title}</h2></div>${right}</div>`;
 const home = {
   path: "/",
-  title: "Refinansowanie kredytu hipotecznego — Trójmiasto | Adam Dąbrówka",
+  title: "Adam Dąbrówka — refinansowanie kredytu i sprzedaż mieszkania w Trójmieście",
   description:
     "Masz kredyt hipoteczny w Trójmieście? Sprawdź z Adamem, czy jego warunki można poprawić. Bezpłatna rozmowa, kalkulatory raty i refinansowania.",
   nav: "/",
@@ -159,7 +159,7 @@ const compare = [
 ];
 const offerRefi = {
   path: "/oferta/refinansowanie-kredytu-hipotecznego/",
-  title: "Refinansowanie kredytu hipotecznego — Trójmiasto | Adam Dąbrówka",
+  title: "Refinansowanie kredytu hipotecznego — jak to działa i ile kosztuje | Adam Dąbrówka",
   description: "Na czym polega refinansowanie kredytu hipotecznego, kiedy się opłaca i jak wygląda współpraca z Adamem. Bezpłatna rozmowa.",
   nav: "/oferta/",
   crumbs: [["/oferta/", "Oferta"], ["/oferta/refinansowanie-kredytu-hipotecznego/", "Refinansowanie"]],
@@ -293,6 +293,7 @@ const articlePages = articles.map((x) => {
   const p = {
     path: `/poradnik/${x.slug}/`, title: `${x.title} | Poradnik Adama`, description: x.lead, nav: "/poradnik/", ogImage: `/img/${x.img}.webp`,
     crumbs: [["/poradnik/", "Poradnik"], [`/poradnik/${x.slug}/`, x.title]],
+    jsonld: [{ "@context": "https://schema.org", "@type": "Article", headline: x.title, description: x.lead, image: site.url + `/img/${x.img}.webp`, inLanguage: "pl-PL", mainEntityOfPage: site.url + `/poradnik/${x.slug}`, author: { "@type": "Person", name: "Adam Dąbrówka" }, publisher: { "@type": "Organization", name: adam.company || "Adam Dąbrówka", logo: { "@type": "ImageObject", url: site.url + "/icon-512.png" } } }],
     html: () => `<section class="ah"><div><a class="back" href="/poradnik/">← Wróć do poradnika</a><p class="meta"><span>${x.tag}</span><span>Autor: Adam Dąbrówka</span><span>${minutes(x)} min czytania</span></p><h1>${x.title}</h1><p class="lead">${x.lead}</p></div><img src="/img/${x.img}.webp" alt=""></section>
 <section class="art"><nav class="toc" aria-label="Spis treści"><p>spis treści</p>${toc.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("")}</nav><article class="prose2">${html}<p class="art-cta"><a class="btn gold" href="#kontakt">Umów bezpłatną konsultację</a><a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Kalkulator refinansowania</a></p></article></section>
 <section class="blk">${sec("czytaj dalej", "Zobacz też")}<div class="g3">${articles.filter((y) => y.slug !== x.slug).slice(0, 3).map(card).join("")}</div></section>
@@ -354,40 +355,132 @@ ${contact({ topic: "Sprzedaż mieszkania", heading: "Porozmawiajmy o sprzedaży 
 
 // ——— Strony reklamowe / lokalne (Trójmiasto, Gdańsk, Gdynia, Sopot): jedna szablonowa, z odmianą miasta ———
 const CITY = {
-  trojmiasto: { path: "/refinansowanie-kredytu-hipotecznego-trojmiasto/", name: "Trójmiasto", in: "w Trójmieście", places: "Gdańsk, Gdynia, Sopot i okolice", kw: "Trójmiasto" },
-  gdansk: { path: "/refinansowanie-kredytu-hipotecznego-gdansk/", name: "Gdańsk", in: "w Gdańsku", places: "Wrzeszcz, Oliwa, Przymorze, Zaspa, Śródmieście i inne dzielnice Gdańska", kw: "Gdańsk" },
-  gdynia: { path: "/refinansowanie-kredytu-hipotecznego-gdynia/", name: "Gdynia", in: "w Gdyni", places: "Orłowo, Redłowo, Chylonia, Mały Kack, Witomino i inne dzielnice Gdyni", kw: "Gdynia" },
-  sopot: { path: "/refinansowanie-kredytu-hipotecznego-sopot/", name: "Sopot", in: "w Sopocie", places: "Dolny i Górny Sopot, Kamienny Potok, Brodwino", kw: "Sopot" },
+  trojmiasto: {
+    path: "/refinansowanie-kredytu-hipotecznego-trojmiasto/", name: "Trójmiasto", in: "w Trójmieście", kw: "Trójmiasto",
+    places: "Gdańsk, Gdynia, Sopot i okolice",
+    lead: "Spłacasz kredyt na mieszkanie w Gdańsku, Gdyni, Sopocie albo w okolicy? Porównam Twoje warunki z aktualnymi ofertami banków, policzę koszt zmiany i powiem wprost, czy to się opłaca.",
+    cards: [
+      ["Rata mocno ciąży budżetowi", "Oprocentowanie lub marża z dnia podpisania umowy mogą dziś wyglądać inaczej niż oferty banków. Sprawdzę, czy da się obniżyć ratę."],
+      ["Masz kredyt od kilku lat", "Starsze umowy bywają droższe niż obecne oferty. Porównam warunki i policzę, ile realnie można zyskać po uwzględnieniu kosztów zmiany."],
+      ["Chcesz skrócić kredyt lub zmienić warunki", "Niższa rata, krótszy okres albo bezpieczniejsze oprocentowanie — ustalimy, na czym Ci zależy, i dopasujemy rozwiązanie."],
+    ],
+    localTitle: "Trzy miasta, jedna rozmowa",
+    localIntro: "Pracuję z osobami z całego Trójmiasta. Rynek mieszkaniowy każdego z miast wygląda trochę inaczej, więc przygotowałem osobne opisy — wybierz to, które dotyczy Twojego mieszkania.",
+    local: [
+      ["Gdańsk", "Największy rynek: bloki z wielkiej płyty, kamienice, duże nowe osiedla. Dużo kredytów z lat 2021–2023.", "/refinansowanie-kredytu-hipotecznego-gdansk/"],
+      ["Gdynia", "Mieszanka kamienic, osiedli blokowych i nowych inwestycji na obrzeżach — często większe kwoty i dłuższe okresy.", "/refinansowanie-kredytu-hipotecznego-gdynia/"],
+      ["Sopot", "Najdroższe metry w Trójmieście, wyższe kwoty kredytów i mieszkania kupowane także pod wynajem.", "/refinansowanie-kredytu-hipotecznego-sopot/"],
+    ],
+    ex: { balance: 400000, years: 25, from: 8, to: 6.5 },
+    faq: [
+      ["Czy działasz tylko w Trójmieście?", "Moim głównym obszarem jest Trójmiasto, ale pierwszą rozmowę możemy odbyć zdalnie — również jeśli mieszkasz poza Trójmiastem."],
+      ["Gdzie możemy się spotkać?", "Rozmowa telefoniczna lub online w zupełności wystarcza. Jeśli wolisz spotkanie, umówimy je w Sopocie, gdzie mam biuro, albo ustalimy inne dogodne miejsce w Trójmieście."],
+    ],
+  },
+  gdansk: {
+    path: "/refinansowanie-kredytu-hipotecznego-gdansk/", name: "Gdańsk", in: "w Gdańsku", kw: "Gdańsk",
+    places: "Wrzeszcz, Oliwa, Przymorze, Zaspa, Śródmieście i inne dzielnice Gdańska",
+    lead: "Masz kredyt na mieszkanie we Wrzeszczu, na Przymorzu, w Oliwie, na Jasieniu albo na nowym osiedlu na południu miasta? Porównam Twoje warunki z aktualnymi ofertami banków i powiem, czy zmiana kredytu w Gdańsku ma sens.",
+    cards: [
+      ["Kredyt z lat 2021–2023", "Umowy zawarte tuż przed podwyżkami stóp często mają dziś wyraźnie wyższą ratę, niż zakładałeś. Sprawdzę, czy aktualne oferty banków dają realną różnicę."],
+      ["Mieszkanie z rynku pierwotnego", "Przy zakupie od dewelopera kredyt bywa sprzedawany z dodatkowymi produktami, np. ubezpieczeniami. Zweryfikuję, co w Twojej umowie nadal podnosi koszt."],
+      ["Masz już sporo spłacone", "Po kilku latach spłaty spada wskaźnik LTV, a to często oznacza niższą marżę w nowej ofercie. Warto to policzyć."],
+    ],
+    localTitle: "Kredyty hipoteczne w Gdańsku — co widzę w praktyce",
+    localIntro: "Gdańsk to największy rynek mieszkaniowy w Trójmieście: bloki z wielkiej płyty na Przymorzu i Zaspie, kamienice we Wrzeszczu i Śródmieściu, a do tego duże nowe osiedla na południu miasta i w rejonie Letnicy. Każdy z tych typów mieszkań to trochę inna historia kredytu.",
+    local: [
+      ["Kredyty sprzed podwyżek stóp", "W Gdańsku jest dużo umów zawartych w okresie niskich stóp. Po wzroście WIBOR część z nich ma dziś ratę, która mocno obciąża budżet — i to najczęstszy powód, dla którego klienci do mnie piszą."],
+      ["Nowe osiedla i wycena", "Przy kredycie na nowe mieszkanie ważna jest wycena nieruchomości w nowym banku. Pomagam ocenić, czy po zmianie wycena nie zniweluje korzyści z niższej marży."],
+      ["Starsze budownictwo", "Mieszkania w kamienicach i blokach z wielkiej płyty są dla banków równie dobrym zabezpieczeniem, ale mogą wymagać dodatkowych dokumentów. Sprawdzam to na początku, żeby nic Cię nie zaskoczyło."],
+    ],
+    ex: { balance: 450000, years: 28, from: 8, to: 6.5 },
+    faq: [
+      ["Czy refinansowanie jest możliwe przy mieszkaniu w kamienicy lub bloku z wielkiej płyty?", "Tak, rodzaj budynku sam w sobie nie wyklucza refinansowania. Banki mogą inaczej oceniać wartość lokalu i prosić o dodatkowe dokumenty, dlatego sprawdzam to jeszcze przed złożeniem wniosku."],
+      ["Czy muszę być w Gdańsku, żeby porozmawiać?", "Nie. Rozmowa telefoniczna lub online w zupełności wystarcza. Jeśli wolisz spotkanie, umówimy je w Sopocie, gdzie mam biuro, albo ustalimy inne dogodne miejsce w Trójmieście."],
+    ],
+  },
+  gdynia: {
+    path: "/refinansowanie-kredytu-hipotecznego-gdynia/", name: "Gdynia", in: "w Gdyni", kw: "Gdynia",
+    places: "Orłowo, Redłowo, Chylonia, Mały Kack, Witomino i inne dzielnice Gdyni",
+    lead: "Spłacasz kredyt na mieszkanie w Orłowie, na Chyloni, w Małym Kacku, Witominie albo na nowym osiedlu na obrzeżach? Sprawdzę, czy w Gdyni da się spłacać Twój kredyt taniej, i policzę koszt zmiany banku.",
+    cards: [
+      ["Kończy się stałe oprocentowanie", "Jeśli okres stałej stopy dobiega końca, warto porównać oferty zanim bank ustali nowe warunki. Pokażę, ile możesz zyskać lub stracić."],
+      ["Kredyt na większe mieszkanie lub dom", "Przy wyższych kwotach nawet niewielka różnica w marży przekłada się na odczuwalną różnicę w racie. To sytuacja, w której refinansowanie opłaca się najczęściej."],
+      ["Zmieniła się Twoja sytuacja", "Nowy dochód, wyższe wydatki albo inne plany niż przy zakupie — sprawdzimy, jakie opcje zmiany kredytu daje rynek."],
+    ],
+    localTitle: "Kredyty hipoteczne w Gdyni — na co zwracam uwagę",
+    localIntro: "Gdynia to miasto o mocno zróżnicowanej zabudowie: modernistyczne kamienice w Śródmieściu, osiedla blokowe na Chyloni i Witominie, a także domy i nowe inwestycje w Orłowie, Redłowie oraz na Chwarznie-Wiczlinie. Od typu nieruchomości zależy to, co bank bierze pod uwagę.",
+    local: [
+      ["Nowe osiedla na obrzeżach", "Przy mieszkaniach na nowych osiedlach kwoty kredytu bywają wyższe, a okres spłaty dłuższy. Wtedy różnica w marży daje największy efekt w skali całego kredytu."],
+      ["Stała stopa na finiszu", "Wiele osób w Gdyni wybierało na początku stałe oprocentowanie. Gdy ten okres się kończy, to dobry moment, żeby sprawdzić ofertę innych banków."],
+      ["Wycena i LTV", "Jeśli wartość Twojego mieszkania wzrosła, a kredyt jest już częściowo spłacony, wskaźnik LTV mógł się poprawić — a z nim warunki, które możesz dostać w nowym banku."],
+    ],
+    ex: { balance: 400000, years: 25, from: 8, to: 6.5 },
+    faq: [
+      ["Co się dzieje, gdy kończy się okres stałego oprocentowania?", "Bank proponuje nowe warunki, zwykle ze stopą zmienną lub nowym okresem stałej stopy. To dobry moment, żeby porównać je z ofertami innych banków — chętnie to dla Ciebie policzę."],
+      ["Czy mogę porozmawiać zdalnie, jeśli mieszkam w Gdyni?", "Tak. Rozmowa telefoniczna lub online w zupełności wystarcza. Jeśli wolisz spotkanie, umówimy je w Sopocie, gdzie mam biuro, albo ustalimy inne dogodne miejsce w Trójmieście."],
+    ],
+  },
+  sopot: {
+    path: "/refinansowanie-kredytu-hipotecznego-sopot/", name: "Sopot", in: "w Sopocie", kw: "Sopot",
+    places: "Dolny i Górny Sopot, Kamienny Potok, Brodwino",
+    lead: "Masz kredyt na mieszkanie w Dolnym Sopocie, Górnym Sopocie, na Kamiennym Potoku albo w okolicy? W Sopocie kwoty kredytów bywają wyższe, więc nawet drobna różnica w marży ma znaczenie. Sprawdzę, czy zmiana banku Ci się opłaci.",
+    cards: [
+      ["Kredyt o wyższej kwocie", "Przy większych kwotach nawet 0,5 p.p. różnicy w oprocentowaniu przekłada się na wyraźną oszczędność w skali roku. Policzymy to dla Twojego kredytu."],
+      ["Mieszkanie pod wynajem", "Jeśli wynajmujesz mieszkanie lub planujesz to robić, bank inaczej ocenia dochody. Sprawdzę, co to oznacza przy zmianie kredytu."],
+      ["Kamienica lub apartament", "Starsze budownictwo i apartamenty mają swoją specyfikę przy wycenie i dokumentach. Sprawdzam ją na początku, żeby uniknąć niespodzianek."],
+    ],
+    localTitle: "Kredyty hipoteczne w Sopocie — co jest inne",
+    localIntro: "Sopot jest najmniejszym z trzech miast, ale zwykle ma najwyższe ceny mieszkań za metr kwadratowy. Mieszkania są tu często mniejsze i droższe, a część kupowana jest również z myślą o wynajmie. To przekłada się na kredyty o wyższych kwotach.",
+    local: [
+      ["Wyższe kwoty, większa stawka", "Im większy kredyt, tym więcej znaczy każda dziesiąta część punktu procentowego marży. To dlatego przy droższych mieszkaniach refinansowanie częściej daje odczuwalny efekt."],
+      ["Wynajem i dochody", "Mieszkania pod wynajem krótkoterminowy lub długoterminowy bywają inaczej traktowane przez banki. Omówię z Tobą, jak może to wpłynąć na ocenę kredytu."],
+      ["Dolny Sopot i kamienice", "W starszym budownictwie ważne jest uregulowanie stanu prawnego lokalu i aktualna wycena. Sprawdzam te rzeczy jeszcze przed złożeniem wniosku."],
+    ],
+    ex: { balance: 700000, years: 25, from: 8, to: 6.5 },
+    faq: [
+      ["Czy refinansowanie ma sens przy wyższej kwocie kredytu?", "Zwykle tak, bo przy większej kwocie nawet niewielka różnica w marży daje wyraźną różnicę w racie. Mimo to zawsze liczę pełny koszt zmiany banku — czasem odpowiedź brzmi „jeszcze nie”."],
+      ["Gdzie mogę się z Tobą spotkać w Sopocie?", "Mam biuro w Sopocie i tam chętnie umówię spotkanie. Rozmowa telefoniczna lub online również w zupełności wystarcza."],
+    ],
+  },
 };
 const lpFaq = (c) => [
   [`Czy refinansowanie kredytu ${c.in} zawsze się opłaca?`, "Nie. Zależy to od różnicy w oprocentowaniu, pozostałego kapitału, okresu spłaty i kosztów zmiany. Dlatego najpierw liczymy — czasem uczciwa odpowiedź brzmi „na razie nie”."],
   ["Ile kosztuje Twoja pomoc?", "Moja pomoc w kontakcie i organizacji procesu refinansowania jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości (orientacyjnie około 800 zł), płatna osobie wykonującej wycenę."],
   ["Czy muszę mieć dokumenty na pierwszą rozmowę?", "Nie. Wystarczy, że opowiesz o kredycie: ile zostało do spłaty, jakie masz oprocentowanie i co chcesz osiągnąć."],
   ["Kto podejmuje decyzję kredytową?", "Zawsze bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, a Ty decydujesz, czy z niego skorzystać."],
-  [`Czy działasz tylko ${c.in}?`, "Moim głównym obszarem jest Trójmiasto, ale pierwszą rozmowę możemy odbyć zdalnie — również jeśli mieszkasz poza Trójmiastem."],
+  ...c.faq,
 ];
 const cityLp = (key) => {
   const c = CITY[key];
+  const e = c.ex, eF = annuity(e.balance, e.from, e.years * 12), eT = annuity(e.balance, e.to, e.years * 12);
   const h1 = key === "trojmiasto" ? "Płacisz za kredyt hipoteczny? Sprawdź za darmo, czy możesz płacić mniej." : `Refinansowanie kredytu hipotecznego ${c.in} — sprawdź, czy możesz płacić mniej.`;
-  const desc = `Refinansowanie kredytu hipotecznego ${c.in}. Bezpłatna rozmowa z Adamem Dąbrówką: porównam warunki, policzę koszty i powiem wprost, czy zmiana banku ma sens.`;
+  const desc = {
+    trojmiasto: "Refinansowanie kredytu hipotecznego w Trójmieście. Bezpłatna rozmowa z Adamem Dąbrówką: porównam warunki, policzę koszty i powiem wprost, czy zmiana banku ma sens.",
+    gdansk: "Refinansowanie kredytu hipotecznego w Gdańsku: Wrzeszcz, Oliwa, Przymorze, nowe osiedla. Sprawdzę, czy rata może być niższa, i policzę koszt zmiany banku. Rozmowa bezpłatna.",
+    gdynia: "Refinansowanie kredytu hipotecznego w Gdyni: Orłowo, Chylonia, Mały Kack, nowe osiedla. Porównam oferty banków i powiem, czy zmiana kredytu się opłaci. Rozmowa bezpłatna.",
+    sopot: "Refinansowanie kredytu hipotecznego w Sopocie: wyższe kwoty, mieszkania pod wynajem, kamienice. Sprawdzę, czy zmiana banku obniży koszt kredytu. Rozmowa bezpłatna.",
+  }[key];
+  const localHtml = key === "trojmiasto"
+    ? `<div class="g3">${c.local.map(([t, d, u]) => `<a class="cic" href="${u}"><h3>${t}</h3><p>${d}</p><i>Zobacz stronę: ${t} ${arrow}</i></a>`).join("")}</div>`
+    : `<div class="g3">${c.local.map(([t, d], i) => `<article class="sc c${i + 1}"><h3>${t}</h3><p>${d}</p></article>`).join("")}</div>`;
   return {
     path: c.path,
     bare: true,
     title: `Refinansowanie kredytu hipotecznego ${c.in} — bezpłatna rozmowa | Adam Dąbrówka`,
     description: desc,
+    crumbs: [["/oferta/refinansowanie-kredytu-hipotecznego/", "Refinansowanie kredytu hipotecznego"], [c.path, c.name]],
     html: () => `<section class="lp-hero"><div class="lp-hero-t"><p class="badge"><i></i>Refinansowanie kredytu · ${c.name}</p>
 <h1>${h1}</h1>
-<p class="lead">Porównam warunki, policzę koszty zmiany banku i powiem wprost, czy to się opłaca. Dla osób spłacających kredyt hipoteczny — ${c.places}, a także online.</p>
+<p class="lead">${c.lead}</p>
 <ul class="lp-ticks"><li>Bezpłatna rozmowa, bez zobowiązań</li><li>Nie potrzebujesz dokumentów na start</li><li>Uczciwa odpowiedź — także gdy zmiana nie ma sensu</li></ul>
 <div class="lp-phone-row">${adam.phone ? `<a class="btn ghost" href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">Zadzwoń: ${esc(adam.phone)}</a>` : ""}<a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div></div>
 <aside class="lp-card" id="kontakt"><h2>Zostaw numer — oddzwonię</h2><p>Opowiesz o swoim kredycie, a ja sprawdzę, czy zmiana warunków ma sens.</p>${quickForm("hero")}</aside></section>
 <section class="lp-proof"><div><b>5 lat</b><span>pracy z klientami</span></div><div><b>0 zł</b><span>za pierwszą rozmowę</span></div><div><b>${c.kw}</b><span>i online w całej Polsce</span></div></section>
-<section class="blk lp-for">${sec("dla kogo", `Kiedy warto sprawdzić refinansowanie ${c.in}`)}<div class="g3">
-<article class="sc c1"><h3>Rata mocno ciąży budżetowi</h3><p>Oprocentowanie lub marża z dnia podpisania umowy mogą dziś wyglądać inaczej niż oferty banków. Sprawdzę, czy da się obniżyć ratę.</p></article>
-<article class="sc c2"><h3>Masz kredyt od kilku lat</h3><p>Starsze umowy bywają droższe niż obecne oferty. Porównam warunki i policzę, ile realnie można zyskać po uwzględnieniu kosztów zmiany.</p></article>
-<article class="sc c3"><h3>Chcesz skrócić kredyt lub zmienić warunki</h3><p>Niższa rata, krótszy okres albo bezpieczniejsze oprocentowanie — ustalimy, na czym Ci zależy, i dopasujemy rozwiązanie.</p></article></div></section>
+<section class="blk lp-for">${sec("dla kogo", `Kiedy warto sprawdzić refinansowanie ${c.in}`)}<div class="g3">${c.cards.map(([t, d], i) => `<article class="sc c${i + 1}"><h3>${t}</h3><p>${d}</p></article>`).join("")}</div></section>
+<section class="blk lp-local">${sec(key === "trojmiasto" ? "obszar działania" : `rynek ${c.in}`, c.localTitle)}<p class="lp-local-i">${c.localIntro}</p>${localHtml}</section>
 <section class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">jak to działa</p><h2>Trzy kroki, bez dokumentów na start</h2></div></div><ol class="steps5 steps3"><li><span class="pill">Krok 01</span><h3>Zostawiasz numer</h3><p>Wystarczy telefon. Oddzwonię i omówimy Twoją sytuację.</p></li><li><span class="pill">Krok 02</span><h3>Porównuję warunki</h3><p>Zestawiam Twój kredyt z ofertami banków i liczę pełny koszt zmiany.</p></li><li><span class="pill">Krok 03</span><h3>Ty decydujesz</h3><p>Dostajesz jasną odpowiedź. Jeśli się zdecydujesz — prowadzę Cię przez proces.</p></li></ol></div></section>
-<section class="blk lp-ex">${sec("przykład", "Tak może wyglądać różnica w racie")}<div class="lp-ex-b"><p>Kredyt <b>${pln(ex.balance)}</b> na <b>${ex.years} lat</b>, oprocentowanie ${String(ex.from).replace(".", ",")}% → ${String(ex.to).replace(".", ",")}%:</p><p class="lp-ex-r"><s>${pln(exFrom)}</s> <b>${pln(exTo)}</b> <span>rata miesięcznie</span></p><p class="lp-ex-d">Różnica ok. <strong>${pln(exFrom - exTo)} miesięcznie</strong>. To przykład orientacyjny, nie oferta banku — Twoja sytuacja może wyglądać inaczej.</p><a class="btn gold" href="/kalkulator-refinansowania-kredytu/">Policz dla swojego kredytu ${arrow}</a></div></section>
+<section class="blk lp-ex">${sec("przykład", `Przykład: kredyt ${pln(e.balance)} ${c.in}`)}<div class="lp-ex-b"><p>Kredyt <b>${pln(e.balance)}</b> na <b>${e.years} ${e.years < 5 ? "lata" : "lat"}</b>, oprocentowanie ${String(e.from).replace(".", ",")}% → ${String(e.to).replace(".", ",")}%:</p><p class="lp-ex-r"><s>${pln(eF)}</s> <b>${pln(eT)}</b> <span>rata miesięcznie</span></p><p class="lp-ex-d">Różnica ok. <strong>${pln(eF - eT)} miesięcznie</strong>. To przykład orientacyjny, nie oferta banku — Twoja sytuacja może wyglądać inaczej.</p><a class="btn gold" href="/kalkulator-refinansowania-kredytu/">Policz dla swojego kredytu ${arrow}</a></div></section>
 ${reviewsBlock()}
 <section class="blk">${sec("poradnik", "Przeczytaj, zanim zdecydujesz")}${guideCards(["czy-refinansowanie-kredytu-sie-oplaca", "koszty-zmiany-kredytu-hipotecznego", `refinansowanie-kredytu-hipotecznego-${key === "trojmiasto" ? "gdansk" : key}`])}</section>
 ${faq(lpFaq(c), "Najczęstsze pytania")}

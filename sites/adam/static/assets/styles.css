@@ -757,3 +757,7 @@ html.menu-open body{padding-top:76px}
 .end-cta .end-a.lp-card .end-more{width:100%;margin-top:14px;min-height:52px;background:transparent;color:#33302C;border:1.5px solid var(--lineS);box-shadow:none}
 .end-cta .end-a.lp-card .end-more:hover{background:#F3F0E6}
 @media (max-width:760px){.end-cta .end-a.lp-card{padding:20px}}
+
+/* v24: sekcja lokalna na stronach miast */
+.lp-local-i{max-width:760px;font-size:17px;line-height:1.65;color:#5C5651;margin:0 0 26px}
+.lp-local .cic{display:block;text-decoration:none}
