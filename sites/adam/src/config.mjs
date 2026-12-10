@@ -15,6 +15,16 @@ export const site = {
   calcUpdated: "2026-11-24",
 };
 
+/** Analityka i weryfikacja (ustawiane przy budowaniu; puste = wyłączone).
+ *  GA_ID=G-XXXXXXXXXX, GADS_ID=AW-XXXXXXXXX + GADS_LABEL (konwersja Google Ads), META_PIXEL_ID, GSC_VERIFICATION (treść meta google-site-verification). */
+export const tracking = {
+  ga: env.GA_ID || "",
+  gadsId: env.GADS_ID || "",
+  gadsLabel: env.GADS_LABEL || "",
+  metaPixel: env.META_PIXEL_ID || "",
+  gsc: env.GSC_VERIFICATION || "",
+};
+
 /** Formularz → publiczny endpoint OWO CRM (kanał „Strona WWW”, domena strony na liście dozwolonych).
  *  CRM_URL puste + INTAKE_KEY → ten sam serwer (strona podana z OWO CRM pod /adam). */
 export const crm = {

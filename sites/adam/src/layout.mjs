@@ -1,5 +1,5 @@
 // Wspólne elementy: <head>, nawigacja, stopka, okruszki, formularz, FAQ.
-import { site, crm, adam } from "./config.mjs";
+import { tracking, site, crm, adam } from "./config.mjs";
 
 export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -8,16 +8,29 @@ export const abs = (path) => site.url + path;
 
 // Menu: pozycje z listą rozwijaną (desktop: najechanie/fokus; mobile: płaska lista).
 const NAV = [
-  ["/oferta/", "Oferta", [["/oferta/refinansowanie-kredytu-hipotecznego/", "Refinansowanie kredytu hipotecznego"], ["/oferta/#renegocjacja", "Renegocjacja warunków"]]],
-  ["/kalkulatory/", "Kalkulatory", [["/kalkulator-refinansowania-kredytu/", "Refinansowanie"], ["/kalkulator-nadplat-kredytu-hipotecznego/", "Nadpłata"], ["/kalkulator-raty-kredytu-hipotecznego/", "Rata kredytu"], ["/kalkulator-zdolnosci-kredytowej/", "Zdolność kredytowa"]]],
+  ["/oferta/", "Oferta", [["/oferta/refinansowanie-kredytu-hipotecznego/", "Refinansowanie kredytu hipotecznego"], ["/oferta/sprzedaz-mieszkania/", "Sprzedaż mieszkania"]]],
+  ["/kalkulatory/", "Kalkulatory", [["/kalkulator-refinansowania-kredytu/", "Refinansowanie"], ["/kalkulator-nadplat-kredytu-hipotecznego/", "Nadpłata"], ["/kalkulator-raty-kredytu-hipotecznego/", "Rata kredytu"]]],
   ["/poradnik/", "Poradnik"],
   ["/o-mnie/", "O mnie"],
 ];
 const flat = NAV.flatMap(([u, n, sub]) => (sub ? [[u, n], ...sub] : [[u, n]]));
 
+/** Analityka: Google Analytics 4 (Consent Mode v2 — domyślnie odmowa), Google Ads, Meta Pixel. Aktywne tylko na produkcji i po podaniu ID. */
+function analytics() {
+  const on = site.env === "production";
+  const t = tracking;
+  const cfg = JSON.stringify({ ga: on ? t.ga : "", ads: on ? t.gadsId : "", label: t.gadsLabel, pixel: on ? t.metaPixel : "" });
+  return `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.__cfg=${cfg.replace(/</g, "\\u003c")};
+gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500});
+window.owoTrack=function(e,d){d=d||{};try{window.dataLayer.push(Object.assign({event:e},d));var c=window.__cfg;
+if(c.ga||c.ads){gtag("event",e,d);if(e==="lead_form_submit"){gtag("event","generate_lead",d);if(c.ads&&c.label)gtag("event","conversion",{send_to:c.ads+"/"+c.label})}}
+if(window.fbq&&e==="lead_form_submit")window.fbq("track","Lead")}catch(x){}};
+(function(){var c=window.__cfg,id=c.ga||c.ads;if(!id)return;var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+id;document.head.appendChild(s);gtag("js",new Date());if(c.ga)gtag("config",c.ga);if(c.ads)gtag("config",c.ads)})();</script>`;
+}
+
 export function head(p) {
   const index = site.env === "production" && !p.noindex;
-  const img = abs(p.ogImage || "/img/adam-laptop.webp");
+  const img = abs(p.ogImage || "/img/og.jpg");
   const ld = [
     { "@context": "https://schema.org", "@type": "WebPage", name: p.title, description: p.description, url: abs(p.path), inLanguage: "pl-PL" },
     ...(p.crumbs?.length
@@ -33,13 +46,15 @@ export function head(p) {
 <link rel="canonical" href="${abs(p.path)}">
 <meta property="og:type" content="website"><meta property="og:locale" content="${site.locale}">
 <meta property="og:title" content="${esc(p.title)}"><meta property="og:description" content="${esc(p.description)}">
-<meta property="og:url" content="${abs(p.path)}"><meta property="og:image" content="${img}">
+<meta property="og:url" content="${abs(p.path)}"><meta property="og:image" content="${img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:site_name" content="Adam Dąbrówka">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#25352B">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
+${tracking.gsc ? `<meta name="google-site-verification" content="${esc(tracking.gsc)}">` : ""}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/styles.css">
+${analytics()}
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head><body${site.env !== "production" ? ' class="is-staging"' : ""}>`;
 }
@@ -104,10 +119,14 @@ export function footer() {
   const tel = adam.phone ? adam.phone.replace(/\s/g, "") : "";
   return `</main><footer class="foot"><div class="foot-in"><div class="foot-cta"><p>Porozmawiajmy o Twoich możliwościach — zdalnie, bezpłatnie i bez zobowiązań.</p><a class="btn" href="/#kontakt" data-open="goal" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div>
 <div class="foot-g"><div><a class="logo" href="/"><span class="logo-t">Adam Dąbrówka</span></a><p>Refinansowanie kredytu hipotecznego w Trójmieście i online. Sprawdzam, czy zmiana warunków ma sens — i prowadzę przez cały proces.</p>${adam.company ? `<p>${esc(adam.company)}</p>` : ""}</div>
-<div><p class="lbl lbl-light">oferta</p><a href="/oferta/refinansowanie-kredytu-hipotecznego/">Refinansowanie kredytu</a><a href="/oferta/#renegocjacja">Renegocjacja warunków</a><p class="lbl lbl-light sp">narzędzia i wiedza</p><a href="/kalkulatory/">Kalkulatory</a><a href="/poradnik/">Poradnik</a></div>
-<div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a><a href="/kalkulator-nadplat-kredytu-hipotecznego/">Nadpłata</a><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a><a href="/kalkulator-zdolnosci-kredytowej/">Zdolność kredytowa</a></div>
+<div><p class="lbl lbl-light">oferta</p><a href="/oferta/refinansowanie-kredytu-hipotecznego/">Refinansowanie kredytu</a><a href="/oferta/sprzedaz-mieszkania/">Sprzedaż mieszkania</a><p class="lbl lbl-light sp">narzędzia i wiedza</p><a href="/kalkulatory/">Kalkulatory</a><a href="/poradnik/">Poradnik</a></div>
+<div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a><a href="/kalkulator-nadplat-kredytu-hipotecznego/">Nadpłata</a><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a></div>
 <div><p class="lbl lbl-light">kontakt</p><p class="strong">Adam Dąbrówka</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}${adam.email ? `<a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : ""}<a href="/bezplatna-konsultacja/">Bezpłatna konsultacja</a><a href="/#kontakt">Formularz kontaktowy</a>${adam.instagram ? `<a href="${adam.instagram}" target="_blank" rel="noopener">Instagram</a>` : ""}${adam.maps ? `<a href="${adam.maps}" target="_blank" rel="noopener">Biuro w Google Maps</a>` : ""}<p>${esc(adam.area)}</p></div></div>
-<div class="foot-b"><p>Wszystkie prawa zastrzeżone. © 2026 Adam Dąbrówka. Adam Dąbrówka nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a><a href="/rodo/">RODO</a><a href="/o-mnie/">O mnie</a></p></div></div></footer>
+<div class="foot-b"><p>Wszystkie prawa zastrzeżone. © 2026 Adam Dąbrówka. Adam Dąbrówka nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a><a href="/rodo/">RODO</a><a href="#cookies" data-ck-open hidden>Cookies</a><a href="/o-mnie/">O mnie</a></p></div></div></footer>
+${site.env === "production" && (tracking.ga || tracking.gadsId || tracking.metaPixel) ? `<div class="ck" id="ck" role="dialog" aria-label="Pliki cookies" hidden><p>Używamy plików cookies do statystyk i pomiaru reklam (Google Analytics, Google Ads, Meta). Zgoda jest dobrowolna — możesz ją wycofać w każdej chwili. <a href="/polityka-prywatnosci/#cookies">Polityka prywatności</a></p><div><button type="button" class="btn sm" data-ck="yes">Akceptuję</button><button type="button" class="btn ghost sm" data-ck="no">Tylko niezbędne</button></div></div>` : ""}
+<div class="cb" id="cb" role="dialog" aria-labelledby="cb-t" hidden data-endpoint="${crm.intakeKey ? `${crm.url}/api/intake/${crm.intakeKey}` : ""}"><button type="button" class="cb-x" aria-label="Zamknij" data-cb-close>×</button><div data-cb-body><p class="cb-k">Oddzwonię jak najszybciej</p><h3 id="cb-t">Zostaw numer — zadzwonię i sprawdzimy Twoją sytuację.</h3><p class="cb-s">Bezpłatnie i bez zobowiązań. Oddzwonię tak szybko, jak to możliwe.</p>
+<form novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true"><label class="cb-f"><span>Numer telefonu</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label>
+<label class="cb-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="cb-e" role="alert"></p><button type="submit" class="btn gold">Oddzwoń do mnie</button></form></div></div>
 <dialog class="goal" id="goal" aria-labelledby="goal-t" data-endpoint="${crm.intakeKey ? `${crm.url}/api/intake/${crm.intakeKey}` : ""}"><div data-goal-body></div></dialog>
 <script type="module" src="/assets/app.js"></script></body></html>`;
 }

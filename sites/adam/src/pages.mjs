@@ -32,7 +32,7 @@ const ICONS = {
 const faqItems = [
   ["Czy refinansowanie zawsze się opłaca?", "Nie. Wszystko zależy od różnicy w oprocentowaniu, pozostałego kapitału i okresu oraz indywidualnej oceny banku. Bywa, że zmiana nie ma sensu — i to też warto wiedzieć."],
   ["Ile to kosztuje?", "Moja pomoc w kontakcie i organizacji procesu refinansowania jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości — jej orientacyjny koszt to około 800 zł. Opłatę klient przekazuje bezpośrednio osobie wykonującej wycenę, nie mnie. Dokładny koszt i konieczność wyceny są potwierdzane indywidualnie."],
-  ["Czy muszę zmieniać bank?", "Niekoniecznie. Czasem wystarczy renegocjacja warunków w obecnym banku. Porównamy obie drogi."],
+  ["Czy muszę zmieniać bank?", "Niekoniecznie. Czasem wystarczy rozmowa z obecnym bankiem albo nadpłata. Porównamy możliwe drogi."],
   ["Kto podejmuje decyzję?", "Decyzję kredytową podejmuje bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, Ty decydujesz, czy z niego skorzystać."],
   ["Jakie dane muszę podać w formularzu?", "W krótkim formularzu tylko imię i telefon (e-mail opcjonalnie). W formularzu wielokrokowym możesz dodatkowo podać orientacyjne dane kredytu — kwotę, ratę, oprocentowanie — żebym przygotował się do rozmowy. Nigdy nie prosimy o numery dokumentów ani loginy do bankowości."],
 ];
@@ -47,7 +47,6 @@ const proc = [
 const calcCards = [
   ["/kalkulator-refinansowania-kredytu/", "Refinansowanie", "Jak zmieniłaby się rata przy niższym oprocentowaniu.", ICONS.trend],
   ["/kalkulator-raty-kredytu-hipotecznego/", "Rata kredytu", "Raty równe i malejące, suma odsetek, harmonogram roczny.", ICONS.calc],
-  ["/kalkulator-zdolnosci-kredytowej/", "Zdolność kredytowa", "Orientacyjny zakres kwoty kredytu przy Twoich dochodach.", ICONS.coins],
 ];
 const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const calIco = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>';
@@ -70,10 +69,10 @@ const home = {
 <p class="ex-r"><s>${pln(exFrom)}</s> <b>${pln(exTo)}</b><span>rata miesięcznie</span></p>
 <p class="ex-d">oprocentowanie ${String(ex.from).replace(".", ",")}% → ${String(ex.to).replace(".", ",")}%: <strong>różnica ok. ${pln(exFrom - exTo)} / mies.</strong></p></aside></div></section>
 
-<section id="oferta" class="blk">${sec("w czym mogę Ci pomóc", "Spłacasz już hipotekę <br>i chcesz płacić mniej?", `<a class="btn ghost" href="/oferta/">${arrow}Poznaj pełną ofertę</a>`)}
+<section id="oferta" class="blk">${sec("w czym mogę Ci pomóc", "Płacisz za kredyt <br>albo sprzedajesz mieszkanie?", `<a class="btn ghost" href="/oferta/">${arrow}Poznaj pełną ofertę</a>`)}
 <div class="svc2">
 <article class="sc c1"><div class="sc-h"><div><b>01</b><small>Masz kredyt hipoteczny</small></div>${ICONS.home}</div><h3>Refinansowanie kredytu hipotecznego</h3><p>Sprawdzę, czy zmiana banku rzeczywiście obniży koszt Twojego kredytu — nie tylko ratę widoczną w pierwszym miesiącu.</p><ul><li>niższa rata lub krótszy okres</li><li>pełny koszt zmiany banku</li><li>refinansowanie czy nadpłata</li></ul><a class="sc-l" href="/oferta/refinansowanie-kredytu-hipotecznego/">Sprawdź refinansowanie ${arrow}</a></article>
-<article class="sc c2"><div class="sc-h"><div><b>02</b><small>Wolisz zostać w swoim banku</small></div>${ICONS.phone}</div><h3>Renegocjacja warunków</h3><p>Czasem wystarczy rozmowa z obecnym bankiem. Pomogę ocenić, czy to dobra droga, i porównać ją ze zmianą banku.</p><ul><li>rozmowa o marży i oprocentowaniu</li><li>porównanie z ofertą rynkową</li><li>bez zmiany banku</li></ul><a class="sc-l" href="/oferta/#renegocjacja">Sprawdź renegocjację ${arrow}</a></article>
+<article class="sc c2"><div class="sc-h"><div><b>02</b><small>Chcesz sprzedać mieszkanie</small></div>${ICONS.home}</div><h3>Sprzedaż mieszkania w Trójmieście</h3><p>Pomagam przejść przez sprzedaż nieruchomości: od ustalenia ceny, przez prezentację i rozmowy z kupującymi, po formalności.</p><ul><li>realistyczna cena i strategia</li><li>kontakt z kupującymi i prezentacje</li><li>wsparcie do aktu notarialnego</li></ul><a class="sc-l" href="/oferta/sprzedaz-mieszkania/">Sprawdź, jak sprzedaję ${arrow}</a></article>
 <article class="sc c3"><div class="sc-h"><div><b>03</b><small>Nie wiesz, od czego zacząć</small></div>${ICONS.doc}</div><h3>Bezpłatna rozmowa o kredycie</h3><p>Opowiesz o swoim kredycie, a ja uczciwie powiem, czy zmiana ma sens i jakie są kolejne kroki.</p><ul><li>poznam Twoją sytuację</li><li>uczciwa ocena opłacalności</li><li>jasne kolejne kroki</li></ul><a class="sc-l" href="#kontakt">Umów rozmowę ${arrow}</a></article></div></section>
 
 <section id="proces" class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">proces</p><h2>Cały proces prowadzę razem z Tobą</h2></div><p class="sh-r">Nie kończę na pierwszej rozmowie. Kredyt hipoteczny bierze się raz, ale pracuje się nad nim przez lata.</p></div>
@@ -118,20 +117,20 @@ const guideCards = (slugs) => `<div class="g3">${slugs.map((sl) => articles.find
 const offerFaq = [
   ["Czy pomoc w refinansowaniu jest płatna?", "Moja pomoc w kontakcie i organizacji procesu jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości (orientacyjnie około 800 zł), płatna osobie wykonującej wycenę. Dokładny koszt potwierdzamy indywidualnie."],
   ["Czy muszę mieć dokumenty na pierwszą rozmowę?", "Nie. Wystarczy, że opowiesz o swoim kredycie. Dokumenty będą potrzebne dopiero, gdy zdecydujesz się iść dalej."],
-  ["Czy zawsze trzeba zmieniać bank?", "Niekoniecznie. Czasem wystarczy renegocjacja warunków w obecnym banku. Porównamy obie drogi."],
+  ["Czy zawsze trzeba zmieniać bank?", "Niekoniecznie. Czasem wystarczy rozmowa z obecnym bankiem albo nadpłata. Porównamy możliwe drogi."],
   ["Kto podejmuje decyzję kredytową?", "Zawsze bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, a Ty decydujesz, czy z niego skorzystać."],
   ["Czy rozmowa mnie do czegoś zobowiązuje?", "Nie. Pierwsza rozmowa jest bezpłatna i bez zobowiązań."],
 ];
 const offerIndex = {
   path: "/oferta/",
-  title: "Oferta — refinansowanie kredytu hipotecznego | Adam Dąbrówka",
-  description: "W czym pomagam: refinansowanie kredytu hipotecznego, renegocjacja warunków w obecnym banku i bezpłatna rozmowa o Twojej sytuacji.",
+  title: "Oferta — refinansowanie kredytu i sprzedaż mieszkania | Adam Dąbrówka",
+  description: "W czym pomagam: refinansowanie kredytu hipotecznego, sprzedaż mieszkania w Trójmieście i bezpłatna rozmowa o Twojej sytuacji.",
   nav: "/oferta/",
   crumbs: [["/oferta/", "Oferta"]],
-  html: () => `${pageHero({ eyebrow: "oferta", title: "Pomoc dopasowana do Twojego kredytu.", lead: "Skupiam się na jednym: sprawdzeniu, czy Twój kredyt hipoteczny można spłacać taniej — i uczciwej odpowiedzi, czy zmiana ma sens." })}
+  html: () => `${pageHero({ eyebrow: "oferta", title: "Pomoc dopasowana do Twojego kredytu.", lead: "Pomagam w dwóch sprawach: sprawdzeniu, czy Twój kredyt hipoteczny można spłacać taniej, oraz w sprzedaży mieszkania w Trójmieście." })}
 <section class="blk"><div class="svc2">
 <article class="sc c1"><div class="sc-h"><div><b>01</b><small>Masz kredyt hipoteczny</small></div>${ICONS.home}</div><h3>Refinansowanie kredytu hipotecznego</h3><p>Przeniesienie kredytu do banku z lepszymi warunkami. Policzymy, czy różnica w racie i kosztach naprawdę się opłaca.</p><ul><li>niższa rata lub krótszy okres</li><li>pełny koszt zmiany banku</li><li>refinansowanie czy nadpłata</li></ul><a class="sc-l" href="/oferta/refinansowanie-kredytu-hipotecznego/">Sprawdź refinansowanie ${arrow}</a></article>
-<article class="sc c2" id="renegocjacja"><div class="sc-h"><div><b>02</b><small>Wolisz zostać w swoim banku</small></div>${ICONS.phone}</div><h3>Renegocjacja warunków</h3><p>Czasem wystarczy rozmowa z obecnym bankiem — o marży lub innych warunkach. Pomogę ocenić, czy to dobra droga, i porównać ją ze zmianą banku.</p><ul><li>rozmowa o marży i oprocentowaniu</li><li>porównanie z ofertą rynkową</li><li>bez zmiany banku</li></ul><a class="sc-l" href="#kontakt" data-open="goal">Umów rozmowę ${arrow}</a></article>
+<article class="sc c2" id="sprzedaz"><div class="sc-h"><div><b>02</b><small>Chcesz sprzedać mieszkanie</small></div>${ICONS.home}</div><h3>Sprzedaż mieszkania w Trójmieście</h3><p>Pomagam przejść przez sprzedaż nieruchomości: od ustalenia ceny, przez prezentację i rozmowy z kupującymi, po formalności.</p><ul><li>realistyczna cena i strategia</li><li>kontakt z kupującymi i prezentacje</li><li>wsparcie do aktu notarialnego</li></ul><a class="sc-l" href="/oferta/sprzedaz-mieszkania/">Sprawdź, jak sprzedaję ${arrow}</a></article>
 <article class="sc c3"><div class="sc-h"><div><b>03</b><small>Nie wiesz, od czego zacząć</small></div>${ICONS.doc}</div><h3>Bezpłatna rozmowa o kredycie</h3><p>Opowiesz o swoim kredycie, a ja uczciwie powiem, czy zmiana ma sens i jakie są kolejne kroki.</p><ul><li>poznam Twoją sytuację</li><li>uczciwa ocena opłacalności</li><li>jasne kolejne kroki</li></ul><a class="sc-l" href="/bezplatna-konsultacja/">Zobacz, jak to wygląda ${arrow}</a></article></div></section>
 ${calcPromo()}
 ${faq(offerFaq, "Zanim zadzwonisz — to pytają najczęściej")}
@@ -144,7 +143,7 @@ const compare = [
   ["Całkowity koszt", "Patrzę na sumę odsetek i opłat w całym okresie, nie tylko na ratę."],
   ["Koszty zmiany", "Prowizje, wycena nieruchomości, ubezpieczenia i opłaty za wcześniejszą spłatę."],
   ["Okres spłaty", "Sprawdzam, czy niższa rata nie jest efektem samego wydłużenia kredytu."],
-  ["Alternatywy", "Renegocjacja w obecnym banku albo nadpłata — czasem to lepsza droga."],
+  ["Alternatywy", "Rozmowa z obecnym bankiem albo nadpłata — czasem to lepsza droga."],
 ];
 const offerRefi = {
   path: "/oferta/refinansowanie-kredytu-hipotecznego/",
@@ -178,7 +177,7 @@ const consult = {
 <section id="proces" class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">proces</p><h2>Cały proces prowadzę razem z Tobą</h2></div><p class="sh-r">Pięć kroków, żadnych dokumentów na start.</p></div><ol class="steps5">${proc.map(([t, d], k) => `<li><span class="pill">Etap 0${k + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
 <section class="blk">${sec("zanim wyślesz formularz", "Zanim wyślesz formularz")}<div class="cmp">${[
     ["Nie potrzebujesz dokumentów", "Na pierwszą rozmowę wystarczy, że opowiesz o kredycie własnymi słowami."],
-    ["Nie podawaj danych finansowych", "W formularzu zostaw tylko imię i telefon. Szczegóły omówimy w rozmowie."],
+    ["Nie podawaj danych wrażliwych", "Formularz pyta o orientacyjne kwoty. Nie wpisuj numerów dokumentów, haseł ani loginów do bankowości."],
     ["Rozmowa jest bezpłatna", "Moja pomoc w kontakcie i organizacji procesu nic Cię nie kosztuje."],
     ["Decyzja należy do Ciebie", "Nie ma zobowiązań. Jeśli zmiana nie ma sensu — powiem to wprost."],
   ].map(([t, d], k) => `<div><b>0${k + 1}</b><h3>${t}</h3><p>${d}</p></div>`).join("")}</div></section>
@@ -200,7 +199,7 @@ const aboutPage = {
   description: "Kim jest Adam i jak pracuje: pięć lat doświadczenia w pracy z klientami w Trójmieście, jedna osoba do kontaktu od początku do końca.",
   nav: "/o-mnie/",
   crumbs: [["/o-mnie/", "O mnie"]],
-  html: () => `${pageHero({ eyebrow: "o mnie", title: "Za Twoim kredytem stoi konkretna osoba.", lead: "Jestem Adam. Od pięciu lat pracuję z klientami w Trójmieście, a dziś pomagam osobom, które spłacają kredyt hipoteczny, sprawdzić, czy da się go poprawić.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka" })}
+  html: () => `${pageHero({ eyebrow: "o mnie", title: "Za Twoim kredytem stoi konkretna osoba.", lead: "Jestem Adam. Od pięciu lat pracuję z klientami w Trójmieście, a dziś pomagam osobom, które spłacają kredyt hipoteczny, sprawdzić, czy da się go poprawić, oraz tym, którzy chcą sprzedać mieszkanie.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka" })}
 <section class="blk who2"><div><p class="eyebrow">jak pracuję</p><h2>Bank widzi wniosek. Ja patrzę na całą sytuację.</h2></div><div><p>Zależy mi na tym, żeby dobrze zrozumieć Twoją sytuację i uczciwie powiedzieć, co jest możliwe — także wtedy, gdy zmiana nie ma sensu.</p><p class="q">„Kredyt to nie wniosek, tylko kilkanaście lat Twojego budżetu. Zanim cokolwiek podpiszesz, chcę, żebyś rozumiał, za co płacisz.”</p><div class="stats4"><div><i>${ICONS.shield}</i><b>5 lat</b><span>doświadczenia</span></div><div><i>${ICONS.coins}</i><b>0 zł</b><span>za moją pomoc</span></div><div><i>${ICONS.calc}</i><b>3</b><span>kalkulatory</span></div><div><i>${ICONS.home}</i><b>Trójmiasto</b><span>obszar działania</span></div></div></div></section>
 <section class="blk">${sec("moje podejście", "Co biorę na siebie <br>w każdej sprawie.")}<div class="cmp">${duties.map(([t, d], k) => `<div><b>0${k + 1}</b><h3>${t}</h3><p>${d}</p></div>`).join("")}</div></section>
 ${reviewsBlock()}
@@ -305,11 +304,6 @@ const CALCFAQ = {
     ["Dlaczego suma odsetek jest tak wysoka?", "Przy długim okresie spłaty odsetki naliczane są od salda przez wiele lat. Im dłuższy okres i wyższe oprocentowanie, tym większy koszt całkowity."],
     ["Czy wynik to ostateczna rata w banku?", "Nie. To wyliczenie orientacyjne. Bank może uwzględnić ubezpieczenia, prowizje i inne elementy, a przy oprocentowaniu zmiennym rata może się zmieniać."],
     ["Jak zmiana okresu wpływa na ratę?", "Dłuższy okres obniża ratę, ale zwiększa łączny koszt odsetek. Krótszy okres działa odwrotnie."]]],
-  zdolnosc: ["Zdolność kredytowa — najczęstsze pytania", [
-    ["Co wpływa na zdolność kredytową?", "Przede wszystkim dochody, obecne zobowiązania, liczba osób na utrzymaniu oraz historia spłat. Znaczenie mają też okres kredytowania i wymagania konkretnego banku."],
-    ["Czy kalkulator sprawdza BIK?", "Nie. To proste, orientacyjne wyliczenie oparte na podanych przez Ciebie danych. Nie łączy się z żadnymi rejestrami."],
-    ["Dlaczego bank może oszacować zdolność inaczej?", "Każdy bank stosuje własne zasady oceny dochodów i kosztów utrzymania oraz zapas bezpieczeństwa. Dlatego wynik kalkulatora jest tylko punktem wyjścia."],
-    ["Co zrobić, żeby zdolność była wyższa?", "Warto ograniczyć niepotrzebne zobowiązania i limity, uporządkować dokumenty dochodowe i sprawdzić, czy nie ma błędów w historii kredytowej."]]],
 };
 const calcFaq = (k) => faq(CALCFAQ[k][1], CALCFAQ[k][0]);
 
@@ -319,10 +313,37 @@ const field = (name, label, value, attrs = "", suffix = "") =>
 const calcCta = (topic, text) =>
   `<div class="calc-cta"><p>${text}</p><a class="btn o" href="#kontakt" data-topic="${topic}" data-ev="calculator_consultation_click">Porozmawiaj o wyniku</a><p class="small muted">Twoje wyliczenia nie są przesyłane — w formularzu zostawiasz tylko kontakt.</p></div>`;
 
+const saleFaq = [
+  ["Ile kosztuje pomoc w sprzedaży mieszkania?", "Warunki współpracy ustalamy indywidualnie przed rozpoczęciem pracy — dokładnie wiesz, za co i kiedy płacisz. Pierwsza rozmowa jest bezpłatna i do niczego nie zobowiązuje."],
+  ["Czy muszę mieć gotowe dokumenty?", "Na pierwszą rozmowę nie. Wystarczy, że opowiesz o nieruchomości. Listę potrzebnych dokumentów przygotujemy razem, gdy zdecydujesz się iść dalej."],
+  ["Co jeśli na mieszkaniu jest kredyt hipoteczny?", "To częsta sytuacja. Sprawdzimy, jak wygląda spłata kredytu przy sprzedaży i jakie kroki trzeba wykonać w banku, żeby transakcja przebiegła sprawnie."],
+  ["Jak ustalasz cenę?", "Patrzę na ceny podobnych mieszkań w okolicy, stan nieruchomości i sytuację rynkową. Cenę proponuję uczciwie — zawyżona wydłuża sprzedaż, zaniżona kosztuje Cię pieniądze."],
+  ["Czy działasz tylko w Trójmieście?", "Moim głównym obszarem są Gdańsk, Gdynia i Sopot oraz okolice. Pierwszą rozmowę możemy odbyć zdalnie."],
+];
+const saleSteps = [
+  ["Rozmowa", "Opowiadasz o mieszkaniu i planach: kiedy chcesz sprzedać i na czym Ci zależy."],
+  ["Wycena i strategia", "Ustalamy realistyczną cenę oraz sposób prezentacji nieruchomości."],
+  ["Prezentacja", "Przygotowuję ofertę, odpowiadam na zapytania i umawiam oglądanie."],
+  ["Negocjacje", "Prowadzę rozmowy z kupującymi i pilnuję, żeby warunki były jasne."],
+  ["Formalności", "Wspieram Cię w drodze do umowy i aktu notarialnego."],
+];
+const offerSale = {
+  path: "/oferta/sprzedaz-mieszkania/",
+  title: "Sprzedaż mieszkania w Trójmieście — Gdańsk, Gdynia, Sopot | Adam Dąbrówka",
+  description: "Sprzedajesz mieszkanie w Gdańsku, Gdyni lub Sopocie? Pomagam ustalić cenę, przygotować ofertę i przejść przez formalności. Bezpłatna rozmowa.",
+  nav: "/oferta/",
+  crumbs: [["/oferta/", "Oferta"], ["/oferta/sprzedaz-mieszkania/", "Sprzedaż mieszkania"]],
+  html: () => `${pageHero({ eyebrow: "sprzedaż mieszkania", title: "Sprzedaż mieszkania w Trójmieście — spokojnie i po ludzku.", lead: "Gdańsk, Gdynia, Sopot i okolice. Pomogę ustalić cenę, przygotować ofertę i przejść przez cały proces — od pierwszej rozmowy do aktu notarialnego.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka" })}
+<section class="blk who2"><div><p class="eyebrow">jak pracuję</p><h2>Sprzedaż mieszkania bez chaosu i niepotrzebnego stresu.</h2></div><div><p>Sprzedaż mieszkania to zwykle jedna z największych decyzji finansowych. Zależy mi na tym, żebyś rozumiał każdy etap i nie musiał niczego zgadywać.</p><p>Pracuję w Trójmieście, więc znam lokalny rynek: różnice między dzielnicami Gdańska, Gdynią i Sopotem oraz to, na co zwracają uwagę kupujący. Jeśli na mieszkaniu jest kredyt hipoteczny, pomogę też uporządkować sprawy związane z jego spłatą.</p></div></section>
+<section class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">proces</p><h2>Od pierwszej rozmowy do aktu notarialnego</h2></div><p class="sh-r">Nie musisz mieć dokumentów na start. Zaczynamy od rozmowy.</p></div><ol class="steps5">${saleSteps.map(([t, d], k) => `<li><span class="pill">Etap 0${k + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
+${faq(saleFaq, "Sprzedaż mieszkania — najczęstsze pytania")}
+${contact({ topic: "Sprzedaż mieszkania", heading: "Porozmawiajmy o sprzedaży Twojego mieszkania.", source: "oferta sprzedaż" })}`,
+};
+
 const kalkulatory = {
   path: "/kalkulatory/",
-  title: "Kalkulatory kredytu hipotecznego — rata, zdolność, refinansowanie",
-  description: "Bezpłatne kalkulatory: rata kredytu hipotecznego, orientacyjna zdolność kredytowa i symulacja refinansowania. Wyniki od razu, bez podawania telefonu.",
+  title: "Kalkulatory kredytu hipotecznego — rata, nadpłata, refinansowanie",
+  description: "Bezpłatne kalkulatory: rata kredytu hipotecznego, nadpłata i symulacja refinansowania. Wyniki od razu, bez podawania telefonu.",
   nav: "/kalkulatory/",
   crumbs: [["/kalkulatory/", "Kalkulatory"]],
   html: () => `${calcHero("kalkulatory", "Policz, zanim podejmiesz decyzję", "Proste narzędzia do pierwszych wyliczeń. Wynik zobaczysz od razu — bez zostawiania danych kontaktowych.")}
@@ -330,7 +351,6 @@ const kalkulatory = {
     ["/kalkulator-refinansowania-kredytu/", "Kalkulator refinansowania", "Zobacz, czy zmiana warunków naprawdę się opłaca. Porównaj ratę i różnicę w kosztach.", ICONS.trend],
     ["/kalkulator-nadplat-kredytu-hipotecznego/", "Kalkulator nadpłat", "Sprawdź, ile zaoszczędzisz na odsetkach i o ile skrócisz kredyt.", ICONS.coins],
     ["/kalkulator-raty-kredytu-hipotecznego/", "Kalkulator raty kredytu", "Raty równe i malejące, suma odsetek, harmonogram roczny.", ICONS.calc],
-    ["/kalkulator-zdolnosci-kredytowej/", "Kalkulator zdolności kredytowej", "Orientacyjny zakres kwoty kredytu przy Twoich dochodach i kosztach.", ICONS.coins],
   ].map(([u, t, d, i]) => `<a class="cic" href="${u}"><span class="gi">${i}</span><h3>${t}</h3><p>${d}</p><i>Otwórz kalkulator ${arrow}</i></a>`).join("")}</div></section>
 ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Wolisz porozmawiać?", source: "kalkulatory" })}`,
 };
@@ -354,26 +374,6 @@ ${field("rate", "Oprocentowanie (rocznie)", "7", "", "%")}${field("years", "Okre
 ${calcNote}${calcCta("Chcę omówić swoją sytuację", "Chcesz sprawdzić, czy Twój kredyt można poprawić? Wspólnie to przeliczymy.")}</section>
 ${calcFaq("rata")}
 ${contact({ topic: "Chcę omówić swoją sytuację", heading: "Porozmawiajmy o Twoim kredycie.", source: "kalkulator raty" })}`,
-};
-
-const kZdolnosc = {
-  path: "/kalkulator-zdolnosci-kredytowej/",
-  title: "Kalkulator zdolności kredytowej — orientacyjna kwota kredytu",
-  description: "Sprawdź orientacyjny zakres kredytu hipotecznego przy Twoich dochodach, kosztach i zobowiązaniach. Scenariusz z buforem stopy, bez podawania danych kontaktowych.",
-  nav: "/kalkulatory/",
-  crumbs: [["/kalkulatory/", "Kalkulatory"], ["/kalkulator-zdolnosci-kredytowej/", "Zdolność kredytowa"]],
-  html: () => `${calcHero("kalkulator", "Kalkulator zdolności kredytowej", "Orientacyjny zakres kwoty kredytu. To scenariusz oparty na prostych założeniach — każdy bank ocenia zdolność według własnych zasad.")}
-<section class="calc" data-calc="zdolnosc"><form class="calc-in" novalidate>
-${field("income", "Dochód netto gospodarstwa (miesięcznie)", "10 000", "", "zł")}${field("obligations", "Raty i inne zobowiązania (miesięcznie)", "0", "", "zł")}
-${field("people", "Liczba osób w gospodarstwie", "2", 'inputmode="numeric"')}${field("living", "Koszty życia na osobę (założenie)", "1 500", "", "zł")}
-${field("rate", "Oprocentowanie (rocznie)", "7", "", "%")}${field("years", "Okres kredytu", "30", "", "lat")}
-${field("own", "Wkład własny", "100 000", "", "zł")}
-<details class="adv"><summary>Założenia</summary>${field("dsti", "Maks. udział rat w dochodzie", "40", "", "%")}${field("buffer", "Bufor stopy (ostrożny scenariusz)", "2,5", "", "p.p.")}</details></form>
-<div class="calc-out" aria-live="polite"><p class="big" data-out="range">—</p><p class="muted">orientacyjna kwota kredytu</p>
-<dl><dt>Maksymalna rata w scenariuszu</dt><dd data-out="payment">—</dd><dt>Cena nieruchomości z wkładem</dt><dd data-out="price">—</dd></dl><p class="err" data-out="error"></p></div>
-${calcNote}${calcCta("Chcę omówić swoją sytuację", "Rzeczywistą zdolność ocenia bank na podstawie Twoich dokumentów.")}</section>
-${calcFaq("zdolnosc")}
-${contact({ topic: "Chcę omówić swoją sytuację", heading: "Porozmawiajmy o Twoim kredycie.", source: "kalkulator zdolności" })}`,
 };
 
 const kRefi = {
@@ -416,6 +416,6 @@ export const notFound = {
   html: () => `${intro("404", "Tej strony nie ma", "Mogła zostać przeniesiona albo oferta jest już nieaktualna.")}<section class="cta"><a class="btn" href="/">Strona główna</a> <a class="btn o" href="/kalkulatory/">Kalkulatory</a></section>`,
 };
 
-export const pages = [home, offerIndex, offerRefi, consult, aboutPage, guideIndex, ...articlePages, kalkulatory, kRefi, kNadplata, kRata, kZdolnosc, polityka, rodo];
+export const pages = [home, offerIndex, offerRefi, consult, aboutPage, guideIndex, ...articlePages, kalkulatory, kRefi, kNadplata, kRata, offerSale, polityka, rodo];
 
 export const render = (p) => page(p, p.html());

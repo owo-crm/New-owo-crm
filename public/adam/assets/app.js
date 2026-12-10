@@ -1,9 +1,9 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
-import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=dd330eb26e";
-import { initWizard } from "./wizard.mjs?v=dd330eb26e";
+import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=af1fdd2bc6";
+import { initWizard } from "./wizard.mjs?v=af1fdd2bc6";
 
 window.dataLayer = window.dataLayer || [];
-const track = (event, data = {}) => window.dataLayer.push({ event, ...data });
+const track = (event, data = {}) => (window.owoTrack ? window.owoTrack(event, data) : window.dataLayer.push({ event, ...data }));
 
 // UTM z pierwszego wejścia zapamiętujemy na czas sesji, żeby dotarły do CRM także z podstron.
 const UTM_KEY = "adam_utm";
@@ -210,4 +210,66 @@ for (const bar of document.querySelectorAll(".city-filter")) {
   panel.addEventListener("click", (e) => { if (e.target.closest("a")) set(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") set(false); });
   matchMedia("(min-width:1101px)").addEventListener("change", (m) => { if (m.matches) set(false); });
+})();
+
+// Zgoda na cookies (Consent Mode v2) i Meta Pixel — ładowany dopiero po zgodzie.
+(() => {
+  const box = document.getElementById("ck"), cfg = window.__cfg || {};
+  if (!box) return;
+  const KEY = "adam_consent";
+  const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const apply = (yes) => {
+    const v = yes ? "granted" : "denied";
+    if (typeof gtag === "function") gtag("consent", "update", { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+    if (yes && cfg.pixel && !window.fbq) {
+      !function (f, b, e, v2, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v2; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+      window.fbq("init", cfg.pixel); window.fbq("track", "PageView");
+    }
+  };
+  const saved = read();
+  if (saved) apply(saved === "yes"); else box.hidden = false;
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ck]"); if (!b) return;
+    const yes = b.dataset.ck === "yes";
+    try { localStorage.setItem(KEY, yes ? "yes" : "no"); } catch {}
+    apply(yes); box.hidden = true;
+  });
+  document.querySelectorAll("[data-ck-open]").forEach((a) => { a.hidden = false; a.addEventListener("click", (e) => { e.preventDefault(); box.hidden = false; }); });
+})();
+
+// Lead magnet: po ~35 s na stronie okienko „zostaw numer — oddzwonię”. Raz na 7 dni, nie przy otwartym formularzu.
+(() => {
+  const box = document.getElementById("cb");
+  if (!box || !box.dataset.endpoint) return;
+  const KEY = "adam_cb";
+  const recent = () => { try { return Date.now() - Number(localStorage.getItem(KEY) || 0) < 7 * 864e5; } catch { return false; } };
+  const mark = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
+  const close = () => { box.hidden = true; mark(); };
+  const busy = () => document.getElementById("goal")?.open || !document.getElementById("ck")?.hidden;
+  const show = () => {
+    if (recent() || !box.hidden) return;
+    if (busy()) return setTimeout(show, 5000);
+    box.hidden = false; track("callback_popup_view");
+  };
+  if (!recent()) setTimeout(show, 35000);
+  box.addEventListener("click", (e) => { if (e.target.closest("[data-cb-close]")) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) close(); });
+  const form = box.querySelector("form"), err = box.querySelector(".cb-e");
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); err.textContent = "";
+    const phone = form.phone.value.trim(), digits = phone.replace(/\D/g, "");
+    if (digits.length < 9 || digits.length > 13) { err.textContent = "Podaj poprawny numer telefonu."; form.phone.focus(); return; }
+    if (!form.consent.checked) { err.textContent = "Zaznacz zgodę na kontakt."; return; }
+    const btn = form.querySelector("button[type=submit]"); btn.disabled = true; const label = btn.textContent; btn.textContent = "Wysyłanie…";
+    let u = {}; try { u = JSON.parse(sessionStorage.getItem("adam_utm") || "{}"); } catch {}
+    const payload = { name: "Prośba o telefon (okienko)", phone, website: form.website.value, topic: "Prośba o szybki telefon", consent: true,
+      message: "Temat: Prośba o szybki telefon\nKlient zostawił sam numer w okienku — oddzwonić jak najszybciej.", page_url: location.href, referrer: document.referrer || undefined,
+      submission_id: crypto.randomUUID?.(), custom_fields: { temat: "Prośba o szybki telefon", zrodlo: "strona Adama — okienko callback", strona_wejscia: u.landing }, utm: Object.fromEntries(Object.entries(u).filter(([k]) => k.startsWith("utm_"))) };
+    try {
+      const res = await fetch(box.dataset.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      if (!res.ok) throw new Error(String(res.status));
+      track("lead_form_submit", { source: "callback_popup", topic: "Prośba o szybki telefon" }); mark();
+      box.querySelector("[data-cb-body]").innerHTML = '<p class="cb-k">Dziękuję!</p><h3>Numer dotarł. Oddzwonię jak najszybciej.</h3><p class="cb-s">Jeśli chcesz, w międzyczasie sprawdź kalkulator refinansowania.</p><a class="btn gold" href="/kalkulator-refinansowania-kredytu/">Otwórz kalkulator</a>';
+    } catch { btn.disabled = false; btn.textContent = label; err.textContent = "Nie udało się wysłać. Spróbuj ponownie lub zadzwoń."; }
+  });
 })();

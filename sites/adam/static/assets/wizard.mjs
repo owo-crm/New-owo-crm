@@ -75,7 +75,7 @@ export function initWizard(dlg) {
   const save = () => { try { sessionStorage.setItem(DRAFT, JSON.stringify({ flow: state.flow, step: state.step, data: state.data })); } catch {} };
   const clear = () => { try { sessionStorage.removeItem(DRAFT); } catch {} };
   const load = () => { try { return JSON.parse(sessionStorage.getItem(DRAFT) || "null"); } catch { return null; } };
-  const track = (e, d = {}) => (window.dataLayer = window.dataLayer || []).push({ event: e, ...d });
+  const track = (e, d = {}) => (window.owoTrack ? window.owoTrack(e, d) : (window.dataLayer = window.dataLayer || []).push({ event: e, ...d }));
 
   const steps = () => FLOWS[state.flow].steps;
   const dirty = () => state.view === "step" && Object.keys(state.data).some((k) => state.data[k]);
