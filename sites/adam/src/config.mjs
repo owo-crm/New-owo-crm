@@ -43,10 +43,10 @@ export const adam = {
   maps: "https://share.google/35wJXyTaKH1TW3aJz",
   instagram: "https://www.instagram.com/agentwkapeluszu",
   photo: "/img/adam-laptop.webp", // prawdziwe zdjęcie Adama (strona główna)
-  company: null, // np. "AD PRO Adam Dąbrówka" — nazwa firmy z CEIDG
-  nip: null,
-  regon: null,
-  address: null, // adres siedziby / biura
+  company: "AD PRO Adam Dąbrówka",
+  nip: "5851500797",
+  regon: "525017528",
+  address: "ul. Władysława Cieszyńskiego 12 lok. 73, 81-881 Sopot",
 };
 
 /** Fakty z flagą potwierdzenia. Niepotwierdzone nie trafiają na produkcję. */
