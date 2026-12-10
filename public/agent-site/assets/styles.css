@@ -771,3 +771,13 @@ html{scroll-padding-top:96px}[id]{scroll-margin-top:96px}
 .ph2 img{aspect-ratio:4/5;object-position:center 6%;max-height:640px;width:100%}
 .ph2:not(:has(>img)){padding-bottom:12px}.ph2:not(:has(>img))+*{padding-top:28px}
 .lp-by{display:flex;align-items:center;gap:14px;margin:0 0 18px}.lp-by img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:center 8%;border:2px solid #fff;box-shadow:0 6px 16px rgba(40,50,58,.25)}.lp-by p{margin:0;display:flex;flex-direction:column;font-size:14px;color:#6B6560}.lp-by b{font-size:16px;color:#2B2723}
+
+/* v26: lekkie animacje */
+.rv-i{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv-i.in{opacity:1;transform:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+html.js .hero2-t>:not(h1),html.js .lp-hero-t>:not(h1),html.js .ph2>div>:not(h1){animation:fadeUp .6s ease both}
+html.js .hero2-t>:nth-child(3),html.js .lp-hero-t>:nth-child(3){animation-delay:.08s}
+html.js .hero2-t>:nth-child(4),html.js .lp-hero-t>:nth-child(4){animation-delay:.16s}
+html.js .hero2-t>:nth-child(5),html.js .lp-hero-t>:nth-child(5){animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){.rv-i{opacity:1;transform:none;transition:none}html.js .hero2-t>*,html.js .lp-hero-t>*,html.js .ph2>div>*{animation:none}}

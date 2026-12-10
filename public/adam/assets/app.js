@@ -1,6 +1,6 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
-import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=209d696708";
-import { initWizard } from "./wizard.mjs?v=209d696708";
+import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=680f883451";
+import { initWizard } from "./wizard.mjs?v=680f883451";
 
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => (window.owoTrack ? window.owoTrack(event, data) : window.dataLayer.push({ event, ...data }));
@@ -301,4 +301,21 @@ for (const bar of document.querySelectorAll(".city-filter")) {
       } catch { btn.disabled = false; btn.innerHTML = label; err.textContent = "Nie udało się wysłać. Spróbuj ponownie lub zadzwoń."; }
     });
   });
+})();
+
+// Lekkie animacje pojawiania się bloków. Treść jest widoczna bez JS; klasy ukrywające dodaje dopiero ten skrypt.
+(() => {
+  const sel = ".sh, .sc, .cic, .pc, .gc, .rv figure, .steps5 li, .faq > div, .lp-card, .lp-proof > div, .calc2 > *, .end-t, .end-a, .stats4 > *, .tiles > *, .who2 > *, .art .prose2 > h2, .lp-by";
+  const els = [...document.querySelectorAll(sel)].filter((e) => !e.closest("dialog, #mnav, #ck, #cb, header"));
+  if (!els.length) return;
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const seen = new Map();
+  els.forEach((e) => {
+    const par = e.parentElement, i = seen.get(par) || 0; seen.set(par, i + 1);
+    e.style.setProperty("--d", Math.min(i, 5) * 0.08 + "s");
+    e.classList.add("rv-i");
+  });
+  const io = new IntersectionObserver((list) => list.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+  els.forEach((e) => io.observe(e));
+  setTimeout(() => els.forEach((e) => e.classList.add("in")), 6000);
 })();

@@ -302,3 +302,20 @@ for (const bar of document.querySelectorAll(".city-filter")) {
     });
   });
 })();
+
+// Lekkie animacje pojawiania się bloków. Treść jest widoczna bez JS; klasy ukrywające dodaje dopiero ten skrypt.
+(() => {
+  const sel = ".sh, .sc, .cic, .pc, .gc, .rv figure, .steps5 li, .faq > div, .lp-card, .lp-proof > div, .calc2 > *, .end-t, .end-a, .stats4 > *, .tiles > *, .who2 > *, .art .prose2 > h2, .lp-by";
+  const els = [...document.querySelectorAll(sel)].filter((e) => !e.closest("dialog, #mnav, #ck, #cb, header"));
+  if (!els.length) return;
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const seen = new Map();
+  els.forEach((e) => {
+    const par = e.parentElement, i = seen.get(par) || 0; seen.set(par, i + 1);
+    e.style.setProperty("--d", Math.min(i, 5) * 0.08 + "s");
+    e.classList.add("rv-i");
+  });
+  const io = new IntersectionObserver((list) => list.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.12, rootMargin: "0px 0px -5% 0px" });
+  els.forEach((e) => io.observe(e));
+  setTimeout(() => els.forEach((e) => e.classList.add("in")), 6000);
+})();
