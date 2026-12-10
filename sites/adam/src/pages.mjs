@@ -171,7 +171,7 @@ const offerRefi = {
 <section class="blk">${sec("kalkulator", "Kalkulator refinansowania kredytu hipotecznego", `<a class="btn gold" href="/kalkulator-refinansowania-kredytu/">Otwórz kalkulator ${arrow}</a>`)}<p class="sec-p">Podaj kapitał, okres i obecne oprocentowanie — zobaczysz, jak zmieniłaby się rata przy niższym oprocentowaniu. Wynik jest orientacyjny i nie jest ofertą banku.</p></section>
 ${reviewsBlock()}
 ${faq(offerFaq, "Najczęstsze pytania o refinansowanie kredytu hipotecznego")}
-<section class="blk">${sec("poradnik", "Przeczytaj przed zmianą banku")}${guideCards(["czy-refinansowanie-kredytu-sie-oplaca", "refinansowanie-czy-renegocjacja", "koszty-zmiany-kredytu-hipotecznego"])}</section>
+<section class="blk">${sec("poradnik", "Przeczytaj przed zmianą banku")}${guideCards(["czy-refinansowanie-kredytu-sie-oplaca", "nadplata-czy-refinansowanie", "koszty-zmiany-kredytu-hipotecznego"])}</section>
 ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Porozmawiajmy o zmianie warunków kredytu", source: "oferta refinansowanie" })}`,
 };
 

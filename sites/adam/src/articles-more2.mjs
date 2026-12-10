@@ -5,7 +5,7 @@ export default {
     ["h2", "Przykład z życia (dane poglądowe)"],
     ["p", "Para spłaca kredyt od sześciu lat. Rata stopniowo rosła, a ich budżet domowy zaczął się kurczyć. Po przeglądzie okazało się, że marża w umowie jest wyraźnie wyższa niż w aktualnych ofertach, a do końca kredytu zostało jeszcze osiemnaście lat. Porównanie scenariuszy pokazało, że refinansowanie zmniejszy ratę, a koszty zmiany zwrócą się w ciągu około półtora roku. Zdecydowali się jednak nie wydłużać okresu i raz w roku nadpłacać niewielką kwotę. To przykład poglądowy — Twoje liczby mogą wyglądać inaczej, ale schemat myślenia jest ten sam: najpierw dane, potem decyzja."],
     ...q([
-      ["Czy obniżenie raty zawsze wymaga zmiany banku?", "Nie. Ratę można zmniejszyć przez nadpłatę z opcją obniżenia raty, negocjacje w obecnym banku, zmianę okresu albo zmianę rodzaju oprocentowania. Zmiana banku bywa jedną z opcji, ale nie jedyną."],
+      ["Czy obniżenie raty zawsze wymaga zmiany banku?", "Nie. Ratę można zmniejszyć przez nadpłatę z opcją obniżenia raty, zmianę okresu albo zmianę rodzaju oprocentowania. Zmiana banku bywa jedną z opcji, ale nie jedyną."],
       ["Czy wydłużenie okresu kredytu to dobry sposób?", "Obniża ratę, ale zwykle zwiększa łączny koszt odsetek. Może być uzasadnione w trudniejszym okresie, jeśli potem planujesz nadpłaty i skrócenie kredytu."],
       ["Ile trwa proces zmiany kredytu?", "Najczęściej od kilku tygodni do dwóch miesięcy, w zależności od banku, kompletności dokumentów i szybkości wyceny nieruchomości."],
       ["Czy refinansowanie wpływa na zdolność kredytową?", "Nowy bank ocenia Twoją zdolność na nowo, ale zazwyczaj nie wpływa to negatywnie, jeśli spłacasz kredyt terminowo. Warto wcześniej sprawdzić swoją sytuację, w tym obciążenia i limity."],
@@ -25,20 +25,7 @@ export default {
       ["Czy trzeba płacić doradcy?", "Warunki współpracy zależą od konkretnego doradcy i powinny być jasno określone na początku. U nas pierwsza rozmowa jest bezpłatna i bez zobowiązań."],
     ]),
     ["h2", "Lista kontrolna opłacalności"],
-    ["ul", ["znasz saldo, okres, marżę i ratę,", "masz wyliczone koszty jednorazowe,", "znasz czas zwrotu zmiany,", "wiesz, czego oczekujesz: niższej raty, krótszego kredytu czy stabilności,", "porównałeś refinansowanie z nadpłatą i renegocjacją."]],
-  ],
-  "refinansowanie-czy-renegocjacja": [
-    ["h2", "Przykład z życia (dane poglądowe)"],
-    ["p", "Kredytobiorczyni przez dwa lata płaciła marżę wyższą niż aktualne oferty. Zamiast od razu składać wnioski w innych bankach, zebrała dwie wstępne propozycje i poszła z nimi do obecnego banku. Bank obniżył marżę, ale nie do poziomu konkurencji. Policzyła więc, że koszt zmiany banku zwróci się w kilkanaście miesięcy, i zdecydowała się na refinansowanie. Gdyby propozycja obecnego banku była bliższa rynkowej, zostałaby — bo oszczędziłaby czas i opłaty."],
-    ...q([
-      ["Czy bank musi zgodzić się na renegocjację?", "Nie. Zmiana warunków umowy wymaga zgody obu stron, a bank sam decyduje, czy i na jakich zasadach ją zaoferuje."],
-      ["Czy renegocjacja wpływa na moją historię kredytową?", "Zazwyczaj nie psuje jej, o ile spłacasz terminowo. Szczegóły zależą od sposobu, w jaki bank wprowadza zmiany."],
-      ["Co jest szybsze: renegocjacja czy refinansowanie?", "Renegocjacja zwykle jest szybsza, bo nie wymaga nowej wyceny nieruchomości ani zmiany zabezpieczenia."],
-      ["Czy mogę zrobić jedno i drugie jednocześnie?", "Tak, to częsta strategia: porównujesz rynek, a następnie wykorzystujesz oferty konkurencji w rozmowie z obecnym bankiem."],
-      ["Jak przygotować się do rozmowy z bankiem?", "Zbierz aktualne dane kredytu, oferty konkurencji i ustal cel rozmowy. Poproś o odpowiedź na piśmie, żeby móc ją porównać."],
-    ]),
-    ["h2", "Lista kontrolna wyboru drogi"],
-    ["ul", ["policz oszczędności z obu opcji,", "sprawdź koszty zmiany banku i ich czas zwrotu,", "zbierz oferty konkurencji jako punkt odniesienia,", "wybierz ścieżkę zgodną z celem, a nie z przyzwyczajeniem,", "zachowaj dokumentację rozmów i propozycji."]],
+    ["ul", ["znasz saldo, okres, marżę i ratę,", "masz wyliczone koszty jednorazowe,", "znasz czas zwrotu zmiany,", "wiesz, czego oczekujesz: niższej raty, krótszego kredytu czy stabilności,", "porównałeś refinansowanie z nadpłatą."]],
   ],
   "koszty-zmiany-kredytu-hipotecznego": [
     ["h2", "Przykład z życia (dane poglądowe)"],
@@ -87,10 +74,10 @@ export default {
       ["Czy marża zależy od wkładu własnego?", "Często tak. Wyższy wkład własny zazwyczaj oznacza mniejsze ryzyko dla banku, a więc potencjalnie niższą marżę."],
       ["Czy bank może jednostronnie podnieść marżę?", "Zasady zmiany umowy wynikają z jej zapisów i przepisów. Wszelkie zmiany powinny być zgodne z umową i prawem — w razie wątpliwości warto skonsultować się z prawnikiem."],
       ["Jak porównać marże różnych banków?", "Zestaw je razem z produktami powiązanymi, prowizją i innymi kosztami. Najlepiej porównywać łączny koszt kredytu lub RRSO."],
-      ["Czy warto negocjować marżę?", "Jeśli masz konkretne, konkurencyjne oferty i dobrą historię spłat, rozmowa ma sens. Brak gwarancji, ale koszt próby jest zwykle niewielki."],
+      ["Czy warto porównać swoją marżę z ofertami banków?", "Tak — to najprostszy sposób, żeby ocenić, czy Twój kredyt jest drogi. Warto zrobić to przed jakąkolwiek decyzją; samo porównanie nic nie kosztuje."],
     ]),
     ["h2", "Lista kontrolna"],
-    ["ul", ["znajdź marżę w umowie lub aneksie,", "sprawdź, od czego zależy jej wysokość,", "porównaj ją z aktualnymi ofertami,", "wlicz koszty produktów powiązanych,", "policz scenariusz renegocjacji i refinansowania."]],
+    ["ul", ["znajdź marżę w umowie lub aneksie,", "sprawdź, od czego zależy jej wysokość,", "porównaj ją z aktualnymi ofertami,", "wlicz koszty produktów powiązanych,", "policz scenariusz refinansowania."]],
   ],
   "jakie-dokumenty-do-refinansowania": [
     ["h2", "Przykład z życia (dane poglądowe)"],
