@@ -67,7 +67,7 @@ export function header(current) {
       : `<li><a href="${u}"${current === u ? ' aria-current="page"' : ""}>${n}</a></li>`).join("");
   const links = flat.map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join("");
   return `<a class="skip" href="#tresc">Przejdź do treści</a>
-<header class="navw"><div class="nav"><a class="logo" href="/"><span class="logo-t">Adam Dąbrówka<small>refinansowanie kredytu · Trójmiasto</small></span></a>
+<header class="navw"><div class="nav"><a class="logo" href="/"><img class="logo-i" src="/favicon.svg" width="40" height="40" alt=""><span class="logo-t">Adam Dąbrówka<small>refinansowanie kredytu · Trójmiasto</small></span></a>
 <nav aria-label="Główna"><ul class="menu-wide">${wide}</ul></nav>
 <div class="nav-r">${tel ? `<a class="tel" href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm nav-cta" href="/#kontakt" data-open="goal" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div>
 <button class="burger" type="button" aria-expanded="false" aria-controls="mnav"><span>Menu</span><i aria-hidden="true"><b></b><b></b><b></b></i></button></div>
@@ -87,7 +87,7 @@ export function crumbs(list) {
 }
 
 const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-export const quickForm = (id, src = "") => `<form class="lp-q" data-quick data-src="${src}" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true"><div class="lp-q-r"><label><span>Imię</span><input type="text" name="name" autocomplete="given-name" placeholder="Twoje imię"></label><label><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label></div>
+export const quickForm = (id, src = "", withGoal = false) => `<form class="lp-q" data-quick data-src="${src}" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">${withGoal ? `<label class="lp-q-g"><span>Cel rozmowy</span><select name="topic"><option>Refinansowanie kredytu hipotecznego</option><option>Sprzedaż mieszkania</option><option>Chcę omówić swoją sytuację</option></select></label>` : ""}<div class="lp-q-r"><label><span>Imię</span><input type="text" name="name" autocomplete="given-name" placeholder="Twoje imię"></label><label><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label></div>
 <label class="lp-q-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="lp-q-e" role="alert"></p><button class="btn gold" type="submit">Oddzwoń do mnie${arrow}</button><p class="lp-q-n">Bezpłatnie i bez zobowiązań. Nie potrzebujesz dokumentów.</p></form>`;
 
 const TOPICS = ["Refinansowanie kredytu hipotecznego", "Chcę omówić swoją sytuację"];
@@ -99,7 +99,7 @@ export function contact({ topic = TOPICS[0], heading = "Porozmawiajmy o Twoich p
 <h2>${heading}</h2><p>${lead || "Wybierz cel rozmowy i zostaw kontakt — oddzwonię i ustalimy, jaki powinien być następny krok. Konsultacja jest bezpłatna."}</p>
 ${adam.phone ? `<p class="end-phone"><a href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">${esc(adam.phone)}</a></p>` : ""}
 ${adam.email ? `<p><a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a></p>` : ""}</div>
-<div class="end-a lp-card lp-card-d"><h3 class="end-fh">Zostaw numer — oddzwonię</h3>${quickForm("contact", "kontakt")}<a class="btn ghost end-more" href="#kontakt" data-open="goal" data-source="${esc(source || "")}" data-ev="consultation_cta_click">${button}</a></div></section>`;
+<div class="end-a lp-card lp-card-d"><h3 class="end-fh">Zostaw numer — oddzwonię</h3>${quickForm("contact", "kontakt", true)}<a class="btn ghost end-more" href="#kontakt" data-open="goal" data-source="${esc(source || "")}" data-ev="consultation_cta_click">${button}</a></div></section>`;
 }
 
 const plain = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
@@ -125,7 +125,7 @@ export function journey({ id, label, title, lead, steps }) {
 export function footer(bare = false) {
   const tel = adam.phone ? adam.phone.replace(/\s/g, "") : "";
   const full = `<footer class="foot"><div class="foot-in"><div class="foot-cta"><p>Porozmawiajmy o Twoich możliwościach — zdalnie, bezpłatnie i bez zobowiązań.</p><a class="btn" href="/#kontakt" data-open="goal" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div>
-<div class="foot-g"><div><a class="logo" href="/"><span class="logo-t">Adam Dąbrówka</span></a><p>Refinansowanie kredytu hipotecznego w Trójmieście i online. Sprawdzam, czy zmiana warunków ma sens — i prowadzę przez cały proces.</p>${adam.company ? `<p>${esc(adam.company)}</p>` : ""}</div>
+<div class="foot-g"><div><a class="logo" href="/"><img class="logo-i" src="/favicon.svg" width="40" height="40" alt=""><span class="logo-t">Adam Dąbrówka</span></a><p>Refinansowanie kredytu hipotecznego w Trójmieście i online. Sprawdzam, czy zmiana warunków ma sens — i prowadzę przez cały proces.</p>${adam.company ? `<p>${esc(adam.company)}</p>` : ""}</div>
 <div><p class="lbl lbl-light">oferta</p><a href="/oferta/refinansowanie-kredytu-hipotecznego/">Refinansowanie kredytu</a><a href="/oferta/sprzedaz-mieszkania/">Sprzedaż mieszkania</a><p class="lbl lbl-light sp">w Trójmieście</p><a href="/refinansowanie-kredytu-hipotecznego-gdansk/">Refinansowanie w Gdańsku</a><a href="/refinansowanie-kredytu-hipotecznego-gdynia/">Refinansowanie w Gdyni</a><a href="/refinansowanie-kredytu-hipotecznego-sopot/">Refinansowanie w Sopocie</a><p class="lbl lbl-light sp">narzędzia i wiedza</p><a href="/kalkulatory/">Kalkulatory</a><a href="/poradnik/">Poradnik</a></div>
 <div><p class="lbl lbl-light">kalkulatory</p><a href="/kalkulator-refinansowania-kredytu/">Refinansowanie</a><a href="/kalkulator-nadplat-kredytu-hipotecznego/">Nadpłata</a><a href="/kalkulator-raty-kredytu-hipotecznego/">Rata kredytu</a></div>
 <div><p class="lbl lbl-light">kontakt</p><p class="strong">${esc(adam.company || "Adam Dąbrówka")}</p>${tel ? `<a href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}${adam.email ? `<a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : ""}<a href="/bezplatna-konsultacja/">Bezpłatna konsultacja</a><a href="/#kontakt">Formularz kontaktowy</a>${adam.instagram ? `<a href="${adam.instagram}" target="_blank" rel="noopener">Instagram</a>` : ""}${adam.maps ? `<a href="${adam.maps}" target="_blank" rel="noopener">Biuro w Google Maps</a>` : ""}<p>${adam.address ? esc(adam.address) + "<br>" : ""}${adam.nip ? "NIP " + esc(adam.nip) : ""}</p><p>${esc(adam.area)}</p></div></div>
@@ -146,7 +146,7 @@ const fold = (body) =>
 /** Strona reklamowa (p.bare): uproszczony nagłówek bez menu, żeby nic nie odciągało od formularza. */
 function lpHeader() {
   const tel = adam.phone ? adam.phone.replace(/\s/g, "") : "";
-  return `<header class="navw lp-nav"><div class="nav"><a class="logo" href="/"><span class="logo-t">Adam Dąbrówka</span></a><div class="nav-r lp-r">${tel ? `<a class="tel" href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm" href="#kontakt" data-open="goal" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div></div></header>
+  return `<header class="navw lp-nav"><div class="nav"><a class="logo" href="/"><img class="logo-i" src="/favicon.svg" width="40" height="40" alt=""><span class="logo-t">Adam Dąbrówka</span></a><div class="nav-r lp-r">${tel ? `<a class="tel" href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm" href="#kontakt" data-open="goal" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div></div></header>
 <main id="tresc">`;
 }
 export const page = (p, body) => (p.bare ? head(p) + lpHeader() + body + footer(true) : head(p) + header(p.nav) + fold(body) + footer());

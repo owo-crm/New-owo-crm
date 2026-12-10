@@ -761,3 +761,13 @@ html.menu-open body{padding-top:76px}
 /* v24: sekcja lokalna na stronach miast */
 .lp-local-i{max-width:760px;font-size:17px;line-height:1.65;color:#5C5651;margin:0 0 26px}
 .lp-local .cic{display:block;text-decoration:none}
+
+/* v25: logo, wybór celu, kadrowanie zdjęć, kotwice */
+.logo-i{width:40px;height:40px;border-radius:11px;flex:none;display:block}
+@media (max-width:760px){.logo-i{width:34px;height:34px;border-radius:9px}}
+html{scroll-padding-top:96px}[id]{scroll-margin-top:96px}
+.lp-q-g{display:block;margin:0 0 12px}.lp-q-g span{display:block;font:600 13px var(--sans);margin-bottom:6px;color:#33302C}
+.lp-q select{width:100%;box-sizing:border-box;border:1px solid var(--lineS);background:#F8F6EC;border-radius:13px;padding:15px 16px;font:600 16px var(--sans);color:#2B2723}
+.ph2 img{aspect-ratio:4/5;object-position:center 6%;max-height:640px;width:100%}
+.ph2:not(:has(>img)){padding-bottom:12px}.ph2:not(:has(>img))+*{padding-top:28px}
+.lp-by{display:flex;align-items:center;gap:14px;margin:0 0 18px}.lp-by img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:center 8%;border:2px solid #fff;box-shadow:0 6px 16px rgba(40,50,58,.25)}.lp-by p{margin:0;display:flex;flex-direction:column;font-size:14px;color:#6B6560}.lp-by b{font-size:16px;color:#2B2723}

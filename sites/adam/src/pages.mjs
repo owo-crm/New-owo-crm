@@ -111,7 +111,7 @@ ${reviewsBlock()}
 <article class="cc"><div class="cc-t"><span class="pill">02</span><h3>Rozmowa telefoniczna</h3><p>Wybierz dogodny termin krótkiej, bezpłatnej rozmowy. Spokojnie omówimy Twoją sytuację i ustalimy, od czego zacząć.</p><a class="btn gold" href="${adam.phone ? "tel:" + adam.phone.replace(/\s/g, "") : "#kontakt"}">Umów rozmowę ${arrow}</a></div></article></div></section>
 
 <section class="blk">${sec("poradnik", "Wiedza, która oszczędza pieniądze i nerwy", `<a class="btn ghost" href="/poradnik/">Przejdź do poradnika ${arrow}</a>`)}
-<div class="g3">${guides.map(([u, t, d], k) => `<a class="gc" href="${u}"><div class="gc-i"><img src="/img/${["wnetrze-proste", "kuchnia-salon", "salon-jasny"][k]}.webp" alt="" loading="lazy"><span>Kredyt hipoteczny</span></div><div class="gc-b"><h3>${t}</h3><p>${d}</p><small>Poradnik · 3 min czytania</small></div></a>`).join("")}</div></section>
+<div class="g3">${guides.map(([u, t, d], k) => `<a class="gc" href="${u}"><div class="gc-i"><img src="/img/${["wnetrze-proste", "kuchnia-salon", "salon-jasny"][k]}.webp" alt="" loading="lazy"><span>Kredyt hipoteczny</span></div><div class="gc-b"><h3>${t}</h3><p>${d}</p><small>Poradnik · ${minutes(articles[k])} min czytania</small></div></a>`).join("")}</div></section>
 ${faq(faqItems, "O to pytają najczęściej")}
 ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Zacznijmy od rozmowy, która nic Cię nie kosztuje", lead: "Wybierz cel kontaktu i zostaw dane — oddzwonię, poznam Twoją sytuację i wyjaśnię kolejne kroki. Bez zobowiązań.", source: "landing refinansowanie", button: "Porozmawiaj z Adamem o refinansowaniu" })}`,
 };
@@ -474,6 +474,7 @@ const cityLp = (key) => {
 <h1>${h1}</h1>
 <p class="lead">${c.lead}</p>
 <ul class="lp-ticks"><li>Bezpłatna rozmowa, bez zobowiązań</li><li>Nie potrzebujesz dokumentów na start</li><li>Uczciwa odpowiedź — także gdy zmiana nie ma sensu</li></ul>
+<div class="lp-by"><img src="/img/adam-portret.webp" width="52" height="52" alt="Adam Dąbrówka" loading="lazy"><p><b>Adam Dąbrówka</b><span>Pomagam ${c.kw === "Trójmiasto" ? "w całym Trójmieście" : c.in} · biuro w Sopocie</span></p></div>
 <div class="lp-phone-row">${adam.phone ? `<a class="btn ghost" href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">Zadzwoń: ${esc(adam.phone)}</a>` : ""}<a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div></div>
 <aside class="lp-card" id="kontakt"><h2>Zostaw numer — oddzwonię</h2><p>Opowiesz o swoim kredycie, a ja sprawdzę, czy zmiana warunków ma sens.</p>${quickForm("hero")}</aside></section>
 <section class="lp-proof"><div><b>5 lat</b><span>pracy z klientami</span></div><div><b>0 zł</b><span>za pierwszą rozmowę</span></div><div><b>${c.kw}</b><span>i online w całej Polsce</span></div></section>

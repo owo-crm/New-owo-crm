@@ -288,7 +288,7 @@ for (const bar of document.querySelectorAll(".city-filter")) {
       if (!endpoint) { err.textContent = "Formularz jest w przygotowaniu — zadzwoń lub spróbuj później."; return; }
       const btn = form.querySelector("button[type=submit]"), label = btn.innerHTML; btn.disabled = true; btn.textContent = "Wysyłanie…";
       let u = {}; try { u = JSON.parse(sessionStorage.getItem("adam_utm") || "{}"); } catch {}
-      const topic = "Refinansowanie kredytu hipotecznego";
+      const topic = form.topic?.value || "Refinansowanie kredytu hipotecznego";
       const src = form.dataset.src === "kontakt" ? "formularz kontaktowy" : "strona reklamowa";
       const payload = { name: form.name.value.trim() || `Prośba o telefon (${src})`, phone, website: form.website.value, topic, consent: true,
         message: `Temat: ${topic}\nZgłoszenie (${src}): ${location.pathname}\nKlient zostawił imię i numer — oddzwonić jak najszybciej.`, page_url: location.href, referrer: document.referrer || undefined,

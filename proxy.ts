@@ -1,11 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isPublicPath } from "@/lib/auth/paths";
+import agentPaths from "./public/agent-site/_paths.json";
 
 // Next.js 16: бывший middleware.ts. Быстрая проверка наличия cookie сессии;
 // настоящая проверка (сессия в базе) — в requireUser() на каждой закрытой странице.
 const SESSION_COOKIE = "owo_session";
 
 // Собственный домен сайта Адама: отдаём статичную сборку из public/agent-site/ (build:agent), CRM-страницы на этом домене закрыты.
+const AGENT_PAGES = new Set<string>(agentPaths as string[]);
 const AGENT_HOSTS = new Set(["agentwkapeluszu.pl", "www.agentwkapeluszu.pl"]);
 
 export function proxy(request: NextRequest) {
@@ -21,6 +23,11 @@ export function proxy(request: NextRequest) {
     if (pathname.startsWith("/api/intake/") || pathname.startsWith("/embed/")) return NextResponse.next();
     const url = request.nextUrl.clone();
     const hasExt = /\.[a-z0-9]+$/i.test(pathname);
+    if (!hasExt && !AGENT_PAGES.has(pathname.replace(/\/$/, "") || "/")) {
+      url.pathname = "/agent-site/404.html";
+      url.search = "";
+      return NextResponse.rewrite(url, { status: 404 });
+    }
     url.pathname = "/agent-site" + (hasExt ? pathname : pathname.replace(/\/$/, "") + "/index.html");
     url.search = search;
     return NextResponse.rewrite(url);

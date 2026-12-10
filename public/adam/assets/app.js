@@ -1,6 +1,6 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
-import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=f5c8109970";
-import { initWizard } from "./wizard.mjs?v=f5c8109970";
+import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=209d696708";
+import { initWizard } from "./wizard.mjs?v=209d696708";
 
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => (window.owoTrack ? window.owoTrack(event, data) : window.dataLayer.push({ event, ...data }));
@@ -288,7 +288,7 @@ for (const bar of document.querySelectorAll(".city-filter")) {
       if (!endpoint) { err.textContent = "Formularz jest w przygotowaniu — zadzwoń lub spróbuj później."; return; }
       const btn = form.querySelector("button[type=submit]"), label = btn.innerHTML; btn.disabled = true; btn.textContent = "Wysyłanie…";
       let u = {}; try { u = JSON.parse(sessionStorage.getItem("adam_utm") || "{}"); } catch {}
-      const topic = "Refinansowanie kredytu hipotecznego";
+      const topic = form.topic?.value || "Refinansowanie kredytu hipotecznego";
       const src = form.dataset.src === "kontakt" ? "formularz kontaktowy" : "strona reklamowa";
       const payload = { name: form.name.value.trim() || `Prośba o telefon (${src})`, phone, website: form.website.value, topic, consent: true,
         message: `Temat: ${topic}\nZgłoszenie (${src}): ${location.pathname}\nKlient zostawił imię i numer — oddzwonić jak najszybciej.`, page_url: location.href, referrer: document.referrer || undefined,

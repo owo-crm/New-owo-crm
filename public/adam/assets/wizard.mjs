@@ -1,6 +1,6 @@
 // Wielokrokowy formularz w oknie „Wybierz cel kontaktu”: karty celu → kroki z paskiem postępu → podziękowanie.
 // Wysyła zgłoszenie na ten sam endpoint co krótki formularz (form.lead[data-endpoint]); dane kredytu trafiają do custom_fields.
-import { refinanceScenarios } from "./calc.mjs?v=f5c8109970";
+import { refinanceScenarios } from "./calc.mjs?v=209d696708";
 
 const DRAFT = "adam_wizard_v1";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
