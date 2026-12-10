@@ -1,6 +1,6 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
-import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=af1fdd2bc6";
-import { initWizard } from "./wizard.mjs?v=af1fdd2bc6";
+import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=d1a3d34613";
+import { initWizard } from "./wizard.mjs?v=d1a3d34613";
 
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => (window.owoTrack ? window.owoTrack(event, data) : window.dataLayer.push({ event, ...data }));
@@ -271,5 +271,33 @@ for (const bar of document.querySelectorAll(".city-filter")) {
       track("lead_form_submit", { source: "callback_popup", topic: "Prośba o szybki telefon" }); mark();
       box.querySelector("[data-cb-body]").innerHTML = '<p class="cb-k">Dziękuję!</p><h3>Numer dotarł. Oddzwonię jak najszybciej.</h3><p class="cb-s">Jeśli chcesz, w międzyczasie sprawdź kalkulator refinansowania.</p><a class="btn gold" href="/kalkulator-refinansowania-kredytu/">Otwórz kalkulator</a>';
     } catch { btn.disabled = false; btn.textContent = label; err.textContent = "Nie udało się wysłać. Spróbuj ponownie lub zadzwoń."; }
+  });
+})();
+
+// Szybki formularz na stronach reklamowych (imię + telefon + zgoda) → ten sam kanał CRM co okienko „oddzwonię”.
+(() => {
+  const endpoint = document.getElementById("cb")?.dataset.endpoint || "";
+  document.querySelectorAll("form[data-quick]").forEach((form) => {
+    const err = form.querySelector(".lp-q-e");
+    form.addEventListener("input", () => { if (!form.dataset.started) { form.dataset.started = "1"; track("lead_form_start", { source: "landing_quick" }); } });
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); err.textContent = "";
+      const phone = form.phone.value.trim(), digits = phone.replace(/\D/g, "");
+      if (digits.length < 9 || digits.length > 13) { err.textContent = "Podaj poprawny numer telefonu."; form.phone.focus(); return; }
+      if (!form.consent.checked) { err.textContent = "Zaznacz zgodę na kontakt."; return; }
+      if (!endpoint) { err.textContent = "Formularz jest w przygotowaniu — zadzwoń lub spróbuj później."; return; }
+      const btn = form.querySelector("button[type=submit]"), label = btn.innerHTML; btn.disabled = true; btn.textContent = "Wysyłanie…";
+      let u = {}; try { u = JSON.parse(sessionStorage.getItem("adam_utm") || "{}"); } catch {}
+      const topic = "Refinansowanie kredytu hipotecznego";
+      const payload = { name: form.name.value.trim() || "Prośba o telefon (strona reklamowa)", phone, website: form.website.value, topic, consent: true,
+        message: `Temat: ${topic}\nZgłoszenie ze strony reklamowej: ${location.pathname}\nKlient zostawił imię i numer — oddzwonić jak najszybciej.`, page_url: location.href, referrer: document.referrer || undefined,
+        submission_id: crypto.randomUUID?.(), custom_fields: { temat: topic, zrodlo: "strona Adama — strona reklamowa", strona_wejscia: u.landing || location.pathname }, utm: Object.fromEntries(Object.entries(u).filter(([k]) => k.startsWith("utm_"))) };
+      try {
+        const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        if (!res.ok) throw new Error(String(res.status));
+        track("lead_form_submit", { source: "landing_quick", topic });
+        form.innerHTML = '<div class="lp-q-ok"><b>Dziękuję!</b><p>Numer dotarł. Oddzwonię jak najszybciej.</p></div>';
+      } catch { btn.disabled = false; btn.innerHTML = label; err.textContent = "Nie udało się wysłać. Spróbuj ponownie lub zadzwoń."; }
+    });
   });
 })();

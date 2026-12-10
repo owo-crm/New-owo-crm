@@ -210,18 +210,18 @@ ${contact({ topic: "Chcę omówić swoją sytuację", heading: "Porozmawiajmy o 
 const rodo = {
   path: "/rodo/",
   title: "RODO — klauzula informacyjna | Adam Dąbrówka",
-  description: "Klauzula informacyjna RODO: kto jest administratorem, w jakim celu przetwarzamy dane z formularza i jakie masz prawa.",
+  description: "Klauzula informacyjna RODO: administrator, cele i podstawy przetwarzania danych, odbiorcy (Google, Meta, CRM), okres przechowywania i Twoje prawa.",
   nav: "/",
   noindex: true,
-  html: () => `<section class="ph"><div><p class="eyebrow">informacje</p><h1>RODO — klauzula informacyjna</h1><p class="lead">Jak przetwarzamy dane osobowe przekazane przez formularz kontaktowy.</p></div></section>
-<section class="art one"><article class="prose2"><h2>1. Kto jest administratorem danych</h2><p>Administratorem danych jest Adam Dąbrówka${adam.company ? `, ${esc(adam.company)}` : ""}.${adam.email ? ` Kontakt: ${esc(adam.email)}.` : ""}</p>
-<h2>2. W jakich celach i na jakiej podstawie przetwarzamy dane</h2><p>Dane przetwarzamy w celu odpowiedzi na Twoje zapytanie i kontaktu w sprawie refinansowania kredytu (art. 6 ust. 1 lit. a RODO — zgoda) oraz w celu ustalenia, dochodzenia lub obrony roszczeń (art. 6 ust. 1 lit. f RODO).</p>
-<h2>3. Jakie dane otrzymujemy i skąd</h2><p>Otrzymujemy dane, które sam podajesz w formularzu: imię, numer telefonu, opcjonalnie adres e-mail, treść wiadomości oraz — w formularzu wielokrokowym — orientacyjne informacje o kredycie i nieruchomości (kwota, rata, oprocentowanie, bank, liczba kredytobiorców). Prosimy, aby nie podawać w formularzu danych finansowych ani numerów dokumentów.</p>
-<h2>4. Komu możemy przekazać dane</h2><p>Dane są przechowywane w systemie CRM obsługującym zgłoszenia. Nie przekazujemy ich osobom trzecim bez Twojej zgody, z wyjątkiem podmiotów, które technicznie obsługują system (dostawca hostingu i narzędzi), na podstawie umów powierzenia.</p>
-<h2>5. Jak długo przechowujemy dane</h2><p>Dane przechowujemy do czasu załatwienia sprawy, a następnie nie dłużej niż do wycofania zgody lub przedawnienia ewentualnych roszczeń.</p>
-<h2>6. Jakie masz prawa</h2><p>Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia, wycofania zgody w dowolnym momencie (bez wpływu na zgodność z prawem wcześniejszego przetwarzania) oraz wniesienia skargi do Prezesa UODO.</p>
-<h2>7. Profilowanie i zautomatyzowane decyzje</h2><p>Nie podejmujemy wobec Ciebie decyzji w sposób zautomatyzowany i nie stosujemy profilowania. Kalkulatory na stronie działają w Twojej przeglądarce i nie wysyłają wpisanych danych.</p>
-<h2>Kontakt w sprawie danych</h2><p>${adam.email ? `Napisz na adres ${esc(adam.email)}` : "Skorzystaj z formularza kontaktowego"} lub zadzwoń${adam.phone ? ` pod numer ${esc(adam.phone)}` : ""}. Zobacz też <a href="/polityka-prywatnosci/">politykę prywatności</a>.</p></article></section>`,
+  html: () => `<section class="ph"><div><p class="eyebrow">informacje</p><h1>RODO — klauzula informacyjna</h1><p class="lead">Informacja o przetwarzaniu danych osobowych (art. 13 RODO) osób korzystających z formularzy i strony.</p></div></section>
+<section class="art one"><article class="prose2"><h2>1. Kto jest administratorem danych</h2><p>Administratorem Twoich danych osobowych jest <strong>Adam Dąbrówka${adam.company ? `, prowadzący działalność pod nazwą ${esc(adam.company)}` : ""}</strong>${adam.address ? `, ${esc(adam.address)}` : ""}${adam.nip ? `, NIP: ${esc(adam.nip)}` : ""}${adam.regon ? `, REGON: ${esc(adam.regon)}` : ""}. Kontakt w sprawach danych osobowych: ${adam.email ? `e-mail <a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : "formularz kontaktowy"}${adam.phone ? `, telefon ${esc(adam.phone)}` : ""}.</p>
+<h2>2. W jakich celach i na jakiej podstawie przetwarzamy dane</h2><ul><li>kontakt w sprawie Twojego zapytania (refinansowanie kredytu, sprzedaż mieszkania) — art. 6 ust. 1 lit. a RODO (zgoda) i lit. b (działania przed zawarciem umowy);</li><li>statystyka oraz pomiar i kierowanie reklam (Google Analytics, Google Ads, Meta Pixel / Meta Ads), w tym remarketing — art. 6 ust. 1 lit. a RODO (zgoda na cookies);</li><li>bezpieczeństwo strony, ochrona przed spamem, dochodzenie i obrona roszczeń — art. 6 ust. 1 lit. f RODO.</li></ul>
+<h2>3. Jakie dane otrzymujemy i skąd</h2><p>Dane, które sam podajesz w formularzu lub okienku „oddzwonię”: imię, numer telefonu, opcjonalnie e-mail, treść wiadomości oraz orientacyjne informacje o kredycie lub nieruchomości. Dodatkowo — dane techniczne (adres IP, przeglądarka, odwiedzane strony, parametry kampanii) zbierane automatycznie. Prosimy, aby nie podawać numerów dokumentów ani danych logowania do bankowości.</p>
+<h2>4. Komu przekazujemy dane</h2><p>Odbiorcami danych mogą być:</p><ul><li><strong>dostawca hostingu i infrastruktury</strong> (Railway) — przechowywanie strony i bazy zgłoszeń;</li><li><strong>system CRM</strong> (OWO CRM) — rejestrowanie i obsługa zgłoszeń z formularzy;</li><li><strong>Google Ireland Limited / Google LLC</strong> — Google Analytics (statystyki odwiedzin), Google Ads (pomiar konwersji i kampanie reklamowe), Google Fonts (wczytywanie czcionek);</li><li><strong>Meta Platforms Ireland Limited</strong> — Meta Pixel i Meta Ads (pomiar skuteczności i kierowanie reklam na Facebooku i Instagramie);</li><li><strong>Telegram</strong> — komunikator, w którym administrator może otrzymywać powiadomienia o nowych zgłoszeniach (imię, telefon, treść zapytania);</li><li>dostawcy poczty e-mail i telefonii, z których korzysta administrator w celu kontaktu z Tobą;</li><li>podmioty uprawnione z mocy prawa oraz — w razie potrzeby — doradcy prawni i księgowi administratora.</li></ul><p>Dostawcy ci mogą przetwarzać dane także poza EOG (np. w USA) — na podstawie decyzji Komisji Europejskiej o odpowiednim stopniu ochrony lub standardowych klauzul umownych.</p>
+<h2>5. Jak długo przechowujemy dane</h2><p>Dane ze zgłoszeń — do czasu załatwienia sprawy, a następnie do wycofania zgody lub przedawnienia ewentualnych roszczeń (nie dłużej niż 3 lata od ostatniego kontaktu, chyba że przepisy wymagają dłuższego okresu). Dane z cookies — zgodnie z okresami określonymi przez ich dostawców.</p>
+<h2>6. Jakie masz prawa</h2><p>Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia, sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie oraz wycofania zgody w dowolnym momencie (bez wpływu na zgodność z prawem wcześniejszego przetwarzania). Masz także prawo wniesienia skargi do Prezesa UODO.</p>
+<h2>7. Dobrowolność i decyzje zautomatyzowane</h2><p>Podanie danych jest dobrowolne, ale niezbędne do kontaktu. Nie podejmujemy wobec Ciebie decyzji w sposób wyłącznie zautomatyzowany. Po Twojej zgodzie narzędzia Google i Meta mogą profilować Twoją aktywność w celu wyświetlania dopasowanych reklam. Szczegóły: <a href="/polityka-prywatnosci/#cookies">polityka prywatności i cookies</a>.</p>
+<h2>Kontakt w sprawie danych</h2><p>${adam.email ? `Napisz na adres <a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : "Skorzystaj z formularza kontaktowego"} lub zadzwoń${adam.phone ? ` pod numer ${esc(adam.phone)}` : ""}.</p></article></section>`,
 };
 
 // ───────────────────────── Kalkulator nadpłat ─────────────────────────
@@ -340,6 +340,52 @@ ${faq(saleFaq, "Sprzedaż mieszkania — najczęstsze pytania")}
 ${contact({ topic: "Sprzedaż mieszkania", heading: "Porozmawiajmy o sprzedaży Twojego mieszkania.", source: "oferta sprzedaż" })}`,
 };
 
+// ——— Strony reklamowe / lokalne (Trójmiasto, Gdańsk, Gdynia, Sopot): jedna szablonowa, z odmianą miasta ———
+const CITY = {
+  trojmiasto: { path: "/refinansowanie-kredytu-hipotecznego-trojmiasto/", name: "Trójmiasto", in: "w Trójmieście", places: "Gdańsk, Gdynia, Sopot i okolice", kw: "Trójmiasto" },
+  gdansk: { path: "/refinansowanie-kredytu-hipotecznego-gdansk/", name: "Gdańsk", in: "w Gdańsku", places: "Wrzeszcz, Oliwa, Przymorze, Zaspa, Śródmieście i inne dzielnice Gdańska", kw: "Gdańsk" },
+  gdynia: { path: "/refinansowanie-kredytu-hipotecznego-gdynia/", name: "Gdynia", in: "w Gdyni", places: "Orłowo, Redłowo, Chylonia, Mały Kack, Witomino i inne dzielnice Gdyni", kw: "Gdynia" },
+  sopot: { path: "/refinansowanie-kredytu-hipotecznego-sopot/", name: "Sopot", in: "w Sopocie", places: "Dolny i Górny Sopot, Kamienny Potok, Brodwino", kw: "Sopot" },
+};
+const quickForm = (id) => `<form class="lp-q" data-quick novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true"><div class="lp-q-r"><label><span>Imię</span><input type="text" name="name" autocomplete="given-name" placeholder="Twoje imię"></label><label><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label></div>
+<label class="lp-q-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="lp-q-e" role="alert"></p><button class="btn gold" type="submit">Oddzwoń do mnie${arrow}</button><p class="lp-q-n">Bezpłatnie i bez zobowiązań. Nie potrzebujesz dokumentów.</p></form>`;
+const lpFaq = (c) => [
+  [`Czy refinansowanie kredytu ${c.in} zawsze się opłaca?`, "Nie. Zależy to od różnicy w oprocentowaniu, pozostałego kapitału, okresu spłaty i kosztów zmiany. Dlatego najpierw liczymy — czasem uczciwa odpowiedź brzmi „na razie nie”."],
+  ["Ile kosztuje Twoja pomoc?", "Moja pomoc w kontakcie i organizacji procesu refinansowania jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości (orientacyjnie około 800 zł), płatna osobie wykonującej wycenę."],
+  ["Czy muszę mieć dokumenty na pierwszą rozmowę?", "Nie. Wystarczy, że opowiesz o kredycie: ile zostało do spłaty, jakie masz oprocentowanie i co chcesz osiągnąć."],
+  ["Kto podejmuje decyzję kredytową?", "Zawsze bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, a Ty decydujesz, czy z niego skorzystać."],
+  [`Czy działasz tylko ${c.in}?`, "Moim głównym obszarem jest Trójmiasto, ale pierwszą rozmowę możemy odbyć zdalnie — również jeśli mieszkasz poza Trójmiastem."],
+];
+const cityLp = (key) => {
+  const c = CITY[key];
+  const h1 = key === "trojmiasto" ? "Płacisz za kredyt hipoteczny? Sprawdź za darmo, czy możesz płacić mniej." : `Refinansowanie kredytu hipotecznego ${c.in} — sprawdź, czy możesz płacić mniej.`;
+  const desc = `Refinansowanie kredytu hipotecznego ${c.in}. Bezpłatna rozmowa z Adamem Dąbrówką: porównam warunki, policzę koszty i powiem wprost, czy zmiana banku ma sens.`;
+  return {
+    path: c.path,
+    bare: true,
+    title: `Refinansowanie kredytu hipotecznego ${c.in} — bezpłatna rozmowa | Adam Dąbrówka`,
+    description: desc,
+    html: () => `<section class="lp-hero"><div class="lp-hero-t"><p class="badge"><i></i>Refinansowanie kredytu · ${c.name}</p>
+<h1>${h1}</h1>
+<p class="lead">Porównam warunki, policzę koszty zmiany banku i powiem wprost, czy to się opłaca. Dla osób spłacających kredyt hipoteczny — ${c.places}, a także online.</p>
+<ul class="lp-ticks"><li>Bezpłatna rozmowa, bez zobowiązań</li><li>Nie potrzebujesz dokumentów na start</li><li>Uczciwa odpowiedź — także gdy zmiana nie ma sensu</li></ul>
+<div class="lp-phone-row">${adam.phone ? `<a class="btn ghost" href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">Zadzwoń: ${esc(adam.phone)}</a>` : ""}<a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div></div>
+<aside class="lp-card" id="kontakt"><h2>Zostaw numer — oddzwonię</h2><p>Opowiesz o swoim kredycie, a ja sprawdzę, czy zmiana warunków ma sens.</p>${quickForm("hero")}</aside></section>
+<section class="lp-proof"><div><b>5 lat</b><span>pracy z klientami</span></div><div><b>0 zł</b><span>za pierwszą rozmowę</span></div><div><b>${c.kw}</b><span>i online w całej Polsce</span></div></section>
+<section class="blk lp-for">${sec("dla kogo", `Kiedy warto sprawdzić refinansowanie ${c.in}`)}<div class="g3">
+<article class="sc c1"><h3>Rata mocno ciąży budżetowi</h3><p>Oprocentowanie lub marża z dnia podpisania umowy mogą dziś wyglądać inaczej niż oferty banków. Sprawdzę, czy da się obniżyć ratę.</p></article>
+<article class="sc c2"><h3>Masz kredyt od kilku lat</h3><p>Starsze umowy bywają droższe niż obecne oferty. Porównam warunki i policzę, ile realnie można zyskać po uwzględnieniu kosztów zmiany.</p></article>
+<article class="sc c3"><h3>Chcesz skrócić kredyt lub zmienić warunki</h3><p>Niższa rata, krótszy okres albo bezpieczniejsze oprocentowanie — ustalimy, na czym Ci zależy, i dopasujemy rozwiązanie.</p></article></div></section>
+<section class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">jak to działa</p><h2>Trzy kroki, bez dokumentów na start</h2></div></div><ol class="steps5 steps3"><li><span class="pill">Krok 01</span><h3>Zostawiasz numer</h3><p>Wystarczy telefon. Oddzwonię i omówimy Twoją sytuację.</p></li><li><span class="pill">Krok 02</span><h3>Porównuję warunki</h3><p>Zestawiam Twój kredyt z ofertami banków i liczę pełny koszt zmiany.</p></li><li><span class="pill">Krok 03</span><h3>Ty decydujesz</h3><p>Dostajesz jasną odpowiedź. Jeśli się zdecydujesz — prowadzę Cię przez proces.</p></li></ol></div></section>
+<section class="blk lp-ex">${sec("przykład", "Tak może wyglądać różnica w racie")}<div class="lp-ex-b"><p>Kredyt <b>${pln(ex.balance)}</b> na <b>${ex.years} lat</b>, oprocentowanie ${String(ex.from).replace(".", ",")}% → ${String(ex.to).replace(".", ",")}%:</p><p class="lp-ex-r"><s>${pln(exFrom)}</s> <b>${pln(exTo)}</b> <span>rata miesięcznie</span></p><p class="lp-ex-d">Różnica ok. <strong>${pln(exFrom - exTo)} miesięcznie</strong>. To przykład orientacyjny, nie oferta banku — Twoja sytuacja może wyglądać inaczej.</p><a class="btn gold" href="/kalkulator-refinansowania-kredytu/">Policz dla swojego kredytu ${arrow}</a></div></section>
+${reviewsBlock()}
+${faq(lpFaq(c), "Najczęstsze pytania")}
+<section class="end end-cta lp-end"><div class="end-t"><p class="lbl lbl-light">oddzwonię</p><h2>Sprawdźmy, czy możesz płacić mniej.</h2><p>Zostaw numer telefonu. Oddzwonię i bezpłatnie omówimy Twój kredyt.</p></div><div class="end-a lp-card lp-card-d">${quickForm("end")}</div></section>
+<div class="lp-bar"><a class="btn ghost" href="${adam.phone ? "tel:" + adam.phone.replace(/\s/g, "") : "#kontakt"}" data-ev="phone_click">Zadzwoń</a><a class="btn gold" href="#kontakt" data-open="goal" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div>`,
+  };
+};
+const lpPages = Object.keys(CITY).map(cityLp);
+
 const kalkulatory = {
   path: "/kalkulatory/",
   title: "Kalkulatory kredytu hipotecznego — rata, nadpłata, refinansowanie",
@@ -398,14 +444,19 @@ ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Porozmawiajm
 const polityka = {
   path: "/polityka-prywatnosci/",
   title: "Polityka prywatności | Adam Dąbrówka",
-  description: "Informacje o przetwarzaniu danych osobowych przekazanych przez formularz kontaktowy.",
+  description: "Polityka prywatności: jakie dane zbieramy, w jakich celach, komu je przekazujemy (Google, Meta, CRM), jak działają cookies i jakie masz prawa.",
   noindex: true,
-  html: () => `${intro("informacje", "Polityka prywatności", "Jak przetwarzamy dane z formularza kontaktowego.")}
-<section class="prose"><h2>Administrator</h2><p>Administratorem danych jest Adam Dąbrówka${adam.company ? `, ${esc(adam.company)}` : ""}.${adam.email ? ` Kontakt: ${esc(adam.email)}.` : ""}</p>
-<h2>Jakie dane i w jakim celu</h2><p>Imię, numer telefonu, opcjonalnie e-mail, treść wiadomości i orientacyjne dane kredytu podane w formularzu wielokrokowym — wyłącznie w celu kontaktu w sprawie Twojego zapytania (art. 6 ust. 1 lit. a i f RODO). Dane są przechowywane w systemie CRM obsługującym zgłoszenia.</p>
-<h2>Przekazanie danych</h2><p>Dane nie są przekazywane osobom trzecim bez Twojej zgody.</p>
-<h2>Twoje prawa</h2><p>Masz prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, wycofania zgody w dowolnym momencie oraz wniesienia skargi do Prezesa UODO.</p>
-<h2>Kalkulatory</h2><p>Dane wpisywane do kalkulatorów nie są nigdzie wysyłane — obliczenia wykonują się w Twojej przeglądarce.</p></section>`,
+  html: () => `${intro("informacje", "Polityka prywatności", "Jak przetwarzamy dane osobowe i korzystamy z plików cookies na tej stronie.")}
+<section class="prose"><h2>1. Administrator danych</h2><p>Administratorem Twoich danych osobowych jest <strong>Adam Dąbrówka${adam.company ? `, prowadzący działalność pod nazwą ${esc(adam.company)}` : ""}</strong>${adam.address ? `, ${esc(adam.address)}` : ""}${adam.nip ? `, NIP: ${esc(adam.nip)}` : ""}${adam.regon ? `, REGON: ${esc(adam.regon)}` : ""}. Kontakt w sprawach danych osobowych: ${adam.email ? `e-mail <a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : "formularz kontaktowy"}${adam.phone ? `, telefon ${esc(adam.phone)}` : ""}.</p>
+<h2>2. Jakie dane zbieramy</h2><ul><li><strong>dane z formularzy i okienka „oddzwonię”:</strong> imię, numer telefonu, opcjonalnie adres e-mail, treść wiadomości oraz — w formularzu wielokrokowym — orientacyjne informacje o kredycie lub nieruchomości (np. kwota, rata, oprocentowanie, bank, miasto, liczba kredytobiorców, plan sprzedaży). Prosimy, aby nie podawać numerów dokumentów, haseł ani danych logowania do bankowości;</li><li><strong>dane kontaktowe</strong>, gdy dzwonisz lub piszesz do nas bezpośrednio;</li><li><strong>dane techniczne:</strong> adres IP, typ przeglądarki i urządzenia, strona, z której przychodzisz, odwiedzane podstrony, parametry kampanii (UTM) — zbierane przez serwer i narzędzia analityczne.</li></ul>
+<h2>3. Cele i podstawy prawne</h2><ul><li>odpowiedź na zapytanie i kontakt w sprawie refinansowania kredytu lub sprzedaży mieszkania — art. 6 ust. 1 lit. a RODO (zgoda) oraz lit. b (działania przed zawarciem umowy);</li><li>statystyki odwiedzin i ulepszanie strony — art. 6 ust. 1 lit. a RODO (zgoda na cookies analityczne);</li><li>pomiar skuteczności i kierowanie reklam (Google Ads, Meta Ads), w tym remarketing — art. 6 ust. 1 lit. a RODO (zgoda na cookies marketingowe);</li><li>zapewnienie bezpieczeństwa strony, ochrona przed nadużyciami i spamem oraz ustalenie, dochodzenie lub obrona roszczeń — art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes administratora).</li></ul>
+<h2>4. Odbiorcy danych i podmioty przetwarzające</h2><p>Dane mogą być powierzone lub udostępnione następującym kategoriom podmiotów:</p><ul><li><strong>dostawca hostingu i infrastruktury</strong> (Railway) — przechowywanie strony i bazy zgłoszeń;</li><li><strong>system CRM</strong> (OWO CRM) — rejestrowanie i obsługa zgłoszeń z formularzy;</li><li><strong>Google Ireland Limited / Google LLC</strong> — Google Analytics (statystyki odwiedzin), Google Ads (pomiar konwersji i kampanie reklamowe), Google Fonts (wczytywanie czcionek);</li><li><strong>Meta Platforms Ireland Limited</strong> — Meta Pixel i Meta Ads (pomiar skuteczności i kierowanie reklam na Facebooku i Instagramie);</li><li><strong>Telegram</strong> — komunikator, w którym administrator może otrzymywać powiadomienia o nowych zgłoszeniach (imię, telefon, treść zapytania);</li><li>dostawcy poczty e-mail i telefonii, z których korzysta administrator w celu kontaktu z Tobą;</li><li>podmioty uprawnione z mocy prawa oraz — w razie potrzeby — doradcy prawni i księgowi administratora.</li></ul><p>Niektórzy z tych dostawców (w szczególności Google, Meta i dostawcy infrastruktury) mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym, w tym w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej o odpowiednim stopniu ochrony lub standardowych klauzul umownych.</p>
+<h2 id="cookies">5. Pliki cookies i podobne technologie</h2><p>Strona korzysta z plików cookies i podobnych technologii. Niezbędne do działania strony zapisują Twój wybór dotyczący zgody. Cookies analityczne (Google Analytics) i marketingowe (Google Ads, Meta Pixel) uruchamiamy <strong>wyłącznie po Twojej zgodzie</strong>, wyrażonej w oknie na dole strony. Do czasu zgody narzędzia Google działają w trybie ograniczonym (Consent Mode), a Meta Pixel nie jest ładowany.</p><p>Zgodę możesz w każdej chwili zmienić lub wycofać, klikając „Cookies” w stopce strony, a także usunąć cookies w ustawieniach przeglądarki. Wycofanie zgody nie wpływa na zgodność z prawem przetwarzania przed jej wycofaniem.</p>
+<h2>6. Jak długo przechowujemy dane</h2><ul><li>dane ze zgłoszeń — do czasu załatwienia sprawy, a następnie do wycofania zgody lub przedawnienia ewentualnych roszczeń, nie dłużej niż 3 lata od ostatniego kontaktu, chyba że przepisy wymagają dłuższego okresu;</li><li>dane z cookies — zgodnie z okresami określonymi przez dostawców (Google, Meta), zwykle do 24 miesięcy.</li></ul>
+<h2>7. Twoje prawa</h2><p>Masz prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia, sprzeciwu wobec przetwarzania opartego na prawnie uzasadnionym interesie oraz wycofania zgody w dowolnym momencie. Masz też prawo wnieść skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa).</p>
+<h2>8. Dobrowolność podania danych</h2><p>Podanie danych w formularzu jest dobrowolne, ale niezbędne, abyśmy mogli się z Tobą skontaktować. Nie podejmujemy wobec Ciebie decyzji w sposób wyłącznie zautomatyzowany. Narzędzia reklamowe Google i Meta mogą — po Twojej zgodzie — dopasowywać reklamy na podstawie Twojej aktywności.</p>
+<h2>9. Kalkulatory</h2><p>Dane wpisywane do kalkulatorów nie są nigdzie wysyłane — obliczenia wykonują się w Twojej przeglądarce. Wynik nie jest ofertą banku.</p>
+<h2>10. Zmiany polityki</h2><p>Politykę możemy aktualizować, np. po zmianie narzędzi używanych na stronie. Aktualna wersja jest zawsze dostępna na tej stronie. Zobacz też <a href="/rodo/">klauzulę informacyjną RODO</a>.</p></section>`,
 };
 
 export const notFound = {
@@ -416,6 +467,6 @@ export const notFound = {
   html: () => `${intro("404", "Tej strony nie ma", "Mogła zostać przeniesiona albo oferta jest już nieaktualna.")}<section class="cta"><a class="btn" href="/">Strona główna</a> <a class="btn o" href="/kalkulatory/">Kalkulatory</a></section>`,
 };
 
-export const pages = [home, offerIndex, offerRefi, consult, aboutPage, guideIndex, ...articlePages, kalkulatory, kRefi, kNadplata, kRata, offerSale, polityka, rodo];
+export const pages = [home, offerIndex, offerRefi, consult, aboutPage, guideIndex, ...articlePages, kalkulatory, kRefi, kNadplata, kRata, offerSale, ...lpPages, polityka, rodo];
 
 export const render = (p) => page(p, p.html());
