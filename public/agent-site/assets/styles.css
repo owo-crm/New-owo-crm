@@ -750,3 +750,10 @@ html.menu-open body{padding-top:76px}
 .cb{bottom:84px}
 }
 .lp-nav .nav{justify-content:space-between}.lp-nav .nav-r{margin-left:auto}
+
+/* v23: formularz kontaktowy w bloku kontaktu */
+.end-cta .end-a.lp-card{display:block;justify-items:stretch;padding:28px;border-radius:24px;background:rgba(255,255,255,.97);color:#2B2723;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.end-cta .end-a.lp-card .end-fh{margin:0 0 16px;font:700 24px/1.2 var(--head);color:#2B2723!important}
+.end-cta .end-a.lp-card .end-more{width:100%;margin-top:14px;min-height:52px;background:transparent;color:#33302C;border:1.5px solid var(--lineS);box-shadow:none}
+.end-cta .end-a.lp-card .end-more:hover{background:#F3F0E6}
+@media (max-width:760px){.end-cta .end-a.lp-card{padding:20px}}

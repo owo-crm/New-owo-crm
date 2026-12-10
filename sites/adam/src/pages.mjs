@@ -1,6 +1,6 @@
 // Treść i kompozycja stron. Każda strona: { path, title, description, nav, crumbs, noindex, html }.
 import { site, adam, reviews } from "./config.mjs";
-import { esc, page, crumbs, contact, faq } from "./layout.mjs";
+import { esc, page, crumbs, contact, faq, quickForm } from "./layout.mjs";
 import { annuity } from "./calc.mjs";
 import { articles } from "./articles.mjs";
 
@@ -359,8 +359,6 @@ const CITY = {
   gdynia: { path: "/refinansowanie-kredytu-hipotecznego-gdynia/", name: "Gdynia", in: "w Gdyni", places: "Orłowo, Redłowo, Chylonia, Mały Kack, Witomino i inne dzielnice Gdyni", kw: "Gdynia" },
   sopot: { path: "/refinansowanie-kredytu-hipotecznego-sopot/", name: "Sopot", in: "w Sopocie", places: "Dolny i Górny Sopot, Kamienny Potok, Brodwino", kw: "Sopot" },
 };
-const quickForm = (id) => `<form class="lp-q" data-quick novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true"><div class="lp-q-r"><label><span>Imię</span><input type="text" name="name" autocomplete="given-name" placeholder="Twoje imię"></label><label><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label></div>
-<label class="lp-q-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="lp-q-e" role="alert"></p><button class="btn gold" type="submit">Oddzwoń do mnie${arrow}</button><p class="lp-q-n">Bezpłatnie i bez zobowiązań. Nie potrzebujesz dokumentów.</p></form>`;
 const lpFaq = (c) => [
   [`Czy refinansowanie kredytu ${c.in} zawsze się opłaca?`, "Nie. Zależy to od różnicy w oprocentowaniu, pozostałego kapitału, okresu spłaty i kosztów zmiany. Dlatego najpierw liczymy — czasem uczciwa odpowiedź brzmi „na razie nie”."],
   ["Ile kosztuje Twoja pomoc?", "Moja pomoc w kontakcie i organizacji procesu refinansowania jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości (orientacyjnie około 800 zł), płatna osobie wykonującej wycenę."],

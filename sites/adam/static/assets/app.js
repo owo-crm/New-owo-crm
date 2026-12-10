@@ -289,13 +289,14 @@ for (const bar of document.querySelectorAll(".city-filter")) {
       const btn = form.querySelector("button[type=submit]"), label = btn.innerHTML; btn.disabled = true; btn.textContent = "Wysyłanie…";
       let u = {}; try { u = JSON.parse(sessionStorage.getItem("adam_utm") || "{}"); } catch {}
       const topic = "Refinansowanie kredytu hipotecznego";
-      const payload = { name: form.name.value.trim() || "Prośba o telefon (strona reklamowa)", phone, website: form.website.value, topic, consent: true,
-        message: `Temat: ${topic}\nZgłoszenie ze strony reklamowej: ${location.pathname}\nKlient zostawił imię i numer — oddzwonić jak najszybciej.`, page_url: location.href, referrer: document.referrer || undefined,
-        submission_id: crypto.randomUUID?.(), custom_fields: { temat: topic, zrodlo: "strona Adama — strona reklamowa", strona_wejscia: u.landing || location.pathname }, utm: Object.fromEntries(Object.entries(u).filter(([k]) => k.startsWith("utm_"))) };
+      const src = form.dataset.src === "kontakt" ? "formularz kontaktowy" : "strona reklamowa";
+      const payload = { name: form.name.value.trim() || `Prośba o telefon (${src})`, phone, website: form.website.value, topic, consent: true,
+        message: `Temat: ${topic}\nZgłoszenie (${src}): ${location.pathname}\nKlient zostawił imię i numer — oddzwonić jak najszybciej.`, page_url: location.href, referrer: document.referrer || undefined,
+        submission_id: crypto.randomUUID?.(), custom_fields: { temat: topic, zrodlo: "strona Adama — " + src, strona_wejscia: u.landing || location.pathname }, utm: Object.fromEntries(Object.entries(u).filter(([k]) => k.startsWith("utm_"))) };
       try {
         const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         if (!res.ok) throw new Error(String(res.status));
-        track("lead_form_submit", { source: "landing_quick", topic });
+        track("lead_form_submit", { source: form.dataset.src === "kontakt" ? "contact_quick" : "landing_quick", topic });
         form.innerHTML = '<div class="lp-q-ok"><b>Dziękuję!</b><p>Numer dotarł. Oddzwonię jak najszybciej.</p></div>';
       } catch { btn.disabled = false; btn.innerHTML = label; err.textContent = "Nie udało się wysłać. Spróbuj ponownie lub zadzwoń."; }
     });

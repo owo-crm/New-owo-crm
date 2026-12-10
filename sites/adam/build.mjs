@@ -13,6 +13,7 @@ if (offersSource.errors.length) {
 const root = dirname(fileURLToPath(import.meta.url));
 const out = process.env.OUT_DIR ? join(process.cwd(), process.env.OUT_DIR) : join(root, "dist");
 // W podkatalogu (BASE_PATH=/adam) przepisujemy linki i zasoby z „/…” na „/adam/…”.
+const noSlash = (html) => html.replace(/href="(\/[^"#?]*?[^\/"#?])\/([#?"])/g, 'href="$1$2');
 const withBase = (html) => (site.basePath ? html.replace(/(href|src)="\/(?!\/)/g, `$1="${site.basePath}/`) : html);
 await rm(out, { recursive: true, force: true });
 await mkdir(join(out, "assets"), { recursive: true });
@@ -35,13 +36,13 @@ for (const p of [...pages, notFound]) {
   paths.add(p.path);
   const file = p.path.endsWith(".html") ? join(out, p.path) : join(out, p.path, "index.html");
   await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, versioned(withBase(render(p))));
+  await writeFile(file, versioned(withBase(noSlash(render(p)))));
 }
 
 const indexable = site.env === "production" ? pages.filter((p) => !p.noindex) : [];
 await writeFile(join(out, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable
-    .map((p) => `  <url><loc>${site.url}${p.path}</loc></url>`).join("\n")}\n</urlset>\n`);
+    .map((p) => `  <url><loc>${site.url}${p.path.length > 1 ? p.path.replace(/\/$/, "") : p.path}</loc></url>`).join("\n")}\n</urlset>\n`);
 await writeFile(join(out, "robots.txt"), site.env === "production"
   ? `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`
   : "User-agent: *\nDisallow: /\n");

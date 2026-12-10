@@ -4,7 +4,7 @@ import { tracking, site, crm, adam } from "./config.mjs";
 export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-export const abs = (path) => site.url + path;
+export const abs = (path) => site.url + (path.length > 1 ? path.replace(/\/$/, "") : path);
 
 // Menu: pozycje z listą rozwijaną (desktop: najechanie/fokus; mobile: płaska lista).
 const NAV = [
@@ -86,6 +86,10 @@ export function crumbs(list) {
     .join("")}</ol></nav>`;
 }
 
+const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+export const quickForm = (id, src = "") => `<form class="lp-q" data-quick data-src="${src}" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true"><div class="lp-q-r"><label><span>Imię</span><input type="text" name="name" autocomplete="given-name" placeholder="Twoje imię"></label><label><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label></div>
+<label class="lp-q-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="lp-q-e" role="alert"></p><button class="btn gold" type="submit">Oddzwoń do mnie${arrow}</button><p class="lp-q-n">Bezpłatnie i bez zobowiązań. Nie potrzebujesz dokumentów.</p></form>`;
+
 const TOPICS = ["Refinansowanie kredytu hipotecznego", "Chcę omówić swoją sytuację"];
 
 /** Formularz kontaktowy. topic — temat zaznaczony domyślnie; heading/lead — teksty strony. */
@@ -95,13 +99,16 @@ export function contact({ topic = TOPICS[0], heading = "Porozmawiajmy o Twoich p
 <h2>${heading}</h2><p>${lead || "Wybierz cel rozmowy i zostaw kontakt — oddzwonię i ustalimy, jaki powinien być następny krok. Konsultacja jest bezpłatna."}</p>
 ${adam.phone ? `<p class="end-phone"><a href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">${esc(adam.phone)}</a></p>` : ""}
 ${adam.email ? `<p><a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a></p>` : ""}</div>
-<div class="end-a"><a class="btn gold" href="#kontakt" data-open="goal" data-source="${esc(source || "")}" data-ev="consultation_cta_click">${button}</a><p class="small">Formularz zajmuje około minuty. Nie podajemy numerów dokumentów ani loginów do bankowości.</p></div></section>`;
+<div class="end-a lp-card lp-card-d"><h3 class="end-fh">Zostaw numer — oddzwonię</h3>${quickForm("contact", "kontakt")}<a class="btn ghost end-more" href="#kontakt" data-open="goal" data-source="${esc(source || "")}" data-ev="consultation_cta_click">${button}</a></div></section>`;
 }
+
+const plain = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+const faqLd = (items) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: items.map(([q, a]) => ({ "@type": "Question", name: plain(q), acceptedAnswer: { "@type": "Answer", text: plain(a) } })) }).replace(/</g, "\\u003c")}</script>`;
 
 export function faq(items, title = "Najczęściej zadawane pytania") {
   return `<section class="faq" id="faq"><div><p class="eyebrow">najczęstsze pytania</p><h2>${title}</h2><p class="faq-p">Nie znalazłeś odpowiedzi? Napisz jedno zdanie o swojej sytuacji. Odpowiem konkretnie, bez wciągania Cię w proces sprzedażowy.</p><a class="btn ghost" href="#kontakt">Umów bezpłatną konsultację</a></div><div>${items
     .map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${q}</summary><p>${a}</p></details>`)
-    .join("")}</div></section>`;
+    .join("")}</div>${faqLd(items)}</section>`;
 }
 
 /**
