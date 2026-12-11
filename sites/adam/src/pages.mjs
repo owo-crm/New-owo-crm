@@ -53,16 +53,16 @@ const calcCards = [
 const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const calIco = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>';
 const sec = (label, title, right = "") => `<div class="sh"><div><p class="eyebrow">${label}</p><h2>${title}</h2></div>${right}</div>`;
-const homeOffers = () => `<section class="blk" id="oferty">${sec("aktualne oferty", "Mieszkania, które teraz sprzedaję", `<a class="btn ghost" href="/nieruchomosci/">${arrow}Wszystkie oferty</a>`)}<div class="ofl">${activeOffers.slice(0, 3).map(offerCard).join("")}</div></section>`;
+const homeOffers = () => `<section class="blk" id="oferty">${sec("aktualne oferty", "Aktualne mieszkania w ofercie", `<a class="btn ghost" href="/nieruchomosci/">${arrow}Wszystkie oferty</a>`)}<div class="ofl">${activeOffers.slice(0, 3).map(offerCard).join("")}</div></section>`;
 const home = {
   path: "/",
-  title: "Adam Dąbrówka — refinansowanie kredytu i sprzedaż mieszkania w Trójmieście",
+  title: "Adam Dąbrówka — refinansowanie kredytu i zakup mieszkania w Trójmieście",
   description:
     "Masz kredyt hipoteczny w Trójmieście? Sprawdź z Adamem, czy jego warunki można poprawić. Bezpłatna rozmowa, kalkulatory raty i refinansowania.",
   nav: "/",
   ogImage: "/img/og.jpg",
   jsonld: [{
-    "@context": "https://schema.org", "@type": "ProfessionalService", name: "Adam Dąbrówka — refinansowanie kredytu hipotecznego i sprzedaż mieszkania",
+    "@context": "https://schema.org", "@type": "ProfessionalService", name: "Adam Dąbrówka — refinansowanie kredytu hipotecznego i zakup mieszkania",
     url: site.url + "/", image: site.url + "/img/og.jpg", telephone: adam.phone || undefined, email: adam.email || undefined,
     areaServed: ["Gdańsk", "Gdynia", "Sopot", "Trójmiasto"].map((n) => ({ "@type": "City", name: n })),
     sameAs: [adam.instagram, adam.maps].filter(Boolean),
@@ -80,23 +80,23 @@ const home = {
 <p class="ex-d">oprocentowanie ${String(ex.from).replace(".", ",")}% → ${String(ex.to).replace(".", ",")}%: <strong>różnica ok. ${pln(exFrom - exTo)} / mies.</strong></p></aside></div></section>
 
 ${catalogOn ? homeOffers() : ""}
-<section id="oferta" class="blk">${sec("w czym mogę Ci pomóc", "Płacisz za kredyt <br>albo sprzedajesz mieszkanie?", `<a class="btn ghost" href="/oferta/">${arrow}Poznaj pełną ofertę</a>`)}
+<section id="oferta" class="blk">${sec("w czym mogę Ci pomóc", "Płacisz za kredyt <br>albo szukasz mieszkania?", `<a class="btn ghost" href="/oferta/">${arrow}Poznaj pełną ofertę</a>`)}
 <div class="svc2">
 <article class="sc c1"><div class="sc-h"><div><b>01</b><small>Masz kredyt hipoteczny</small></div>${ICONS.home}</div><h3>Refinansowanie kredytu hipotecznego</h3><p>Sprawdzę, czy zmiana banku rzeczywiście obniży koszt Twojego kredytu — nie tylko ratę widoczną w pierwszym miesiącu.</p><ul><li>niższa rata lub krótszy okres</li><li>pełny koszt zmiany banku</li><li>refinansowanie czy nadpłata</li></ul><a class="sc-l" href="/oferta/refinansowanie-kredytu-hipotecznego/">Sprawdź refinansowanie ${arrow}</a></article>
-<article class="sc c2"><div class="sc-h"><div><b>02</b><small>Chcesz sprzedać mieszkanie</small></div>${ICONS.home}</div><h3>Sprzedaż mieszkania w Trójmieście</h3><p>Pomagam przejść przez sprzedaż nieruchomości: od ustalenia ceny, przez prezentację i rozmowy z kupującymi, po formalności.</p><ul><li>realistyczna cena i strategia</li><li>kontakt z kupującymi i prezentacje</li><li>wsparcie do aktu notarialnego</li></ul><a class="sc-l" href="/oferta/sprzedaz-mieszkania/">Sprawdź, jak sprzedaję ${arrow}</a></article>
+<article class="sc c2"><div class="sc-h"><div><b>02</b><small>Szukasz mieszkania</small></div>${ICONS.home}</div><h3>Zakup mieszkania w Trójmieście</h3><p>Pokażę Ci aktualne mieszkania z mojej oferty i przeprowadzę przez kolejne kroki zakupu: od oglądania po akt notarialny.</p><ul><li>mieszkania z aktualnej oferty</li><li>oglądanie i odpowiedzi na pytania</li><li>wsparcie do aktu notarialnego</li></ul><a class="sc-l" href="/oferta/zakup-mieszkania/">Sprawdź, jak wygląda zakup ${arrow}</a></article>
 <article class="sc c3"><div class="sc-h"><div><b>03</b><small>Nie wiesz, od czego zacząć</small></div>${ICONS.doc}</div><h3>Bezpłatna rozmowa o kredycie</h3><p>Opowiesz o swoim kredycie, a ja uczciwie powiem, czy zmiana ma sens i jakie są kolejne kroki.</p><ul><li>poznam Twoją sytuację</li><li>uczciwa ocena opłacalności</li><li>jasne kolejne kroki</li></ul><a class="sc-l" href="#kontakt">Umów rozmowę ${arrow}</a></article></div></section>
 
 <section id="proces" class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">proces</p><h2>Cały proces prowadzę razem z Tobą</h2></div><p class="sh-r">Nie kończę na pierwszej rozmowie. Kredyt hipoteczny bierze się raz, ale pracuje się nad nim przez lata.</p></div>
 <ol class="steps5">${proc.map(([t, d], k) => `<li><span class="pill">Etap 0${k + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
 
-<section class="blk lp-area">${sec("obszar działania", "Pomagam w całym Trójmieście i online")}<p class="sec-p">Refinansowanie kredytu hipotecznego i sprzedaż mieszkania — Gdańsk, Gdynia, Sopot oraz okolice. Pierwszą rozmowę możemy odbyć zdalnie, więc nie musisz być na miejscu.</p><div class="g3">
+<section class="blk lp-area">${sec("obszar działania", "Pomagam w całym Trójmieście i online")}<p class="sec-p">Refinansowanie kredytu hipotecznego i zakup mieszkania — Gdańsk, Gdynia, Sopot oraz okolice. Pierwszą rozmowę możemy odbyć zdalnie, więc nie musisz być na miejscu.</p><div class="g3">
 <a class="cic" href="/refinansowanie-kredytu-hipotecznego-gdansk/"><h3>Refinansowanie kredytu w Gdańsku</h3><p>Wrzeszcz, Oliwa, Przymorze, Zaspa, Śródmieście i inne dzielnice.</p><i>Zobacz ${arrow}</i></a>
 <a class="cic" href="/refinansowanie-kredytu-hipotecznego-gdynia/"><h3>Refinansowanie kredytu w Gdyni</h3><p>Orłowo, Redłowo, Chylonia, Mały Kack, Witomino i inne dzielnice.</p><i>Zobacz ${arrow}</i></a>
 <a class="cic" href="/refinansowanie-kredytu-hipotecznego-sopot/"><h3>Refinansowanie kredytu w Sopocie</h3><p>Dolny i Górny Sopot, Kamienny Potok, Brodwino.</p><i>Zobacz ${arrow}</i></a></div></section>
 
 <section id="o-mnie" class="blk who"><img src="/img/adam-portret.webp" alt="Adam Dąbrówka" loading="lazy" decoding="async">
 <div><p class="eyebrow">kto prowadzi Twój proces</p><h2>Bank widzi wniosek. Ja patrzę na całą sytuację.</h2><p class="sub">Adam — agent nieruchomości i pomoc przy refinansowaniu w Trójmieście</p>
-<p>Od pięciu lat pracuję z klientami w Trójmieście: sprzedaję mieszkania i pomagam osobom spłacającym kredyt hipoteczny. Analizuję Twoją sytuację, porównuję realne warianty i jasno mówię, co ma sens — również wtedy, gdy najlepszą decyzją jest jeszcze poczekać.</p>
+<p>Od pięciu lat pracuję z klientami w Trójmieście: pomagam kupić mieszkanie i osobom spłacającym kredyt hipoteczny. Analizuję Twoją sytuację, porównuję realne warianty i jasno mówię, co ma sens — również wtedy, gdy najlepszą decyzją jest jeszcze poczekać.</p>
 <p class="q">„Kredyt to nie wniosek, tylko kilkanaście lat Twojego budżetu. Zanim cokolwiek podpiszesz, chcę, żebyś rozumiał, za co płacisz.”</p>
 <div class="stats4"><div><i>${ICONS.shield}</i><b>5 lat</b><span>doświadczenia</span></div><div><i>${ICONS.coins}</i><b>0 zł</b><span>za moją pomoc</span></div><div><i>${ICONS.calc}</i><b>3</b><span>kalkulatory</span></div><div><i>${ICONS.home}</i><b>Trójmiasto</b><span>obszar działania</span></div></div></div></section>
 
@@ -139,14 +139,14 @@ const offerFaq = [
 ];
 const offerIndex = {
   path: "/oferta/",
-  title: "Oferta — refinansowanie kredytu i sprzedaż mieszkania | Adam Dąbrówka",
-  description: "W czym pomagam: refinansowanie kredytu hipotecznego, sprzedaż mieszkania w Trójmieście i bezpłatna rozmowa o Twojej sytuacji.",
+  title: "Oferta — zakup mieszkania i refinansowanie kredytu | Adam Dąbrówka",
+  description: "W czym pomagam: zakup mieszkania w Trójmieście, refinansowanie kredytu hipotecznego i bezpłatna rozmowa o Twojej sytuacji.",
   nav: "/oferta/",
   crumbs: [["/oferta/", "Oferta"]],
-  html: () => `${pageHero({ eyebrow: "oferta", title: "Pomoc dopasowana do Twojego kredytu.", lead: "Pomagam w dwóch sprawach: sprawdzeniu, czy Twój kredyt hipoteczny można spłacać taniej, oraz w sprzedaży mieszkania w Trójmieście." })}
+  html: () => `${pageHero({ eyebrow: "oferta", title: "Pomoc dopasowana do Twojego kredytu.", lead: "Pomagam w dwóch sprawach: sprawdzeniu, czy Twój kredyt hipoteczny można spłacać taniej, oraz w zakupie mieszkania w Trójmieście." })}
 <section class="blk"><div class="svc2">
 <article class="sc c1"><div class="sc-h"><div><b>01</b><small>Masz kredyt hipoteczny</small></div>${ICONS.home}</div><h3>Refinansowanie kredytu hipotecznego</h3><p>Przeniesienie kredytu do banku z lepszymi warunkami. Policzymy, czy różnica w racie i kosztach naprawdę się opłaca.</p><ul><li>niższa rata lub krótszy okres</li><li>pełny koszt zmiany banku</li><li>refinansowanie czy nadpłata</li></ul><a class="sc-l" href="/oferta/refinansowanie-kredytu-hipotecznego/">Sprawdź refinansowanie ${arrow}</a></article>
-<article class="sc c2" id="sprzedaz"><div class="sc-h"><div><b>02</b><small>Chcesz sprzedać mieszkanie</small></div>${ICONS.home}</div><h3>Sprzedaż mieszkania w Trójmieście</h3><p>Pomagam przejść przez sprzedaż nieruchomości: od ustalenia ceny, przez prezentację i rozmowy z kupującymi, po formalności.</p><ul><li>realistyczna cena i strategia</li><li>kontakt z kupującymi i prezentacje</li><li>wsparcie do aktu notarialnego</li></ul><a class="sc-l" href="/oferta/sprzedaz-mieszkania/">Sprawdź, jak sprzedaję ${arrow}</a></article>
+<article class="sc c2" id="sprzedaz"><div class="sc-h"><div><b>02</b><small>Szukasz mieszkania</small></div>${ICONS.home}</div><h3>Zakup mieszkania w Trójmieście</h3><p>Pokażę Ci aktualne mieszkania z mojej oferty i przeprowadzę przez kolejne kroki zakupu: od oglądania po akt notarialny.</p><ul><li>mieszkania z aktualnej oferty</li><li>oglądanie i odpowiedzi na pytania</li><li>wsparcie do aktu notarialnego</li></ul><a class="sc-l" href="/oferta/zakup-mieszkania/">Sprawdź, jak wygląda zakup ${arrow}</a></article>
 <article class="sc c3"><div class="sc-h"><div><b>03</b><small>Nie wiesz, od czego zacząć</small></div>${ICONS.doc}</div><h3>Bezpłatna rozmowa o kredycie</h3><p>Opowiesz o swoim kredycie, a ja uczciwie powiem, czy zmiana ma sens i jakie są kolejne kroki.</p><ul><li>poznam Twoją sytuację</li><li>uczciwa ocena opłacalności</li><li>jasne kolejne kroki</li></ul><a class="sc-l" href="/bezplatna-konsultacja/">Zobacz, jak to wygląda ${arrow}</a></article></div></section>
 ${calcPromo()}
 ${faq(offerFaq, "Zanim zadzwonisz — to pytają najczęściej")}
@@ -215,7 +215,7 @@ const aboutPage = {
   description: "Kim jest Adam i jak pracuje: pięć lat doświadczenia w pracy z klientami w Trójmieście, jedna osoba do kontaktu od początku do końca.",
   nav: "/o-mnie/",
   crumbs: [["/o-mnie/", "O mnie"]],
-  html: () => `${pageHero({ eyebrow: "o mnie", title: "Za Twoim kredytem stoi konkretna osoba.", lead: "Jestem Adam, agent nieruchomości z Sopotu. Od pięciu lat pracuję z klientami w Trójmieście: sprzedaję mieszkania, a osobom spłacającym kredyt hipoteczny pomagam sprawdzić, czy da się go spłacać taniej.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka", ctaHtml: `<a class="btn ghost" href="/oferta/refinansowanie-kredytu-hipotecznego/">Masz też kredyt? Sprawdź refinansowanie</a>`, chips: ["Bezpłatna rozmowa", "Bez zobowiązań", "Gdańsk · Gdynia · Sopot"] })}
+  html: () => `${pageHero({ eyebrow: "o mnie", title: "Za Twoim kredytem stoi konkretna osoba.", lead: "Jestem Adam, agent nieruchomości z Sopotu. Od pięciu lat pracuję z klientami w Trójmieście: pomagam kupić mieszkanie, a osobom spłacającym kredyt hipoteczny pomagam sprawdzić, czy da się go spłacać taniej.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka", ctaHtml: `<a class="btn ghost" href="/oferta/refinansowanie-kredytu-hipotecznego/">Masz też kredyt? Sprawdź refinansowanie</a>`, chips: ["Bezpłatna rozmowa", "Bez zobowiązań", "Gdańsk · Gdynia · Sopot"] })}
 <section class="blk who2"><div><p class="eyebrow">jak pracuję</p><h2>Bank widzi wniosek. Ja patrzę na całą sytuację.</h2></div><div><p>Zależy mi na tym, żeby dobrze zrozumieć Twoją sytuację i uczciwie powiedzieć, co jest możliwe — także wtedy, gdy zmiana nie ma sensu.</p><p class="q">„Kredyt to nie wniosek, tylko kilkanaście lat Twojego budżetu. Zanim cokolwiek podpiszesz, chcę, żebyś rozumiał, za co płacisz.”</p><div class="stats4"><div><i>${ICONS.shield}</i><b>5 lat</b><span>doświadczenia</span></div><div><i>${ICONS.coins}</i><b>0 zł</b><span>za moją pomoc</span></div><div><i>${ICONS.calc}</i><b>3</b><span>kalkulatory</span></div><div><i>${ICONS.home}</i><b>Trójmiasto</b><span>obszar działania</span></div></div></div></section>
 <section class="blk">${sec("moje podejście", "Co biorę na siebie <br>w każdej sprawie.")}<div class="cmp">${duties.map(([t, d], k) => `<div><b>0${k + 1}</b><h3>${t}</h3><p>${d}</p></div>`).join("")}</div></section>
 ${reviewsBlock()}
@@ -231,7 +231,7 @@ const rodo = {
   noindex: true,
   html: () => `<section class="ph"><div><p class="eyebrow">informacje</p><h1>RODO — klauzula informacyjna</h1><p class="lead">Informacja o przetwarzaniu danych osobowych (art. 13 RODO) osób korzystających z formularzy i strony.</p></div></section>
 <section class="art one"><article class="prose2"><h2>1. Kto jest administratorem danych</h2><p>Administratorem Twoich danych osobowych jest <strong>Adam Dąbrówka${adam.company ? `, prowadzący działalność pod nazwą ${esc(adam.company)}` : ""}</strong>${adam.address ? `, ${esc(adam.address)}` : ""}${adam.nip ? `, NIP: ${esc(adam.nip)}` : ""}${adam.regon ? `, REGON: ${esc(adam.regon)}` : ""}. Kontakt w sprawach danych osobowych: ${adam.email ? `e-mail <a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : "formularz kontaktowy"}${adam.phone ? `, telefon ${esc(adam.phone)}` : ""}.</p>
-<h2>2. W jakich celach i na jakiej podstawie przetwarzamy dane</h2><ul><li>kontakt w sprawie Twojego zapytania (refinansowanie kredytu, sprzedaż mieszkania) — art. 6 ust. 1 lit. a RODO (zgoda) i lit. b (działania przed zawarciem umowy);</li><li>statystyka oraz pomiar i kierowanie reklam (Google Analytics, Google Ads, Meta Pixel / Meta Ads), w tym remarketing — art. 6 ust. 1 lit. a RODO (zgoda na cookies);</li><li>bezpieczeństwo strony, ochrona przed spamem, dochodzenie i obrona roszczeń — art. 6 ust. 1 lit. f RODO.</li></ul>
+<h2>2. W jakich celach i na jakiej podstawie przetwarzamy dane</h2><ul><li>kontakt w sprawie Twojego zapytania (refinansowanie kredytu, zakup mieszkania) — art. 6 ust. 1 lit. a RODO (zgoda) i lit. b (działania przed zawarciem umowy);</li><li>statystyka oraz pomiar i kierowanie reklam (Google Analytics, Google Ads, Meta Pixel / Meta Ads), w tym remarketing — art. 6 ust. 1 lit. a RODO (zgoda na cookies);</li><li>bezpieczeństwo strony, ochrona przed spamem, dochodzenie i obrona roszczeń — art. 6 ust. 1 lit. f RODO.</li></ul>
 <h2>3. Jakie dane otrzymujemy i skąd</h2><p>Dane, które sam podajesz w formularzu lub okienku „oddzwonię”: imię, numer telefonu, opcjonalnie e-mail, treść wiadomości oraz orientacyjne informacje o kredycie lub nieruchomości. Dodatkowo — dane techniczne (adres IP, przeglądarka, odwiedzane strony, parametry kampanii) zbierane automatycznie. Prosimy, aby nie podawać numerów dokumentów ani danych logowania do bankowości.</p>
 <h2>4. Komu przekazujemy dane</h2><p>Odbiorcami danych mogą być:</p><ul><li><strong>dostawca hostingu i infrastruktury</strong> (Railway) — przechowywanie strony i bazy zgłoszeń;</li><li><strong>system CRM</strong> (OWO CRM) — rejestrowanie i obsługa zgłoszeń z formularzy;</li><li><strong>Google Ireland Limited / Google LLC</strong> — Google Analytics (statystyki odwiedzin), Google Ads (pomiar konwersji i kampanie reklamowe), Google Fonts (wczytywanie czcionek);</li><li><strong>Meta Platforms Ireland Limited</strong> — Meta Pixel i Meta Ads (pomiar skuteczności i kierowanie reklam na Facebooku i Instagramie);</li><li>dostawcy poczty e-mail i telefonii, z których korzysta administrator w celu kontaktu z Tobą;</li><li>podmioty uprawnione z mocy prawa oraz — w razie potrzeby — doradcy prawni i księgowi administratora.</li></ul><p>Dostawcy ci mogą przetwarzać dane także poza EOG (np. w USA) — na podstawie decyzji Komisji Europejskiej o odpowiednim stopniu ochrony lub standardowych klauzul umownych.</p>
 <h2>5. Jak długo przechowujemy dane</h2><p>Dane ze zgłoszeń — do czasu załatwienia sprawy, a następnie do wycofania zgody lub przedawnienia ewentualnych roszczeń (nie dłużej niż 3 lata od ostatniego kontaktu, chyba że przepisy wymagają dłuższego okresu). Dane z cookies — zgodnie z okresami określonymi przez ich dostawców.</p>
@@ -283,8 +283,8 @@ const renderBody = (body) => {
 const card = (x) => `<a class="pc" href="/poradnik/${x.slug}/"><div class="gc-i"><img src="/img/${x.img}.webp" alt="" loading="lazy"><span>${x.tag}</span></div><div class="pc-b"><small>${minutes(x)} min czytania</small><h3>${x.title}</h3><p>${x.lead}</p><i>Czytaj artykuł ${arrow}</i></div></a>`;
 const guideIndex = {
   path: "/poradnik/",
-  title: "Poradnik: refinansowanie kredytu i sprzedaż mieszkania w Trójmieście | Adam Dąbrówka",
-  description: "Konkretne odpowiedzi o refinansowaniu kredytu hipotecznego, racie, kosztach zmiany oraz sprzedaży mieszkania w Gdańsku, Gdyni i Sopocie. Z konkretnymi liczbami.",
+  title: "Poradnik: refinansowanie kredytu i zakup mieszkania w Trójmieście | Adam Dąbrówka",
+  description: "Konkretne odpowiedzi o refinansowaniu kredytu hipotecznego, racie, kosztach zmiany oraz zakupie mieszkania w Gdańsku, Gdyni i Sopocie. Z konkretnymi liczbami.",
   nav: "/poradnik/",
   crumbs: [["/poradnik/", "Poradnik"]],
   html: () => `<section class="ph"><div><p class="eyebrow">poradnik kredytowy</p><h1>Poradnik kredytowy: refinansowanie, rata i koszty.</h1><p class="lead">Konkretne odpowiedzi o kredycie hipotecznym, refinansowaniu, nadpłatach i kosztach zmiany. Bez bankowego żargonu — z liczbami i pytaniami, które warto zadać przed decyzją.</p></div>
@@ -321,13 +321,13 @@ const offerCard = (o) => {
 const katalog = {
   path: "/nieruchomosci/",
   title: "Mieszkania na sprzedaż w Trójmieście — aktualne oferty | Adam Dąbrówka",
-  description: "Aktualne mieszkania na sprzedaż w Gdańsku, Gdyni i Sopocie, których sprzedaż prowadzi Adam Dąbrówka. Zapytaj o szczegóły i umów oglądanie.",
+  description: "Aktualne mieszkania na sprzedaż w Gdańsku, Gdyni i Sopocie z oferty Adama Dąbrówki. Zapytaj o szczegóły i umów oglądanie.",
   nav: "/nieruchomosci/",
   crumbs: [["/nieruchomosci/", "Nieruchomości"]],
   noindex: site.env === "production" ? false : true,
-  html: () => `${pageHero({ eyebrow: "nieruchomości", title: "Mieszkania na sprzedaż w Trójmieście.", lead: "Oferty, których sprzedaż prowadzę w Gdańsku, Gdyni i Sopocie. Zapytaj o szczegóły i umów oglądanie.", cta: false, chips: ["Gdańsk", "Gdynia", "Sopot"] })}
+  html: () => `${pageHero({ eyebrow: "nieruchomości", title: "Mieszkania na sprzedaż w Trójmieście.", lead: "Aktualne mieszkania z mojej oferty w Gdańsku, Gdyni i Sopocie. Zapytaj o szczegóły i umów oglądanie.", cta: false, chips: ["Gdańsk", "Gdynia", "Sopot"] })}
 <section class="blk">${cityFilter(activeOffers)}<div class="ofl" data-offers>${activeOffers.map(offerCard).join("")}</div></section>
-<section class="blk who2"><div><p class="eyebrow">nie widzisz swojego mieszkania?</p><h2>Szukasz czegoś innego albo chcesz sprzedać własne?</h2></div><div><p>Nie wszystkie nieruchomości trafiają od razu do publicznych ogłoszeń. Napisz, czego szukasz — dam znać, gdy pojawi się coś odpowiedniego.</p><p>Jeśli to Ty chcesz sprzedać mieszkanie, zobacz, <a href="/oferta/sprzedaz-mieszkania/">jak wygląda sprzedaż ze mną</a>.</p></div></section>
+<section class="blk who2"><div><p class="eyebrow">nie widzisz odpowiedniego mieszkania?</p><h2>Napisz, czego szukasz.</h2></div><div><p>Nie wszystkie nieruchomości trafiają od razu do publicznych ogłoszeń. Napisz, czego szukasz — dam znać, gdy pojawi się coś odpowiedniego.</p><p>Zobacz też, <a href="/oferta/zakup-mieszkania/">jak wygląda zakup mieszkania ze mną</a>.</p></div></section>
 ${contact({ topic: "Chcę omówić swoją sytuację", heading: "Zapytaj o nieruchomość.", source: "katalog" })}`,
 };
 const offerPage = (o) => {
@@ -375,31 +375,32 @@ const field = (name, label, value, attrs = "", suffix = "") =>
 const calcCta = (topic, text) =>
   `<div class="calc-cta"><p>${text}</p><a class="btn o" href="#kontakt" data-topic="${topic}" data-ev="calculator_consultation_click">Porozmawiaj o wyniku</a><p class="small muted">Twoje wyliczenia nie są przesyłane — w formularzu zostawiasz tylko kontakt.</p></div>`;
 
-const saleFaq = [
-  ["Ile kosztuje pomoc w sprzedaży mieszkania?", "Warunki współpracy ustalamy indywidualnie przed rozpoczęciem pracy — dokładnie wiesz, za co i kiedy płacisz. Pierwsza rozmowa jest bezpłatna i do niczego nie zobowiązuje."],
-  ["Czy muszę mieć gotowe dokumenty?", "Na pierwszą rozmowę nie. Wystarczy, że opowiesz o nieruchomości. Listę potrzebnych dokumentów przygotujemy razem, gdy zdecydujesz się iść dalej."],
-  ["Co jeśli na mieszkaniu jest kredyt hipoteczny?", "To częsta sytuacja. Sprawdzimy, jak wygląda spłata kredytu przy sprzedaży i jakie kroki trzeba wykonać w banku, żeby transakcja przebiegła sprawnie."],
-  ["Jak ustalasz cenę?", "Patrzę na ceny podobnych mieszkań w okolicy, stan nieruchomości i sytuację rynkową. Cenę proponuję uczciwie — zawyżona wydłuża sprzedaż, zaniżona kosztuje Cię pieniądze."],
+const zakupFaq = [
+  ["Ile kosztuje pomoc przy zakupie mieszkania?", "Warunki współpracy ustalamy indywidualnie przed rozpoczęciem pracy — dokładnie wiesz, za co i kiedy płacisz. Pierwsza rozmowa jest bezpłatna i do niczego nie zobowiązuje."],
+  ["Czy muszę mieć gotowe dokumenty?", "Na pierwszą rozmowę nie. Wystarczy, że opowiesz, jakiego mieszkania szukasz i jaki masz budżet. Listę dokumentów omówimy, gdy zdecydujesz się iść dalej."],
+  ["Czy mogę kupić mieszkanie na kredyt?", "Tak, większość osób kupuje z kredytem. Decyzję kredytową zawsze podejmuje bank — warto wcześniej sprawdzić swoją zdolność kredytową, np. w kalkulatorze na stronie."],
+  ["Jakie są koszty dodatkowe przy zakupie?", "Do ceny mieszkania dochodzą m.in. podatek od czynności cywilnych (przy rynku wtórnym), taksa notarialna i opłaty sądowe. Omówimy je przed podjęciem decyzji, a ostateczne kwoty potwierdzi notariusz."],
   ["Czy działasz tylko w Trójmieście?", "Moim głównym obszarem są Gdańsk, Gdynia i Sopot oraz okolice. Pierwszą rozmowę możemy odbyć zdalnie."],
 ];
-const saleSteps = [
-  ["Rozmowa", "Opowiadasz o mieszkaniu i planach: kiedy chcesz sprzedać i na czym Ci zależy."],
-  ["Wycena i strategia", "Ustalamy realistyczną cenę oraz sposób prezentacji nieruchomości."],
-  ["Prezentacja", "Przygotowuję ofertę, odpowiadam na zapytania i umawiam oglądanie."],
-  ["Negocjacje", "Prowadzę rozmowy z kupującymi i pilnuję, żeby warunki były jasne."],
-  ["Formalności", "Wspieram Cię w drodze do umowy i aktu notarialnego."],
+const zakupSteps = [
+  ["Rozmowa", "Opowiadasz, jakiego mieszkania szukasz: lokalizacja, metraż, budżet i termin."],
+  ["Dobór ofert", "Pokazuję mieszkania z aktualnej oferty, które pasują do Twoich kryteriów."],
+  ["Oglądanie", "Umawiam oglądanie i odpowiadam na pytania o mieszkanie, budynek i okolicę."],
+  ["Warunki transakcji", "Omawiamy cenę, termin i kolejne kroki, tak aby warunki były jasne."],
+  ["Formalności", "Wyjaśniam drogę do umowy przedwstępnej i aktu notarialnego."],
 ];
-const offerSale = {
-  path: "/oferta/sprzedaz-mieszkania/",
-  title: "Sprzedaż mieszkania w Trójmieście — Gdańsk, Gdynia, Sopot | Adam Dąbrówka",
-  description: "Sprzedajesz mieszkanie w Gdańsku, Gdyni lub Sopocie? Pomagam ustalić cenę, przygotować ofertę i przejść przez formalności. Bezpłatna rozmowa.",
+const offerZakup = {
+  path: "/oferta/zakup-mieszkania/",
+  title: "Zakup mieszkania w Trójmieście — Gdańsk, Gdynia, Sopot | Adam Dąbrówka",
+  description: "Szukasz mieszkania w Gdańsku, Gdyni lub Sopocie? Pokażę aktualne oferty i przeprowadzę Cię przez kolejne kroki zakupu. Bezpłatna rozmowa.",
   nav: "/oferta/",
-  crumbs: [["/oferta/", "Oferta"], ["/oferta/sprzedaz-mieszkania/", "Sprzedaż mieszkania"]],
-  html: () => `${pageHero({ eyebrow: "sprzedaż mieszkania", title: "Sprzedaż mieszkania w Trójmieście — od wyceny do aktu notarialnego.", lead: "Jestem agentem nieruchomości w Gdańsku, Gdyni i Sopocie. Ustalę realną cenę, przygotuję ofertę i poprowadzę sprzedaż aż do podpisania aktu.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka", ctaHtml: `<a class="btn ghost" href="/oferta/refinansowanie-kredytu-hipotecznego/">Masz też kredyt? Sprawdź refinansowanie</a>`, chips: ["Bezpłatna rozmowa", "Bez zobowiązań", "Gdańsk · Gdynia · Sopot"] })}
-<section class="blk who2"><div><p class="eyebrow">jak pracuję</p><h2>Sprzedaję mieszkania w Trójmieście na co dzień.</h2></div><div><p>Jako agent nieruchomości prowadzę sprzedaż mieszkań w Gdańsku, Gdyni i Sopocie: od ustalenia ceny, przez zdjęcia i ogłoszenie, po prezentacje i rozmowy z kupującymi. Znam różnice między dzielnicami i wiem, na co zwracają uwagę kupujący.</p><p>Jeśli na mieszkaniu jest kredyt hipoteczny, pomogę też ustalić, jak wygląda jego spłata przy sprzedaży — to częsta sytuacja i nie musi opóźniać transakcji.</p></div></section>
-<section class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">proces</p><h2>Od pierwszej rozmowy do aktu notarialnego</h2></div><p class="sh-r">Nie musisz mieć dokumentów na start. Zaczynamy od rozmowy.</p></div><ol class="steps5">${saleSteps.map(([t, d], k) => `<li><span class="pill">Etap 0${k + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
-${faq(saleFaq, "Sprzedaż mieszkania — najczęstsze pytania")}
-${contact({ topic: "Sprzedaż mieszkania", heading: "Porozmawiajmy o sprzedaży Twojego mieszkania.", source: "oferta sprzedaż" })}`,
+  crumbs: [["/oferta/", "Oferta"], ["/oferta/zakup-mieszkania/", "Zakup mieszkania"]],
+  html: () => `${pageHero({ eyebrow: "zakup mieszkania", title: "Zakup mieszkania w Trójmieście — od oglądania do aktu notarialnego.", lead: "Jestem agentem nieruchomości w Gdańsku, Gdyni i Sopocie. Pokażę mieszkania z mojej oferty i wyjaśnię, jak krok po kroku wygląda zakup.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka", ctaHtml: catalogOn ? `<a class="btn ghost" href="/nieruchomosci/">Zobacz aktualne mieszkania</a>` : `<a class="btn ghost" href="/oferta/refinansowanie-kredytu-hipotecznego/">Masz też kredyt? Sprawdź refinansowanie</a>`, chips: ["Bezpłatna rozmowa", "Bez zobowiązań", "Gdańsk · Gdynia · Sopot"] })}
+<section class="blk who2"><div><p class="eyebrow">jak pracuję</p><h2>Mieszkania w Trójmieście znam z codziennej pracy.</h2></div><div><p>Jako agent nieruchomości pracuję z mieszkaniami w Gdańsku, Gdyni i Sopocie. Pokażę Ci oferty, które pasują do Twoich kryteriów, i wyjaśnię różnice między dzielnicami — ceny, komunikację i charakter okolicy.</p><p>Jeśli kupujesz na kredyt, pomogę zaplanować kolejne kroki. Decyzję kredytową zawsze podejmuje bank — warto wcześniej sprawdzić swoją zdolność w kalkulatorze.</p></div></section>
+<section class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">proces</p><h2>Od pierwszej rozmowy do aktu notarialnego</h2></div><p class="sh-r">Nie musisz mieć dokumentów na start. Zaczynamy od rozmowy.</p></div><ol class="steps5">${zakupSteps.map(([t, d], k) => `<li><span class="pill">Etap 0${k + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
+${faq(zakupFaq, "Zakup mieszkania — najczęstsze pytania")}
+${contact({ topic: "Zakup mieszkania", heading: "Porozmawiajmy o zakupie mieszkania.", source: "oferta zakup" })}`,
+
 };
 
 // ——— Strony reklamowe / lokalne (Trójmiasto, Gdańsk, Gdynia, Sopot): jedna szablonowa, z odmianą miasta ———
@@ -623,8 +624,8 @@ const polityka = {
   noindex: true,
   html: () => `${intro("informacje", "Polityka prywatności", "Jak przetwarzamy dane osobowe i korzystamy z plików cookies na tej stronie.")}
 <section class="prose"><h2>1. Administrator danych</h2><p>Administratorem Twoich danych osobowych jest <strong>Adam Dąbrówka${adam.company ? `, prowadzący działalność pod nazwą ${esc(adam.company)}` : ""}</strong>${adam.address ? `, ${esc(adam.address)}` : ""}${adam.nip ? `, NIP: ${esc(adam.nip)}` : ""}${adam.regon ? `, REGON: ${esc(adam.regon)}` : ""}. Kontakt w sprawach danych osobowych: ${adam.email ? `e-mail <a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a>` : "formularz kontaktowy"}${adam.phone ? `, telefon ${esc(adam.phone)}` : ""}.</p>
-<h2>2. Jakie dane zbieramy</h2><ul><li><strong>dane z formularzy i okienka „oddzwonię”:</strong> imię, numer telefonu, opcjonalnie adres e-mail, treść wiadomości oraz — w formularzu wielokrokowym — orientacyjne informacje o kredycie lub nieruchomości (np. kwota, rata, oprocentowanie, bank, miasto, liczba kredytobiorców, plan sprzedaży). Prosimy, aby nie podawać numerów dokumentów, haseł ani danych logowania do bankowości;</li><li><strong>dane kontaktowe</strong>, gdy dzwonisz lub piszesz do nas bezpośrednio;</li><li><strong>dane techniczne:</strong> adres IP, typ przeglądarki i urządzenia, strona, z której przychodzisz, odwiedzane podstrony, parametry kampanii (UTM) — zbierane przez serwer i narzędzia analityczne.</li></ul>
-<h2>3. Cele i podstawy prawne</h2><ul><li>odpowiedź na zapytanie i kontakt w sprawie refinansowania kredytu lub sprzedaży mieszkania — art. 6 ust. 1 lit. a RODO (zgoda) oraz lit. b (działania przed zawarciem umowy);</li><li>statystyki odwiedzin i ulepszanie strony — art. 6 ust. 1 lit. a RODO (zgoda na cookies analityczne);</li><li>pomiar skuteczności i kierowanie reklam (Google Ads, Meta Ads), w tym remarketing — art. 6 ust. 1 lit. a RODO (zgoda na cookies marketingowe);</li><li>zapewnienie bezpieczeństwa strony, ochrona przed nadużyciami i spamem oraz ustalenie, dochodzenie lub obrona roszczeń — art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes administratora).</li></ul>
+<h2>2. Jakie dane zbieramy</h2><ul><li><strong>dane z formularzy i okienka „oddzwonię”:</strong> imię, numer telefonu, opcjonalnie adres e-mail, treść wiadomości oraz — w formularzu wielokrokowym — orientacyjne informacje o kredycie lub nieruchomości (np. kwota, rata, oprocentowanie, bank, miasto, liczba kredytobiorców, plan zakupu). Prosimy, aby nie podawać numerów dokumentów, haseł ani danych logowania do bankowości;</li><li><strong>dane kontaktowe</strong>, gdy dzwonisz lub piszesz do nas bezpośrednio;</li><li><strong>dane techniczne:</strong> adres IP, typ przeglądarki i urządzenia, strona, z której przychodzisz, odwiedzane podstrony, parametry kampanii (UTM) — zbierane przez serwer i narzędzia analityczne.</li></ul>
+<h2>3. Cele i podstawy prawne</h2><ul><li>odpowiedź na zapytanie i kontakt w sprawie refinansowania kredytu lub zakupu mieszkania — art. 6 ust. 1 lit. a RODO (zgoda) oraz lit. b (działania przed zawarciem umowy);</li><li>statystyki odwiedzin i ulepszanie strony — art. 6 ust. 1 lit. a RODO (zgoda na cookies analityczne);</li><li>pomiar skuteczności i kierowanie reklam (Google Ads, Meta Ads), w tym remarketing — art. 6 ust. 1 lit. a RODO (zgoda na cookies marketingowe);</li><li>zapewnienie bezpieczeństwa strony, ochrona przed nadużyciami i spamem oraz ustalenie, dochodzenie lub obrona roszczeń — art. 6 ust. 1 lit. f RODO (prawnie uzasadniony interes administratora).</li></ul>
 <h2>4. Odbiorcy danych i podmioty przetwarzające</h2><p>Dane mogą być powierzone lub udostępnione następującym kategoriom podmiotów:</p><ul><li><strong>dostawca hostingu i infrastruktury</strong> (Railway) — przechowywanie strony i bazy zgłoszeń;</li><li><strong>system CRM</strong> (OWO CRM) — rejestrowanie i obsługa zgłoszeń z formularzy;</li><li><strong>Google Ireland Limited / Google LLC</strong> — Google Analytics (statystyki odwiedzin), Google Ads (pomiar konwersji i kampanie reklamowe), Google Fonts (wczytywanie czcionek);</li><li><strong>Meta Platforms Ireland Limited</strong> — Meta Pixel i Meta Ads (pomiar skuteczności i kierowanie reklam na Facebooku i Instagramie);</li><li>dostawcy poczty e-mail i telefonii, z których korzysta administrator w celu kontaktu z Tobą;</li><li>podmioty uprawnione z mocy prawa oraz — w razie potrzeby — doradcy prawni i księgowi administratora.</li></ul><p>Niektórzy z tych dostawców (w szczególności Google, Meta i dostawcy infrastruktury) mogą przetwarzać dane poza Europejskim Obszarem Gospodarczym, w tym w USA. Odbywa się to na podstawie decyzji Komisji Europejskiej o odpowiednim stopniu ochrony lub standardowych klauzul umownych.</p>
 <h2 id="cookies">5. Pliki cookies i podobne technologie</h2><p>Strona korzysta z plików cookies i podobnych technologii. Niezbędne do działania strony zapisują Twój wybór dotyczący zgody. Cookies analityczne (Google Analytics) i marketingowe (Google Ads, Meta Pixel) uruchamiamy <strong>wyłącznie po Twojej zgodzie</strong>, wyrażonej w oknie na dole strony. Do czasu zgody narzędzia Google działają w trybie ograniczonym (Consent Mode), a Meta Pixel nie jest ładowany.</p><p>Zgodę możesz w każdej chwili zmienić lub wycofać, klikając „Cookies” w stopce strony, a także usunąć cookies w ustawieniach przeglądarki. Wycofanie zgody nie wpływa na zgodność z prawem przetwarzania przed jej wycofaniem.</p>
 <h2>6. Jak długo przechowujemy dane</h2><ul><li>dane ze zgłoszeń — do czasu załatwienia sprawy, a następnie do wycofania zgody lub przedawnienia ewentualnych roszczeń, nie dłużej niż 3 lata od ostatniego kontaktu, chyba że przepisy wymagają dłuższego okresu;</li><li>dane z cookies — zgodnie z okresami określonymi przez dostawców (Google, Meta), zwykle do 24 miesięcy.</li></ul>
@@ -642,6 +643,6 @@ export const notFound = {
   html: () => `${intro("404", "Tej strony nie ma", "Mogła zostać przeniesiona albo oferta jest już nieaktualna.")}<section class="cta"><a class="btn" href="/">Strona główna</a> <a class="btn o" href="/kalkulatory/">Kalkulatory</a></section>`,
 };
 
-export const pages = [home, offerIndex, offerRefi, consult, aboutPage, guideIndex, ...articlePages, kalkulatory, kRefi, kNadplata, kRata, kZdolnosc, offerSale, ...lpPages, ...(catalogOn ? [katalog, ...activeOffers.map(offerPage)] : []), polityka, rodo];
+export const pages = [home, offerIndex, offerRefi, consult, aboutPage, guideIndex, ...articlePages, kalkulatory, kRefi, kNadplata, kRata, kZdolnosc, offerZakup, ...lpPages, ...(catalogOn ? [katalog, ...activeOffers.map(offerPage)] : []), polityka, rodo];
 
 export const render = (p) => page(p, p.html());
