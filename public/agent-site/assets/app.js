@@ -1,6 +1,6 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
-import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=5b143b34c6";
-import { initWizard } from "./wizard.mjs?v=5b143b34c6";
+import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=667fde28b4";
+import { initWizard } from "./wizard.mjs?v=667fde28b4";
 
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => (window.owoTrack ? window.owoTrack(event, data) : window.dataLayer.push({ event, ...data }));
@@ -237,7 +237,7 @@ for (const bar of document.querySelectorAll(".city-filter")) {
   document.querySelectorAll("[data-ck-open]").forEach((a) => { a.hidden = false; a.addEventListener("click", (e) => { e.preventDefault(); box.hidden = false; }); });
 })();
 
-// Lead magnet: po ~35 s na stronie okienko „zostaw numer — oddzwonię”. Raz na 7 dni, nie przy otwartym formularzu.
+// Lead magnet: po ~60 s na stronie okienko „zostaw numer — oddzwonię”. Raz na 7 dni, nie przy otwartym formularzu.
 (() => {
   const box = document.getElementById("cb");
   if (!box || !box.dataset.endpoint) return;
@@ -251,7 +251,7 @@ for (const bar of document.querySelectorAll(".city-filter")) {
     if (busy()) return setTimeout(show, 5000);
     box.hidden = false; track("callback_popup_view");
   };
-  if (!recent()) setTimeout(show, 35000);
+  if (!recent()) setTimeout(show, 60000);
   box.addEventListener("click", (e) => { if (e.target.closest("[data-cb-close]")) close(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden) close(); });
   const form = box.querySelector("form"), err = box.querySelector(".cb-e");
