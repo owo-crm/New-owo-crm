@@ -799,3 +799,5 @@ html.js .hero2-t>:nth-child(5),html.js .lp-hero-t>:nth-child(5){animation-delay:
 
 .end-cta .end-a.lp-card .end-more{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;padding:12px 18px;text-align:center;white-space:normal;line-height:1.25;font-size:16px;margin-top:12px}
 .lp-q select{font-size:15px;padding-right:34px;text-overflow:ellipsis}
+
+.mnav-s{display:flex;justify-content:center;gap:18px;margin:26px 0 8px}.mnav-s a{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;border:1.5px solid #B9C7CE;background:#fff;color:var(--g2)}.mnav-s a:active{background:#F3F0E6}.mnav-s:empty{display:none}

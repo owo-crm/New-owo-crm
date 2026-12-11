@@ -42,6 +42,7 @@ export const adam = {
   email: "Adam.dabrowka@expander.pl",
   maps: "https://share.google/35wJXyTaKH1TW3aJz",
   instagram: "https://www.instagram.com/agentwkapeluszu",
+  otodom: "", // link do profilu Adama na Otodom — po uzupełnieniu ikona pojawi się w menu
   photo: "/img/adam-laptop.webp", // prawdziwe zdjęcie Adama (strona główna)
   company: "AD PRO Adam Dąbrówka",
   nip: "5851500797",
