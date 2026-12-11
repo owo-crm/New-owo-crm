@@ -245,7 +245,7 @@ for (const bar of document.querySelectorAll(".city-filter")) {
   const recent = () => { try { return Date.now() - Number(localStorage.getItem(KEY) || 0) < 7 * 864e5; } catch { return false; } };
   const mark = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
   const close = () => { box.hidden = true; mark(); };
-  const busy = () => document.getElementById("goal")?.open || !document.getElementById("ck")?.hidden;
+  const busy = () => { const ck = document.getElementById("ck"); return Boolean(document.getElementById("goal")?.open || (ck && !ck.hidden)); };
   const show = () => {
     if (recent() || !box.hidden) return;
     if (busy()) return setTimeout(show, 5000);

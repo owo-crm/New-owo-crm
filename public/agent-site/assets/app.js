@@ -1,6 +1,6 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
-import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=a22a8bf70d";
-import { initWizard } from "./wizard.mjs?v=a22a8bf70d";
+import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=b1c91d8bb4";
+import { initWizard } from "./wizard.mjs?v=b1c91d8bb4";
 
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => (window.owoTrack ? window.owoTrack(event, data) : window.dataLayer.push({ event, ...data }));
@@ -245,7 +245,7 @@ for (const bar of document.querySelectorAll(".city-filter")) {
   const recent = () => { try { return Date.now() - Number(localStorage.getItem(KEY) || 0) < 7 * 864e5; } catch { return false; } };
   const mark = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
   const close = () => { box.hidden = true; mark(); };
-  const busy = () => document.getElementById("goal")?.open || !document.getElementById("ck")?.hidden;
+  const busy = () => { const ck = document.getElementById("ck"); return Boolean(document.getElementById("goal")?.open || (ck && !ck.hidden)); };
   const show = () => {
     if (recent() || !box.hidden) return;
     if (busy()) return setTimeout(show, 5000);
