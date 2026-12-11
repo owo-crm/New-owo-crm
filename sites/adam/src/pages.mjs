@@ -65,7 +65,7 @@ const home = {
     "@context": "https://schema.org", "@type": "ProfessionalService", name: "Adam Dąbrówka — refinansowanie kredytu hipotecznego i zakup mieszkania",
     url: site.url + "/", image: site.url + "/img/og.jpg", telephone: adam.phone || undefined, email: adam.email || undefined,
     areaServed: ["Gdańsk", "Gdynia", "Sopot", "Trójmiasto"].map((n) => ({ "@type": "City", name: n })),
-    sameAs: [adam.instagram, adam.maps].filter(Boolean),
+    sameAs: [adam.instagram, adam.otodom, adam.maps].filter(Boolean),
     founder: { "@type": "Person", name: "Adam Dąbrówka" },
   }],
   html: () => `
