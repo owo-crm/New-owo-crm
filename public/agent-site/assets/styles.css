@@ -796,3 +796,6 @@ html.js .hero2-t>:nth-child(5),html.js .lp-hero-t>:nth-child(5){animation-delay:
 @media (max-width:760px){.ofl{grid-template-columns:1fr}.ofp-g{grid-template-columns:1fr}}
 .nav a,.logo small{white-space:nowrap}
 @media (min-width:1101px) and (max-width:1260px){.nav-r .tel{display:none}}
+
+.end-cta .end-a.lp-card .end-more{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;padding:12px 18px;text-align:center;white-space:normal;line-height:1.25;font-size:16px;margin-top:12px}
+.lp-q select{font-size:15px;padding-right:34px;text-overflow:ellipsis}
