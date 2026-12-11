@@ -3,6 +3,7 @@ import { site, adam, reviews } from "./config.mjs";
 import { esc, page, crumbs, contact, faq, quickForm } from "./layout.mjs";
 import { annuity } from "./calc.mjs";
 import { articles } from "./articles.mjs";
+import { activeOffers, catalogOn } from "./catalog.mjs";
 
 const shownReviews = reviews.filter((r) => r.consent);
 
@@ -32,7 +33,7 @@ const ICONS = {
 const faqItems = [
   ["Czy refinansowanie zawsze się opłaca?", "Nie. Wszystko zależy od różnicy w oprocentowaniu, pozostałego kapitału i okresu oraz indywidualnej oceny banku. Bywa, że zmiana nie ma sensu — i to też warto wiedzieć."],
   ["Ile to kosztuje?", "Moja pomoc w kontakcie i organizacji procesu refinansowania jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości — jej orientacyjny koszt to około 800 zł. Opłatę klient przekazuje bezpośrednio osobie wykonującej wycenę, nie mnie. Dokładny koszt i konieczność wyceny są potwierdzane indywidualnie."],
-  ["Czy muszę zmieniać bank?", "Niekoniecznie. Czasem wystarczy rozmowa z obecnym bankiem albo nadpłata. Porównamy możliwe drogi."],
+  ["Czy muszę zmieniać bank?", "Niekoniecznie. Czasem wystarczy nadpłata albo pozostanie przy obecnym kredycie. Porównamy możliwe drogi."],
   ["Kto podejmuje decyzję?", "Decyzję kredytową podejmuje bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, Ty decydujesz, czy z niego skorzystać."],
   ["Jakie dane muszę podać w formularzu?", "W krótkim formularzu tylko imię i telefon (e-mail opcjonalnie). W formularzu wielokrokowym możesz dodatkowo podać orientacyjne dane kredytu — kwotę, ratę, oprocentowanie — żebym przygotował się do rozmowy. Nigdy nie prosimy o numery dokumentów ani loginy do bankowości."],
 ];
@@ -52,6 +53,7 @@ const calcCards = [
 const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const calIco = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>';
 const sec = (label, title, right = "") => `<div class="sh"><div><p class="eyebrow">${label}</p><h2>${title}</h2></div>${right}</div>`;
+const homeOffers = () => `<section class="blk" id="oferty">${sec("aktualne oferty", "Mieszkania, które teraz sprzedaję", `<a class="btn ghost" href="/nieruchomosci/">${arrow}Wszystkie oferty</a>`)}<div class="ofl">${activeOffers.slice(0, 3).map(offerCard).join("")}</div></section>`;
 const home = {
   path: "/",
   title: "Adam Dąbrówka — refinansowanie kredytu i sprzedaż mieszkania w Trójmieście",
@@ -69,7 +71,7 @@ const home = {
   html: () => `
 <section class="hero2"><div class="hero2-t"><p class="badge"><i></i>Refinansowanie kredytu · Trójmiasto i online</p>
 <h1>Płacisz za kredyt hipoteczny? Sprawdźmy, czy możesz płacić <u>mniej</u>.</h1>
-<p class="lead">Zanim podpiszesz cokolwiek nowego, sprawdzę Twoją sytuację i porównam warunki. Powiem wprost, czy zmiana ma sens — spokojnie, krok po kroku i bez zobowiązań.</p>
+<p class="lead">Zanim podpiszesz cokolwiek nowego, sprawdzę Twoją sytuację i porównam warunki. Powiem wprost, czy zmiana ma sens — bez zobowiązań i bez ukrytych kosztów.</p>
 <div class="cta"><a class="btn gold" href="#kontakt" data-open="goal" data-ev="consultation_cta_click">${calIco}Bezpłatna konsultacja</a><a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div>
 <div class="facts3"><div><small>Pomoc</small><b>0 zł</b><span>bezpłatna rozmowa</span></div><div><small>Doświadczenie</small><b>5 lat</b><span>pracy z klientami</span></div><div><small>Obszar</small><b>Trójmiasto</b><span>i online w całej Polsce</span></div></div></div>
 <div class="hero2-f"><img src="${adam.photo}" alt="Adam Dąbrówka" fetchpriority="high">
@@ -77,6 +79,7 @@ const home = {
 <p class="ex-r"><s>${pln(exFrom)}</s> <b>${pln(exTo)}</b><span>rata miesięcznie</span></p>
 <p class="ex-d">oprocentowanie ${String(ex.from).replace(".", ",")}% → ${String(ex.to).replace(".", ",")}%: <strong>różnica ok. ${pln(exFrom - exTo)} / mies.</strong></p></aside></div></section>
 
+${catalogOn ? homeOffers() : ""}
 <section id="oferta" class="blk">${sec("w czym mogę Ci pomóc", "Płacisz za kredyt <br>albo sprzedajesz mieszkanie?", `<a class="btn ghost" href="/oferta/">${arrow}Poznaj pełną ofertę</a>`)}
 <div class="svc2">
 <article class="sc c1"><div class="sc-h"><div><b>01</b><small>Masz kredyt hipoteczny</small></div>${ICONS.home}</div><h3>Refinansowanie kredytu hipotecznego</h3><p>Sprawdzę, czy zmiana banku rzeczywiście obniży koszt Twojego kredytu — nie tylko ratę widoczną w pierwszym miesiącu.</p><ul><li>niższa rata lub krótszy okres</li><li>pełny koszt zmiany banku</li><li>refinansowanie czy nadpłata</li></ul><a class="sc-l" href="/oferta/refinansowanie-kredytu-hipotecznego/">Sprawdź refinansowanie ${arrow}</a></article>
@@ -92,8 +95,8 @@ const home = {
 <a class="cic" href="/refinansowanie-kredytu-hipotecznego-sopot/"><h3>Refinansowanie kredytu w Sopocie</h3><p>Dolny i Górny Sopot, Kamienny Potok, Brodwino.</p><i>Zobacz ${arrow}</i></a></div></section>
 
 <section id="o-mnie" class="blk who"><img src="/img/adam-portret.webp" alt="Adam Dąbrówka" loading="lazy" decoding="async">
-<div><p class="eyebrow">kto prowadzi Twój proces</p><h2>Bank widzi wniosek. Ja patrzę na całą sytuację.</h2><p class="sub">Adam — pomagam przy refinansowaniu kredytu w Trójmieście</p>
-<p>Od pięciu lat pracuję z klientami w Trójmieście. Analizuję Twoją sytuację, porównuję realne warianty i jasno mówię, co ma sens — również wtedy, gdy najlepszą decyzją jest jeszcze poczekać.</p>
+<div><p class="eyebrow">kto prowadzi Twój proces</p><h2>Bank widzi wniosek. Ja patrzę na całą sytuację.</h2><p class="sub">Adam — agent nieruchomości i pomoc przy refinansowaniu w Trójmieście</p>
+<p>Od pięciu lat pracuję z klientami w Trójmieście: sprzedaję mieszkania i pomagam osobom spłacającym kredyt hipoteczny. Analizuję Twoją sytuację, porównuję realne warianty i jasno mówię, co ma sens — również wtedy, gdy najlepszą decyzją jest jeszcze poczekać.</p>
 <p class="q">„Kredyt to nie wniosek, tylko kilkanaście lat Twojego budżetu. Zanim cokolwiek podpiszesz, chcę, żebyś rozumiał, za co płacisz.”</p>
 <div class="stats4"><div><i>${ICONS.shield}</i><b>5 lat</b><span>doświadczenia</span></div><div><i>${ICONS.coins}</i><b>0 zł</b><span>za moją pomoc</span></div><div><i>${ICONS.calc}</i><b>3</b><span>kalkulatory</span></div><div><i>${ICONS.home}</i><b>Trójmiasto</b><span>obszar działania</span></div></div></div></section>
 
@@ -109,7 +112,7 @@ ${reviewsBlock()}
 <section class="blk">${sec("trójmiasto i online", "Zacznij od rozmowy, nie od wniosku.")}<p class="sec-p">Nie musisz mieć przygotowanych dokumentów ani znać wszystkich odpowiedzi. Wybierz wygodną formę pierwszego kontaktu — a ustalimy, co warto sprawdzić w Twojej sytuacji.</p>
 <div class="calc2 two">
 <article class="cc dk"><div class="cc-t"><span class="pill">01</span><h3>Formularz kontaktowy</h3><p>Wybierz cel i uzupełnij kilka kroków. Dzięki temu wrócę do Ciebie przygotowany do rozmowy.</p><a class="btn gold" href="#kontakt">Wypełnij formularz ${arrow}</a></div></article>
-<article class="cc"><div class="cc-t"><span class="pill">02</span><h3>Rozmowa telefoniczna</h3><p>Wybierz dogodny termin krótkiej, bezpłatnej rozmowy. Spokojnie omówimy Twoją sytuację i ustalimy, od czego zacząć.</p><a class="btn gold" href="${adam.phone ? "tel:" + adam.phone.replace(/\s/g, "") : "#kontakt"}">Umów rozmowę ${arrow}</a></div></article></div></section>
+<article class="cc"><div class="cc-t"><span class="pill">02</span><h3>Rozmowa telefoniczna</h3><p>Wybierz dogodny termin krótkiej, bezpłatnej rozmowy. Omówimy Twoją sytuację i ustalimy, od czego zacząć.</p><a class="btn gold" href="${adam.phone ? "tel:" + adam.phone.replace(/\s/g, "") : "#kontakt"}">Umów rozmowę ${arrow}</a></div></article></div></section>
 
 <section class="blk">${sec("poradnik", "Wiedza, która oszczędza pieniądze i nerwy", `<a class="btn ghost" href="/poradnik/">Przejdź do poradnika ${arrow}</a>`)}
 <div class="g3">${guides.map(([u, t, d], k) => `<a class="gc" href="${u}"><div class="gc-i"><img src="/img/${["wnetrze-proste", "kuchnia-salon", "salon-jasny"][k]}.webp" alt="" loading="lazy"><span>Kredyt hipoteczny</span></div><div class="gc-b"><h3>${t}</h3><p>${d}</p><small>Poradnik · ${minutes(articles[k])} min czytania</small></div></a>`).join("")}</div></section>
@@ -130,7 +133,7 @@ const guideCards = (slugs) => `<div class="g3">${slugs.map((sl) => articles.find
 const offerFaq = [
   ["Czy pomoc w refinansowaniu jest płatna?", "Moja pomoc w kontakcie i organizacji procesu jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości (orientacyjnie około 800 zł), płatna osobie wykonującej wycenę. Dokładny koszt potwierdzamy indywidualnie."],
   ["Czy muszę mieć dokumenty na pierwszą rozmowę?", "Nie. Wystarczy, że opowiesz o swoim kredycie. Dokumenty będą potrzebne dopiero, gdy zdecydujesz się iść dalej."],
-  ["Czy zawsze trzeba zmieniać bank?", "Niekoniecznie. Czasem wystarczy rozmowa z obecnym bankiem albo nadpłata. Porównamy możliwe drogi."],
+  ["Czy zawsze trzeba zmieniać bank?", "Niekoniecznie. Czasem wystarczy nadpłata albo pozostanie przy obecnym kredycie. Porównamy możliwe drogi."],
   ["Kto podejmuje decyzję kredytową?", "Zawsze bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, a Ty decydujesz, czy z niego skorzystać."],
   ["Czy rozmowa mnie do czegoś zobowiązuje?", "Nie. Pierwsza rozmowa jest bezpłatna i bez zobowiązań."],
 ];
@@ -212,7 +215,7 @@ const aboutPage = {
   description: "Kim jest Adam i jak pracuje: pięć lat doświadczenia w pracy z klientami w Trójmieście, jedna osoba do kontaktu od początku do końca.",
   nav: "/o-mnie/",
   crumbs: [["/o-mnie/", "O mnie"]],
-  html: () => `${pageHero({ eyebrow: "o mnie", title: "Za Twoim kredytem stoi konkretna osoba.", lead: "Jestem Adam. Od pięciu lat pracuję z klientami w Trójmieście, a dziś pomagam osobom, które spłacają kredyt hipoteczny, sprawdzić, czy da się go poprawić, oraz tym, którzy chcą sprzedać mieszkanie.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka", ctaHtml: `<a class="btn ghost" href="/oferta/refinansowanie-kredytu-hipotecznego/">Masz też kredyt? Sprawdź refinansowanie</a>`, chips: ["Bezpłatna rozmowa", "Bez zobowiązań", "Gdańsk · Gdynia · Sopot"] })}
+  html: () => `${pageHero({ eyebrow: "o mnie", title: "Za Twoim kredytem stoi konkretna osoba.", lead: "Jestem Adam, agent nieruchomości z Sopotu. Od pięciu lat pracuję z klientami w Trójmieście: sprzedaję mieszkania, a osobom spłacającym kredyt hipoteczny pomagam sprawdzić, czy da się go spłacać taniej.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka", ctaHtml: `<a class="btn ghost" href="/oferta/refinansowanie-kredytu-hipotecznego/">Masz też kredyt? Sprawdź refinansowanie</a>`, chips: ["Bezpłatna rozmowa", "Bez zobowiązań", "Gdańsk · Gdynia · Sopot"] })}
 <section class="blk who2"><div><p class="eyebrow">jak pracuję</p><h2>Bank widzi wniosek. Ja patrzę na całą sytuację.</h2></div><div><p>Zależy mi na tym, żeby dobrze zrozumieć Twoją sytuację i uczciwie powiedzieć, co jest możliwe — także wtedy, gdy zmiana nie ma sensu.</p><p class="q">„Kredyt to nie wniosek, tylko kilkanaście lat Twojego budżetu. Zanim cokolwiek podpiszesz, chcę, żebyś rozumiał, za co płacisz.”</p><div class="stats4"><div><i>${ICONS.shield}</i><b>5 lat</b><span>doświadczenia</span></div><div><i>${ICONS.coins}</i><b>0 zł</b><span>za moją pomoc</span></div><div><i>${ICONS.calc}</i><b>3</b><span>kalkulatory</span></div><div><i>${ICONS.home}</i><b>Trójmiasto</b><span>obszar działania</span></div></div></div></section>
 <section class="blk">${sec("moje podejście", "Co biorę na siebie <br>w każdej sprawie.")}<div class="cmp">${duties.map(([t, d], k) => `<div><b>0${k + 1}</b><h3>${t}</h3><p>${d}</p></div>`).join("")}</div></section>
 ${reviewsBlock()}
@@ -281,7 +284,7 @@ const card = (x) => `<a class="pc" href="/poradnik/${x.slug}/"><div class="gc-i"
 const guideIndex = {
   path: "/poradnik/",
   title: "Poradnik: refinansowanie kredytu i sprzedaż mieszkania w Trójmieście | Adam Dąbrówka",
-  description: "Konkretne odpowiedzi o refinansowaniu kredytu hipotecznego, racie, kosztach zmiany oraz sprzedaży mieszkania w Gdańsku, Gdyni i Sopocie. Bez żargonu, z liczbami.",
+  description: "Konkretne odpowiedzi o refinansowaniu kredytu hipotecznego, racie, kosztach zmiany oraz sprzedaży mieszkania w Gdańsku, Gdyni i Sopocie. Z konkretnymi liczbami.",
   nav: "/poradnik/",
   crumbs: [["/poradnik/", "Poradnik"]],
   html: () => `<section class="ph"><div><p class="eyebrow">poradnik kredytowy</p><h1>Poradnik kredytowy: refinansowanie, rata i koszty.</h1><p class="lead">Konkretne odpowiedzi o kredycie hipotecznym, refinansowaniu, nadpłatach i kosztach zmiany. Bez bankowego żargonu — z liczbami i pytaniami, które warto zadać przed decyzją.</p></div>
@@ -302,6 +305,46 @@ ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Chcesz to pr
   };
   return p;
 });
+
+// ───────────────────────── Katalog nieruchomości (dane: data/offers.json) ─────────────────────────
+const rooms = (n) => `${n} ${n === 1 ? "pokój" : n < 5 ? "pokoje" : "pokoi"}`;
+const cityFilter = (list) => {
+  const cities = [...new Set(list.map((o) => o.city))].sort((a, b) => a.localeCompare(b, "pl"));
+  if (cities.length < 2) return "";
+  return `<div class="ofl-f" role="group" aria-label="Miasto"><button type="button" class="on" data-city="">Wszystkie</button>${cities.map((c) => `<button type="button" data-city="${esc(c)}">${esc(c)}</button>`).join("")}</div>`;
+};
+const offerCard = (o) => {
+  const cover = o.images?.[0];
+  return `<article class="ofc" data-city="${esc(o.city)}"><a href="/nieruchomosci/${o.slug}/" data-ev="property_card_click">${cover ? `<div class="ofc-i"><img src="${cover.src}" alt="${esc(cover.alt)}" loading="lazy">${o.demo ? '<span class="ofc-d">dane testowe</span>' : ""}</div>` : ""}
+<div class="ofc-b"><small>${esc(o.city)} · ${esc(o.district)}</small><h3>${esc(o.title)}</h3><p class="ofc-p">${o.price ? pln(o.price) : "cena na zapytanie"}</p><p class="ofc-m">${o.area} m² · ${rooms(o.rooms)}</p></div></a></article>`;
+};
+const katalog = {
+  path: "/nieruchomosci/",
+  title: "Mieszkania na sprzedaż w Trójmieście — aktualne oferty | Adam Dąbrówka",
+  description: "Aktualne mieszkania na sprzedaż w Gdańsku, Gdyni i Sopocie, których sprzedaż prowadzi Adam Dąbrówka. Zapytaj o szczegóły i umów oglądanie.",
+  nav: "/nieruchomosci/",
+  crumbs: [["/nieruchomosci/", "Nieruchomości"]],
+  noindex: site.env === "production" ? false : true,
+  html: () => `${pageHero({ eyebrow: "nieruchomości", title: "Mieszkania na sprzedaż w Trójmieście.", lead: "Oferty, których sprzedaż prowadzę w Gdańsku, Gdyni i Sopocie. Zapytaj o szczegóły i umów oglądanie.", cta: false, chips: ["Gdańsk", "Gdynia", "Sopot"] })}
+<section class="blk">${cityFilter(activeOffers)}<div class="ofl" data-offers>${activeOffers.map(offerCard).join("")}</div></section>
+<section class="blk who2"><div><p class="eyebrow">nie widzisz swojego mieszkania?</p><h2>Szukasz czegoś innego albo chcesz sprzedać własne?</h2></div><div><p>Nie wszystkie nieruchomości trafiają od razu do publicznych ogłoszeń. Napisz, czego szukasz — dam znać, gdy pojawi się coś odpowiedniego.</p><p>Jeśli to Ty chcesz sprzedać mieszkanie, zobacz, <a href="/oferta/sprzedaz-mieszkania/">jak wygląda sprzedaż ze mną</a>.</p></div></section>
+${contact({ topic: "Chcę omówić swoją sytuację", heading: "Zapytaj o nieruchomość.", source: "katalog" })}`,
+};
+const offerPage = (o) => {
+  const path = `/nieruchomosci/${o.slug}/`;
+  const c = [["/nieruchomosci/", "Nieruchomości"], [path, o.title]];
+  return {
+    path, nav: "/nieruchomosci/", crumbs: c, noindex: Boolean(o.demo),
+    title: `${o.title} — ${o.city}, ${o.district} | Adam Dąbrówka`,
+    description: `${o.type[0].toUpperCase() + o.type.slice(1)} ${o.area} m², ${rooms(o.rooms)}, ${o.city} ${o.district}. ${o.price ? pln(o.price) + "." : ""} Zapytaj o ofertę i umów oglądanie.`,
+    ogImage: o.images?.[0]?.src,
+    html: () => `${crumbs(c)}
+<article class="ofp"><header><p class="eyebrow">${esc(o.city)} · ${esc(o.district)}${o.demo ? " · dane testowe" : ""}</p><h1>${esc(o.title)}</h1><p class="ofp-p">${o.price ? pln(o.price) : "cena na zapytanie"}</p></header>
+<div class="ofp-g">${(o.images || []).map((im, i) => `<img src="${im.src}" alt="${esc(im.alt)}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join("")}</div>
+<div class="ofp-c"><div><h2>Opis</h2><p>${esc(o.description)}</p></div><div><h2>Parametry</h2><dl class="ofp-d"><dt>Typ</dt><dd>${esc(o.type)}</dd><dt>Powierzchnia</dt><dd>${o.area} m²</dd><dt>Pokoje</dt><dd>${o.rooms}</dd>${(o.features || []).map((f) => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl><p class="ofp-n">Ofertę prowadzi Adam Dąbrówka. Aktualizacja: ${esc(o.updated)}.</p></div></div></article>
+${contact({ topic: "Pytanie o ofertę", heading: "Zapytaj o tę ofertę.", source: `oferta ${o.id}`, propertySlug: o.slug, lead: "Zostaw numer — oddzwonię, opowiem o szczegółach i umówimy oglądanie.", button: "Chcę omówić ofertę" })}`,
+  };
+};
 
 // ───────────────────────── Kalkulatory ─────────────────────────
 const chips3 = ["Bezpłatne narzędzie", "Wynik od razu", "Bez zobowiązań"];
@@ -352,8 +395,8 @@ const offerSale = {
   description: "Sprzedajesz mieszkanie w Gdańsku, Gdyni lub Sopocie? Pomagam ustalić cenę, przygotować ofertę i przejść przez formalności. Bezpłatna rozmowa.",
   nav: "/oferta/",
   crumbs: [["/oferta/", "Oferta"], ["/oferta/sprzedaz-mieszkania/", "Sprzedaż mieszkania"]],
-  html: () => `${pageHero({ eyebrow: "sprzedaż mieszkania", title: "Sprzedaż mieszkania w Trójmieście — spokojnie i po ludzku.", lead: "Gdańsk, Gdynia, Sopot i okolice. Pomogę ustalić cenę, przygotować ofertę i przejść przez cały proces — od pierwszej rozmowy do aktu notarialnego.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka", ctaHtml: `<a class="btn ghost" href="/oferta/refinansowanie-kredytu-hipotecznego/">Masz też kredyt? Sprawdź refinansowanie</a>`, chips: ["Bezpłatna rozmowa", "Bez zobowiązań", "Gdańsk · Gdynia · Sopot"] })}
-<section class="blk who2"><div><p class="eyebrow">jak pracuję</p><h2>Sprzedaż mieszkania bez chaosu i niepotrzebnego stresu.</h2></div><div><p>Sprzedaż mieszkania to zwykle jedna z największych decyzji finansowych. Zależy mi na tym, żebyś rozumiał każdy etap i nie musiał niczego zgadywać.</p><p>Pracuję w Trójmieście, więc znam lokalny rynek: różnice między dzielnicami Gdańska, Gdynią i Sopotem oraz to, na co zwracają uwagę kupujący. Jeśli na mieszkaniu jest kredyt hipoteczny, pomogę też uporządkować sprawy związane z jego spłatą.</p></div></section>
+  html: () => `${pageHero({ eyebrow: "sprzedaż mieszkania", title: "Sprzedaż mieszkania w Trójmieście — od wyceny do aktu notarialnego.", lead: "Jestem agentem nieruchomości w Gdańsku, Gdyni i Sopocie. Ustalę realną cenę, przygotuję ofertę i poprowadzę sprzedaż aż do podpisania aktu.", img: "/img/adam-portret.webp", imgAlt: "Adam Dąbrówka", ctaHtml: `<a class="btn ghost" href="/oferta/refinansowanie-kredytu-hipotecznego/">Masz też kredyt? Sprawdź refinansowanie</a>`, chips: ["Bezpłatna rozmowa", "Bez zobowiązań", "Gdańsk · Gdynia · Sopot"] })}
+<section class="blk who2"><div><p class="eyebrow">jak pracuję</p><h2>Sprzedaję mieszkania w Trójmieście na co dzień.</h2></div><div><p>Jako agent nieruchomości prowadzę sprzedaż mieszkań w Gdańsku, Gdyni i Sopocie: od ustalenia ceny, przez zdjęcia i ogłoszenie, po prezentacje i rozmowy z kupującymi. Znam różnice między dzielnicami i wiem, na co zwracają uwagę kupujący.</p><p>Jeśli na mieszkaniu jest kredyt hipoteczny, pomogę też ustalić, jak wygląda jego spłata przy sprzedaży — to częsta sytuacja i nie musi opóźniać transakcji.</p></div></section>
 <section class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">proces</p><h2>Od pierwszej rozmowy do aktu notarialnego</h2></div><p class="sh-r">Nie musisz mieć dokumentów na start. Zaczynamy od rozmowy.</p></div><ol class="steps5">${saleSteps.map(([t, d], k) => `<li><span class="pill">Etap 0${k + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
 ${faq(saleFaq, "Sprzedaż mieszkania — najczęstsze pytania")}
 ${contact({ topic: "Sprzedaż mieszkania", heading: "Porozmawiajmy o sprzedaży Twojego mieszkania.", source: "oferta sprzedaż" })}`,
@@ -599,6 +642,6 @@ export const notFound = {
   html: () => `${intro("404", "Tej strony nie ma", "Mogła zostać przeniesiona albo oferta jest już nieaktualna.")}<section class="cta"><a class="btn" href="/">Strona główna</a> <a class="btn o" href="/kalkulatory/">Kalkulatory</a></section>`,
 };
 
-export const pages = [home, offerIndex, offerRefi, consult, aboutPage, guideIndex, ...articlePages, kalkulatory, kRefi, kNadplata, kRata, kZdolnosc, offerSale, ...lpPages, polityka, rodo];
+export const pages = [home, offerIndex, offerRefi, consult, aboutPage, guideIndex, ...articlePages, kalkulatory, kRefi, kNadplata, kRata, kZdolnosc, offerSale, ...lpPages, ...(catalogOn ? [katalog, ...activeOffers.map(offerPage)] : []), polityka, rodo];
 
 export const render = (p) => page(p, p.html());

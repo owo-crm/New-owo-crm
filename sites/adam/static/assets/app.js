@@ -288,10 +288,10 @@ for (const bar of document.querySelectorAll(".city-filter")) {
       if (!endpoint) { err.textContent = "Formularz jest w przygotowaniu — zadzwoń lub spróbuj później."; return; }
       const btn = form.querySelector("button[type=submit]"), label = btn.innerHTML; btn.disabled = true; btn.textContent = "Wysyłanie…";
       let u = {}; try { u = JSON.parse(sessionStorage.getItem("adam_utm") || "{}"); } catch {}
-      const topic = form.topic?.value || "Refinansowanie kredytu hipotecznego";
+      const topic = form.dataset.prop ? "Pytanie o ofertę" : (form.topic?.value || "Refinansowanie kredytu hipotecznego");
       const src = form.dataset.src === "kontakt" ? "formularz kontaktowy" : "strona reklamowa";
       const payload = { name: form.name.value.trim() || `Prośba o telefon (${src})`, phone, website: form.website.value, topic, consent: true,
-        message: `Temat: ${topic}\nZgłoszenie (${src}): ${location.pathname}\nKlient zostawił imię i numer — oddzwonić jak najszybciej.`, page_url: location.href, referrer: document.referrer || undefined,
+        message: `Temat: ${topic}\nZgłoszenie (${src}): ${location.pathname}\nKlient zostawił imię i numer — oddzwonić jak najszybciej.`, property_slug: form.dataset.prop || undefined, page_url: location.href, referrer: document.referrer || undefined,
         submission_id: crypto.randomUUID?.(), custom_fields: { temat: topic, zrodlo: "strona Adama — " + src, strona_wejscia: u.landing || location.pathname }, utm: Object.fromEntries(Object.entries(u).filter(([k]) => k.startsWith("utm_"))) };
       try {
         const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
@@ -319,3 +319,13 @@ for (const bar of document.querySelectorAll(".city-filter")) {
   els.forEach((e) => io.observe(e));
   setTimeout(() => els.forEach((e) => e.classList.add("in")), 6000);
 })();
+
+// Filtr miast w katalogu ofert (tylko po stronie przeglądarki).
+document.querySelectorAll(".ofl-f").forEach((bar) => {
+  const cards = document.querySelectorAll("[data-offers] .ofc");
+  bar.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-city]"); if (!b) return;
+    bar.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+    cards.forEach((c) => { c.hidden = Boolean(b.dataset.city) && c.dataset.city !== b.dataset.city; });
+  });
+});

@@ -1,5 +1,6 @@
 // Wspólne elementy: <head>, nawigacja, stopka, okruszki, formularz, FAQ.
 import { tracking, site, crm, adam } from "./config.mjs";
+import { catalogOn } from "./catalog.mjs";
 
 export const esc = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -10,6 +11,7 @@ export const abs = (path) => site.url + (path.length > 1 ? path.replace(/\/$/, "
 const NAV = [
   ["/oferta/", "Oferta", [["/oferta/refinansowanie-kredytu-hipotecznego/", "Refinansowanie kredytu hipotecznego"], ["/oferta/sprzedaz-mieszkania/", "Sprzedaż mieszkania"]]],
   ["/kalkulatory/", "Kalkulatory", [["/kalkulator-refinansowania-kredytu/", "Refinansowanie"], ["/kalkulator-nadplat-kredytu-hipotecznego/", "Nadpłata"], ["/kalkulator-raty-kredytu-hipotecznego/", "Rata kredytu"], ["/kalkulator-zdolnosci-kredytowej/", "Zdolność kredytowa"]]],
+  ...(catalogOn ? [["/nieruchomosci/", "Nieruchomości"]] : []),
   ["/poradnik/", "Poradnik"],
   ["/o-mnie/", "O mnie"],
 ];
@@ -68,7 +70,7 @@ export function header(current) {
       : `<li><a href="${u}"${current === u ? ' aria-current="page"' : ""}>${n}</a></li>`).join("");
   const links = flat.map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join("");
   return `<a class="skip" href="#tresc">Przejdź do treści</a>
-<header class="navw"><div class="nav"><a class="logo" href="/"><img class="logo-i" src="/favicon.svg" width="40" height="40" alt=""><span class="logo-t">Adam Dąbrówka<small>refinansowanie kredytu · Trójmiasto</small></span></a>
+<header class="navw"><div class="nav"><a class="logo" href="/"><img class="logo-i" src="/favicon.svg" width="40" height="40" alt=""><span class="logo-t">Adam Dąbrówka<small>agent nieruchomości · Trójmiasto</small></span></a>
 <nav aria-label="Główna"><ul class="menu-wide">${wide}</ul></nav>
 <div class="nav-r">${tel ? `<a class="tel" href="tel:${tel}" data-ev="phone_click">${esc(adam.phone)}</a>` : ""}<a class="btn sm nav-cta" href="/#kontakt" data-open="goal" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div>
 <button class="burger" type="button" aria-expanded="false" aria-controls="mnav"><span>Menu</span><i aria-hidden="true"><b></b><b></b><b></b></i></button></div>
@@ -88,7 +90,7 @@ export function crumbs(list) {
 }
 
 const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-export const quickForm = (id, src = "", withGoal = false) => `<form class="lp-q" data-quick data-src="${src}" novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">${withGoal ? `<label class="lp-q-g"><span>Cel rozmowy</span><select name="topic"><option>Refinansowanie kredytu hipotecznego</option><option>Sprzedaż mieszkania</option><option>Chcę omówić swoją sytuację</option></select></label>` : ""}<div class="lp-q-r"><label><span>Imię</span><input type="text" name="name" autocomplete="given-name" placeholder="Twoje imię"></label><label><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label></div>
+export const quickForm = (id, src = "", withGoal = false, prop = "") => `<form class="lp-q" data-quick data-src="${src}"${prop ? ` data-prop="${esc(prop)}"` : ""} novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">${withGoal ? `<label class="lp-q-g"><span>Cel rozmowy</span><select name="topic"><option>Refinansowanie kredytu hipotecznego</option><option>Sprzedaż mieszkania</option><option>Chcę omówić swoją sytuację</option></select></label>` : ""}<div class="lp-q-r"><label><span>Imię</span><input type="text" name="name" autocomplete="given-name" placeholder="Twoje imię"></label><label><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label></div>
 <label class="lp-q-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="lp-q-e" role="alert"></p><button class="btn gold" type="submit">Oddzwoń do mnie${arrow}</button><p class="lp-q-n">Bezpłatnie i bez zobowiązań. Nie potrzebujesz dokumentów.</p></form>`;
 
 const TOPICS = ["Refinansowanie kredytu hipotecznego", "Chcę omówić swoją sytuację"];
@@ -100,7 +102,7 @@ export function contact({ topic = TOPICS[0], heading = "Porozmawiajmy o Twoich p
 <h2>${heading}</h2><p>${lead || "Wybierz cel rozmowy i zostaw kontakt — oddzwonię i ustalimy, jaki powinien być następny krok. Konsultacja jest bezpłatna."}</p>
 ${adam.phone ? `<p class="end-phone"><a href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">${esc(adam.phone)}</a></p>` : ""}
 ${adam.email ? `<p><a href="mailto:${esc(adam.email)}">${esc(adam.email)}</a></p>` : ""}</div>
-<div class="end-a lp-card lp-card-d"><h3 class="end-fh">Zostaw numer — oddzwonię</h3>${quickForm("contact", "kontakt", true)}<a class="btn ghost end-more" href="#kontakt" data-open="goal" data-source="${esc(source || "")}" data-ev="consultation_cta_click">${button}</a></div></section>`;
+<div class="end-a lp-card lp-card-d"><h3 class="end-fh">Zostaw numer — oddzwonię</h3>${quickForm("contact", "kontakt", !propertySlug, propertySlug || "")}<a class="btn ghost end-more" href="#kontakt" data-open="goal" data-source="${esc(source || "")}" data-ev="consultation_cta_click">${button}</a></div></section>`;
 }
 
 const plain = (h) => String(h).replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();

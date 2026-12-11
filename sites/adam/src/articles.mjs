@@ -9,7 +9,7 @@ const base = [
   {
     slug: "jak-zmniejszyc-rate-kredytu-hipotecznego",
     title: "Jak zmniejszyć ratę kredytu hipotecznego?",
-    lead: "Rata za wysoka? Sprawdź, kiedy warto rozważyć refinansowanie, nadpłatę albo rozmowę z obecnym bankiem.",
+    lead: "Rata za wysoka? Sprawdź, kiedy warto rozważyć refinansowanie albo nadpłatę.",
     tag: "Refinansowanie", img: "salon-jasny",
     body: [
       ["p", "Masz kredyt hipoteczny i coraz częściej czujesz, że rata za mocno obciąża budżet? Nie musisz od razu zakładać, że jedynym wyjściem jest płacenie jej dalej. Kredyt warto co jakiś czas przeanalizować na nowo — zwłaszcza gdy od podpisania umowy minęło kilka lat, zmieniły się oferty banków albo Twoje dochody."],
@@ -68,7 +68,7 @@ const base = [
   {
     slug: "oprocentowanie-stale-czy-zmienne",
     title: "Oprocentowanie stałe czy zmienne?",
-    lead: "Czym się różnią i jak wpływają na ratę — krótko, bez żargonu.",
+    lead: "Czym się różnią i jak wpływają na ratę — krótko i konkretnie.",
     tag: "Oprocentowanie", img: "pokoj-okna",
     body: [
       ["p", "Rodzaj oprocentowania decyduje o tym, jak będzie zachowywać się Twoja rata w czasie. Każde rozwiązanie ma swoje plusy i ryzyka."],
