@@ -95,3 +95,8 @@ export function listTime(iso: string, now: number = Date.now()) {
     ? fmt({ hour: "2-digit", minute: "2-digit" })
     : fmt({ day: "2-digit", month: "2-digit" });
 }
+
+/** Kwota w groszach → «650 000 zł». */
+export function plMoney(grosze: number) {
+  return `${new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 0 }).format(Math.round(grosze / 100))} zł`;
+}

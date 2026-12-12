@@ -6,6 +6,11 @@
 
 _(пусто — если задача прервана, описать здесь: что сделано, что осталось, какие файлы)_
 
+## 2026-12-12 · Claude · Kabinet Adama: sekcja «Nieruchomości»
+
+`/nieruchomosci` (lista, szukanie), `/nieruchomosci/nowy`, `/nieruchomosci/[id]` (edycja, publikacja, zdjęcia, archiwizacja) — tylko pakiet `real-estate`; pozycja w menu (`NavItem.only`). Akcje `lib/realestate/actions.ts`, podgląd zdjęć `/api/obiekty-foto/[mediaId]`. Publikacja wymaga okładki, a zdjęcia — bucketu S3 (`FILES_S3_*`); bez niego formularz pokazuje komunikat. Sprawdzone ręcznie na 390 px (lokalny Postgres). `npm run check` zielony (442 testy).
+Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast `data/offers.json`); włączenie powiadomień e-mail (Railway) i konfiguracja bucketu zdjęć.
+
 ---
 
 ## 2026-12-01 (ночь) · Claude · Один экран лид/клиент, удаление, «+» по вкладкам, Poczta, Zlecenia

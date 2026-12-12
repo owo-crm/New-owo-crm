@@ -7,6 +7,7 @@ import {
   FileSignature,
   Inbox,
   LayoutDashboard,
+  Building2,
   Megaphone,
   Layers,
   Mail,
@@ -37,6 +38,8 @@ export type NavItem = {
   admin?: boolean;
   /** Пресеты, в которых пункт не нужен (например, договоры мероприятий у агента недвижимости). */
   hideFor?: string[];
+  /** Tylko dla tych pakietów (np. nieruchomości — agent nieruchomości). */
+  only?: string[];
 };
 
 export type NavGroup = { label: MessageKey; items: NavItem[] };
@@ -53,6 +56,12 @@ export const CONTRACTS: NavItem = {
   icon: FileSignature,
   module: "documents",
   hideFor: ["real-estate"],
+};
+export const PROPERTIES: NavItem = {
+  href: "/nieruchomosci",
+  label: "nav.properties",
+  icon: Building2,
+  only: ["real-estate"],
 };
 export const CALENDAR: NavItem = {
   href: "/kalendarz",
@@ -140,7 +149,7 @@ export const SETTINGS_ONLY: NavItem[] = [CHANNELS, NOTIFICATIONS, IMPORT, STATS]
 
 /** Меню нового интерфейса (прототип): Praca · Pieniądze · Firma. */
 export const CABINET_GROUPS: NavGroup[] = [
-  { label: "nav.groupWork", items: [DASHBOARD, LEADS, CLIENTS, CALENDAR, MAIL] },
+  { label: "nav.groupWork", items: [DASHBOARD, LEADS, CLIENTS, PROPERTIES, CALENDAR, MAIL] },
   { label: "nav.groupMoney", items: [ADS, ORDERS] },
   { label: "nav.groupCompany", items: [TEAM, SETTINGS] },
 ];
@@ -165,6 +174,7 @@ export function visible(item: NavItem, ctx: NavContext) {
   if (item.agency && !ctx.agency) return false;
   if (item.module && !ctx.modules.includes(item.module)) return false;
   if (item.admin && !ctx.admin) return false;
+  if (item.only && !(ctx.preset && item.only.includes(ctx.preset))) return false;
   if (item.hideFor && ctx.preset && item.hideFor.includes(ctx.preset)) return false;
   return true;
 }

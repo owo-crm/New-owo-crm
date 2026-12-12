@@ -17,8 +17,17 @@ describe("nawigacja real-estate", () => {
         "/ustawienia",
       ]),
     );
+    expect(h).toContain("/nieruchomosci");
     expect(h).not.toContain("/umowy");
     expect(h.some((x) => x.startsWith("/agencja"))).toBe(false);
+  });
+  it("«Nieruchomości» tylko w pakiecie real-estate", () => {
+    expect(
+      hrefs({ agency: false, modules: all, admin: true, preset: "event-services" }),
+    ).not.toContain("/nieruchomosci");
+    expect(hrefs({ agency: true, modules: all, admin: true, preset: "agency" })).not.toContain(
+      "/nieruchomosci",
+    );
   });
   it("event-services i agency — jak wcześniej", () => {
     expect(hrefs({ agency: false, modules: all, admin: true, preset: "event-services" })).toContain(
@@ -28,7 +37,7 @@ describe("nawigacja real-estate", () => {
       "/agencja",
     );
     expect(hrefs({ agency: false, modules: all, admin: true })).toEqual(
-      NAV_ALL.filter((i) => !i.agency).map((i) => i.href),
+      NAV_ALL.filter((i) => !i.agency && !i.only).map((i) => i.href),
     );
   });
   it("preset real-estate: etapy jak w migracji 0044", () => {

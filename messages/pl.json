@@ -95,7 +95,8 @@
     "tasks": "Zadania",
     "orders": "Zlecenia",
     "cabinetAgency": "kabinet agencji",
-    "cabinetAgent": "kabinet agenta"
+    "cabinetAgent": "kabinet agenta",
+    "properties": "Nieruchomości"
   },
   "today": {
     "title": "Dzisiaj",
@@ -1699,5 +1700,106 @@
       "sectionText": "Usunięcie kabinetu kasuje wszystkie jego dane."
     },
     "deleteClientCabinet": "Usuń kabinet CRM klienta"
+  },
+  "props": {
+    "title": "Nieruchomości",
+    "sub": "{count} {noun}",
+    "add": "Dodaj nieruchomość",
+    "search": "Szukaj po nazwie",
+    "empty": "Nie dodano jeszcze żadnej nieruchomości.",
+    "emptyHint": "Dodaj pierwszą — po dodaniu zdjęcia okładki możesz ją opublikować na stronie.",
+    "newTitle": "Nowa nieruchomość",
+    "editTitle": "Edycja nieruchomości",
+    "back": "Nieruchomości",
+    "f": {
+      "title": "Nazwa oferty",
+      "slug": "Adres w linku (slug)",
+      "slugHint": "Małe litery, cyfry i myślniki, np. 2-pokoje-wrzeszcz",
+      "type": "Rodzaj",
+      "city": "Miasto",
+      "district": "Dzielnica",
+      "price": "Cena (zł)",
+      "area": "Powierzchnia (m²)",
+      "rooms": "Liczba pokoi",
+      "floor": "Piętro",
+      "buildingFloors": "Liczba pięter w budynku",
+      "market": "Rynek",
+      "buildYear": "Rok budowy",
+      "features": "Udogodnienia",
+      "excerpt": "Krótki opis (do karty)",
+      "description": "Opis",
+      "address": "Adres widoczny publicznie",
+      "addressPrivate": "Dokładny adres (prywatny)",
+      "addressVisibility": "Pokazuj adres",
+      "listing": "Status oferty"
+    },
+    "type": {
+      "apartment": "Mieszkanie",
+      "house": "Dom",
+      "land": "Działka",
+      "commercial": "Lokal użytkowy",
+      "other": "Inne"
+    },
+    "market": {
+      "primary": "Pierwotny",
+      "secondary": "Wtórny",
+      "none": "Nie określono"
+    },
+    "feature": {
+      "balcony": "Balkon",
+      "terrace": "Taras",
+      "garden": "Ogródek",
+      "parking": "Miejsce postojowe",
+      "garage": "Garaż",
+      "elevator": "Winda",
+      "basement": "Piwnica",
+      "furnished": "Umeblowane",
+      "sea_view": "Widok na morze",
+      "air_conditioning": "Klimatyzacja"
+    },
+    "vis": {
+      "full": "Pełny adres",
+      "district_only": "Tylko dzielnica",
+      "hidden": "Ukryty"
+    },
+    "listing": {
+      "active": "Aktywna",
+      "reserved": "Zarezerwowana",
+      "sold": "Sprzedana",
+      "withdrawn": "Wycofana"
+    },
+    "pub": {
+      "draft": "Szkic",
+      "published": "Opublikowana",
+      "unpublished": "Wycofana ze strony"
+    },
+    "publish": "Opublikuj na stronie",
+    "unpublish": "Zdejmij ze strony",
+    "publishOnlyOwner": "Publikować może właściciel lub administrator.",
+    "needCover": "Aby opublikować, dodaj zdjęcie okładki.",
+    "archive": "Zarchiwizuj",
+    "archiveConfirm": "Zarchiwizować tę nieruchomość? Zniknie ze strony.",
+    "save": "Zapisz",
+    "saving": "Zapisywanie…",
+    "saved": "Zapisano",
+    "createBtn": "Dodaj nieruchomość",
+    "saveError": "Nie udało się zapisać. Spróbuj ponownie.",
+    "slugTaken": "Taki adres w linku już istnieje.",
+    "invalid": "Sprawdź zaznaczone pola.",
+    "photos": "Zdjęcia",
+    "addPhoto": "Dodaj zdjęcia",
+    "noPhotos": "Brak zdjęć. Pierwsze zdjęcie zostanie okładką.",
+    "cover": "Okładka",
+    "makeCover": "Ustaw jako okładkę",
+    "removePhoto": "Usuń",
+    "photoNoStorage": "Przechowywanie zdjęć nie jest jeszcze skonfigurowane.",
+    "photoBad": "Obsługiwane są pliki JPEG, PNG i WebP do 15 MB.",
+    "photoError": "Nie udało się dodać zdjęcia.",
+    "filterAll": "Wszystkie",
+    "priceFrom": "od {price}",
+    "noPrice": "Cena nieustalona",
+    "rooms": "{count} pok.",
+    "onSite": "Na stronie",
+    "notOnSite": "Nie na stronie"
   }
 }
