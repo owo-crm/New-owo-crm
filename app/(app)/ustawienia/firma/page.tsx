@@ -39,10 +39,12 @@ export default async function CompanySettingsPage() {
         <p className="text-ink-soft mb-5 text-sm">{t("company.intro")}</p>
         <CompanyForm initial={profile} canEdit={["owner", "admin"].includes(organization.role)} />
       </Card>
-      <Card title={t("paymentPlan.title")} className="mt-5">
-        <p className="text-ink-soft mb-4 text-sm">{t("paymentPlan.intro")}</p>
-        <PaymentPlanForm plan={plan} canEdit={["owner", "admin"].includes(organization.role)} />
-      </Card>
+      {organization.industryPreset === "real-estate" ? null : (
+        <Card title={t("paymentPlan.title")} className="mt-5">
+          <p className="text-ink-soft mb-4 text-sm">{t("paymentPlan.intro")}</p>
+          <PaymentPlanForm plan={plan} canEdit={["owner", "admin"].includes(organization.role)} />
+        </Card>
+      )}
     </div>
   );
 }

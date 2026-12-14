@@ -167,7 +167,9 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/lea
         agency: organization.industryPreset === "agency",
         preset: organization.industryPreset,
         // Карточки модулей показываем, только если модуль включён в абонементе.
-        paymentsModule: organization.modules.includes("payments"),
+        paymentsModule:
+          organization.modules.includes("payments") &&
+          organization.industryPreset !== "real-estate",
         documentsModule: organization.modules.includes("documents"),
         org: { documentEngine: organization.documentEngine, modules: organization.modules },
       })),

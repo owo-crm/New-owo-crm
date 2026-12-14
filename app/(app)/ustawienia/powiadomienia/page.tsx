@@ -9,7 +9,9 @@ export default async function NotificationSettingsPage() {
   // Telegram-бот — только у Barowo и у кабинета OWO Ads; у остальных — push и e-mail.
   const { rows: data, telegramAllowed } = await withOrg(async (tx, { user, organization }) => {
     const telegramAllowed =
-      organization.documentEngine === "barowo" || organization.industryPreset === "agency";
+      organization.documentEngine === "barowo" ||
+      organization.industryPreset === "agency" ||
+      organization.industryPreset === "real-estate";
     const { rows } = await tx.query<{ channel: "telegram" | "push" | "email"; enabled: boolean }>(
       "select channel,enabled from public.notification_settings where organization_id=$1 and user_id=$2",
       [organization.id, user.id],
