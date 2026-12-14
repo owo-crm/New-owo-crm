@@ -9,6 +9,7 @@ export function manualLeadInput(formData: FormData) {
     "event_date",
     "city",
     "venue",
+    "topic",
     "guests",
     "message",
   ];

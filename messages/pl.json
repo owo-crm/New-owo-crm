@@ -1800,6 +1800,33 @@
     "noPrice": "Cena nieustalona",
     "rooms": "{count} pok.",
     "onSite": "Na stronie",
-    "notOnSite": "Nie na stronie"
+    "notOnSite": "Nie na stronie",
+    "intake": {
+      "title": "Zgłoszenie ze strony",
+      "asksAbout": "Pyta o ofertę",
+      "kapital": "Kapitał do spłaty",
+      "rata": "Obecna rata",
+      "oprocentowanie": "Oprocentowanie",
+      "typ_oprocentowania": "Rodzaj oprocentowania",
+      "okres_lat": "Pozostały okres",
+      "wartosc": "Wartość nieruchomości",
+      "bank": "Obecny bank",
+      "cel": "Cel",
+      "dodatkowe": "Dodatkowe środki",
+      "kredytobiorcy": "Liczba kredytobiorców",
+      "kredytobiorca1": "Kredytobiorca 1",
+      "kredytobiorca2": "Kredytobiorca 2",
+      "kredytobiorca3": "Kredytobiorca 3",
+      "zobowiazania": "Inne zobowiązania",
+      "budzet": "Budżet",
+      "rodzaj": "Rodzaj nieruchomości",
+      "finansowanie": "Finansowanie",
+      "termin": "Termin zakupu",
+      "miasto": "Lokalizacja",
+      "forma": "Forma rozmowy",
+      "pora": "Kiedy kontakt",
+      "sytuacja": "Sytuacja",
+      "zrodlo": "Skąd wie o Adamie"
+    }
   }
 }

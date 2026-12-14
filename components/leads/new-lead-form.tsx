@@ -17,7 +17,20 @@ const fields: { name: string; label: MessageKey; type?: string }[] = [
   { name: "guests", label: "leads.fields.guests", type: "number" },
   { name: "budget", label: "leads.fields.budget_grosze" },
 ];
-export function NewLeadForm() {
+const realEstateFields: typeof fields = [
+  { name: "name", label: "leads.fields.client_name" },
+  { name: "phone", label: "leads.fields.phone_e164", type: "tel" },
+  { name: "email", label: "leads.fields.email", type: "email" },
+  { name: "city", label: "leads.fields.event_city" },
+  { name: "budget", label: "leads.fields.budget_grosze" },
+];
+const TOPICS = [
+  "Zakup mieszkania",
+  "Refinansowanie kredytu hipotecznego",
+  "Pytanie o ofertę",
+  "Inne",
+];
+export function NewLeadForm({ realEstate = false }: { realEstate?: boolean }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string>();
@@ -50,7 +63,7 @@ export function NewLeadForm() {
           </p>
         ) : null}
         <div className="grid gap-4 sm:grid-cols-2">
-          {fields.map((field) => (
+          {(realEstate ? realEstateFields : fields).map((field) => (
             <Field
               key={field.name}
               name={field.name}
@@ -62,6 +75,20 @@ export function NewLeadForm() {
               inputMode={field.name === "budget" ? "decimal" : undefined}
             />
           ))}
+          {realEstate ? (
+            <label className="grid gap-2 text-sm font-semibold">
+              {t("leads.fields.topic")}
+              <select
+                name="topic"
+                disabled={pending}
+                className="border-line-strong bg-surface h-11 rounded-lg border px-3 text-sm font-normal"
+              >
+                {TOPICS.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+          ) : null}
         </div>
         <label className="grid gap-2 text-sm font-semibold">
           {t("leads.fields.message")}

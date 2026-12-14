@@ -45,3 +45,33 @@ export function getPhotoFile(mediaId: string) {
     return rows[0] ?? null;
   });
 }
+
+export type LeadIntake = {
+  custom: Record<string, unknown>;
+  pageUrl: string | null;
+  properties: { id: string; title: string; city: string | null; district: string | null }[];
+};
+
+/** Dane zgłoszenia ze strony (formularz/kreator) i obiekty, o które pytał klient. */
+export function getLeadIntake(leadId: string) {
+  return withOrg(async (tx, { organization }): Promise<LeadIntake> => {
+    const { rows } = await tx.query<{
+      custom_fields: Record<string, unknown> | null;
+      page_url: string | null;
+    }>("select custom_fields, page_url from public.leads where organization_id=$1 and id=$2", [
+      organization.id,
+      leadId,
+    ]);
+    const { rows: props } = await tx.query<LeadIntake["properties"][number]>(
+      `select p.id, p.title, p.city, p.district from public.lead_property_interests i
+         join public.properties p on p.id=i.property_id and p.deleted_at is null
+        where i.organization_id=$1 and i.lead_id=$2 order by i.created_at`,
+      [organization.id, leadId],
+    );
+    return {
+      custom: rows[0]?.custom_fields ?? {},
+      pageUrl: rows[0]?.page_url ?? null,
+      properties: props,
+    };
+  });
+}

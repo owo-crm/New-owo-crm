@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { PageHeader } from "@/components/app-shell/page";
 import { NewLeadForm } from "@/components/leads/new-lead-form";
 import { requireOrganization } from "@/lib/auth/session";
-import { isAgency } from "@/lib/presets";
+import { isAgency, isRealEstate } from "@/lib/presets";
 import { t } from "@/lib/i18n";
 export const metadata: Metadata = { title: t("nav.newLead") };
 export default async function NewLeadPage() {
@@ -17,7 +17,7 @@ export default async function NewLeadPage() {
         title={t("nav.newLead")}
         subtitle={t("leads.newSubtitle")}
       />
-      <NewLeadForm />
+      <NewLeadForm realEstate={isRealEstate(organization.industryPreset)} />
     </div>
   );
 }

@@ -31,6 +31,8 @@ import { getCabinetLeadData } from "@/lib/cabinet/lead-page";
 import { getLeadDetails } from "@/lib/agency/leads";
 import { listServices } from "@/lib/agency/services";
 import { getOrderFormData } from "@/lib/agency/repository";
+import { getLeadIntake } from "@/lib/realestate/queries";
+import { LeadIntakePanel } from "@/components/realestate/lead-intake";
 export default async function LeadPage({ params, searchParams }: PageProps<"/leady/[id]">) {
   const { id } = await params;
   const { dokument } = await searchParams;
@@ -68,6 +70,7 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/lea
             members: formData.members,
           }
         : null;
+    const intake = !agency ? await getLeadIntake(id) : null;
     const templateCounts: Record<string, number> = {};
     for (const tpl of templates)
       templateCounts[tpl.stage_key] = (templateCounts[tpl.stage_key] ?? 0) + 1;
@@ -118,6 +121,14 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/lea
           settings={settings}
           canDelete={session.organization.role !== "member"}
           canDeleteCabinet={session.user.isPlatformAdmin}
+          intake={
+            intake ? (
+              <LeadIntakePanel
+                intake={intake}
+                className="bg-surface border-line rounded-[18px] border p-[22px]"
+              />
+            ) : null
+          }
         />
         <LeadFab
           leadId={id}
