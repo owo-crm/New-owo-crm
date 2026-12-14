@@ -329,18 +329,48 @@ const katalog = {
 <section class="blk who2"><div><p class="eyebrow">nie widzisz odpowiedniego mieszkania?</p><h2>Napisz, czego szukasz.</h2></div><div><p>Nie wszystkie nieruchomości trafiają od razu do publicznych ogłoszeń. Napisz, czego szukasz — dam znać, gdy pojawi się coś odpowiedniego.</p><p>Zobacz też, <a href="/oferta/zakup-mieszkania/">jak wygląda zakup mieszkania ze mną</a>.</p></div></section>
 ${contact({ topic: "Chcę omówić swoją sytuację", heading: "Zapytaj o nieruchomość.", source: "katalog" })}`,
 };
+const OFP_GROUPS = [
+  ["Podstawowe informacje", ["Rynek", "Własność", "Stan", "Piętro", "Piętra", "Działka", "Czynsz", "Cena za m²", "Planowany rok ukończenia", "Rok budowy", "Adres"]],
+  ["Budynek i wyposażenie", ["Budynek", "Okna", "Dach", "Ogrzewanie", "Balkon", "Garaż", "Garderoby"]],
+];
+const OFP_CHIPS = [["Bezpieczeństwo", "Bezpieczeństwo"], ["Media", "Media"], ["Okolica", "Okolica"]];
 const offerPage = (o) => {
   const path = `/nieruchomosci/${o.slug}/`;
   const c = [["/nieruchomosci/", "Nieruchomości"], [path, o.title]];
+  const f = Object.fromEntries(o.features || []);
+  const num = (n) => String(n).replace(".", ",");
+  const tel = adam.phone ? adam.phone.replace(/\s/g, "") : "";
+  const imgs = o.images || [];
+  const N = imgs.length;
+  const facts = [
+    [num(o.area) + " m²", "powierzchnia"],
+    [String(o.rooms), o.rooms === 1 ? "pokój" : o.rooms < 5 ? "pokoje" : "pokoi"],
+    f["Działka"] ? [f["Działka"], "działka"] : null,
+    f["Piętra"] || f["Piętro"] ? [(f["Piętra"] || f["Piętro"]).replace(/ \(.*\)/, ""), f["Piętra"] ? "kondygnacje" : "piętro"] : null,
+    f["Rok budowy"] || f["Planowany rok ukończenia"] ? [f["Rok budowy"] || f["Planowany rok ukończenia"], f["Rok budowy"] ? "rok budowy" : "ukończenie"] : null,
+  ].filter(Boolean);
+  const groups = OFP_GROUPS.map(([t, keys]) => {
+    const rows = keys.filter((k) => f[k]).map((k) => `<div><dt>${esc(k)}</dt><dd>${esc(f[k])}</dd></div>`).join("");
+    return rows ? `<section class="ofp-s"><h3>${t}</h3><dl>${rows}</dl></section>` : "";
+  }).join("");
+  const chips = OFP_CHIPS.filter(([k]) => f[k]).map(([k, t]) => `<section class="ofp-s"><h3>${t}</h3><ul class="ofp-chips">${f[k].split(/,\s*/).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`).join("");
+  const tile = (im, i, cls = "") => `<button type="button" class="ofp-t ${cls}" data-lb="${i}" aria-label="Powiększ zdjęcie ${i + 1} z ${N}"><img src="${im.src}" alt="${esc(im.alt)}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}></button>`;
+  const gallery = `<div class="ofp-g" data-gal>${imgs.map((im, i) => tile(im, i, i === 0 ? "big" : i < 3 ? "sm" : "more")).join("")}<span class="ofp-cnt" aria-hidden="true">1 / ${N}</span>${N > 3 ? `<button type="button" class="ofp-all" data-lb="0">Wszystkie zdjęcia (${N})</button>` : ""}</div>`;
+  const paras = o.description.split(/\n\n+/).map((x) => `<p>${esc(x)}</p>`).join("");
   return {
     path, nav: "/nieruchomosci/", crumbs: c, noindex: Boolean(o.demo),
     title: `${o.title} — ${o.city}, ${o.district} | Adam Dąbrówka`,
-    description: `${o.type[0].toUpperCase() + o.type.slice(1)} ${String(o.area).replace(".", ",")} m², ${rooms(o.rooms)}, ${o.city} ${o.district}. ${o.price ? pln(o.price) + "." : ""} Zapytaj o ofertę i umów oglądanie.`,
+    description: `${o.type[0].toUpperCase() + o.type.slice(1)} ${num(o.area)} m², ${rooms(o.rooms)}, ${o.city} ${o.district}. ${o.price ? pln(o.price) + "." : ""} Zapytaj o ofertę i umów oglądanie.`,
     ogImage: o.images?.[0]?.src,
     html: () => `${crumbs(c)}
-<article class="ofp"><header><p class="eyebrow">${esc(o.city)} · ${esc(o.district)}${o.demo ? " · dane testowe" : ""}</p><h1>${esc(o.title)}</h1><p class="ofp-p">${o.price ? pln(o.price) : "cena na zapytanie"}</p></header>
-<div class="ofp-g">${(o.images || []).map((im, i) => `<img src="${im.src}" alt="${esc(im.alt)}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join("")}</div>
-<div class="ofp-c"><div><h2>Opis</h2><p>${esc(o.description)}</p></div><div><h2>Parametry</h2><dl class="ofp-d"><dt>Typ</dt><dd>${esc(o.type)}</dd><dt>Powierzchnia</dt><dd>${String(o.area).replace(".", ",")} m²</dd><dt>Pokoje</dt><dd>${o.rooms}</dd>${(o.features || []).map((f) => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl><p class="ofp-n">Ofertę prowadzi Adam Dąbrówka. Aktualizacja: ${esc(o.updated)}.</p></div></div></article>
+<article class="ofp"><header class="ofp-h"><p class="eyebrow">${esc(o.city)} · ${esc(o.district)}${o.demo ? " · dane testowe" : ""}</p><h1>${esc(o.title)}</h1>${f["Adres"] ? `<p class="ofp-a">${esc(f["Adres"])}, ${esc(o.district)}, ${esc(o.city)}</p>` : ""}</header>
+${gallery}
+<ul class="ofp-f">${facts.map(([v, l]) => `<li><b>${esc(v)}</b><span>${l}</span></li>`).join("")}</ul>
+<div class="ofp-c"><div class="ofp-m"><section class="ofp-s ofp-d"><h2>Opis</h2>${paras}</section>${groups}${chips}<p class="ofp-n">Ofertę prowadzi Adam Dąbrówka. Aktualizacja: ${esc(o.updated)}. Informacje mają charakter orientacyjny i nie stanowią oferty handlowej w rozumieniu Kodeksu cywilnego.</p></div>
+<aside class="ofp-side"><div class="ofp-box"><p class="ofp-pl">cena</p><p class="ofp-pr">${o.price ? pln(o.price) : "na zapytanie"}</p>${o.price && f["Cena za m²"] ? `<p class="ofp-pm">${esc(f["Cena za m²"])} / m²</p>` : ""}
+${tel ? `<a class="btn gold" href="tel:${tel}" data-ev="phone_click">Zadzwoń: ${esc(adam.phone)}</a>` : ""}<a class="btn ghost" href="#kontakt" data-ev="consultation_cta_click">Napisz w sprawie oferty</a>
+${o.otodom ? `<a class="ofp-ot" href="${esc(o.otodom)}" target="_blank" rel="noopener">Zobacz ogłoszenie na Otodom →</a>` : ""}
+<p class="ofp-ag"><img src="/img/adam-portret.webp" alt="Adam Dąbrówka" width="48" height="48"><span><b>Adam Dąbrówka</b>agent nieruchomości</span></p></div></aside></div></article>
 ${contact({ topic: "Pytanie o ofertę", heading: "Zapytaj o tę ofertę.", source: `oferta ${o.id}`, propertySlug: o.slug, lead: "Zostaw numer — oddzwonię, opowiem o szczegółach i umówimy oglądanie.", button: "Chcę omówić ofertę" })}`,
   };
 };

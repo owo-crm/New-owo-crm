@@ -10,7 +10,7 @@
   "rooms": 2,
   "price": 447073,
   "status": "active",
-  "description": "Dwupokojowe mieszkanie na pierwszym piętrze nowego apartamentowca przy ul. Klimatycznej 88, ok. 900 m od morza. Cena 11 324 zł/m². Rynek pierwotny, pełna własność, czynsz 500 zł miesięcznie. Teren zamknięty z monitoringiem, domofon z wideofonem, drzwi i okna antywłamaniowe. Planowany termin ukończenia inwestycji: 2027. Szczegóły stanu mieszkania, terminów i warunków zakupu omówię przez telefon.",
+  "description": "Dwupokojowe mieszkanie na pierwszym piętrze nowego apartamentowca przy ul. Klimatycznej 88 na Wyspie Sobieszewskiej, około 900 m od morza. Ma balkon i 39,48 m² powierzchni.\n\nRynek pierwotny, pełna własność, czynsz 500 zł miesięcznie. Osiedle jest zamknięte, z monitoringiem, domofonem z wideofonem oraz drzwiami i oknami antywłamaniowymi.\n\nPlanowany termin ukończenia inwestycji: 2027. Szczegóły dotyczące stanu mieszkania, terminów i warunków zakupu omówię przez telefon.",
   "updated": "2026-12-14",
   "images": [
    {
@@ -79,7 +79,8 @@
     "Media",
     "telefon, internet, telewizja kablowa"
    ]
-  ]
+  ],
+  "otodom": "https://www.otodom.pl/pl/oferta/gotowe-mieszkanie-2-pokojowe-jacuzzi-2x-sauna-900m-od-morza-ID4E80j"
  },
  {
   "id": "ad-blizniak-tuchom",
@@ -92,7 +93,7 @@
   "rooms": 5,
   "price": 920000,
   "status": "active",
-  "description": "Bliźniak o powierzchni 103,15 m² na działce 400 m², w cichej okolicy Tuchomia przy ul. Szkolnej, z widokiem na zieleń, w sąsiedztwie lasu i jeziora. Pięć pokoi, dwie kondygnacje, poddasze użytkowe, balkon. Dom w stanie deweloperskim (do wykończenia), planowany termin ukończenia: 2027. Teren zamknięty, drzwi i okna antywłamaniowe, domofon z wideofonem. Cena 8 919 zł/m². Szczegóły omówię przez telefon.",
+  "description": "Bliźniak o powierzchni 103,15 m² na działce 400 m², w cichej okolicy Tuchomia przy ul. Szkolnej. Widok na zieleń, w sąsiedztwie lasu i jeziora.\n\nPięć pokoi na dwóch kondygnacjach, poddasze użytkowe i balkon. Dom w stanie do wykończenia, planowany termin ukończenia: 2027.\n\nTeren zamknięty, drzwi i okna antywłamaniowe, domofon z wideofonem. Szczegóły omówię przez telefon.",
   "updated": "2026-12-14",
   "images": [
    {
@@ -173,7 +174,8 @@
     "Media",
     "szambo"
    ]
-  ]
+  ],
+  "otodom": "https://www.otodom.pl/pl/oferta/duzy-blizniak-ogrod-widok-na-zielen-balkon-cisza-i-spokoj-ID4DVzc"
  },
  {
   "id": "ad-szeregowy-jasien",
@@ -186,7 +188,7 @@
   "rooms": 5,
   "price": 2350642,
   "status": "active",
-  "description": "Dom szeregowy o powierzchni 185,71 m² na działce 299 m², ul. Wojciecha Kiedrowskiego w gdańskim Jasieniu. Pięć pokoi, garaż dwustanowiskowy, dwie garderoby i ogród (ok. 137 m² wg rzutu). Dom z 2024 roku, w stanie do wykończenia, w sąsiedztwie lasu. Ogrzewanie miejskie, teren zamknięty z monitoringiem. Cena 12 658 zł/m². Szczegóły omówię przez telefon.",
+  "description": "Dom szeregowy o powierzchni 185,71 m² na działce 299 m², przy ul. Wojciecha Kiedrowskiego w gdańskim Jasieniu, w sąsiedztwie lasu.\n\nPięć pokoi, garaż na dwa samochody, dwie garderoby i ogród (ok. 137 m² wg rzutu). Dom z 2024 roku, w stanie do wykończenia, z ogrzewaniem miejskim.\n\nOsiedle zamknięte, z monitoringiem. Szczegóły omówię przez telefon.",
   "updated": "2026-12-14",
   "images": [
    {
@@ -263,6 +265,7 @@
     "Media",
     "woda, prąd, kanalizacja, telefon, internet, TV kablowa"
    ]
-  ]
+  ],
+  "otodom": "https://www.otodom.pl/pl/oferta/gotowy-dom-szeregowy-2x-garaz-2x-garderoba-ogrod-ID4E85k"
  }
 ]

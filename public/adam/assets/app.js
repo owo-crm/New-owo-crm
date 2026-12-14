@@ -1,6 +1,6 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
-import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=a9f256dde9";
-import { initWizard } from "./wizard.mjs?v=a9f256dde9";
+import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=575d9c4bb7";
+import { initWizard } from "./wizard.mjs?v=575d9c4bb7";
 
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => (window.owoTrack ? window.owoTrack(event, data) : window.dataLayer.push({ event, ...data }));
@@ -371,5 +371,41 @@ document.querySelectorAll(".ofl-f").forEach((bar) => {
       b.querySelector("span").textContent = v.muted ? "Włącz dźwięk" : "Wycisz";
       box.classList.toggle("snd", !v.muted);
     });
+  }
+})();
+
+// ───── Galeria ofert: powiększenie zdjęć (lightbox) ─────
+(() => {
+  const gal = document.querySelector("[data-gal]");
+  if (!gal) return;
+  const items = [...gal.querySelectorAll(".ofp-t img")].map((i) => ({ src: i.currentSrc || i.src, alt: i.alt }));
+  const cnt = gal.querySelector(".ofp-cnt");
+  const dlg = document.createElement("dialog");
+  dlg.className = "lb"; dlg.setAttribute("aria-label", "Galeria zdjęć");
+  dlg.innerHTML = '<div class="lb-in"><div class="lb-top"><span class="lb-c"></span><button type="button" class="lb-x" aria-label="Zamknij">✕</button></div><div class="lb-st"><button type="button" class="lb-n lb-p" aria-label="Poprzednie zdjęcie">‹</button><img alt=""><button type="button" class="lb-n lb-nx" aria-label="Następne zdjęcie">›</button></div><p class="lb-cap"></p></div>';
+  document.body.appendChild(dlg);
+  const img = dlg.querySelector("img"), c = dlg.querySelector(".lb-c"), cap = dlg.querySelector(".lb-cap");
+  let i = 0;
+  const show = (n) => {
+    i = (n + items.length) % items.length;
+    img.src = items[i].src; img.alt = items[i].alt;
+    c.textContent = `${i + 1} / ${items.length}`; cap.textContent = items[i].alt;
+    for (const k of [i + 1, i - 1]) { const m = items[(k + items.length) % items.length]; if (m) new Image().src = m.src; }
+  };
+  const open = (n) => { show(n); if (!dlg.open) dlg.showModal(); track("gallery_open", { photo: n + 1 }); };
+  gal.addEventListener("click", (e) => { const b = e.target.closest("[data-lb]"); if (b) open(Number(b.dataset.lb)); });
+  dlg.querySelector(".lb-x").addEventListener("click", () => dlg.close());
+  dlg.querySelector(".lb-p").addEventListener("click", () => show(i - 1));
+  dlg.querySelector(".lb-nx").addEventListener("click", () => show(i + 1));
+  dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.classList.contains("lb-in") || e.target.classList.contains("lb-st")) dlg.close(); });
+  dlg.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") show(i - 1); else if (e.key === "ArrowRight") show(i + 1); });
+  let x0 = null;
+  dlg.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  dlg.addEventListener("touchend", (e) => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 45) show(i + (d < 0 ? 1 : -1)); }, { passive: true });
+  // licznik zdjęć w przewijanej galerii na telefonie
+  if (cnt && "IntersectionObserver" in window) {
+    const tiles = [...gal.querySelectorAll(".ofp-t")];
+    const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) cnt.textContent = `${tiles.indexOf(e.target) + 1} / ${tiles.length}`; }, { root: gal, threshold: 0.6 });
+    tiles.forEach((t) => io.observe(t));
   }
 })();
