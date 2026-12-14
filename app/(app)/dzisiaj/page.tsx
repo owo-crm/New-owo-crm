@@ -14,6 +14,9 @@ import { AgencyBrain } from "@/components/agency/brain";
 import { CabHead } from "@/components/cabinet/head";
 import { TodoRow, WeekBars } from "@/components/cabinet/dashboard";
 import { getCabinetLeads, getDashboard } from "@/lib/cabinet/queries";
+import { getAgentDash } from "@/lib/realestate/queries";
+import { ageText } from "@/lib/cabinet/age";
+import { Phone } from "lucide-react";
 import { bucketOf, warsawDay } from "@/lib/tasks/logic";
 import { warsawToday } from "@/lib/format";
 import { getDashboardCharts } from "@/lib/leads/charts";
@@ -288,10 +291,11 @@ async function CabinetDashboard({
   orgId: string;
   month?: string | string[];
 }) {
-  const [d, newest, options] = await Promise.all([
+  const [d, newest, options, agent] = await Promise.all([
     getDashboard(),
     getCabinetLeads("", null),
     getLeadOptions(),
+    agency ? Promise.resolve(null) : getAgentDash(),
   ]);
   const today = warsawToday();
   const date = new Date(`${today}T12:00:00Z`);
@@ -304,25 +308,39 @@ async function CabinetDashboard({
     const [, m, dd] = warsawDay(iso).split("-");
     return `${dd}.${m}`;
   };
-  const tiles = [
-    { label: t("cab.tileLeads"), value: String(d.newLeads7), sub: t("cab.tileLeadsSub") },
-    {
-      label: t("cab.tileOverdue"),
-      value: String(d.overdue),
-      sub: t("cab.tileOverdueSub"),
-      red: d.overdue > 0,
-    },
-    agency
-      ? { label: t("cab.tileClients"), value: String(d.clients), sub: t("cab.tileClientsSub") }
-      : { label: t("cab.tileOpen"), value: String(d.openTasks), sub: t("cab.tileOpenSub") },
-    agency
-      ? {
-          label: t("cab.tileSpend"),
-          value: zl(d.adSpendGrosze),
-          sub: t("cab.tileSpendSub"),
-        }
-      : { label: t("cab.tileMonth"), value: String(d.monthLeads), sub: t("cab.tileMonthSub") },
-  ];
+  const tiles = agent
+    ? [
+        {
+          label: t("cab.tileCallback"),
+          value: String(agent.callback.length),
+          sub: t("cab.tileCallbackSub"),
+          red: agent.callback.length > 0,
+        },
+        {
+          label: t("cab.tileOverdue"),
+          value: String(d.overdue),
+          sub: t("cab.tileOverdueSub"),
+          red: d.overdue > 0,
+        },
+        { label: t("cab.tileLeads"), value: String(d.newLeads7), sub: t("cab.tileLeadsAgentSub") },
+        {
+          label: t("cab.tileWon"),
+          value: String(agent.wonMonth),
+          sub:
+            agent.commissionMonthGrosze > 0 ? zl(agent.commissionMonthGrosze) : t("cab.tileWonSub"),
+        },
+      ]
+    : [
+        { label: t("cab.tileLeads"), value: String(d.newLeads7), sub: t("cab.tileLeadsSub") },
+        {
+          label: t("cab.tileOverdue"),
+          value: String(d.overdue),
+          sub: t("cab.tileOverdueSub"),
+          red: d.overdue > 0,
+        },
+        { label: t("cab.tileClients"), value: String(d.clients), sub: t("cab.tileClientsSub") },
+        { label: t("cab.tileSpend"), value: zl(d.adSpendGrosze), sub: t("cab.tileSpendSub") },
+      ];
   const todayIdx = (date.getUTCDay() + 6) % 7;
   return (
     <>
@@ -348,6 +366,81 @@ async function CabinetDashboard({
           </div>
         ))}
       </div>
+      {agent ? (
+        <div className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_1fr]">
+          <section
+            className="bg-surface border-line rounded-[18px] border p-5"
+            aria-label={t("cab.callbackTitle")}
+          >
+            <h2 className="font-serif text-[17px] font-semibold">{t("cab.callbackTitle")}</h2>
+            {agent.callback.length === 0 ? (
+              <p className="text-ink-soft mt-2 text-[13.5px]">{t("cab.callbackEmpty")}</p>
+            ) : (
+              <ul className="mt-2">
+                {agent.callback.map((c) => (
+                  <li
+                    key={c.id}
+                    className="border-line flex items-center gap-3 border-b py-3 last:border-0"
+                  >
+                    <Link2 href={`/leady/${c.id}`} className="min-w-0 flex-1">
+                      <b className="block truncate text-[14px]">{c.name}</b>
+                      <span className="text-ink-faint block truncate text-[12.5px]">
+                        {[c.topic, ageText(c.created_at)].filter(Boolean).join(" · ")}
+                      </span>
+                    </Link2>
+                    {c.phone ? (
+                      <a
+                        href={`tel:${c.phone}`}
+                        aria-label={t("cab.call")}
+                        className="bg-ink text-bg inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-semibold"
+                      >
+                        <Phone className="size-4" aria-hidden />
+                        {t("cab.call")}
+                      </a>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <section
+            className="bg-surface border-line rounded-[18px] border p-5"
+            aria-label={t("cab.funnelTitle")}
+          >
+            <h2 className="font-serif text-[17px] font-semibold">{t("cab.funnelTitle")}</h2>
+            <ul className="mt-3 grid gap-2.5">
+              {agent.funnel.map((f) => {
+                const max = Math.max(1, ...agent.funnel.map((x) => x.n));
+                return (
+                  <li
+                    key={f.key}
+                    className="grid grid-cols-[8.5rem_1fr_2rem] items-center gap-3 text-[13px]"
+                  >
+                    <Link2
+                      href={`/leady?stage=${f.key}`}
+                      className="text-ink-soft truncate hover:underline"
+                    >
+                      {f.label}
+                    </Link2>
+                    <i className="bg-surface-2 block h-2.5 overflow-hidden rounded-full">
+                      <b
+                        className="bg-accent block h-full rounded-full"
+                        style={{ width: `${(f.n / max) * 100}%` }}
+                      />
+                    </i>
+                    <span className="text-right font-semibold">{f.n}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            {agent.lostMonth > 0 ? (
+              <p className="text-ink-faint mt-4 text-[12.5px]">
+                {t("cab.lostMonth", { count: agent.lostMonth })}
+              </p>
+            ) : null}
+          </section>
+        </div>
+      ) : null}
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_1fr]">
         <section
           className="bg-surface border-line rounded-[18px] border p-5"

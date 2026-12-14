@@ -124,6 +124,9 @@ export async function createManualLead(
   const { manualLeadInput } = await import("./manual");
   const { ingestLead } = await import("./ingest");
   const { createIngestRepository } = await import("./repository");
+  const manualSource = String(formData.get("source") ?? "")
+    .trim()
+    .slice(0, 60);
   let input;
   try {
     input = manualLeadInput(formData);
@@ -148,7 +151,7 @@ export async function createManualLead(
         {
           organizationId: organization.id,
           channelId: channel.id,
-          sourceLabel: channel.name,
+          sourceLabel: manualSource || channel.name,
           consentAt: null,
         },
         createIngestRepository(tx),

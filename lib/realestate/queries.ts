@@ -75,3 +75,53 @@ export function getLeadIntake(leadId: string) {
     };
   });
 }
+
+export type AgentDash = {
+  callback: {
+    id: string;
+    name: string;
+    phone: string | null;
+    topic: string | null;
+    created_at: string;
+  }[];
+  funnel: { key: string; label: string; n: number }[];
+  wonMonth: number;
+  commissionMonthGrosze: number;
+  lostMonth: number;
+};
+
+/** Pulpit agenta: kto czeka na oddzwonienie, lejek po etapach, wyniki miesiąca. */
+export function getAgentDash() {
+  return withOrg(async (tx, { organization }): Promise<AgentDash> => {
+    const org = organization.id;
+    const cb = await tx.query<AgentDash["callback"][number]>(
+      `select id, client_name as name, phone_e164 as phone, topic, created_at from public.leads
+        where organization_id=$1 and deleted_at is null and stage_key='new' order by created_at limit 6`,
+      [org],
+    );
+    const fn = await tx.query<{ key: string; label: string; n: number }>(
+      `select s.key, s.label_pl as label, count(l.id)::int as n
+         from public.pipeline_stages s
+         left join public.leads l on l.organization_id=s.organization_id and l.stage_key=s.key and l.deleted_at is null
+        where s.organization_id=$1 and s.kind='open' group by s.key, s.label_pl, s.position order by s.position`,
+      [org],
+    );
+    const month = `date_trunc('month', now() at time zone 'Europe/Warsaw') at time zone 'Europe/Warsaw'`;
+    const res = await tx.query<{ won: number; lost: number; commission: string }>(
+      `select count(*) filter (where s.kind='won')::int as won,
+              count(*) filter (where s.kind='lost' and s.key<>'spam')::int as lost,
+              coalesce(sum(((l.custom_fields->'closed'->>'value_grosze'))::bigint) filter (where s.kind='won'),0)::text as commission
+         from public.leads l join public.pipeline_stages s on s.organization_id=l.organization_id and s.key=l.stage_key
+        where l.organization_id=$1 and l.deleted_at is null and l.updated_at >= ${month}`,
+      [org],
+    );
+    const r = res.rows[0];
+    return {
+      callback: cb.rows,
+      funnel: fn.rows,
+      wonMonth: r?.won ?? 0,
+      lostMonth: r?.lost ?? 0,
+      commissionMonthGrosze: Number(r?.commission ?? 0),
+    };
+  });
+}

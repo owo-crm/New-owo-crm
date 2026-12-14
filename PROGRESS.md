@@ -382,3 +382,10 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 ## 2026-12-14 — Kabinet Adama: dane zgłoszenia i formularz nowego leada
 - Karta leada (real-estate): blok „Zgłoszenie ze strony” — dane z kreatora strony (kapitał, rata, oprocentowanie, bank, budżet…) z polskimi etykietami i kwotami w zł oraz obiekty, o które pytał klient (link do /nieruchomosci/[id]). Wcześniej `custom_fields` były zapisane, ale niewidoczne.
 - „Nowy lead” dla real-estate: pola dopasowane do agenta (imię, telefon, e-mail, miejscowość, budżet, temat zapytania) zamiast pól weselnych.
+
+## 2026-12-14 — Kabinet Adama: pulpit, lista, zamykanie leadów, źródła
+- Lista leadów: wiek zgłoszenia, „Czeka na oddzwonienie” (>2 h bez kontaktu), szybkie przyciski Zadzwoń / SMS.
+- Pulpit agenta: „Do oddzwonienia”, lejek po etapach, sukcesy miesiąca z prowizją, utracone w miesiącu.
+- Zamykanie leada: Sukces (prowizja/wartość), Utracone (powód), Wznów — z notatką w historii i wynikiem w karcie.
+- „Nowy lead”: wybór źródła (Telefon, Polecenie, Otodom, Instagram, Spotkanie, Inne).
+- Oferta ze strony widoczna w karcie leada (bez dublowania pól technicznych).

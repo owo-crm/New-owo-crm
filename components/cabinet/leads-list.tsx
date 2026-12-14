@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { MessageSquare, Phone, Search } from "lucide-react";
+import { ageText, isWaiting } from "@/lib/cabinet/age";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 import { warsawDay } from "@/lib/tasks/logic";
@@ -76,15 +77,26 @@ export function CabLeadsList({
             const st = stages.find((s) => s.key === l.stage_key);
             const overdue = l.next ? warsawDay(l.next.due_at) < today : false;
             return (
-              <li key={l.id}>
+              <li key={l.id} className="flex items-center gap-2">
                 <Link
                   href={`/leady/${l.id}`}
-                  className="grid items-center gap-x-4 gap-y-1 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto_14rem]"
+                  className="grid min-w-0 flex-1 items-center gap-x-4 gap-y-1 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto_14rem]"
                 >
                   <span className="min-w-0">
                     <b className="block truncate text-[14.5px]">{l.client_name}</b>
                     <span className="text-ink-faint block truncate text-[12.5px]">
                       {[l.topic, l.event_city, l.source_label].filter(Boolean).join(" · ")}
+                    </span>
+                    <span
+                      className={cn(
+                        "block text-[12px]",
+                        isWaiting(l.stage_key, l.created_at)
+                          ? "text-urgent font-semibold"
+                          : "text-ink-faint",
+                      )}
+                    >
+                      {isWaiting(l.stage_key, l.created_at) ? `${t("cab.waitingCall")} · ` : ""}
+                      {ageText(l.created_at)}
                     </span>
                   </span>
                   <span className="bg-accent/10 text-accent w-fit rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold">
@@ -111,6 +123,24 @@ export function CabLeadsList({
                     )}
                   </span>
                 </Link>
+                {l.phone ? (
+                  <span className="flex shrink-0 gap-1.5">
+                    <a
+                      href={`sms:${l.phone}`}
+                      aria-label={t("cab.sms")}
+                      className="border-line-strong bg-surface text-ink-soft hover:text-ink grid size-10 place-items-center rounded-full border"
+                    >
+                      <MessageSquare className="size-4" aria-hidden />
+                    </a>
+                    <a
+                      href={`tel:${l.phone}`}
+                      aria-label={t("cab.call")}
+                      className="bg-ink text-bg grid size-10 place-items-center rounded-full"
+                    >
+                      <Phone className="size-4" aria-hidden />
+                    </a>
+                  </span>
+                ) : null}
               </li>
             );
           })}

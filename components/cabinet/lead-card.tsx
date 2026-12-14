@@ -109,6 +109,7 @@ export function LeadCard({
   canDelete,
   canDeleteCabinet,
   intake,
+  closer,
 }: {
   lead: CardLead;
   stages: PipelineStage[];
@@ -132,6 +133,7 @@ export function LeadCard({
   canDelete: boolean;
   canDeleteCabinet: boolean;
   intake?: React.ReactNode;
+  closer?: React.ReactNode;
 }) {
   const router = useRouter();
   const [log, setLog] = useState<"call" | "note" | null>(null);
@@ -486,6 +488,7 @@ export function LeadCard({
           ) : null}
         </section>
         {intake}
+        {closer}
 
         {agency ? (
           <section className={panel} aria-label={t("cab.statusPanel")}>

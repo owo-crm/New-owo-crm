@@ -221,7 +221,8 @@
       "client_address": "Adres klienta (do umowy)",
       "next_contact_at": "Następny kontakt",
       "deposit_paid_at": "Zadatek otrzymany",
-      "topic": "Temat zapytania"
+      "topic": "Temat zapytania",
+      "source": "Skąd zapytanie"
     },
     "history": {
       "created": "Zapytanie dodane",
@@ -1699,7 +1700,18 @@
       "section": "Kabinety",
       "sectionText": "Usunięcie kabinetu kasuje wszystkie jego dane."
     },
-    "deleteClientCabinet": "Usuń kabinet CRM klienta"
+    "deleteClientCabinet": "Usuń kabinet CRM klienta",
+    "waitingCall": "Czeka na oddzwonienie",
+    "sms": "Napisz SMS",
+    "tileCallback": "Do oddzwonienia",
+    "tileCallbackSub": "nowe zapytania bez kontaktu",
+    "tileLeadsAgentSub": "ze strony i ogłoszeń",
+    "tileWon": "Sukcesy w tym miesiącu",
+    "tileWonSub": "zakończone transakcje",
+    "callbackTitle": "Do oddzwonienia",
+    "callbackEmpty": "Wszyscy oddzwonieni — brak nowych zapytań.",
+    "funnelTitle": "Lejek",
+    "lostMonth": "Utracone w tym miesiącu: {count}"
   },
   "props": {
     "title": "Nieruchomości",
@@ -1827,6 +1839,22 @@
       "pora": "Kiedy kontakt",
       "sytuacja": "Sytuacja",
       "zrodlo": "Skąd wie o Adamie"
+    },
+    "close": {
+      "title": "Zamknięcie leada",
+      "won": "Sukces",
+      "lost": "Utracone",
+      "reopen": "Wznów lead",
+      "wonTitle": "Zakończone sukcesem",
+      "lostTitle": "Dlaczego utracone?",
+      "reason": "Powód",
+      "value": "Prowizja / wartość transakcji (zł)",
+      "note": "Notatka (opcjonalnie)",
+      "confirm": "Zapisz",
+      "outcomeWon": "Zakończone sukcesem",
+      "outcomeLost": "Utracone",
+      "commission": "Prowizja / wartość",
+      "closedReason": "Powód"
     }
   }
 }

@@ -12,6 +12,7 @@ export type LeadListRow = {
   event_city: string | null;
   topic: string | null;
   source_label: string;
+  phone: string | null;
   created_at: string;
   next: NextTask | null;
 };
@@ -21,7 +22,7 @@ export function getCabinetLeads(q: string, stage: string | null) {
     const { rows } = await tx.query<
       LeadListRow & { nt: string | null; nd: string | null; na: string | null }
     >(
-      `select l.id, l.client_name, l.stage_key, l.event_city, l.topic, l.source_label, l.created_at,
+      `select l.id, l.client_name, l.stage_key, l.event_city, l.topic, l.source_label, l.phone_e164 as phone, l.created_at,
               nt.title as nt, nt.due_at as nd,
               coalesce(nullif(m.display_name,''), nullif(p.full_name,'')) as na
          from public.leads l
@@ -44,6 +45,7 @@ export function getCabinetLeads(q: string, stage: string | null) {
       event_city: r.event_city,
       topic: r.topic,
       source_label: r.source_label,
+      phone: r.phone,
       created_at: r.created_at,
       next: r.nt && r.nd ? { title: r.nt, due_at: r.nd, assignee: r.na } : null,
     })) as LeadListRow[];

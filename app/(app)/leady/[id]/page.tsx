@@ -32,6 +32,7 @@ import { getLeadDetails } from "@/lib/agency/leads";
 import { listServices } from "@/lib/agency/services";
 import { getOrderFormData } from "@/lib/agency/repository";
 import { getLeadIntake } from "@/lib/realestate/queries";
+import { CloseLead } from "@/components/realestate/close-lead";
 import { LeadIntakePanel } from "@/components/realestate/lead-intake";
 export default async function LeadPage({ params, searchParams }: PageProps<"/leady/[id]">) {
   const { id } = await params;
@@ -121,6 +122,20 @@ export default async function LeadPage({ params, searchParams }: PageProps<"/lea
           settings={settings}
           canDelete={session.organization.role !== "member"}
           canDeleteCabinet={session.user.isPlatformAdmin}
+          closer={
+            !agency ? (
+              <CloseLead
+                leadId={id}
+                closedKind={
+                  options.stages.find((x) => x.key === lead.stage_key)?.kind === "won"
+                    ? "won"
+                    : options.stages.find((x) => x.key === lead.stage_key)?.kind === "lost"
+                      ? "lost"
+                      : null
+                }
+              />
+            ) : null
+          }
           intake={
             intake ? (
               <LeadIntakePanel

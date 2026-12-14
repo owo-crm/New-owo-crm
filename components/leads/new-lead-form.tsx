@@ -24,6 +24,7 @@ const realEstateFields: typeof fields = [
   { name: "city", label: "leads.fields.event_city" },
   { name: "budget", label: "leads.fields.budget_grosze" },
 ];
+const SOURCES = ["Telefon", "Polecenie", "Otodom", "Instagram", "Spotkanie", "Inne"];
 const TOPICS = [
   "Zakup mieszkania",
   "Refinansowanie kredytu hipotecznego",
@@ -84,6 +85,20 @@ export function NewLeadForm({ realEstate = false }: { realEstate?: boolean }) {
                 className="border-line-strong bg-surface h-11 rounded-lg border px-3 text-sm font-normal"
               >
                 {TOPICS.map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+          ) : null}
+          {realEstate ? (
+            <label className="grid gap-2 text-sm font-semibold">
+              {t("leads.fields.source")}
+              <select
+                name="source"
+                disabled={pending}
+                className="border-line-strong bg-surface h-11 rounded-lg border px-3 text-sm font-normal"
+              >
+                {SOURCES.map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </select>
