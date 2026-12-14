@@ -1,1 +1,268 @@
-[]
+[
+ {
+  "id": "ad-mieszkanie-sobieszewo",
+  "slug": "mieszkanie-2-pokoje-wyspa-sobieszewska-gdansk",
+  "title": "Mieszkanie 2-pokojowe z balkonem, Wyspa Sobieszewska",
+  "city": "Gdańsk",
+  "district": "Wyspa Sobieszewska",
+  "type": "mieszkanie",
+  "area": 39.48,
+  "rooms": 2,
+  "price": 447073,
+  "status": "active",
+  "description": "Dwupokojowe mieszkanie na pierwszym piętrze nowego apartamentowca przy ul. Klimatycznej 88, ok. 900 m od morza. Cena 11 324 zł/m². Rynek pierwotny, pełna własność, czynsz 500 zł miesięcznie. Teren zamknięty z monitoringiem, domofon z wideofonem, drzwi i okna antywłamaniowe. Planowany termin ukończenia inwestycji: 2027. Szczegóły stanu mieszkania, terminów i warunków zakupu omówię przez telefon.",
+  "updated": "2026-12-14",
+  "images": [
+   {
+    "src": "/img/oferty/mieszkanie-1.webp",
+    "alt": "Salon z aneksem i dużym oknem tarasowym w mieszkaniu na Wyspie Sobieszewskiej"
+   },
+   {
+    "src": "/img/oferty/mieszkanie-2.webp",
+    "alt": "Budynek apartamentowy widziany z balkonu, Wyspa Sobieszewska"
+   },
+   {
+    "src": "/img/oferty/mieszkanie-3.webp",
+    "alt": "Parter budynku i chodnik przy inwestycji na Wyspie Sobieszewskiej"
+   }
+  ],
+  "features": [
+   [
+    "Piętro",
+    "1 (budynek 2-piętrowy)"
+   ],
+   [
+    "Rynek",
+    "pierwotny"
+   ],
+   [
+    "Własność",
+    "pełna własność"
+   ],
+   [
+    "Czynsz",
+    "500 zł / mies."
+   ],
+   [
+    "Cena za m²",
+    "11 324 zł"
+   ],
+   [
+    "Balkon",
+    "tak"
+   ],
+   [
+    "Ogrzewanie",
+    "inne"
+   ],
+   [
+    "Budynek",
+    "apartamentowiec, silikat"
+   ],
+   [
+    "Okna",
+    "PCV"
+   ],
+   [
+    "Planowany rok ukończenia",
+    "2027"
+   ],
+   [
+    "Adres",
+    "ul. Klimatyczna 88"
+   ],
+   [
+    "Bezpieczeństwo",
+    "teren zamknięty, monitoring, domofon/wideofon, drzwi i okna antywłamaniowe"
+   ],
+   [
+    "Media",
+    "telefon, internet, telewizja kablowa"
+   ]
+  ]
+ },
+ {
+  "id": "ad-blizniak-tuchom",
+  "slug": "blizniak-ogrod-tuchom-zukowo",
+  "title": "Bliźniak z ogrodem i balkonem, Tuchom",
+  "city": "Tuchom (gm. Żukowo)",
+  "district": "Szkolna",
+  "type": "dom (bliźniak)",
+  "area": 103.15,
+  "rooms": 5,
+  "price": 920000,
+  "status": "active",
+  "description": "Bliźniak o powierzchni 103,15 m² na działce 400 m², w cichej okolicy Tuchomia przy ul. Szkolnej, z widokiem na zieleń, w sąsiedztwie lasu i jeziora. Pięć pokoi, dwie kondygnacje, poddasze użytkowe, balkon. Dom w stanie deweloperskim (do wykończenia), planowany termin ukończenia: 2027. Teren zamknięty, drzwi i okna antywłamaniowe, domofon z wideofonem. Cena 8 919 zł/m². Szczegóły omówię przez telefon.",
+  "updated": "2026-12-14",
+  "images": [
+   {
+    "src": "/img/oferty/blizniak-1.webp",
+    "alt": "Bliźniak w Tuchomiu z lotu ptaka, otoczony zielenią"
+   },
+   {
+    "src": "/img/oferty/blizniak-2.webp",
+    "alt": "Front bliźniaka z balkonami"
+   },
+   {
+    "src": "/img/oferty/blizniak-3.webp",
+    "alt": "Pomieszczenie na parterze w stanie surowym, klatka schodowa"
+   },
+   {
+    "src": "/img/oferty/blizniak-4.webp",
+    "alt": "Pomieszczenie na parterze w stanie surowym"
+   },
+   {
+    "src": "/img/oferty/blizniak-5.webp",
+    "alt": "Pokój z oknem balkonowym w stanie surowym"
+   },
+   {
+    "src": "/img/oferty/blizniak-6.webp",
+    "alt": "Pokój na piętrze w stanie surowym"
+   },
+   {
+    "src": "/img/oferty/blizniak-7.webp",
+    "alt": "Poddasze użytkowe z widoczną więźbą dachową"
+   }
+  ],
+  "features": [
+   [
+    "Działka",
+    "400 m²"
+   ],
+   [
+    "Piętra",
+    "2"
+   ],
+   [
+    "Stan",
+    "do wykończenia"
+   ],
+   [
+    "Rynek",
+    "pierwotny"
+   ],
+   [
+    "Cena za m²",
+    "8 919 zł"
+   ],
+   [
+    "Ogrzewanie",
+    "gazowe"
+   ],
+   [
+    "Okna",
+    "aluminiowe"
+   ],
+   [
+    "Dach",
+    "skośny, poddasze użytkowe"
+   ],
+   [
+    "Planowany rok ukończenia",
+    "2027"
+   ],
+   [
+    "Okolica",
+    "jezioro, las"
+   ],
+   [
+    "Bezpieczeństwo",
+    "teren zamknięty, domofon/wideofon, drzwi i okna antywłamaniowe"
+   ],
+   [
+    "Media",
+    "szambo"
+   ]
+  ]
+ },
+ {
+  "id": "ad-szeregowy-jasien",
+  "slug": "dom-szeregowy-2-garaze-jasien-gdansk",
+  "title": "Dom szeregowy z garażem na 2 auta i ogrodem, Jasień",
+  "city": "Gdańsk",
+  "district": "Jasień",
+  "type": "dom (szeregowy)",
+  "area": 185.71,
+  "rooms": 5,
+  "price": 2350642,
+  "status": "active",
+  "description": "Dom szeregowy o powierzchni 185,71 m² na działce 299 m², ul. Wojciecha Kiedrowskiego w gdańskim Jasieniu. Pięć pokoi, garaż dwustanowiskowy, dwie garderoby i ogród (ok. 137 m² wg rzutu). Dom z 2024 roku, w stanie do wykończenia, w sąsiedztwie lasu. Ogrzewanie miejskie, teren zamknięty z monitoringiem. Cena 12 658 zł/m². Szczegóły omówię przez telefon.",
+  "updated": "2026-12-14",
+  "images": [
+   {
+    "src": "/img/oferty/szeregowy-1.webp",
+    "alt": "Osiedle domów szeregowych w Jasieniu z lotu ptaka"
+   },
+   {
+    "src": "/img/oferty/szeregowy-2.webp",
+    "alt": "Zabudowa szeregowa od strony ulicy"
+   },
+   {
+    "src": "/img/oferty/szeregowy-3.webp",
+    "alt": "Wizualizacja: tył domów szeregowych z ogródkami (ilustracja poglądowa)"
+   },
+   {
+    "src": "/img/oferty/szeregowy-4.webp",
+    "alt": "Rzut parteru: garaż, pokój dzienny z aneksem, ogródek"
+   }
+  ],
+  "features": [
+   [
+    "Działka",
+    "299 m²"
+   ],
+   [
+    "Piętra",
+    "1"
+   ],
+   [
+    "Stan",
+    "do wykończenia"
+   ],
+   [
+    "Rok budowy",
+    "2024"
+   ],
+   [
+    "Rynek",
+    "pierwotny"
+   ],
+   [
+    "Cena za m²",
+    "12 658 zł"
+   ],
+   [
+    "Garaż",
+    "2 stanowiska"
+   ],
+   [
+    "Garderoby",
+    "2"
+   ],
+   [
+    "Ogrzewanie",
+    "miejskie"
+   ],
+   [
+    "Okna",
+    "PCV"
+   ],
+   [
+    "Dach",
+    "płaski"
+   ],
+   [
+    "Okolica",
+    "las"
+   ],
+   [
+    "Bezpieczeństwo",
+    "teren zamknięty, monitoring, domofon/wideofon"
+   ],
+   [
+    "Media",
+    "woda, prąd, kanalizacja, telefon, internet, TV kablowa"
+   ]
+  ]
+ }
+]

@@ -53,7 +53,7 @@ const calcCards = [
 const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const calIco = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>';
 const sec = (label, title, right = "") => `<div class="sh"><div><p class="eyebrow">${label}</p><h2>${title}</h2></div>${right}</div>`;
-const homeOffers = () => `<section class="blk" id="oferty">${sec("aktualne oferty", "Aktualne mieszkania w ofercie", `<a class="btn ghost" href="/nieruchomosci/">${arrow}Wszystkie oferty</a>`)}<div class="ofl">${activeOffers.slice(0, 3).map(offerCard).join("")}</div></section>`;
+const homeOffers = () => `<section class="blk" id="oferty">${sec("aktualne oferty", "Aktualne nieruchomości w ofercie", `<a class="btn ghost" href="/nieruchomosci/">${arrow}Wszystkie oferty</a>`)}<div class="ofl">${activeOffers.slice(0, 3).map(offerCard).join("")}</div></section>`;
 const home = {
   path: "/",
   title: "Adam Dąbrówka — refinansowanie kredytu i zakup mieszkania w Trójmieście",
@@ -315,16 +315,16 @@ const cityFilter = (list) => {
 const offerCard = (o) => {
   const cover = o.images?.[0];
   return `<article class="ofc" data-city="${esc(o.city)}"><a href="/nieruchomosci/${o.slug}/" data-ev="property_card_click">${cover ? `<div class="ofc-i"><img src="${cover.src}" alt="${esc(cover.alt)}" loading="lazy">${o.demo ? '<span class="ofc-d">dane testowe</span>' : ""}</div>` : ""}
-<div class="ofc-b"><small>${esc(o.city)} · ${esc(o.district)}</small><h3>${esc(o.title)}</h3><p class="ofc-p">${o.price ? pln(o.price) : "cena na zapytanie"}</p><p class="ofc-m">${o.area} m² · ${rooms(o.rooms)}</p></div></a></article>`;
+<div class="ofc-b"><small>${esc(o.city)} · ${esc(o.district)}</small><h3>${esc(o.title)}</h3><p class="ofc-p">${o.price ? pln(o.price) : "cena na zapytanie"}</p><p class="ofc-m">${String(o.area).replace(".", ",")} m² · ${rooms(o.rooms)}</p></div></a></article>`;
 };
 const katalog = {
   path: "/nieruchomosci/",
-  title: "Mieszkania na sprzedaż w Trójmieście — aktualne oferty | Adam Dąbrówka",
+  title: "Nieruchomości na sprzedaż w Trójmieście — aktualne oferty | Adam Dąbrówka",
   description: "Aktualne mieszkania na sprzedaż w Gdańsku, Gdyni i Sopocie z oferty Adama Dąbrówki. Zapytaj o szczegóły i umów oglądanie.",
   nav: "/nieruchomosci/",
   crumbs: [["/nieruchomosci/", "Nieruchomości"]],
   noindex: site.env === "production" ? false : true,
-  html: () => `${pageHero({ eyebrow: "nieruchomości", title: "Mieszkania na sprzedaż w Trójmieście.", lead: "Aktualne mieszkania z mojej oferty w Gdańsku, Gdyni i Sopocie. Zapytaj o szczegóły i umów oglądanie.", cta: false, chips: ["Gdańsk", "Gdynia", "Sopot"] })}
+  html: () => `${pageHero({ eyebrow: "nieruchomości", title: "Nieruchomości na sprzedaż w Trójmieście.", lead: "Aktualne mieszkania i domy z mojej oferty w Gdańsku i okolicach. Zapytaj o szczegóły i umów oglądanie.", cta: false, chips: ["Gdańsk", "Gdynia", "Sopot"] })}
 <section class="blk">${cityFilter(activeOffers)}<div class="ofl" data-offers>${activeOffers.map(offerCard).join("")}</div></section>
 <section class="blk who2"><div><p class="eyebrow">nie widzisz odpowiedniego mieszkania?</p><h2>Napisz, czego szukasz.</h2></div><div><p>Nie wszystkie nieruchomości trafiają od razu do publicznych ogłoszeń. Napisz, czego szukasz — dam znać, gdy pojawi się coś odpowiedniego.</p><p>Zobacz też, <a href="/oferta/zakup-mieszkania/">jak wygląda zakup mieszkania ze mną</a>.</p></div></section>
 ${contact({ topic: "Chcę omówić swoją sytuację", heading: "Zapytaj o nieruchomość.", source: "katalog" })}`,
@@ -335,12 +335,12 @@ const offerPage = (o) => {
   return {
     path, nav: "/nieruchomosci/", crumbs: c, noindex: Boolean(o.demo),
     title: `${o.title} — ${o.city}, ${o.district} | Adam Dąbrówka`,
-    description: `${o.type[0].toUpperCase() + o.type.slice(1)} ${o.area} m², ${rooms(o.rooms)}, ${o.city} ${o.district}. ${o.price ? pln(o.price) + "." : ""} Zapytaj o ofertę i umów oglądanie.`,
+    description: `${o.type[0].toUpperCase() + o.type.slice(1)} ${String(o.area).replace(".", ",")} m², ${rooms(o.rooms)}, ${o.city} ${o.district}. ${o.price ? pln(o.price) + "." : ""} Zapytaj o ofertę i umów oglądanie.`,
     ogImage: o.images?.[0]?.src,
     html: () => `${crumbs(c)}
 <article class="ofp"><header><p class="eyebrow">${esc(o.city)} · ${esc(o.district)}${o.demo ? " · dane testowe" : ""}</p><h1>${esc(o.title)}</h1><p class="ofp-p">${o.price ? pln(o.price) : "cena na zapytanie"}</p></header>
 <div class="ofp-g">${(o.images || []).map((im, i) => `<img src="${im.src}" alt="${esc(im.alt)}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join("")}</div>
-<div class="ofp-c"><div><h2>Opis</h2><p>${esc(o.description)}</p></div><div><h2>Parametry</h2><dl class="ofp-d"><dt>Typ</dt><dd>${esc(o.type)}</dd><dt>Powierzchnia</dt><dd>${o.area} m²</dd><dt>Pokoje</dt><dd>${o.rooms}</dd>${(o.features || []).map((f) => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl><p class="ofp-n">Ofertę prowadzi Adam Dąbrówka. Aktualizacja: ${esc(o.updated)}.</p></div></div></article>
+<div class="ofp-c"><div><h2>Opis</h2><p>${esc(o.description)}</p></div><div><h2>Parametry</h2><dl class="ofp-d"><dt>Typ</dt><dd>${esc(o.type)}</dd><dt>Powierzchnia</dt><dd>${String(o.area).replace(".", ",")} m²</dd><dt>Pokoje</dt><dd>${o.rooms}</dd>${(o.features || []).map((f) => `<dt>${esc(f[0])}</dt><dd>${esc(f[1])}</dd>`).join("")}</dl><p class="ofp-n">Ofertę prowadzi Adam Dąbrówka. Aktualizacja: ${esc(o.updated)}.</p></div></div></article>
 ${contact({ topic: "Pytanie o ofertę", heading: "Zapytaj o tę ofertę.", source: `oferta ${o.id}`, propertySlug: o.slug, lead: "Zostaw numer — oddzwonię, opowiem o szczegółach i umówimy oglądanie.", button: "Chcę omówić ofertę" })}`,
   };
 };
