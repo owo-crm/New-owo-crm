@@ -72,7 +72,7 @@ for (const form of document.querySelectorAll("form.lead")) {
       topic: temat, consent: true, page_url: location.href, referrer: document.referrer || undefined,
       submission_id: crypto.randomUUID?.(),
       property_slug: form.dataset.propertySlug || undefined,
-      custom_fields: { temat, zrodlo: `strona Adama — ${form.dataset.source}`, strona_wejscia: u.landing },
+      custom_fields: { temat, zrodlo: `strona Adama — ${form.dataset.source}`, strona_wejscia: u.landing, ...(form.dataset.propertySlug ? { oferta: (document.querySelector("h1")?.textContent || "").trim().slice(0, 160), oferta_link: location.origin + location.pathname } : {}) },
       utm: Object.fromEntries(Object.entries(u).filter(([k]) => k.startsWith("utm_"))),
     };
     try {
@@ -308,7 +308,7 @@ for (const bar of document.querySelectorAll(".city-filter")) {
       const src = form.dataset.src === "kontakt" ? "formularz kontaktowy" : "strona reklamowa";
       const payload = { name: form.name.value.trim() || `Prośba o telefon (${src})`, phone, website: form.website.value, topic, consent: true,
         message: `Temat: ${topic}\nZgłoszenie (${src}): ${location.pathname}\nKlient zostawił imię i numer — oddzwonić jak najszybciej.`, property_slug: form.dataset.prop || undefined, page_url: location.href, referrer: document.referrer || undefined,
-        submission_id: crypto.randomUUID?.(), custom_fields: { temat: topic, zrodlo: "strona Adama — " + src, strona_wejscia: u.landing || location.pathname }, utm: Object.fromEntries(Object.entries(u).filter(([k]) => k.startsWith("utm_"))) };
+        submission_id: crypto.randomUUID?.(), custom_fields: { temat: topic, zrodlo: "strona Adama — " + src, strona_wejscia: u.landing || location.pathname, ...(form.dataset.prop ? { oferta: (document.querySelector("h1")?.textContent || "").trim().slice(0, 160), oferta_link: location.origin + location.pathname } : {}) }, utm: Object.fromEntries(Object.entries(u).filter(([k]) => k.startsWith("utm_"))) };
       try {
         const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
         if (!res.ok) throw new Error(String(res.status));

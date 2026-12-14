@@ -30,6 +30,7 @@ const FIELDS: Record<string, { key: string; money?: boolean; suffix?: string }> 
   zrodlo_wiedzy: { key: "props.intake.zrodlo" },
 };
 const ORDER = Object.keys(FIELDS);
+const HIDDEN = new Set(["temat", "strona_wejscia", "oferta", "oferta_link"]);
 
 function show(k: string, v: unknown) {
   const f = FIELDS[k];
@@ -52,7 +53,12 @@ export function LeadIntakePanel({ intake, className }: { intake: LeadIntake; cla
   const rows = keys
     .map((k) => show(k, intake.custom[k]))
     .filter((x): x is { label: string; val: string } => Boolean(x));
-  if (!rows.length && !intake.properties.length) return null;
+  const offer = typeof intake.custom.oferta === "string" ? intake.custom.oferta.trim() : "";
+  const offerLink =
+    typeof intake.custom.oferta_link === "string" && /^https:\/\//.test(intake.custom.oferta_link)
+      ? intake.custom.oferta_link
+      : null;
+  if (!rows.length && !intake.properties.length && !offer) return null;
   return (
     <section className={className} aria-label={t("props.intake.title" as MessageKey)}>
       <p className="text-ink-faint text-[11px] font-semibold tracking-[0.12em] uppercase">
@@ -79,6 +85,25 @@ export function LeadIntakePanel({ intake, className }: { intake: LeadIntake; cla
             </li>
           ))}
         </ul>
+      ) : null}
+      {offer && !intake.properties.length ? (
+        <div className="border-line-strong bg-surface mt-3 rounded-[10px] border px-3 py-2 text-[13.5px]">
+          <span className="text-ink-faint block text-[11px]">
+            {t("props.intake.asksAbout" as MessageKey)}
+          </span>
+          {offerLink ? (
+            <a
+              href={offerLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline"
+            >
+              {offer}
+            </a>
+          ) : (
+            <span className="font-semibold">{offer}</span>
+          )}
+        </div>
       ) : null}
       {rows.length ? (
         <dl className="mt-3 text-[13.5px]">
