@@ -69,11 +69,11 @@ const home = {
     founder: { "@type": "Person", name: "Adam Dąbrówka" },
   }],
   html: () => `
-<section class="hero2"><div class="hero2-t"><p class="badge"><i></i>Refinansowanie kredytu · Trójmiasto i online</p>
+<section class="hero2"><div class="hero2-t"><p class="badge"><i></i>agent nieruchomości · Trójmiasto</p>
 <h1>Płacisz za kredyt hipoteczny? Sprawdźmy, czy możesz płacić <u>mniej</u>.</h1>
 <p class="lead">Zanim podpiszesz cokolwiek nowego, sprawdzę Twoją sytuację i porównam warunki. Powiem wprost, czy zmiana ma sens — bez zobowiązań i bez ukrytych kosztów.</p>
 <div class="cta"><a class="btn gold" href="#kontakt" data-open="goal" data-ev="consultation_cta_click">${calIco}Bezpłatna konsultacja</a><a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div>
-<div class="facts3"><div><small>Pomoc</small><b>0 zł</b><span>bezpłatna rozmowa</span></div><div><small>Doświadczenie</small><b>5 lat</b><span>pracy z klientami</span></div><div><small>Obszar</small><b>Trójmiasto</b><span>i online w całej Polsce</span></div></div></div>
+<div class="facts3"><div><small>Pomoc</small><b>0 zł</b><span>darmowa rozmowa</span></div><div><small>Doświadczenie</small><b>5 lat</b><span>w branży</span></div><div><small>Obszar</small><b>Trójmiasto</b><span>i okolice</span></div></div></div>
 <div class="hero2-f"><img src="${adam.photo}" alt="Adam Dąbrówka" fetchpriority="high">
 <aside class="ex" aria-label="Przykład obliczenia"><p class="ex-l">Przykład orientacyjny</p><p class="ex-t">${pln(ex.balance)} · ${ex.years} lat</p>
 <p class="ex-r"><s>${pln(exFrom)}</s> <b>${pln(exTo)}</b><span>rata miesięcznie</span></p>
@@ -527,7 +527,7 @@ const cityLp = (key) => {
 <div class="lp-by"><img src="/img/adam-portret.webp" width="52" height="52" alt="Adam Dąbrówka" loading="lazy"><p><b>Adam Dąbrówka</b><span>Pomagam ${c.kw === "Trójmiasto" ? "w całym Trójmieście" : c.in} · biuro w Sopocie</span></p></div>
 <div class="lp-phone-row">${adam.phone ? `<a class="btn ghost" href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">Zadzwoń: ${esc(adam.phone)}</a>` : ""}<a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div></div>
 <aside class="lp-card" id="kontakt"><h2>Zostaw numer — oddzwonię</h2><p>Opowiesz o swoim kredycie, a ja sprawdzę, czy zmiana warunków ma sens.</p>${quickForm("hero")}</aside></section>
-<section class="lp-proof"><div><b>5 lat</b><span>pracy z klientami</span></div><div><b>0 zł</b><span>za pierwszą rozmowę</span></div><div><b>${c.kw}</b><span>i online w całej Polsce</span></div></section>
+<section class="lp-proof"><div><b>5 lat</b><span>doświadczenia w branży</span></div><div><b>0 zł</b><span>za pierwszą rozmowę</span></div><div><b>${c.kw}</b><span>i okolice</span></div></section>
 <section class="blk lp-for">${sec("dla kogo", `Kiedy warto sprawdzić refinansowanie ${c.in}`)}<div class="g3">${c.cards.map(([t, d], i) => `<article class="sc c${i + 1}"><h3>${t}</h3><p>${d}</p></article>`).join("")}</div></section>
 <section class="blk lp-local">${sec(key === "trojmiasto" ? "obszar działania" : `rynek ${c.in}`, c.localTitle)}<p class="lp-local-i">${c.localIntro}</p>${localHtml}</section>
 <section class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">jak to działa</p><h2>Trzy kroki, bez dokumentów na start</h2></div></div><ol class="steps5 steps3"><li><span class="pill">Krok 01</span><h3>Zostawiasz numer</h3><p>Wystarczy telefon. Oddzwonię i omówimy Twoją sytuację.</p></li><li><span class="pill">Krok 02</span><h3>Porównuję warunki</h3><p>Zestawiam Twój kredyt z ofertami banków i liczę pełny koszt zmiany.</p></li><li><span class="pill">Krok 03</span><h3>Ty decydujesz</h3><p>Dostajesz jasną odpowiedź. Jeśli się zdecydujesz — prowadzę Cię przez proces.</p></li></ol></div></section>

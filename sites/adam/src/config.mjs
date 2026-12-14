@@ -52,7 +52,7 @@ export const adam = {
 
 /** Fakty z flagą potwierdzenia. Niepotwierdzone nie trafiają na produkcję. */
 export const facts = [
-  { value: "5 lat", label: "pracy z klientami", confirmed: true },
+  { value: "5 lat", label: "doświadczenia w branży", confirmed: true },
   { value: "200+", label: "obsłużonych klientów", confirmed: false },
   { value: "Trójmiasto", label: "główny obszar działania", confirmed: true },
 ];
