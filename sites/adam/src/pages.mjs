@@ -79,7 +79,6 @@ const home = {
 <p class="ex-r"><s>${pln(exFrom)}</s> <b>${pln(exTo)}</b><span>rata miesięcznie</span></p>
 <p class="ex-d">oprocentowanie ${String(ex.from).replace(".", ",")}% → ${String(ex.to).replace(".", ",")}%: <strong>różnica ok. ${pln(exFrom - exTo)} / mies.</strong></p></aside></div></section>
 
-${catalogOn ? homeOffers() : ""}
 <section id="oferta" class="blk">${sec("w czym mogę Ci pomóc", "Płacisz za kredyt <br>albo szukasz mieszkania?", `<a class="btn ghost" href="/oferta/">${arrow}Poznaj pełną ofertę</a>`)}
 <div class="svc2">
 <article class="sc c1"><div class="sc-h"><div><b>01</b><small>Masz kredyt hipoteczny</small></div>${ICONS.home}</div><h3>Refinansowanie kredytu hipotecznego</h3><p>Sprawdzę, czy zmiana banku rzeczywiście obniży koszt Twojego kredytu — nie tylko ratę widoczną w pierwszym miesiącu.</p><ul><li>niższa rata lub krótszy okres</li><li>pełny koszt zmiany banku</li><li>refinansowanie czy nadpłata</li></ul><a class="sc-l" href="/oferta/refinansowanie-kredytu-hipotecznego/">Sprawdź refinansowanie ${arrow}</a></article>
@@ -116,6 +115,7 @@ ${reviewsBlock()}
 <section class="blk">${sec("poradnik", "Wiedza, która oszczędza pieniądze i nerwy", `<a class="btn ghost" href="/poradnik/">Przejdź do poradnika ${arrow}</a>`)}
 <div class="g3">${guides.map(([u, t, d], k) => `<a class="gc" href="${u}"><div class="gc-i"><img src="/img/${["wnetrze-proste", "kuchnia-salon", "salon-jasny"][k]}.webp" alt="" loading="lazy"><span>Kredyt hipoteczny</span></div><div class="gc-b"><h3>${t}</h3><p>${d}</p><small>Poradnik · ${minutes(articles[k])} min czytania</small></div></a>`).join("")}</div></section>
 ${faq(faqItems, "O to pytają najczęściej")}
+${catalogOn ? homeOffers() : ""}
 ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Zacznijmy od rozmowy, która nic Cię nie kosztuje", lead: "Wybierz cel kontaktu i zostaw dane — oddzwonię, poznam Twoją sytuację i wyjaśnię kolejne kroki. Bez zobowiązań.", source: "landing refinansowanie", button: "Porozmawiaj z Adamem o refinansowaniu" })}`,
 };
 
