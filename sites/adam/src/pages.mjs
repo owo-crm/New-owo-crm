@@ -72,7 +72,7 @@ const home = {
 <section class="hero2"><div class="hero2-t"><p class="badge"><i></i>agent nieruchomości · Trójmiasto</p>
 <h1>Płacisz za kredyt hipoteczny? Sprawdźmy, czy możesz płacić <u>mniej</u>.</h1>
 <p class="lead">Zanim podpiszesz cokolwiek nowego, sprawdzę Twoją sytuację i porównam warunki. Powiem wprost, czy zmiana ma sens — bez zobowiązań i bez ukrytych kosztów.</p>
-<div class="cta"><a class="btn gold" href="#kontakt" data-open="goal" data-ev="consultation_cta_click">${calIco}Bezpłatna konsultacja</a><a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div>
+<div class="cta"><a class="btn gold" href="#kontakt" data-ev="consultation_cta_click">${calIco}Bezpłatna konsultacja</a><a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div>
 <div class="facts3"><div><small>Pomoc</small><b>0 zł</b><span>darmowa rozmowa</span></div><div><small>Doświadczenie</small><b>5 lat</b><span>w branży</span></div><div><small>Obszar</small><b>Trójmiasto</b><span>i okolice</span></div></div></div>
 <div class="hero2-f">${videoCard("hero", "Adam Dąbrówka: czy wiesz, że możesz płacić mniej za kredyt hipoteczny")}
 <aside class="ex" aria-label="Przykład obliczenia"><p class="ex-l">Przykład orientacyjny</p><p class="ex-t">${pln(ex.balance)} · ${ex.years} lat</p>
@@ -120,7 +120,7 @@ ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Zacznijmy od
 };
 
 // ───────────────────────── Strony usług ─────────────────────────
-const pageHero = ({ eyebrow, title, lead, img: im, imgAlt = "", cta = true, ctaHtml = "", chips = chips3, video }) => `<section class="ah ph2"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="lead">${lead}</p>${cta ? `<div class="cta"><a class="btn gold" href="#kontakt" data-open="goal" data-open="goal" data-ev="consultation_cta_click">${calIco}Bezpłatna konsultacja</a>${ctaHtml || `<a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a>`}</div>` : ""}<ul class="chips2">${chips.map((c) => `<li>${c}</li>`).join("")}</ul></div>${video ? videoCard(video[0], video[1]) : im ? `<img src="${im}" alt="${imgAlt}" fetchpriority="high">` : ""}</section>`;
+const pageHero = ({ eyebrow, title, lead, img: im, imgAlt = "", cta = true, ctaHtml = "", chips = chips3, video }) => `<section class="ah ph2"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="lead">${lead}</p>${cta ? `<div class="cta"><a class="btn gold" href="#kontakt" data-ev="consultation_cta_click">${calIco}Bezpłatna konsultacja</a>${ctaHtml || `<a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a>`}</div>` : ""}<ul class="chips2">${chips.map((c) => `<li>${c}</li>`).join("")}</ul></div>${video ? videoCard(video[0], video[1]) : im ? `<img src="${im}" alt="${imgAlt}" fetchpriority="high">` : ""}</section>`;
 const reviewsBlock = () => (shownReviews.length ? `<section class="blk">${sec("opinie klientów", "Co mówią osoby, które przeszły ten proces")}<div class="rv">${shownReviews.map((r) => `<figure><span class="rv-q" aria-hidden="true">“</span><blockquote>${esc(r.text)}</blockquote><figcaption><span class="rv-a" aria-hidden="true">${esc(r.author[0])}</span><b>${esc(r.author)}</b>${r.city ? `<small>${esc(r.city)}</small>` : ""}</figcaption></figure>`).join("")}</div></section>` : "");
 const calcPromo = () => `<section class="blk">${sec("przydatne narzędzia — kalkulatory", "Zobacz, czy Twój kredyt może kosztować mniej", `<a class="btn ghost" href="/kalkulatory/">${arrow}Wszystkie kalkulatory</a>`)}<div class="g3">${calcList.map(([u, t, d, i]) => `<a class="cic" href="${u}"><span class="gi">${i}</span><h3>${t}</h3><p>${d}</p><i>Otwórz kalkulator ${arrow}</i></a>`).join("")}</div></section>`;
 const calcList = [
@@ -565,7 +565,7 @@ ${reviewsBlock()}
 <section class="blk">${sec("poradnik", "Przeczytaj, zanim zdecydujesz")}${guideCards(["czy-refinansowanie-kredytu-sie-oplaca", "koszty-zmiany-kredytu-hipotecznego", `refinansowanie-kredytu-hipotecznego-${key === "trojmiasto" ? "gdansk" : key}`])}</section>
 ${faq(lpFaq(c), "Najczęstsze pytania")}
 <section class="end end-cta lp-end"><div class="end-t"><p class="lbl lbl-light">oddzwonię</p><h2>Sprawdźmy, czy możesz płacić mniej.</h2><p>Zostaw numer telefonu. Oddzwonię i bezpłatnie omówimy Twój kredyt.</p></div><div class="end-a lp-card lp-card-d">${quickForm("end")}</div></section>
-<div class="lp-bar"><a class="btn ghost" href="${adam.phone ? "tel:" + adam.phone.replace(/\s/g, "") : "#kontakt"}" data-ev="phone_click">Zadzwoń</a><a class="btn gold" href="#kontakt" data-open="goal" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div>`,
+<div class="lp-bar"><a class="btn ghost" href="${adam.phone ? "tel:" + adam.phone.replace(/\s/g, "") : "#kontakt"}" data-ev="phone_click">Zadzwoń</a><a class="btn gold" href="#kontakt" data-ev="consultation_cta_click">Bezpłatna konsultacja</a></div>`,
   };
 };
 const lpPages = Object.keys(CITY).map(cityLp);

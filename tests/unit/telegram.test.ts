@@ -1,4 +1,4 @@
-import { expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createTelegramBot,
   sendTelegramLead,
@@ -98,4 +98,27 @@ it("invalid data or unlinked chat cannot create a lead", async () => {
   vi.mocked(repository.isLinked).mockResolvedValue(false);
   await bot.handleUpdate(command("/nowylead Anna | 600100200"));
   expect(repository.ingest).not.toHaveBeenCalled();
+});
+
+describe("telegramMessage — kabinet agenta", () => {
+  it("pokazuje temat, telefon, źródło i kampanię zamiast daty wydarzenia", () => {
+    const msg = telegramMessage({
+      id: "00000000-0000-4000-8000-000000000001",
+      client_name: "Prośba o telefon (strona)",
+      phone_e164: "+48511000111",
+      email: null,
+      event_type: null,
+      event_date: null,
+      event_city: null,
+      guests: null,
+      message: "Klient zostawił numer",
+      source_label: "Strona agentwkapeluszu.pl",
+      topic: "Zakup mieszkania",
+      campaign: "refi-gdansk",
+    });
+    expect(msg).toContain("Zakup mieszkania");
+    expect(msg).toContain("+48511000111");
+    expect(msg).toContain("Reklama: refi-gdansk");
+    expect(msg).not.toContain("Data do ustalenia");
+  });
 });

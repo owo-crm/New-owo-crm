@@ -13,6 +13,9 @@ export type NotificationLead = {
   guests: number | null;
   message: string;
   source_label: string;
+  /** Kabinet agenta: temat zapytania i kampania reklamowa (utm). */
+  topic?: string | null;
+  campaign?: string | null;
 };
 export function escapeHtml(value: string) {
   return value.replace(
@@ -30,6 +33,20 @@ export function telegramMessage(
   lead: NotificationLead,
   kind: import("./email.ts").NotificationKind = "new_lead",
 ) {
+  if (lead.topic && !lead.event_type && !lead.event_date) {
+    // Kabinet agenta nieruchomości: bez daty wydarzenia i gości — temat, telefon, źródło, kampania.
+    return [
+      `${t(kind === "new_lead" ? "notifications.newLead" : kind === "unanswered_15m" ? "notifications.reminder15" : "notifications.reminder2h")} · ${escapeHtml(lead.topic.slice(0, 120))}`,
+      `<b>${escapeHtml(lead.client_name.slice(0, 200))}</b> · ${escapeHtml(lead.phone_e164 || lead.email || t("notifications.noContact"))}`,
+      escapeHtml(t("notifications.source", { source: lead.source_label.slice(0, 120) })),
+      lead.campaign
+        ? escapeHtml(t("notifications.campaign", { campaign: lead.campaign.slice(0, 120) }))
+        : "",
+      escapeHtml(lead.message.slice(0, 500)),
+    ]
+      .filter(Boolean)
+      .join("\n");
+  }
   const date = lead.event_date?.split("-").reverse().join(".") ?? t("notifications.noDate");
   return [
     `${t(kind === "new_lead" ? "notifications.newLead" : kind === "unanswered_15m" ? "notifications.reminder15" : "notifications.reminder2h")} · ${escapeHtml(lead.event_type ?? "")} · ${date}`,
@@ -58,9 +75,9 @@ export async function sendTelegramLead(
   if (!enabled) return { status: "disabled" as const };
   const keyboard = new InlineKeyboard()
     .text(t("notifications.contacted"), `contact:${lead.id}`)
-    .row()
-    .url(t("notifications.offer"), leadUrl(siteUrl, lead.id))
-    .url(t("notifications.open"), leadUrl(siteUrl, lead.id));
+    .row();
+  if (!(lead.topic && !lead.event_type && !lead.event_date)) keyboard.url(t("notifications.offer"), leadUrl(siteUrl, lead.id));
+  keyboard.url(t("notifications.open"), leadUrl(siteUrl, lead.id));
   await bot.api.sendMessage(chatId, telegramMessage(lead, kind), {
     parse_mode: "HTML",
     reply_markup: keyboard,

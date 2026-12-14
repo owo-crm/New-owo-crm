@@ -49,6 +49,7 @@ export function getPhotoFile(mediaId: string) {
 export type LeadIntake = {
   custom: Record<string, unknown>;
   pageUrl: string | null;
+  utm: Record<string, string>;
   properties: { id: string; title: string; city: string | null; district: string | null }[];
 };
 
@@ -58,7 +59,8 @@ export function getLeadIntake(leadId: string) {
     const { rows } = await tx.query<{
       custom_fields: Record<string, unknown> | null;
       page_url: string | null;
-    }>("select custom_fields, page_url from public.leads where organization_id=$1 and id=$2", [
+      utm: Record<string, string> | null;
+    }>("select custom_fields, page_url, utm from public.leads where organization_id=$1 and id=$2", [
       organization.id,
       leadId,
     ]);
@@ -71,6 +73,7 @@ export function getLeadIntake(leadId: string) {
     return {
       custom: rows[0]?.custom_fields ?? {},
       pageUrl: rows[0]?.page_url ?? null,
+      utm: rows[0]?.utm ?? {},
       properties: props,
     };
   });
@@ -88,6 +91,7 @@ export type AgentDash = {
   wonMonth: number;
   commissionMonthGrosze: number;
   lostMonth: number;
+  sources: { label: string; leads: number; won: number }[];
 };
 
 /** Pulpit agenta: kto czeka na oddzwonienie, lejek po etapach, wyniki miesiąca. */
@@ -115,8 +119,17 @@ export function getAgentDash() {
         where l.organization_id=$1 and l.deleted_at is null and l.updated_at >= ${month}`,
       [org],
     );
+    const src = await tx.query<{ label: string; leads: number; won: number }>(
+      `select coalesce(nullif(l.utm->>'utm_campaign',''), nullif(l.utm->>'utm_source',''), 'bezpośrednio / organicznie') as label,
+              count(*)::int as leads, count(*) filter (where s.kind='won')::int as won
+         from public.leads l join public.pipeline_stages s on s.organization_id=l.organization_id and s.key=l.stage_key
+        where l.organization_id=$1 and l.deleted_at is null and l.stage_key<>'spam' and l.created_at > now() - interval '30 days'
+        group by 1 order by 2 desc limit 6`,
+      [org],
+    );
     const r = res.rows[0];
     return {
+      sources: src.rows,
       callback: cb.rows,
       funnel: fn.rows,
       wonMonth: r?.won ?? 0,

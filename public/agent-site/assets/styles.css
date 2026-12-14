@@ -839,3 +839,5 @@ html.js .hero2-t>:nth-child(5),html.js .lp-hero-t>:nth-child(5){animation-delay:
 @media (max-width:760px){.ofp{padding-top:22px}.ofp-g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;height:auto;margin-inline:calc(var(--pad)*-1);padding-inline:var(--pad);scrollbar-width:none}.ofp-g::-webkit-scrollbar{display:none}.ofp-t,.ofp-t.more{display:block;flex:0 0 86%;scroll-snap-align:center;aspect-ratio:4/3;border-radius:16px}.ofp-t.big{grid-row:auto}.ofp-all{display:none}
 .ofp-f{grid-template-columns:1fr 1fr}.ofp-f li{padding:16px 18px}.ofp-f li+li{border-left:0}.ofp-f li:nth-child(n+3){border-top:1px solid var(--lineS)}.ofp-f li:nth-child(even){border-left:1px solid var(--lineS)}.ofp-f b{font-size:22px}.ofp-f li:last-child:nth-child(odd){grid-column:1/-1}
 .ofp-s{padding:22px 20px}.ofp-s dl{grid-template-columns:1fr}.ofp-pr{font-size:32px}.lb-n{width:40px;height:40px}}
+
+.lp-q-r{grid-template-columns:1fr!important}

@@ -66,7 +66,10 @@ export function LeadIntakePanel({ intake, className }: { intake: LeadIntake; cla
           value_grosze?: number | null;
         })
       : null;
-  if (!rows.length && !intake.properties.length && !offer && !closed) return null;
+  const ad = [intake.utm.utm_source, intake.utm.utm_medium, intake.utm.utm_campaign]
+    .filter(Boolean)
+    .join(" / ");
+  if (!rows.length && !intake.properties.length && !offer && !closed && !ad) return null;
   return (
     <section className={className} aria-label={t("props.intake.title" as MessageKey)}>
       <p className="text-ink-faint text-[11px] font-semibold tracking-[0.12em] uppercase">
@@ -129,6 +132,11 @@ export function LeadIntakePanel({ intake, className }: { intake: LeadIntake; cla
             <span className="font-semibold">{offer}</span>
           )}
         </div>
+      ) : null}
+      {ad ? (
+        <p className="text-ink-soft mt-3 text-[13px]">
+          {t("props.intake.ad" as MessageKey)}: <b className="text-ink">{ad}</b>
+        </p>
       ) : null}
       {rows.length ? (
         <dl className="mt-3 text-[13.5px]">

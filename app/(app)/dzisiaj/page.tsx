@@ -366,6 +366,28 @@ async function CabinetDashboard({
           </div>
         ))}
       </div>
+      {agent && agent.sources.length ? (
+        <section
+          className="bg-surface border-line mt-4 rounded-[18px] border p-5"
+          aria-label={t("cab.sourcesTitle")}
+        >
+          <h2 className="font-serif text-[17px] font-semibold">{t("cab.sourcesTitle")}</h2>
+          <ul className="mt-3 grid gap-2.5">
+            {agent.sources.map((x) => (
+              <li
+                key={x.label}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-[13.5px]"
+              >
+                <span className="truncate">{x.label}</span>
+                <span className="text-ink-soft text-right">
+                  <b className="text-ink">{x.leads}</b> {t("cab.sourcesLeads")}
+                  {x.won ? ` · ${x.won} ${t("cab.sourcesWon")}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {agent ? (
         <div className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_1fr]">
           <section

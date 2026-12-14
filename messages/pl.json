@@ -407,7 +407,8 @@
     "linkFailed": "Nie udało się utworzyć połączenia. Spróbuj ponownie.",
     "payment3d": "Wpłata za 3 dni",
     "paymentToday": "Wpłata dziś",
-    "paymentOverdue": "Wpłata po terminie"
+    "paymentOverdue": "Wpłata po terminie",
+    "campaign": "Reklama: {campaign}"
   },
   "pwa": {
     "description": "Zapytania, oferty i umowy w jednym miejscu.",
@@ -1711,7 +1712,10 @@
     "callbackTitle": "Do oddzwonienia",
     "callbackEmpty": "Wszyscy oddzwonieni — brak nowych zapytań.",
     "funnelTitle": "Lejek",
-    "lostMonth": "Utracone w tym miesiącu: {count}"
+    "lostMonth": "Utracone w tym miesiącu: {count}",
+    "sourcesTitle": "Skąd zapytania (30 dni)",
+    "sourcesLeads": "zapytań",
+    "sourcesWon": "sukces"
   },
   "props": {
     "title": "Nieruchomości",
@@ -1838,7 +1842,8 @@
       "forma": "Forma rozmowy",
       "pora": "Kiedy kontakt",
       "sytuacja": "Sytuacja",
-      "zrodlo": "Skąd wie o Adamie"
+      "zrodlo": "Skąd wie o Adamie",
+      "ad": "Reklama (źródło / medium / kampania)"
     },
     "close": {
       "title": "Zamknięcie leada",

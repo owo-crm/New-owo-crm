@@ -389,3 +389,8 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - Zamykanie leada: Sukces (prowizja/wartość), Utracone (powód), Wznów — z notatką w historii i wynikiem w karcie.
 - „Nowy lead”: wybór źródła (Telefon, Polecenie, Otodom, Instagram, Spotkanie, Inne).
 - Oferta ze strony widoczna w karcie leada (bez dublowania pól technicznych).
+
+## Adam: заявки только по телефону + учёт рекламы + Telegram-формат
+- Сайт: мастер-формы (wizard) удалены, везде только телефон + согласие; заявка уходит в CRM с темой и UTM.
+- CRM: на лиде видно рекламу (источник/кампания), на «Dzisiaj» карточка «Skąd zapytania (30 dni)».
+- Telegram: короткий формат уведомления для недвижимости (тема, телефон, источник, кампания), без кнопки «Wyślij ofertę». Email отложен.

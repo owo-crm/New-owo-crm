@@ -1,6 +1,5 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
-import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=7091919886";
-import { initWizard } from "./wizard.mjs?v=7091919886";
+import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=4c9abdc6e2";
 
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => (window.owoTrack ? window.owoTrack(event, data) : window.dataLayer.push({ event, ...data }));
@@ -12,12 +11,6 @@ const utmNow = Object.fromEntries([...params].filter(([k]) => k.startsWith("utm_
 try { if (Object.keys(utmNow).length) sessionStorage.setItem(UTM_KEY, JSON.stringify({ ...utmNow, landing: location.pathname })); } catch {}
 const utm = () => { try { return JSON.parse(sessionStorage.getItem(UTM_KEY) || "{}"); } catch { return {}; } };
 
-// Okno „Wybierz cel kontaktu” + formularz wielokrokowy (wizard.mjs): otwiera się z przycisków konsultacji, gdy na stronie jest formularz kontaktowy.
-const wizard = typeof HTMLDialogElement === "function" ? initWizard(document.getElementById("goal")) : null;
-document.addEventListener("click", (e) => {
-  const op = e.target.closest("[data-open=goal],a[href=\"#kontakt\"]");
-  if (op && wizard) { e.preventDefault(); wizard.open(true); }
-});
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-ev],[data-topic]");
   if (!el) return;
@@ -261,7 +254,7 @@ for (const bar of document.querySelectorAll(".city-filter")) {
   const recent = () => { try { return Date.now() - Number(localStorage.getItem(KEY) || 0) < 7 * 864e5; } catch { return false; } };
   const mark = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
   const close = () => { box.hidden = true; mark(); };
-  const busy = () => { const ck = document.getElementById("ck"); return Boolean(document.getElementById("goal")?.open || (ck && !ck.hidden)); };
+  const busy = () => { const ck = document.getElementById("ck"); return Boolean(ck && !ck.hidden); };
   const show = () => {
     if (recent() || !box.hidden) return;
     if (busy()) return setTimeout(show, 5000);
@@ -304,10 +297,10 @@ for (const bar of document.querySelectorAll(".city-filter")) {
       if (!endpoint) { err.textContent = "Formularz jest w przygotowaniu — zadzwoń lub spróbuj później."; return; }
       const btn = form.querySelector("button[type=submit]"), label = btn.innerHTML; btn.disabled = true; btn.textContent = "Wysyłanie…";
       let u = {}; try { u = JSON.parse(sessionStorage.getItem("adam_utm") || "{}"); } catch {}
-      const topic = form.dataset.prop ? "Pytanie o ofertę" : (form.topic?.value || "Refinansowanie kredytu hipotecznego");
+      const topic = form.dataset.prop ? "Pytanie o ofertę" : /zakup|nieruchomosci|mieszkan/.test(location.pathname) ? "Zakup mieszkania" : "Refinansowanie kredytu hipotecznego";
       const src = form.dataset.src === "kontakt" ? "formularz kontaktowy" : "strona reklamowa";
-      const payload = { name: form.name.value.trim() || `Prośba o telefon (${src})`, phone, website: form.website.value, topic, consent: true,
-        message: `Temat: ${topic}\nZgłoszenie (${src}): ${location.pathname}\nKlient zostawił imię i numer — oddzwonić jak najszybciej.`, property_slug: form.dataset.prop || undefined, page_url: location.href, referrer: document.referrer || undefined,
+      const payload = { name: `Prośba o telefon (${src})`, phone, website: form.website.value, topic, consent: true,
+        message: `Temat: ${topic}\nZgłoszenie (${src}): ${location.pathname}\nKlient zostawił numer — oddzwonić jak najszybciej.`, property_slug: form.dataset.prop || undefined, page_url: location.href, referrer: document.referrer || undefined,
         submission_id: crypto.randomUUID?.(), custom_fields: { temat: topic, zrodlo: "strona Adama — " + src, strona_wejscia: u.landing || location.pathname, ...(form.dataset.prop ? { oferta: (document.querySelector("h1")?.textContent || "").trim().slice(0, 160), oferta_link: location.origin + location.pathname } : {}) }, utm: Object.fromEntries(Object.entries(u).filter(([k]) => k.startsWith("utm_"))) };
       try {
         const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });

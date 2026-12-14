@@ -24,7 +24,8 @@ export function createQueueRepository(db: Queryable): QueueRepository {
           }
         >(
           db,
-          `select id,client_name,phone_e164,email,event_type,event_date,event_city,guests,message,source_label,
+          `select id,client_name,phone_e164,email,event_type,event_date,event_city,guests,message,source_label,topic,
+             coalesce(nullif(utm->>'utm_campaign',''), nullif(utm->>'utm_source','')) as campaign,
              first_response_at,stage_key,created_at
            from public.leads where organization_id=$1 and id=$2 and deleted_at is null`,
           [delivery.organization_id, delivery.lead_id],

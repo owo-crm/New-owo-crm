@@ -22,11 +22,11 @@ await cp(join(root, "src/calc.mjs"), join(out, "assets/calc.mjs"));
 
 // Wersjonowanie zasobów: przeglądarka i CDN trzymają /assets długo, więc po każdej zmianie zmieniamy adres (?v=hash).
 const hash = createHash("sha1");
-for (const f of ["styles.css", "app.js", "wizard.mjs", "calc.mjs"]) hash.update(await readFile(join(out, "assets", f)));
+for (const f of ["styles.css", "app.js", "calc.mjs"]) hash.update(await readFile(join(out, "assets", f)));
 const V = hash.digest("hex").slice(0, 10);
-for (const f of ["app.js", "wizard.mjs"]) {
+for (const f of ["app.js"]) {
   const file = join(out, "assets", f);
-  await writeFile(file, (await readFile(file, "utf8")).replace(/from "(\.\/(?:calc|wizard)\.mjs)"/g, `from "$1?v=${V}"`));
+  await writeFile(file, (await readFile(file, "utf8")).replace(/from "(\.\/calc\.mjs)"/g, `from "$1?v=${V}"`));
 }
 const versioned = (html) => html.replace(/(\/assets\/(?:styles\.css|app\.js))"/g, `$1?v=${V}"`);
 
