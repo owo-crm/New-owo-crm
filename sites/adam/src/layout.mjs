@@ -88,7 +88,7 @@ ${tel ? `<a class="btn ghost mnav-b" href="tel:${tel}" data-ev="phone_click"><sv
 }
 
 /** Pionowe wideo z Adamem: cichy autoodtwarzacz w widoku + przycisk dźwięku (static/assets/app.js → initVideos). */
-export const videoCard = (name, label) => `<div class="vid" data-vid><video src="/video/${name}.mp4" poster="/video/${name}.webp" width="540" height="960" muted loop playsinline preload="metadata" aria-label="${label}"></video><button class="vid-snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/></svg><span>Włącz dźwięk</span></button></div>`;
+export const videoCard = (name, label) => `<div class="vid" data-vid="${name}"><video src="/video/${name}.mp4" poster="/video/${name}.webp" width="540" height="960" muted loop playsinline preload="metadata" aria-label="${label}"></video><button class="vid-snd" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/><path class="off" d="m17 9 5 6M22 9l-5 6"/></svg><span>Włącz dźwięk</span></button></div>`;
 
 export function crumbs(list) {
   const items = [["/", "Strona główna"], ...list];

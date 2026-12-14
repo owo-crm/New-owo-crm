@@ -28,6 +28,22 @@ document.addEventListener("click", (e) => {
   }
 });
 
+// Kliknięcia w e-mail i profile zewnętrzne (Otodom, Instagram, Mapy) oraz filtr miast w katalogu.
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("a[href]");
+  if (a) {
+    const h = a.getAttribute("href") || "";
+    if (h.startsWith("mailto:")) track("email_click", { href: h });
+    else if (/^https?:/.test(h)) {
+      let host = ""; try { host = new URL(h).hostname; } catch {}
+      const net = /otodom\.pl$/.test(host) ? "otodom" : /instagram\.com$/.test(host) ? "instagram" : /(^|\.)(share\.google|google\.com|goo\.gl)$/.test(host) ? "maps" : "";
+      if (net) track("social_click", { network: net, href: h });
+    }
+  }
+  const f = e.target.closest("[data-city]");
+  if (f && f.closest(".ofl-f")) track("catalog_filter", { city: f.dataset.city || "all" });
+});
+
 // ───── Formularz ─────
 for (const form of document.querySelectorAll("form.lead")) {
   const msg = form.querySelector(".msg");
@@ -349,6 +365,7 @@ document.querySelectorAll(".ofl-f").forEach((bar) => {
     io?.observe(box);
     b?.addEventListener("click", () => {
       v.muted = !v.muted;
+      if (!v.muted) track("video_unmute", { video: box.dataset.vid });
       if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); }
       b.setAttribute("aria-pressed", String(!v.muted));
       b.querySelector("span").textContent = v.muted ? "Włącz dźwięk" : "Wycisz";
