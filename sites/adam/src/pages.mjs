@@ -1,6 +1,6 @@
 // Treść i kompozycja stron. Każda strona: { path, title, description, nav, crumbs, noindex, html }.
 import { site, adam, reviews } from "./config.mjs";
-import { esc, page, crumbs, contact, faq, quickForm } from "./layout.mjs";
+import { esc, page, crumbs, contact, faq, quickForm, videoCard } from "./layout.mjs";
 import { annuity } from "./calc.mjs";
 import { articles } from "./articles.mjs";
 import { activeOffers, catalogOn } from "./catalog.mjs";
@@ -74,7 +74,7 @@ const home = {
 <p class="lead">Zanim podpiszesz cokolwiek nowego, sprawdzę Twoją sytuację i porównam warunki. Powiem wprost, czy zmiana ma sens — bez zobowiązań i bez ukrytych kosztów.</p>
 <div class="cta"><a class="btn gold" href="#kontakt" data-open="goal" data-ev="consultation_cta_click">${calIco}Bezpłatna konsultacja</a><a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div>
 <div class="facts3"><div><small>Pomoc</small><b>0 zł</b><span>darmowa rozmowa</span></div><div><small>Doświadczenie</small><b>5 lat</b><span>w branży</span></div><div><small>Obszar</small><b>Trójmiasto</b><span>i okolice</span></div></div></div>
-<div class="hero2-f"><img src="${adam.photo}" alt="Adam Dąbrówka" fetchpriority="high">
+<div class="hero2-f">${videoCard("hero", "Adam Dąbrówka: czy wiesz, że możesz płacić mniej za kredyt hipoteczny")}
 <aside class="ex" aria-label="Przykład obliczenia"><p class="ex-l">Przykład orientacyjny</p><p class="ex-t">${pln(ex.balance)} · ${ex.years} lat</p>
 <p class="ex-r"><s>${pln(exFrom)}</s> <b>${pln(exTo)}</b><span>rata miesięcznie</span></p>
 <p class="ex-d">oprocentowanie ${String(ex.from).replace(".", ",")}% → ${String(ex.to).replace(".", ",")}%: <strong>różnica ok. ${pln(exFrom - exTo)} / mies.</strong></p></aside></div></section>
@@ -120,7 +120,7 @@ ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Zacznijmy od
 };
 
 // ───────────────────────── Strony usług ─────────────────────────
-const pageHero = ({ eyebrow, title, lead, img: im, imgAlt = "", cta = true, ctaHtml = "", chips = chips3 }) => `<section class="ah ph2"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="lead">${lead}</p>${cta ? `<div class="cta"><a class="btn gold" href="#kontakt" data-open="goal" data-open="goal" data-ev="consultation_cta_click">${calIco}Bezpłatna konsultacja</a>${ctaHtml || `<a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a>`}</div>` : ""}<ul class="chips2">${chips.map((c) => `<li>${c}</li>`).join("")}</ul></div>${im ? `<img src="${im}" alt="${imgAlt}" fetchpriority="high">` : ""}</section>`;
+const pageHero = ({ eyebrow, title, lead, img: im, imgAlt = "", cta = true, ctaHtml = "", chips = chips3, video }) => `<section class="ah ph2"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1><p class="lead">${lead}</p>${cta ? `<div class="cta"><a class="btn gold" href="#kontakt" data-open="goal" data-open="goal" data-ev="consultation_cta_click">${calIco}Bezpłatna konsultacja</a>${ctaHtml || `<a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a>`}</div>` : ""}<ul class="chips2">${chips.map((c) => `<li>${c}</li>`).join("")}</ul></div>${video ? videoCard(video[0], video[1]) : im ? `<img src="${im}" alt="${imgAlt}" fetchpriority="high">` : ""}</section>`;
 const reviewsBlock = () => (shownReviews.length ? `<section class="blk">${sec("opinie klientów", "Co mówią osoby, które przeszły ten proces")}<div class="rv">${shownReviews.map((r) => `<figure><span class="rv-q" aria-hidden="true">“</span><blockquote>${esc(r.text)}</blockquote><figcaption><span class="rv-a" aria-hidden="true">${esc(r.author[0])}</span><b>${esc(r.author)}</b>${r.city ? `<small>${esc(r.city)}</small>` : ""}</figcaption></figure>`).join("")}</div></section>` : "");
 const calcPromo = () => `<section class="blk">${sec("przydatne narzędzia — kalkulatory", "Zobacz, czy Twój kredyt może kosztować mniej", `<a class="btn ghost" href="/kalkulatory/">${arrow}Wszystkie kalkulatory</a>`)}<div class="g3">${calcList.map(([u, t, d, i]) => `<a class="cic" href="${u}"><span class="gi">${i}</span><h3>${t}</h3><p>${d}</p><i>Otwórz kalkulator ${arrow}</i></a>`).join("")}</div></section>`;
 const calcList = [
@@ -166,7 +166,7 @@ const offerRefi = {
   description: "Na czym polega refinansowanie kredytu hipotecznego, kiedy się opłaca i jak wygląda współpraca z Adamem. Bezpłatna rozmowa.",
   nav: "/oferta/",
   crumbs: [["/oferta/", "Oferta"], ["/oferta/refinansowanie-kredytu-hipotecznego/", "Refinansowanie"]],
-  html: () => `${pageHero({ eyebrow: "refinansowanie kredytu hipotecznego", title: "Refinansowanie kredytu hipotecznego — sprawdź, czy zmiana banku ma sens.", lead: "Spłacasz kredyt i chcesz sprawdzić, czy da się to robić taniej? Porównam warunki, policzę koszty i powiem wprost, czy to się opłaca.", img: "/img/adam-laptop.webp", imgAlt: "Adam Dąbrówka" })}
+  html: () => `${pageHero({ eyebrow: "refinansowanie kredytu hipotecznego", title: "Refinansowanie kredytu hipotecznego — sprawdź, czy zmiana banku ma sens.", lead: "Spłacasz kredyt i chcesz sprawdzić, czy da się to robić taniej? Porównam warunki, policzę koszty i powiem wprost, czy to się opłaca.", img: "/img/adam-laptop.webp", imgAlt: "Adam Dąbrówka", video: ["refi", "Adam Dąbrówka: najczęstszy błąd osób spłacających kredyt hipoteczny"] })}
 <section class="blk who2"><div><p class="eyebrow">czym jest refinansowanie</p><h2>Czym jest refinansowanie kredytu hipotecznego?</h2></div><div><p>Refinansowanie to spłata obecnego kredytu środkami z nowego, zaciągniętego na lepszych warunkach — zwykle w innym banku. Celem jest niższa rata, niższy łączny koszt albo bezpieczniejsze warunki spłaty.</p><p>Warto to sprawdzić, gdy od uruchomienia kredytu minęło kilka miesięcy, zostało jeszcze sporo kapitału, a Twoja marża lub oprocentowanie wyraźnie różnią się od dzisiejszych ofert. Pomaga też stabilna sytuacja zawodowa i dochodowa. Decyzję kredytową zawsze podejmuje bank.</p></div></section>
 <section class="blk">${sec("dwa kierunki", "Niższa rata <br>lub krótsza spłata")}<div class="two-opt"><article class="sc c1"><h3>Zmniejsz miesięczną ratę</h3><p>Okres spłaty zostaje podobny, a niższe oprocentowanie lub marża obniża miesięczne obciążenie. Daje większy luz w budżecie.</p></article><article class="sc c2"><h3>Skróć okres spłaty</h3><p>Rata zostaje zbliżona, ale kredyt spłacasz szybciej i płacisz mniej odsetek w całym okresie.</p></article></div></section>
 <section class="blk">${sec("co sprawdzam", "Co porównuję <br>przy refinansowaniu")}<div class="cmp">${compare.map(([t, d], k) => `<div><b>0${k + 1}</b><h3>${t}</h3><p>${d}</p></div>`).join("")}</div></section>

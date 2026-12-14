@@ -1,6 +1,6 @@
 // Formularz kontaktowy, kalkulatory i warstwa zdarzeń (dataLayer — bez identyfikatorów narzędzi).
-import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=6b3a85f505";
-import { initWizard } from "./wizard.mjs?v=6b3a85f505";
+import { schedule, capacity, refinanceScenarios, overpayment } from "./calc.mjs?v=4f6ba24f32";
+import { initWizard } from "./wizard.mjs?v=4f6ba24f32";
 
 window.dataLayer = window.dataLayer || [];
 const track = (event, data = {}) => (window.owoTrack ? window.owoTrack(event, data) : window.dataLayer.push({ event, ...data }));
@@ -329,3 +329,30 @@ document.querySelectorAll(".ofl-f").forEach((bar) => {
     cards.forEach((c) => { c.hidden = Boolean(b.dataset.city) && c.dataset.city !== b.dataset.city; });
   });
 });
+
+// Pionowe wideo (hero, refinansowanie): odtwarza się bez dźwięku, gdy jest w widoku; przycisk włącza dźwięk.
+(() => {
+  const boxes = document.querySelectorAll("[data-vid]");
+  if (!boxes.length) return;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const io = "IntersectionObserver" in window
+    ? new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          const v = e.target.querySelector("video");
+          if (e.isIntersecting && !reduce) v.play().catch(() => {});
+          else v.pause();
+        }
+      }, { threshold: 0.35 })
+    : null;
+  for (const box of boxes) {
+    const v = box.querySelector("video"), b = box.querySelector(".vid-snd");
+    io?.observe(box);
+    b?.addEventListener("click", () => {
+      v.muted = !v.muted;
+      if (!v.muted) { v.currentTime = 0; v.play().catch(() => {}); }
+      b.setAttribute("aria-pressed", String(!v.muted));
+      b.querySelector("span").textContent = v.muted ? "Włącz dźwięk" : "Wycisz";
+      box.classList.toggle("snd", !v.muted);
+    });
+  }
+})();
