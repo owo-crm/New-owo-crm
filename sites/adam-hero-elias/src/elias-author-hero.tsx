@@ -756,14 +756,13 @@ const parseRich = (text: string) =>
   text.split('**').map((part, index) => ({ text: part, bold: index % 2 === 1 })).filter(part => part.text)
 
 const RichSlice = ({ text, count }: { text: string; count: number }) => {
-  let left = count
+  const parts = parseRich(text)
+  const starts = parts.map((_, index) => parts.slice(0, index).reduce((sum, part) => sum + part.text.length, 0))
 
   return (
     <>
-      {parseRich(text).map((part, index) => {
-        const piece = part.text.slice(0, Math.max(0, left))
-
-        left -= part.text.length
+      {parts.map((part, index) => {
+        const piece = part.text.slice(0, Math.max(0, count - starts[index]))
 
         if (!piece) return null
 
