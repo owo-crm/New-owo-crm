@@ -35,6 +35,7 @@ createRoot(document.getElementById('root')!).render(
         headline: ['Pomagam ludziom', 'oszczędzać', 'tysiące.'],
         description: 'Porównuję Twój kredyt z ofertami banków, liczę realną oszczędność i prowadzę przez całe refinansowanie. Moja pomoc jest bezpłatna.' }}
       portrait={{ src: '/nowa/adam.webp', width: 1154, height: 1684, alt: 'Adam Dąbrówka rozmawia przez telefon' }}
+      splash={{ openAt: 2.3 }}
       books={BOOKS}
       bookCard={{ href: '/nowa/poradnik/', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
       letter={{ eyebrow: 'Halo, Adam?', greeting: 'Klient', stamp: 'OK!', postmark: 'Do zrobienia', seal: 'AD',
