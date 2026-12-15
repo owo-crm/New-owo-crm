@@ -49,6 +49,8 @@ export interface EliasLetter {
   sealing: string
   messages: string[]
   counter: string
+  /** Optional per-message signature shown instead of the greeting. */
+  authors?: string[]
 }
 
 export interface EliasSocialLink {
@@ -599,7 +601,7 @@ const HeroNavbar = () => {
           </m.span>
         </a>
 
-        <m.p
+        {NAV_STATUS.label && <m.p
           className='ea-nav-status'
           initial={{ opacity: 0 }}
           animate={started ? { opacity: 1 } : undefined}
@@ -611,7 +613,7 @@ const HeroNavbar = () => {
             ·
           </span>
           <span className='text-ea-ink'>{NAV_STATUS.detail}</span>
-        </m.p>
+        </m.p>}
 
         <ul className='ea-nav-left'>
           {left.map((link, index) => (
@@ -746,9 +748,29 @@ type Stage = 'typing' | 'pressing' | 'sealing'
 const tomorrowLabel = () => {
   const date = new Date()
 
-  date.setDate(date.getDate() + 1)
-
   return date.toLocaleDateString('pl-PL', { month: 'short', day: 'numeric' })
+}
+
+// "**bold**" markers inside a message → segments; the typewriter counts plain characters only
+const parseRich = (text: string) =>
+  text.split('**').map((part, index) => ({ text: part, bold: index % 2 === 1 })).filter(part => part.text)
+
+const RichSlice = ({ text, count }: { text: string; count: number }) => {
+  let left = count
+
+  return (
+    <>
+      {parseRich(text).map((part, index) => {
+        const piece = part.text.slice(0, Math.max(0, left))
+
+        left -= part.text.length
+
+        if (!piece) return null
+
+        return part.bold ? <b key={index}>{piece}</b> : <Fragment key={index}>{piece}</Fragment>
+      })}
+    </>
+  )
 }
 
 const pad = (value: number) => String(value).padStart(2, '0')
@@ -811,9 +833,10 @@ const TomorrowLetter = () => {
   const started = useIntroStarted()
   const onScreen = useHeroOnScreen()
   const timing = MOTION.letter
-  const message = LETTER.messages[index]
-  const shown = reduceMotion ? message : message.slice(0, typed)
-  const finished = shown.length === message.length
+  const rich = LETTER.messages[index]
+  const message = rich.replaceAll('**', '')
+  const shownCount = reduceMotion ? message.length : typed
+  const finished = shownCount >= message.length
   const swap = reduceMotion ? { duration: 0 } : { duration: 0.75, ease: EASE }
 
   useEffect(() => {
@@ -862,7 +885,7 @@ const TomorrowLetter = () => {
       animate={started ? { clipPath: 'inset(-10% -10% 0% -10%)' } : undefined}
       transition={reveal(reduceMotion, MOTION.delays.pad, 1.15)}
     >
-      <p className='sr-only'>{`${LETTER.greeting} ${LETTER.messages[0]}`}</p>
+      <p className='sr-only'>{LETTER.messages.map((text, i) => `${LETTER.authors?.[i] ?? LETTER.greeting}: ${text.replaceAll('**', '')}`).join(' ')}</p>
 
       <div aria-hidden className='ea-pad-inner'>
         <AnimatePresence mode='wait' initial={false}>
@@ -879,9 +902,9 @@ const TomorrowLetter = () => {
               <span className={cn('ea-letter-stamp', finished && 'is-ready', stage === 'pressing' && 'is-pressed')}>
                 {LETTER.stamp}
               </span>
-              <p className='ea-letter-greeting'>{LETTER.greeting}</p>
+              <p className='ea-letter-greeting'>{LETTER.authors?.[index] ?? LETTER.greeting}</p>
               <p className='ea-letter-field ea-letter-read'>
-                {shown}
+                <RichSlice text={rich} count={shownCount} />
                 {stage === 'typing' && !reduceMotion && <span className='ea-letter-caret' />}
               </p>
               <p className='ea-letter-meta'>
@@ -898,7 +921,7 @@ const TomorrowLetter = () => {
               transition={reduceMotion ? { duration: 0 } : { duration: 0.9, ease: [0.6, 0, 0.35, 1] }}
             >
               <p className='ea-letter-eyebrow'>
-                {LETTER.sealing} · {tomorrowLabel()}
+                {LETTER.sealing}
               </p>
               <Envelope date={tomorrowLabel()} />
             </m.div>
@@ -918,7 +941,7 @@ const OPEN_SPRING = { stiffness: 90, damping: 17, mass: 0.9 }
 const REST = { rotateY: -24, rotateX: 6 }
 
 const FeaturedBook = () => {
-  const { BOOK_CARD, BOOKS, MOTION, NAME } = useElias()
+  const { BOOK_CARD, BOOKS, BRAND, MOTION } = useElias()
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
   const [cycled, setCycled] = useState(false)
@@ -1122,7 +1145,7 @@ const FeaturedBook = () => {
                         ))}
                       </span>
                       <span className='ea-book-byline'>
-                        <span>{`${NAME.first} ${NAME.last}`.trim()}</span>
+                        <span>{BRAND.name}</span>
                       </span>
                     </span>
                     <span className='ea-book-cover-inside'>

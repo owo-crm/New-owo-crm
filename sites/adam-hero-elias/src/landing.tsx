@@ -1,0 +1,454 @@
+// Ciąg dalszy strony /nowa (pod hero): oszczędność, kalkulator, jak to działa, opinie, FAQ, kontakt.
+// Ten sam styl co hero: kremowe tło, czerwony akcent, Inter 900 w nagłówkach, animacje przy przewijaniu.
+
+import { Fragment, useEffect, useRef, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { animate, AnimatePresence, domAnimation, LazyMotion, m, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
+import { ArrowUpRightIcon, PhoneIcon, PlusIcon } from 'lucide-react'
+import { FAQ, PHONE, REVIEWS, STEPS } from './content'
+
+const EASE = [0.16, 1, 0.3, 1] as const
+
+const pln = (value: number) => `${Math.round(value).toLocaleString('pl-PL')} zł`
+
+// Rata równa (annuitetowa) — ten sam wzór co kalkulatory na stronie głównej.
+const annuity = (balance: number, ratePct: number, months: number) => {
+  const r = ratePct / 100 / 12
+
+  return r === 0 ? balance / months : (balance * r) / (1 - Math.pow(1 + r, -months))
+}
+
+const Rich = ({ text }: { text: string }) => (
+  <>
+    {text.split('**').map((part, index) => (index % 2 ? <b key={index}>{part}</b> : <Fragment key={index}>{part}</Fragment>))}
+  </>
+)
+
+/* Nagłówek sekcji: słowa wjeżdżają spod maski, jak imię w hero. */
+const Title = ({ lines, accent }: { lines: string[]; accent?: number }) => {
+  const ref = useRef< HTMLHeadingElement >(null)
+  const inView = useInView(ref, { once: true, margin: '0px 0px -12% 0px' })
+  const reduce = useReducedMotion()
+
+  return (
+    <h2 ref={ref} className='lp-title'>
+      {lines.map((line, row) => (
+        <span key={line} className={row === accent ? 'lp-title-line is-accent' : 'lp-title-line'}>
+          {line.split(' ').map((word, index) => (
+            <Fragment key={index}>
+            {index > 0 && ' '}
+            <span className='lp-mask'>
+              <m.span
+                className='lp-word'
+                initial={{ y: '110%' }}
+                animate={inView ? { y: '0%' } : undefined}
+                transition={reduce ? { duration: 0 } : { delay: row * 0.12 + index * 0.06, duration: 0.9, ease: EASE }}
+              >
+                {word}
+              </m.span>
+            </span>
+            </Fragment>
+          ))}
+        </span>
+      ))}
+    </h2>
+  )
+}
+
+const Eyebrow = ({ children }: { children: ReactNode }) => (
+  <m.p
+    className='lp-eyebrow'
+    initial={{ opacity: 0, x: -12 }}
+    whileInView={{ opacity: 1, x: 0 }}
+    viewport={{ once: true }}
+    transition={{ duration: 0.7, ease: EASE }}
+  >
+    <span aria-hidden className='lp-dot' />
+    {children}
+  </m.p>
+)
+
+const Rise = ({ children, delay = 0, className }: { children: ReactNode; delay?: number; className?: string }) => (
+  <m.div
+    className={className}
+    initial={{ opacity: 0, y: 28 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true, margin: '0px 0px -8% 0px' }}
+    transition={{ delay, duration: 0.9, ease: EASE }}
+  >
+    {children}
+  </m.div>
+)
+
+/* Liczba, która „dolicza się” do wartości (przy wejściu w widok i przy każdej zmianie). */
+const Counter = ({ value, format = pln }: { value: number; format?: (v: number) => string }) => {
+  const ref = useRef< HTMLSpanElement >(null)
+  const inView = useInView(ref, { once: true })
+  const last = useRef(0)
+  const reduce = useReducedMotion()
+
+  useEffect(() => {
+    const node = ref.current
+
+    if (!node || !inView) return
+
+    if (reduce) {
+      node.textContent = format(value)
+      return
+    }
+
+    const controls = animate(last.current, value, {
+      duration: 1.1,
+      ease: EASE,
+      onUpdate: latest => {
+        last.current = latest
+        node.textContent = format(latest)
+      }
+    })
+
+    return () => controls.stop()
+  }, [value, inView, reduce, format])
+
+  return <span ref={ref}>{format(0)}</span>
+}
+
+const CallButton = ({ dark, label = `Zadzwoń: ${PHONE.label}` }: { dark?: boolean; label?: string }) => (
+  <a href={PHONE.href} className={dark ? 'lp-btn is-dark' : 'lp-btn'}>
+    <span className='lp-btn-icon'>
+      <PhoneIcon size={16} strokeWidth={2.2} />
+    </span>
+    <span className='lp-btn-roll'>
+      <span>{label}</span>
+      <span aria-hidden>{label}</span>
+    </span>
+  </a>
+)
+
+/* ---------------------------- Pasek ---------------------------- */
+
+const TICKER = ['Niższa rata', 'Krótszy kredyt', '0 zł za moją pomoc', 'Liczby po jednej rozmowie', 'Trójmiasto i online']
+
+const Ticker = () => (
+  <div className='lp-ticker' aria-hidden>
+    <div className='lp-ticker-track'>
+      {[0, 1].map(copy => (
+        <span key={copy} className='lp-ticker-group'>
+          {TICKER.map(item => (
+            <Fragment key={item}>
+              <span>{item}</span>
+              <span className='lp-ticker-star'>✦</span>
+            </Fragment>
+          ))}
+        </span>
+      ))}
+    </div>
+  </div>
+)
+
+/* -------------------------- Kalkulator -------------------------- */
+
+type Field = { key: 'balance' | 'years' | 'from' | 'to'; label: string; min: number; max: number; step: number; format: (v: number) => string }
+
+const FIELDS: Field[] = [
+  { key: 'balance', label: 'Zostało do spłaty', min: 100000, max: 1200000, step: 10000, format: pln },
+  { key: 'years', label: 'Zostało lat', min: 5, max: 35, step: 1, format: v => `${v} lat` },
+  { key: 'from', label: 'Twoje oprocentowanie', min: 3, max: 11, step: 0.1, format: v => `${v.toFixed(1).replace('.', ',')}%` },
+  { key: 'to', label: 'Po zmianie banku', min: 2, max: 10, step: 0.1, format: v => `${v.toFixed(1).replace('.', ',')}%` }
+]
+
+const Savings = () => {
+  const [state, setState] = useState({ balance: 400000, years: 25, from: 8, to: 6.5 })
+  const months = state.years * 12
+  const before = annuity(state.balance, state.from, months)
+  const after = annuity(state.balance, Math.min(state.to, state.from), months)
+  const monthly = Math.max(0, before - after)
+  const total = monthly * months
+  const share = before > 0 ? after / before : 1
+
+  const update = (key: Field['key'], value: number) =>
+    setState(current => {
+      const next = { ...current, [key]: value }
+
+      if (key === 'from' && next.to > value) next.to = value
+      if (key === 'to' && value > next.from) next.from = value
+
+      return next
+    })
+
+  return (
+    <section id='oszczednosc' className='lp-section lp-savings'>
+      <div className='lp-wrap'>
+        <Eyebrow>Kalkulator oszczędności</Eyebrow>
+        <Title lines={['Ile zostaje', 'w Twojej kieszeni?']} accent={1} />
+
+        <div className='lp-calc'>
+          <Rise className='lp-calc-form'>
+            {FIELDS.map(field => {
+              const value = state[field.key]
+              const percent = ((value - field.min) / (field.max - field.min)) * 100
+
+              return (
+                <label key={field.key} className='lp-range'>
+                  <span className='lp-range-head'>
+                    <span>{field.label}</span>
+                    <b>{field.format(value)}</b>
+                  </span>
+                  <input
+                    type='range'
+                    min={field.min}
+                    max={field.max}
+                    step={field.step}
+                    value={value}
+                    style={{ '--lp-fill': `${percent}%` } as CSSProperties}
+                    onChange={event => update(field.key, Number(event.target.value))}
+                  />
+                </label>
+              )
+            })}
+          </Rise>
+
+          <Rise className='lp-calc-result' delay={0.12}>
+            <p className='lp-calc-label'>Możesz zaoszczędzić łącznie</p>
+            <p className='lp-calc-total'>
+              <Counter value={total} />
+            </p>
+            <p className='lp-calc-monthly'>
+              to <b><Counter value={monthly} /></b> mniej co miesiąc
+            </p>
+
+            <div className='lp-bars' aria-hidden>
+              <div className='lp-bar'>
+                <span>Dziś</span>
+                <m.i className='is-before' initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1.1, ease: EASE }} />
+                <em>{pln(before)}</em>
+              </div>
+              <div className='lp-bar'>
+                <span>Po zmianie</span>
+                <m.i className='is-after' animate={{ scaleX: share }} initial={{ scaleX: 0 }} transition={{ duration: 0.9, ease: EASE }} />
+                <em>{pln(after)}</em>
+              </div>
+            </div>
+
+            <CallButton dark label='Sprawdź moje liczby' />
+            <p className='lp-note'>
+              Wyliczenie orientacyjne: raty równe, stałe oprocentowanie, bez kosztów zmiany banku. Wiążącą ofertę i decyzję kredytową przygotowuje bank.
+            </p>
+          </Rise>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------------------------- Liczby ---------------------------- */
+
+const FACTS = [
+  { value: 0, format: (v: number) => `${Math.round(v)} zł`, label: 'płacisz za moją pomoc' },
+  { value: 1, format: (v: number) => `${Math.round(v)}`, label: 'rozmowa, żeby poznać liczby' },
+  { value: 5, format: (v: number) => `${Math.round(v)} lat`, label: 'doświadczenia w Trójmieście' },
+  { value: 100, format: (v: number) => `${Math.round(v)}%`, label: 'decyzji należy do Ciebie' }
+]
+
+const Facts = () => (
+  <section className='lp-facts' aria-label='Najważniejsze liczby'>
+    <div className='lp-wrap lp-facts-grid'>
+      {FACTS.map((fact, index) => (
+        <Rise key={fact.label} delay={index * 0.08} className='lp-fact'>
+          <b>
+            <Counter value={fact.value} format={fact.format} />
+          </b>
+          <span>{fact.label}</span>
+        </Rise>
+      ))}
+    </div>
+  </section>
+)
+
+/* ------------------------- Jak to działa ------------------------- */
+
+const Steps = () => {
+  const ref = useRef< HTMLOListElement >(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 85%', 'end 55%'] })
+  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 24 })
+  const scale = useTransform(progress, [0, 1], [0, 1])
+
+  return (
+    <section id='jak' className='lp-section lp-dark'>
+      <div className='lp-wrap'>
+        <Eyebrow>Jak to działa</Eyebrow>
+        <Title lines={['Od telefonu', 'do niższej raty.']} accent={1} />
+
+        <ol ref={ref} className='lp-steps'>
+          <m.span aria-hidden className='lp-steps-line is-x' style={{ scaleX: scale }} />
+          <m.span aria-hidden className='lp-steps-line is-y' style={{ scaleY: scale }} />
+          {STEPS.map((step, index) => (
+            <Rise key={step.title} delay={index * 0.1} className='lp-step'>
+              <span className='lp-step-num'>{String(index + 1).padStart(2, '0')}</span>
+              <span className='lp-step-tag'>{step.tag}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </Rise>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}
+
+/* ----------------------------- Opinie ----------------------------- */
+
+const Reviews = () => (
+  <section id='opinie' className='lp-section'>
+    <div className='lp-wrap'>
+      <Eyebrow>Opinie klientów</Eyebrow>
+      <Title lines={['Mówią to', 'moi klienci.']} accent={1} />
+
+      <div className='lp-reviews'>
+        {REVIEWS.map((review, index) => (
+          <m.figure
+            key={review.author}
+            className='lp-review'
+            initial={{ opacity: 0, y: 40, rotate: index % 2 ? 1.6 : -1.6 }}
+            whileInView={{ opacity: 1, y: 0, rotate: index % 2 ? 0.6 : -0.6 }}
+            whileHover={{ rotate: 0, y: -6 }}
+            viewport={{ once: true, margin: '0px 0px -10% 0px' }}
+            transition={{ delay: index * 0.12, duration: 0.9, ease: EASE }}
+          >
+            <span aria-hidden className='lp-review-quote'>“</span>
+            <blockquote>
+              <Rich text={review.text} />
+            </blockquote>
+            <figcaption>
+              <span aria-hidden className='lp-review-seal'>{review.author[0]}</span>
+              <b>{review.author}</b>
+              <small>refinansowanie kredytu</small>
+            </figcaption>
+          </m.figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)
+
+/* ------------------------------ FAQ ------------------------------ */
+
+const Faq = () => {
+  const [open, setOpen] = useState< number | null >(0)
+
+  return (
+    <section className='lp-section lp-faq-section'>
+      <div className='lp-wrap lp-faq-grid'>
+        <div>
+          <Eyebrow>Pytania</Eyebrow>
+          <Title lines={['Zanim', 'zadzwonisz.']} accent={1} />
+        </div>
+        <div className='lp-faq'>
+          {FAQ.map(([question, answer], index) => {
+            const active = open === index
+
+            return (
+              <Rise key={question} delay={index * 0.06} className='lp-faq-item'>
+                <button type='button' aria-expanded={active} onClick={() => setOpen(active ? null : index)}>
+                  <span>{question}</span>
+                  <m.span className='lp-faq-icon' animate={{ rotate: active ? 45 : 0 }} transition={{ duration: 0.4, ease: EASE }}>
+                    <PlusIcon size={18} strokeWidth={2.2} />
+                  </m.span>
+                </button>
+                <AnimatePresence initial={false}>
+                  {active && (
+                    <m.div
+                      key='answer'
+                      className='lp-faq-answer'
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.5, ease: EASE }}
+                    >
+                      <p>{answer}</p>
+                    </m.div>
+                  )}
+                </AnimatePresence>
+              </Rise>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------------------------- Kontakt ---------------------------- */
+
+const Final = () => (
+  <section id='kontakt' className='lp-final'>
+    <div className='lp-wrap'>
+      <Eyebrow>Jeden telefon</Eyebrow>
+      <Title lines={['Halo,', 'Adam?']} accent={0} />
+      <Rise delay={0.2} className='lp-final-row'>
+        <p>Zadzwoń, opowiedz o swoim kredycie, a po rozmowie będziesz wiedzieć, ile możesz zaoszczędzić. Bez zobowiązań.</p>
+        <div className='lp-final-cta'>
+          <CallButton />
+          <a href='#oszczednosc' className='lp-link'>
+            Najpierw policzę sam <ArrowUpRightIcon size={16} />
+          </a>
+        </div>
+      </Rise>
+    </div>
+    <footer className='lp-wrap lp-footer'>
+      <p>© 2026 Adam Dąbrówka · Trójmiasto i online</p>
+      <p>Adam Dąbrówka nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p>
+      <p>
+        <a href='/polityka-prywatnosci/'>Polityka prywatności</a> · <a href='/rodo/'>RODO</a>
+      </p>
+    </footer>
+  </section>
+)
+
+/* Pasek „Zadzwoń” na telefonie — pojawia się po zjechaniu z hero. */
+const StickyCall = () => {
+  const [shown, setShown] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setShown(window.scrollY > window.innerHeight * 0.9)
+
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  return (
+    <AnimatePresence>
+      {shown && (
+        <m.a
+          href={PHONE.href}
+          className='lp-sticky'
+          initial={{ y: '140%' }}
+          animate={{ y: '0%' }}
+          exit={{ y: '140%' }}
+          transition={{ duration: 0.6, ease: EASE }}
+        >
+          <PhoneIcon size={18} strokeWidth={2.2} />
+          <span>Zadzwoń i sprawdź, ile zaoszczędzisz</span>
+        </m.a>
+      )}
+    </AnimatePresence>
+  )
+}
+
+const Landing = () => (
+  <LazyMotion features={domAnimation}>
+    <div className='lp'>
+      <Ticker />
+      <Savings />
+      <Facts />
+      <Steps />
+      <Reviews />
+      <Faq />
+      <Final />
+      <StickyCall />
+    </div>
+  </LazyMotion>
+)
+
+export default Landing

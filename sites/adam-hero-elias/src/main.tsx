@@ -1,44 +1,47 @@
 import { createRoot } from 'react-dom/client'
 import Elias from './elias-author-hero'
 import type { EliasProps } from './elias-author-hero'
+import Landing from './landing'
+import { PHONE, REVIEWS } from './content'
 
 const BOOKS: NonNullable< EliasProps['books'] > = [
-  { label: 'Poradnik 01', title: 'Pierwsze mieszkanie', coverLines: ['Pierwsze', 'miesz-', 'kanie'], topics: ['Zakup', 'Kredyt', 'Notariusz'],
+  { label: 'Poradnik 01', title: 'Niższa rata', coverLines: ['Niższa', 'rata'], topics: ['Marża', 'WIBOR', 'Raty'],
     art: 'sunrise', colors: { cover: '#f8dccb', type: '#171412', spine: '#ff9f80' },
-    chapter: 'Rozdział pierwszy', chapterTitle: 'Ile naprawdę udźwigniesz',
-    text: 'Zanim pokochasz mieszkanie, policz ratę. Nie tę z baneru banku, tylko tę, która zostawia Ci spokojny sen i trochę na życie.' },
-  { label: 'Poradnik 02', title: 'Kredyt bez stresu', coverLines: ['Kredyt', 'bez', 'stresu'], topics: ['Zdolność', 'Wkład', 'Banki'],
+    chapter: 'Rozdział pierwszy', chapterTitle: 'Każdy miesiąc się liczy',
+    text: 'Niższa marża to często kilkaset złotych miesięcznie. Policzę, ile zostaje w Twojej kieszeni.' },
+  { label: 'Poradnik 02', title: 'Zmiana banku', coverLines: ['Zmiana', 'banku'], topics: ['Oferty', 'Wniosek', 'Umowa'],
     art: 'lamp', colors: { cover: '#d3e3d2', type: '#171412', spine: '#8fb59a' },
     chapter: 'Rozdział pierwszy', chapterTitle: 'Jeden wniosek, wiele banków',
-    text: 'Nie musisz chodzić od oddziału do oddziału. Zbieram dokumenty raz i porównuję oferty za Ciebie, czarno na białym.' },
-  { label: 'Poradnik 03', title: 'Dom za miastem', coverLines: ['Dom', 'za', 'miastem'], topics: ['Działka', 'Dojazd', 'Ogród'],
+    text: 'Nie chodzisz od oddziału do oddziału. Porównuję oferty za Ciebie, czarno na białym.' },
+  { label: 'Poradnik 03', title: 'Nadpłata czy refinansowanie', coverLines: ['Nadpłata', 'czy refi?'], topics: ['Odsetki', 'Okres', 'Zysk'],
     art: 'path', colors: { cover: '#e2daf0', type: '#171412', spine: '#b4a6d8' },
-    chapter: 'Rozdział pierwszy', chapterTitle: 'Droga do domu',
-    text: 'Cisza i ogród kuszą. Sprawdź jednak dojazd o ósmej rano i plan zagospodarowania, zanim podpiszesz umowę.' },
-  { label: 'Poradnik 04', title: 'Refinansowanie', coverLines: ['Refi-', 'nanso-', 'wanie'], topics: ['Rata', 'Marża', 'Oszczędność'],
+    chapter: 'Rozdział pierwszy', chapterTitle: 'Dwie drogi do zysku',
+    text: 'Czasem lepsza jest nadpłata, czasem nowy bank. Liczymy obie drogi i wybierasz tańszą.' },
+  { label: 'Poradnik 04', title: 'Koszty zmiany', coverLines: ['Koszty', 'zmiany'], topics: ['Wycena', 'Prowizja', 'Bilans'],
     art: 'days', colors: { cover: '#d3e6f1', type: '#171412', spine: '#a3c8de' },
-    chapter: 'Rozdział pierwszy', chapterTitle: 'Każdy miesiąc się liczy',
-    text: 'Niższa marża to kilkaset złotych miesięcznie. Policzę, czy zmiana banku się opłaca, zanim cokolwiek podpiszesz.' }
+    chapter: 'Rozdział pierwszy', chapterTitle: 'Koszty znasz od razu',
+    text: 'Wycena, prowizja, ubezpieczenie. Wszystkie koszty znasz przed decyzją, nie po niej.' }
 ]
 
 createRoot(document.getElementById('root')!).render(
-  <Elias
-    brand={{ name: 'Agent w kapeluszu', href: '#top' }}
-    navLinks={{ left: [{ label: 'Start', href: '#top', active: true }, { label: 'O mnie', href: '#o-mnie' }],
-      right: [{ label: 'Oferty', href: '#oferty' }, { label: 'Kredyty', href: '#kredyty' }] }}
-    navCta={{ label: 'Kontakt', href: 'tel:+48660480415' }}
-    navStatus={{ label: 'Dziś dostępny', detail: 'Trójmiasto' }}
-    name={{ first: 'Adam', last: 'Dąbrówka' }}
-    intro={{ roles: ['Nieruchomości', 'Kredyty', 'Trójmiasto'],
-      headline: ['Mieszkanie i kredyt', 'bez stresu', 'i bez zgadywania.'],
-      description: 'Prowadzę od pierwszej rozmowy do aktu notarialnego. Ty wybierasz dom, ja pilnuję reszty.' }}
-    portrait={{ src: '/nowa/adam.webp', width: 1154, height: 1684, alt: 'Adam Dąbrówka w kapeluszu' }}
-    books={BOOKS}
-    bookCard={{ href: '#poradniki', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
-    letter={{ eyebrow: 'List do klienta', greeting: 'Drogi kliencie,', stamp: 'Podpisz i wyślij', postmark: 'Jutro', seal: 'AD',
-      sealing: 'Zapieczętowane na jutro', counter: 'List',
-      messages: ['Oddzwonię w ciągu 15 minut, nawet w sobotę.', 'Pokażę Ci trzy banki, a nie jeden.',
-        'Przeczytam z Tobą każdą umowę, zanim ją podpiszesz.', 'Będę przy odbiorze kluczy.'] }}
-    socialLinks={[{ label: 'Instagram', href: 'https://www.instagram.com' }, { label: 'Facebook', href: 'https://www.facebook.com' }, { label: '+48 660 480 415', href: 'tel:+48660480415' }]}
-  />
+  <>
+    <Elias
+      brand={{ name: 'Adam Dąbrówka', href: '#top' }}
+      navLinks={{ left: [{ label: 'Start', href: '#top', active: true }, { label: 'Kalkulator', href: '#oszczednosc' }],
+        right: [{ label: 'Jak to działa', href: '#jak' }, { label: 'Opinie', href: '#opinie' }] }}
+      navCta={{ label: 'Zadzwoń', href: PHONE.href }}
+      name={{ first: 'Halo,', last: 'kredyt?' }}
+      intro={{ roles: ['Refinansowanie', 'Niższa rata', 'Trójmiasto'],
+        headline: ['Pomagam ludziom', 'oszczędzać', 'tysiące.'],
+        description: 'Porównuję Twój kredyt z ofertami banków, liczę realną oszczędność i prowadzę przez całe refinansowanie. Pierwsza rozmowa jest bezpłatna.' }}
+      portrait={{ src: '/nowa/adam.webp', width: 1154, height: 1684, alt: 'Adam Dąbrówka rozmawia przez telefon' }}
+      books={BOOKS}
+      bookCard={{ href: '#jak', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
+      letter={{ eyebrow: 'Opinie klientów', greeting: 'Klient', stamp: 'Polecam', postmark: 'Dziękuję', seal: 'AD',
+        sealing: 'O jedną szczęśliwą osobę więcej', counter: 'Opinia',
+        messages: REVIEWS.map(review => review.short), authors: REVIEWS.map(review => `${review.author}:`) }}
+      socialLinks={[{ label: 'Instagram', href: 'https://www.instagram.com/agentwkapeluszu' }, { label: `+48 ${PHONE.label}`, href: PHONE.href }]}
+    />
+    <Landing />
+  </>
 )
