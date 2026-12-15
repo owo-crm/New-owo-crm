@@ -525,7 +525,7 @@ const VideoBlock = () => {
                   key={video.src}
                   className='lp-video-card'
                   style={{ zIndex: isFront ? 2 : 1 }}
-                  animate={isFront ? { x: 0, rotate: 0, scale: 1 } : { x: '9%', rotate: 5, scale: 0.92 }}
+                  animate={isFront ? { x: 0, rotate: 0, scale: 1 } : { x: '7%', rotate: 4, scale: 0.92 }}
                   transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 26 }}
                   drag={isFront ? 'x' : false}
                   dragSnapToOrigin

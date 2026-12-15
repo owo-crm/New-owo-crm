@@ -94,6 +94,8 @@ export interface EliasProps {
   bookCard?: { href: string; open: string; close: string; folio: string }
   letter?: EliasLetter
   socialLinks?: EliasSocialLink[]
+  /** Mobile only: rate change shown in the paper block next to the portrait */
+  rate?: { label: string; from: string; to: string }
   motion?: Overrides< EliasMotion >
   splash?: Partial< EliasSplash >
   reducedMotion?: boolean
@@ -144,6 +146,7 @@ interface EliasContextValue {
   BOOK_CARD: { href: string; open: string; close: string; folio: string }
   LETTER: EliasLetter
   SOCIAL_LINKS: EliasSocialLink[]
+  RATE?: { label: string; from: string; to: string }
   MOTION: EliasMotion
   SPLASH: EliasSplash
   REDUCED: boolean | undefined
@@ -1246,7 +1249,7 @@ const DEPTH_SPRING = { stiffness: 50, damping: 18, mass: 0.9 }
  * the name drift apart for depth. The ink spotlight and custom cursor of the original are left out (too heavy).
  */
 const HeroSection = () => {
-  const { BOOKS, IMAGES, LETTER: letter, MOTION, NAME, REDUCED } = useElias()
+  const { BOOKS, IMAGES, LETTER: letter, MOTION, NAME, RATE, REDUCED } = useElias()
   const [opened, setOpened] = useState(false)
   const [onScreen, setOnScreen] = useState(true)
   const sectionRef = useRef< HTMLElement >(null)
@@ -1334,6 +1337,17 @@ const HeroSection = () => {
                 </h1>
               </div>
 
+              {RATE && (
+                <div className='ea-rate' aria-label={`${RATE.label}: ${RATE.from} → ${RATE.to}`}>
+                  <m.span className='ea-rate-label' initial={{ opacity: 0 }} animate={started ? { opacity: 1 } : undefined} transition={reveal(reduceMotion, delays.portrait + 0.6, 0.8)}>{RATE.label}</m.span>
+                  <m.span className='ea-rate-from' initial={{ opacity: 0, y: 12 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, delays.portrait + 0.75, 0.8)}>
+                    {RATE.from}
+                    <m.i initial={{ scaleX: 0 }} animate={started ? { scaleX: 1 } : undefined} transition={reveal(reduceMotion, delays.portrait + 1.4, 0.6)} />
+                  </m.span>
+                  <m.span className='ea-rate-to' initial={{ opacity: 0, scale: 0.6 }} animate={started ? { opacity: 1, scale: 1 } : undefined} transition={reduceMotion ? { duration: 0 } : { delay: delays.portrait + 1.9, type: 'spring', stiffness: 260, damping: 14 }}>{RATE.to}</m.span>
+                </div>
+              )}
+
               <div className='ea-layer ea-layer-portrait'>
                 {IMAGES.portrait && (
                 <m.img
@@ -1382,6 +1396,7 @@ const Elias = ({
   bookCard = { href: '#', open: 'Open', close: 'Close and show the next book', folio: '1' },
   letter,
   socialLinks = [],
+  rate,
   motion,
   splash,
   reducedMotion,
@@ -1399,6 +1414,7 @@ const Elias = ({
     BOOK_CARD: bookCard,
     LETTER: letter ?? EMPTY_LETTER,
     SOCIAL_LINKS: socialLinks,
+    RATE: rate,
     MOTION: {
       ...DEFAULT_MOTION,
       ...motion,

@@ -18,7 +18,7 @@ const NAV = [
 const flat = NAV.flatMap(([u, n, sub]) => (sub ? [[u, n], ...sub] : [[u, n]]));
 
 /** Analityka: Google Analytics 4 (Consent Mode v2 — domyślnie odmowa), Google Ads, Meta Pixel. Aktywne tylko na produkcji i po podaniu ID. */
-function analytics() {
+export function analytics() {
   const on = site.env === "production";
   const t = tracking;
   const cfg = JSON.stringify({ ga: on ? t.ga : "", ads: on ? t.gadsId : "", label: t.gadsLabel, pixel: on ? t.metaPixel : "" });
