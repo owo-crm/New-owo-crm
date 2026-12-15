@@ -402,7 +402,5 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - SEO: index (кроме документов и 404), canonical, Open Graph, JSON-LD (ProfessionalService, FAQPage на городах), новый sitemap (29 адресов).
 - Ассеты остаются в /nowa/ (app.js, styles.css, pages.css, widgets.js, adam.webp).
 
-## Adam: спокойнее для аудитории 40+
-- Оранжевый #ff4829 → терракотовый #bd4f35 (белый текст на кнопках читается лучше).
-- Заголовки без капса, тоньше и чуть меньше; лента без наклона и медленнее; без бесконечного мигания стрелки и кнопки видео.
-- Серый текст темнее, ответы FAQ и подписи крупнее.
+## Adam: спокойнее акцент
+- Оранжевый #ff4829 → терракотовый #bd4f35 (остальной интерфейс без изменений).
