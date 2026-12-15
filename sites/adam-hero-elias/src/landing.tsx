@@ -3,7 +3,7 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { animate, AnimatePresence, domAnimation, LazyMotion, m, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
+import { animate, AnimatePresence, domMax, LazyMotion, m, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRightIcon, PhoneIcon, PlusIcon } from 'lucide-react'
 import { FAQ, PHONE, REVIEWS, STEPS } from './content'
 
@@ -454,22 +454,60 @@ const StickyCall = () => {
 
 /* ----------------------------- Wideo ----------------------------- */
 
-const VideoBlock = () => {
-  const video = useRef< HTMLVideoElement >(null)
+const VIDEOS = [
+  { src: '/video/hero.mp4', poster: '/video/hero.webp', label: 'Adam Dąbrówka: czy wiesz, że możesz płacić mniej za kredyt hipoteczny' },
+  { src: '/video/refi.mp4', poster: '/video/refi.webp', label: 'Adam Dąbrówka: błąd, którym jest niewiedza, czym jest refinansowanie' }
+]
+
+/* Jedna karta filmu: przycisk Play, odtwarzanie dopiero po kliknięciu. */
+const VideoCard = ({ video, active }: { video: (typeof VIDEOS)[number]; active: boolean }) => {
+  const ref = useRef< HTMLVideoElement >(null)
   const [playing, setPlaying] = useState(false)
-  const reduce = useReducedMotion()
-  const titleRef = useRef< HTMLHeadingElement >(null)
-  const titleIn = useInView(titleRef, { once: true, margin: '0px 0px -10% 0px' })
+
+  useEffect(() => {
+    if (!active) ref.current?.pause()
+  }, [active])
 
   const play = () => {
-    const node = video.current
+    const node = ref.current
 
     if (!node) return
     node.muted = false
     node.controls = true
     node.play().catch(() => {})
-    setPlaying(true)
   }
+
+  return (
+    <>
+      <video ref={ref} src={video.src} poster={video.poster} width={540} height={960} playsInline preload='metadata'
+        onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)} aria-label={video.label} tabIndex={active ? 0 : -1} />
+      <AnimatePresence>
+        {!playing && active && (
+          <m.button
+            type='button'
+            className='lp-video-play'
+            aria-label='Odtwórz film'
+            onClick={play}
+            initial={{ opacity: 0, scale: 0.6 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.4 }}
+            transition={{ duration: 0.45, ease: EASE }}
+          >
+            <span className='lp-video-play-ring' />
+            <svg viewBox='0 0 24 24' width='26' height='26' aria-hidden><path d='M8 5.5v13l11-6.5z' fill='currentColor' /></svg>
+          </m.button>
+        )}
+      </AnimatePresence>
+    </>
+  )
+}
+
+const VideoBlock = () => {
+  const [front, setFront] = useState(0)
+  const reduce = useReducedMotion()
+  const titleRef = useRef< HTMLHeadingElement >(null)
+  const titleIn = useInView(titleRef, { once: true, margin: '0px 0px -10% 0px' })
+  const swap = () => setFront(current => (current + 1) % VIDEOS.length)
 
   const draw = (delay: number, duration: number) =>
     reduce ? { duration: 0 } : { delay, duration, ease: [0.65, 0, 0.35, 1] as const }
@@ -478,27 +516,33 @@ const VideoBlock = () => {
     <section className='lp-section lp-video'>
       <div className='lp-wrap'>
         <div className='lp-video-box'>
-          <Rise className='lp-video-card'>
-            <video ref={video} src='/video/hero.mp4' poster='/video/hero.webp' width={540} height={960} playsInline preload='metadata'
-              onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)}
-              aria-label='Adam Dąbrówka: czy wiesz, że możesz płacić mniej za kredyt hipoteczny' />
-            <AnimatePresence>
-              {!playing && (
-                <m.button
-                  type='button'
-                  className='lp-video-play'
-                  aria-label='Odtwórz film'
-                  onClick={play}
-                  initial={{ opacity: 0, scale: 0.6 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 1.4 }}
-                  transition={{ duration: 0.45, ease: EASE }}
+          <Rise className='lp-video-stack'>
+            {VIDEOS.map((video, index) => {
+              const isFront = index === front
+
+              return (
+                <m.div
+                  key={video.src}
+                  className='lp-video-card'
+                  style={{ zIndex: isFront ? 2 : 1 }}
+                  animate={isFront ? { x: 0, rotate: 0, scale: 1 } : { x: '9%', rotate: 5, scale: 0.92 }}
+                  transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 26 }}
+                  drag={isFront ? 'x' : false}
+                  dragSnapToOrigin
+                  dragElastic={0.35}
+                  onDragEnd={(_, info) => {
+                    if (Math.abs(info.offset.x) > 60) swap()
+                  }}
+                  aria-hidden={!isFront}
                 >
-                  <span className='lp-video-play-ring' />
-                  <svg viewBox='0 0 24 24' width='26' height='26' aria-hidden><path d='M8 5.5v13l11-6.5z' fill='currentColor' /></svg>
-                </m.button>
-              )}
-            </AnimatePresence>
+                  <VideoCard video={video} active={isFront} />
+                </m.div>
+              )
+            })}
+            <button type='button' className='lp-video-next' onClick={swap} aria-label='Następny film'>
+              <svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' strokeWidth='2.4' strokeLinecap='round' strokeLinejoin='round' aria-hidden><path d='M5 12h14M13 6l6 6-6 6' /></svg>
+            </button>
+            <p className='lp-video-count' aria-live='polite'>{front + 1} / {VIDEOS.length}</p>
           </Rise>
 
           <div className='lp-video-copy'>
@@ -541,7 +585,7 @@ const VideoBlock = () => {
 }
 
 const Landing = () => (
-  <LazyMotion features={domAnimation}>
+  <LazyMotion features={domMax}>
     <div className='lp'>
       <Ticker />
       <VideoBlock />
