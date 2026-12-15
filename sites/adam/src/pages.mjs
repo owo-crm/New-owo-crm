@@ -222,7 +222,7 @@ ${contact({ topic: "Chcę omówić swoją sytuację", heading: "Porozmawiajmy o 
 };
 
 // ───────────────────────── RODO ─────────────────────────
-const rodo = {
+export const rodo = {
   path: "/rodo/",
   title: "RODO — klauzula informacyjna | Adam Dąbrówka",
   description: "Klauzula informacyjna RODO: administrator, cele i podstawy przetwarzania danych, odbiorcy (Google, Meta, CRM), okres przechowywania i Twoje prawa.",
@@ -433,7 +433,7 @@ ${contact({ topic: "Zakup mieszkania", heading: "Porozmawiajmy o zakupie mieszka
 };
 
 // ——— Strony reklamowe / lokalne (Trójmiasto, Gdańsk, Gdynia, Sopot): jedna szablonowa, z odmianą miasta ———
-const CITY = {
+export const CITY = {
   trojmiasto: {
     path: "/refinansowanie-kredytu-hipotecznego-trojmiasto/", name: "Trójmiasto", in: "w Trójmieście", kw: "Trójmiasto",
     places: "Gdańsk, Gdynia, Sopot i okolice",
@@ -646,7 +646,7 @@ ${calcFaq("refi")}
 ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Porozmawiajmy o Twoim kredycie.", source: "kalkulator refinansowania", button: "Porozmawiaj z Adamem o refinansowaniu" })}`,
 };
 
-const polityka = {
+export const polityka = {
   path: "/polityka-prywatnosci/",
   title: "Polityka prywatności | Adam Dąbrówka",
   description: "Polityka prywatności: jakie dane zbieramy, w jakich celach, komu je przekazujemy (Google, Meta, CRM), jak działają cookies i jakie masz prawa.",

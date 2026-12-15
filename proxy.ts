@@ -8,12 +8,27 @@ const SESSION_COOKIE = "owo_session";
 
 // Собственный домен сайта Адама: отдаём статичную сборку из public/agent-site/ (build:agent), CRM-страницы на этом домене закрыты.
 const AGENT_PAGES = new Set<string>(agentPaths as string[]);
-// Старые адреса (продажа → покупка): постоянные редиректы.
+// Старые адреса → новые страницы (постоянные редиректы). Калькуляторы и /oferta/* убраны: калькулятор рефинансирования — на главной.
 const AGENT_MOVED: Record<string, string> = {
-  "/oferta/sprzedaz-mieszkania": "/oferta/zakup-mieszkania",
+  "/oferta": "/",
+  "/oferta/refinansowanie-kredytu-hipotecznego": "/",
+  "/oferta/zakup-mieszkania": "/nieruchomosci",
+  "/oferta/sprzedaz-mieszkania": "/nieruchomosci",
+  "/bezplatna-konsultacja": "/#kontakt",
+  "/kalkulatory": "/#oszczednosc",
+  "/kalkulator-refinansowania-kredytu": "/#oszczednosc",
+  "/kalkulator-nadplat-kredytu-hipotecznego": "/#oszczednosc",
+  "/kalkulator-raty-kredytu-hipotecznego": "/#oszczednosc",
+  "/kalkulator-zdolnosci-kredytowej": "/#oszczednosc",
   "/poradnik/sprzedaz-mieszkania-trojmiasto-krok-po-kroku": "/poradnik/zakup-mieszkania-trojmiasto-krok-po-kroku",
   "/poradnik/sprzedaz-mieszkania-z-kredytem-hipotecznym": "/poradnik/zakup-mieszkania-z-kredytem-hipotecznym",
   "/poradnik/dokumenty-do-sprzedazy-mieszkania": "/poradnik/na-co-uwazac-przy-zakupie-mieszkania",
+};
+// Превью-адреса /nowa/... стали корнем сайта (ассеты с расширением остаются в /nowa/).
+const agentMoved = (path: string): string | undefined => {
+  const p = path.replace(/\/$/, "");
+  if (AGENT_MOVED[p]) return AGENT_MOVED[p];
+  if (p === "/nowa" || (p.startsWith("/nowa/") && !/\.[a-z0-9]+$/i.test(p))) return p.slice(5) || "/";
 };
 const AGENT_HOSTS = new Set(["agentwkapeluszu.pl", "www.agentwkapeluszu.pl"]);
 
@@ -28,10 +43,12 @@ export function proxy(request: NextRequest) {
       return NextResponse.redirect(url, 308);
     }
     if (pathname.startsWith("/api/intake/") || pathname.startsWith("/embed/")) return NextResponse.next();
-    const moved = AGENT_MOVED[pathname.replace(/\/$/, "")];
+    const moved = agentMoved(pathname);
     if (moved) {
       const to = request.nextUrl.clone();
-      to.pathname = moved;
+      const [path, hash] = moved.split("#");
+      to.pathname = path;
+      to.hash = hash ? `#${hash}` : "";
       return NextResponse.redirect(to, 308);
     }
     const url = request.nextUrl.clone();

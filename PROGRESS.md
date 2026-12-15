@@ -394,3 +394,10 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - Сайт: мастер-формы (wizard) удалены, везде только телефон + согласие; заявка уходит в CRM с темой и UTM.
 - CRM: на лиде видно рекламу (источник/кампания), на «Dzisiaj» карточка «Skąd zapytania (30 dni)».
 - Telegram: короткий формат уведомления для недвижимости (тема, телефон, источник, кампания), без кнопки «Wyślij ofertę». Email отложен.
+
+## Adam: новый сайт на главном домене agentwkapeluszu.pl
+- Главная `/` = новый hero «Halo, kredyt?» + лендинг (калькулятор рефинансирования, видео, отзывы, FAQ, форма имя+телефон).
+- Новые страницы в том же стиле: poradnik, nieruchomości, o mnie, 4 городские страницы рефинансирования, polityka prywatności, RODO, 404.
+- Редиректы 308: калькуляторы и /kalkulatory → /#oszczednosc, /oferta/* → / или /nieruchomosci, /bezplatna-konsultacja → /#kontakt, /nowa/* → корень.
+- SEO: index (кроме документов и 404), canonical, Open Graph, JSON-LD (ProfessionalService, FAQPage на городах), новый sitemap (29 адресов).
+- Ассеты остаются в /nowa/ (app.js, styles.css, pages.css, widgets.js, adam.webp).

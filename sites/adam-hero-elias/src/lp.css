@@ -198,3 +198,5 @@
 .nw-form-row { display: grid; gap: 12px; }
 @media (min-width: 800px) { .nw-form-row { grid-template-columns: 1fr 1fr auto; align-items: end; } .nw-form-row .nw-b { min-height: 52px; } }
 .nw-form-ok { display: grid; gap: 6px; } .nw-form-ok b { font-size: 22px; color: #1f9d55; }
+.np-foot-links { grid-column: 1 / -1; line-height: 1.8; }
+.lp-footer a { color: inherit; }

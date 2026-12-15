@@ -1,4 +1,4 @@
-// Ciąg dalszy strony /nowa (pod hero): oszczędność, kalkulator, jak to działa, opinie, FAQ, kontakt.
+// Ciąg dalszy strony głównej (pod hero): oszczędność, kalkulator, jak to działa, opinie, FAQ, kontakt.
 // Ten sam styl co hero: kremowe tło, czerwony akcent, Inter 900 w nagłówkach, animacje przy przewijaniu.
 
 import { Fragment, useEffect, useRef, useState } from 'react'
@@ -395,7 +395,7 @@ const Faq = () => {
 
 /* ---------------------------- Kontakt ---------------------------- */
 
-/* Formularz: tylko imię i telefon. Wysyłkę obsługuje /nowa/widgets.js (do CRM). */
+/* Formularz: tylko imię i telefon. Wysyłkę obsługuje /nowa/widgets.js (zasoby zostają w /nowa/) (do CRM). */
 export const LeadForm = () => (
   <form className='nw-form' data-nw-form data-src='strona główna' noValidate>
     <p className='nw-form-k'>Wolisz, żebym to ja zadzwonił?</p>
@@ -414,7 +414,7 @@ export const LeadForm = () => (
     <label className='nw-cb-c'>
       <input type='checkbox' name='consent' required />
       <span>
-        Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href='/polityka-prywatnosci/'>Polityka prywatności</a>
+        Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href='/polityka-prywatnosci'>Polityka prywatności</a>
       </span>
     </label>
     <p className='nw-cb-e' role='alert' />
@@ -443,7 +443,12 @@ const Final = () => (
       <p>© 2026 Adam Dąbrówka · Trójmiasto i online</p>
       <p>Adam Dąbrówka nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p>
       <p>
-        <a href='/polityka-prywatnosci/'>Polityka prywatności</a> · <a href='/rodo/'>RODO</a>
+        <a href='/polityka-prywatnosci'>Polityka prywatności</a> · <a href='/rodo'>RODO</a>
+      </p>
+      <p className='np-foot-links'>
+        <a href='/o-mnie'>O mnie</a> · Refinansowanie: <a href='/refinansowanie-kredytu-hipotecznego-trojmiasto'>Trójmiasto</a> ·{' '}
+        <a href='/refinansowanie-kredytu-hipotecznego-gdansk'>Gdańsk</a> · <a href='/refinansowanie-kredytu-hipotecznego-gdynia'>Gdynia</a> ·{' '}
+        <a href='/refinansowanie-kredytu-hipotecznego-sopot'>Sopot</a>
       </p>
     </footer>
   </section>

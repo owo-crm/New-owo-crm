@@ -28,7 +28,7 @@ createRoot(document.getElementById('root')!).render(
     <Elias
       brand={{ name: 'Agent w kapeluszu', href: '#top', author: 'Adam Dąbrówka' }}
       navLinks={{ left: [{ label: 'Start', href: '#top', active: true }, { label: 'Kalkulator', href: '#oszczednosc' }],
-        right: [{ label: 'Poradnik', href: '/nowa/poradnik/' }, { label: 'Nieruchomości', href: '/nowa/nieruchomosci/' }] }}
+        right: [{ label: 'Poradnik', href: '/poradnik' }, { label: 'Nieruchomości', href: '/nieruchomosci' }] }}
       navCta={{ label: 'Zadzwoń', href: PHONE.href }}
       name={{ first: 'Halo,', last: 'kredyt?' }}
       intro={{ roles: ['Refinansowanie', 'Niższa rata', 'Trójmiasto'],
@@ -37,7 +37,7 @@ createRoot(document.getElementById('root')!).render(
       portrait={{ src: '/nowa/adam.webp', width: 998, height: 1513, alt: 'Adam Dąbrówka rozmawia przez telefon' }}
       rate={{ label: 'Oprocentowanie', from: '8%', to: '6,5%' }}
       books={BOOKS}
-      bookCard={{ href: '/nowa/poradnik/', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
+      bookCard={{ href: '/poradnik', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
       letter={{ eyebrow: 'Halo, Adam?', greeting: 'Klient', stamp: 'OK!', postmark: 'Do zrobienia', seal: 'AD',
         sealing: 'O jedną niższą ratę więcej', counter: 'Pytanie',
         authors: ['— Zmniejszyć kredyt o 25 tys. zł?', '— Niższa rata od nowa?', '— Czy refinansowanie się opłaca?', '— Bez biegania po bankach?'],
