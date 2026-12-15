@@ -546,19 +546,6 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
             </text>
           </g>
 
-          {/* Kapelusz leży na lewym rogu „H”, potem spada i znika — a w hero pojawia się Adam w kapeluszu */}
-          <m.g
-            initial={{ opacity: 0, y: -120, rotate: -30 }}
-            animate={tracing ? { opacity: [0, 1, 1, 0], y: [-120, 0, 0, 330], rotate: [-30, -14, -14, 38] } : undefined}
-            transition={{ delay: SPLASH.drawAt + 0.25, duration: SPLASH.openAt + 0.2, times: [0, 0.22, 0.62, 1], ease: ['easeOut', 'linear', 'easeIn'] }}
-            style={{ transformBox: 'fill-box', transformOrigin: '50% 100%' }}
-          >
-            <g transform='translate(70 8) scale(2.3)'>
-              <path d='M17 24 C 17 10, 21 4, 32 4 C 43 4, 47 10, 47 24 Z' fill='var(--color-ea-page)' />
-              <path d='M17.4 19.5 H 46.6 V 24 H 17 Z' fill='var(--color-ea-accent)' />
-              <path d='M2 26.5 C 10 22.5, 54 22.5, 62 26.5 C 56 31.5, 8 31.5, 2 26.5 Z' fill='var(--color-ea-page)' />
-            </g>
-          </m.g>
         </svg>
       </div>
     </m.div>
