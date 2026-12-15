@@ -1,0 +1,18 @@
+{
+  "name": "adam-hero-elias",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.tsx --bundle --minify --format=esm --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/app.js && tailwindcss -i src/styles.css -o dist/styles.css --minify && cp index.html adam.webp dist/"
+  },
+  "dependencies": {
+    "lucide-react": "0.548.0",
+    "motion": "12.23.24",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.16",
+    "esbuild": "0.25.11",
+    "tailwindcss": "^4.1.16"
+  }
+}
