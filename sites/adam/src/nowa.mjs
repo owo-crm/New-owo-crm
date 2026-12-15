@@ -127,12 +127,16 @@ function estatePage() {
 ${activeOffers.length ? `<div class="np-grid">${activeOffers.map(offerCard).join("")}</div>` : `<p class="np-lead rv">Obecnie brak ofert.</p>`}</div></section>
 <section class="lp-section lp-dark"><div class="lp-wrap">${eyebrow("Jak kupujemy")}${title(["Od oglądania", "do kluczy."], 1, "h2")}
 <ol class="lp-steps np-steps">${steps.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
-${finalCta("Halo,", "Adam?", "Zadzwoń, opowiem o wybranej ofercie i umówimy oglądanie.")}`,
+${finalCta("Halo,", "Adam?", "Zadzwoń, opowiem o wybranej ofercie i umówimy oglądanie.", "nieruchomości")}`,
   });
 }
 
-function finalCta(a = "Halo,", b = "Adam?", text = "Zadzwoń, opowiedz o swoim kredycie, a po rozmowie będziesz wiedzieć, ile możesz zaoszczędzić. Moja pomoc jest bezpłatna.") {
-  return `<section class="lp-final"><div class="lp-wrap">${eyebrow("Jeden telefon")}${title([a, b], 0, "h2")}<div class="lp-final-row rv"><p>${text}</p><div class="lp-final-cta">${callBtn()}</div></div></div></section>`;
+const leadForm = (src) => `<form class="nw-form rv" data-nw-form data-src="${esc(src)}" novalidate><p class="nw-form-k">Wolisz, żebym to ja zadzwonił?</p><input type="text" name="website" tabindex="-1" autocomplete="off" class="nw-hp" aria-hidden="true">
+<div class="nw-form-row"><label class="nw-cb-f"><span>Imię</span><input type="text" name="name" autocomplete="given-name" placeholder="np. Anna" required></label><label class="nw-cb-f"><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label><button type="submit" class="nw-b">Oddzwoń do mnie</button></div>
+<label class="nw-cb-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="nw-cb-e" role="alert"></p></form>`;
+
+function finalCta(a = "Halo,", b = "Adam?", text = "Zadzwoń, opowiedz o swoim kredycie, a po rozmowie będziesz wiedzieć, ile możesz zaoszczędzić. Moja pomoc jest bezpłatna.", src = "poradnik") {
+  return `<section class="lp-final"><div class="lp-wrap">${eyebrow("Jeden telefon")}${title([a, b], 0, "h2")}<div class="lp-final-row rv"><p>${text}</p><div class="lp-final-cta">${callBtn()}</div></div>${leadForm(src)}</div></section>`;
 }
 
 function offerPage(o) {

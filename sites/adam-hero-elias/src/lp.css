@@ -191,3 +191,10 @@
 .nw-cb-c a { color: #ff4829; }
 .nw-cb-e { margin: 0; min-height: 1em; color: #c0261a; font-size: 13px; }
 .nw-hp { position: absolute; left: -9999px; }
+
+/* Formularz kontaktowy (imię + telefon) */
+.nw-form { display: grid; gap: 12px; margin-top: 40px; padding: clamp(20px, 3vw, 32px); border-radius: 26px; background: #fffdf8; font-family: 'Figtree', sans-serif; box-shadow: 0 1px 0 #e2dcd2, 0 24px 50px -34px rgb(23 20 18 / .4); }
+.nw-form-k { margin: 0 0 4px; font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; color: #171412; }
+.nw-form-row { display: grid; gap: 12px; }
+@media (min-width: 800px) { .nw-form-row { grid-template-columns: 1fr 1fr auto; align-items: end; } .nw-form-row .nw-b { min-height: 52px; } }
+.nw-form-ok { display: grid; gap: 6px; } .nw-form-ok b { font-size: 22px; color: #1f9d55; }

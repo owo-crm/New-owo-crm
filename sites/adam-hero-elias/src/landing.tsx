@@ -395,6 +395,32 @@ const Faq = () => {
 
 /* ---------------------------- Kontakt ---------------------------- */
 
+/* Formularz: tylko imię i telefon. Wysyłkę obsługuje /nowa/widgets.js (do CRM). */
+export const LeadForm = () => (
+  <form className='nw-form' data-nw-form data-src='strona główna' noValidate>
+    <p className='nw-form-k'>Wolisz, żebym to ja zadzwonił?</p>
+    <input type='text' name='website' tabIndex={-1} autoComplete='off' className='nw-hp' aria-hidden />
+    <div className='nw-form-row'>
+      <label className='nw-cb-f'>
+        <span>Imię</span>
+        <input type='text' name='name' autoComplete='given-name' placeholder='np. Anna' required />
+      </label>
+      <label className='nw-cb-f'>
+        <span>Telefon</span>
+        <input type='tel' name='phone' inputMode='tel' autoComplete='tel' placeholder='np. 500 600 700' required />
+      </label>
+      <button type='submit' className='nw-b'>Oddzwoń do mnie</button>
+    </div>
+    <label className='nw-cb-c'>
+      <input type='checkbox' name='consent' required />
+      <span>
+        Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href='/polityka-prywatnosci/'>Polityka prywatności</a>
+      </span>
+    </label>
+    <p className='nw-cb-e' role='alert' />
+  </form>
+)
+
 const Final = () => (
   <section id='kontakt' className='lp-final'>
     <div className='lp-wrap'>
@@ -408,6 +434,9 @@ const Final = () => (
             Najpierw policzę sam <ArrowUpRightIcon size={16} />
           </a>
         </div>
+      </Rise>
+      <Rise delay={0.3}>
+        <LeadForm />
       </Rise>
     </div>
     <footer className='lp-wrap lp-footer'>

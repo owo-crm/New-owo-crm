@@ -12,5 +12,6 @@ export function widgets() {
 <form novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="nw-hp" aria-hidden="true"><label class="nw-cb-f"><span>Numer telefonu</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label>
 <label class="nw-cb-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="nw-cb-e" role="alert"></p><button type="submit" class="nw-b">Oddzwoń do mnie</button></form></div></div></div>`
     : "";
-  return `${cookies}${popup}<script src="/nowa/widgets.js" defer></script>`;
+  const meta = endpoint ? `<meta name="owo-intake" content="${endpoint}">` : "";
+  return `${meta}${cookies}${popup}<script src="/nowa/widgets.js" defer></script>`;
 }

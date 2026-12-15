@@ -404,3 +404,10 @@
 
 /* Telefon: niższa kartka z pytaniami */
 @media (max-width: 1023px) { .ea-pad-inner { min-height: 290px; } .ea-letter-sheet { padding-top: 20px; } .ea-letter-greeting { margin-top: 14px; font-size: 15px; } }
+
+/* Telefon i tablet: bez listu i książek — prostszy hero */
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .ea-pad, .ea-book { display: none !important; }
+  .ea-canvas { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: 'figure' 'intro' 'socials' !important; }
+  .ea-intro-description { max-width: 46ch; }
+}
