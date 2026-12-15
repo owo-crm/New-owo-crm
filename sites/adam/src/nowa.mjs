@@ -42,7 +42,7 @@ function shell({ title: docTitle, description, active, body }) {
 <footer class="lp-wrap lp-footer"><p>© 2026 Adam Dąbrówka · Trójmiasto i online</p><p>Adam Dąbrówka nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a> · <a href="/rodo/">RODO</a></p></footer>
 <a class="lp-sticky np-sticky" href="${PHONE.href}">${ICON.phone}<span>Zadzwoń: ${PHONE.label}</span></a>
 <script>(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});document.querySelectorAll(".rv,.lp-title,.np-card").forEach(el=>io.observe(el));
-const chips=document.querySelectorAll("[data-tag]");chips.forEach(c=>c.addEventListener("click",()=>{chips.forEach(x=>x.setAttribute("aria-pressed",x===c));const t=c.dataset.tag;document.querySelectorAll("[data-card-tag]").forEach(k=>{k.hidden=t!=="*"&&k.dataset.cardTag!==t})}))})();</script>
+const chips=document.querySelectorAll("[data-tag]");chips.forEach(c=>c.addEventListener("click",()=>{chips.forEach(x=>x.setAttribute("aria-pressed",x===c));const t=c.dataset.tag;document.querySelectorAll("[data-card-tag]").forEach(k=>{k.hidden=t!=="*"&&k.dataset.cardTag!==t})}));document.querySelectorAll("[data-gallery]").forEach(g=>{const main=g.querySelector("[data-main]");g.querySelectorAll("[data-src]").forEach(b=>b.addEventListener("click",()=>{main.animate([{opacity:.2,transform:"scale(1.03)"},{opacity:1,transform:"none"}],{duration:500,easing:"cubic-bezier(.16,1,.3,1)"});main.src=b.dataset.src;main.alt=b.dataset.alt;g.querySelectorAll("[data-src]").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true")}))})})();</script>
 </body></html>`;
 }
 
@@ -68,7 +68,9 @@ ${finalCta()}`,
 
 function renderBody(body) {
   const toc = [];
-  const html = body.map(([k, v]) => {
+  // Sekcje „Jak mogę pomóc” w artykułach o zakupie pomijamy: Adam nie pomaga w zakupie innych nieruchomości.
+  let skip = false;
+  const html = body.filter(([k, v]) => { if (k === "h2") skip = /jak mogę pomóc/i.test(v); return !skip; }).map(([k, v]) => {
     if (k === "h2") { const id = slugify(v); toc.push([id, v]); return `<h2 id="${id}" class="rv">${v}</h2>`; }
     if (k === "h3") return `<h3 class="rv">${v}</h3>`;
     if (k === "ul") return `<ul class="rv">${v.map((i) => `<li>${i}</li>`).join("")}</ul>`;
@@ -102,7 +104,7 @@ function articlePage(x) {
 
 const offerCard = (o, i) => {
   const cover = o.images?.[0];
-  return `<a class="np-card np-offer" href="/nieruchomosci/${o.slug}/" style="--d:${(i % 3) * 0.08}s">
+  return `<a class="np-card np-offer" href="${BASE}/nieruchomosci/${o.slug}/" style="--d:${(i % 3) * 0.08}s">
 <span class="np-card-img">${cover ? `<img src="${cover.src}" alt="${esc(cover.alt)}" loading="lazy">` : ""}<em>${esc(o.city)}${o.district ? ` · ${esc(o.district)}` : ""}</em></span>
 <span class="np-card-body"><b>${esc(o.title)}</b><span class="np-offer-facts">${o.area ? `<span>${String(o.area).replace(".", ",")} m²</span>` : ""}${o.rooms ? `<span>${o.rooms} pok.</span>` : ""}</span>
 <strong class="np-price">${o.price ? pln(o.price) : "Cena na telefon"}</strong><i>Zobacz ofertę ${ICON.arrow}</i></span></a>`;
@@ -133,6 +135,38 @@ function finalCta(a = "Halo,", b = "Adam?", text = "Zadzwoń, opowiedz o swoim k
   return `<section class="lp-final"><div class="lp-wrap">${eyebrow("Jeden telefon")}${title([a, b], 0, "h2")}<div class="lp-final-row rv"><p>${text}</p><div class="lp-final-cta">${callBtn()}</div></div></div></section>`;
 }
 
+function offerPage(o) {
+  const imgs = o.images || [];
+  const facts = [
+    ["Cena", o.price ? pln(o.price) : "na telefon"],
+    o.area && ["Powierzchnia", `${String(o.area).replace(".", ",")} m²`],
+    o.rooms && ["Pokoje", String(o.rooms)],
+    o.price && o.area && ["Cena za m²", pln(o.price / o.area)],
+    ["Lokalizacja", [o.city, o.district].filter(Boolean).join(", ")],
+    ...(o.features || []),
+  ].filter(Boolean).filter(([k], i, all) => all.findIndex(([x]) => x === k) === i);
+  const others = activeOffers.filter((x) => x.slug !== o.slug);
+  return shell({
+    title: `${o.title} | Adam Dąbrówka, nieruchomości`,
+    description: (o.description || "").split("\n")[0].slice(0, 160),
+    active: `${BASE}/nieruchomosci/`,
+    body: `<section class="np-art-head"><div class="lp-wrap">
+<a class="np-back rv" href="${BASE}/nieruchomosci/">← Nieruchomości</a>
+<p class="np-meta rv"><span>Na sprzedaż</span><span>${esc([o.city, o.district].filter(Boolean).join(" · "))}</span></p>
+<h1 class="np-art-title np-offer-title rv">${esc(o.title)}</h1>
+<p class="np-offer-price rv">${o.price ? pln(o.price) : "Cena na telefon"}</p></div>
+<div class="lp-wrap"><div class="np-gallery rv" data-gallery>
+<figure class="np-gallery-main">${imgs[0] ? `<img src="${imgs[0].src}" alt="${esc(imgs[0].alt)}" data-main>` : ""}</figure>
+${imgs.length > 1 ? `<div class="np-thumbs">${imgs.map((im, i) => `<button type="button" aria-label="Zdjęcie ${i + 1}"${i === 0 ? ' aria-current="true"' : ""} data-src="${im.src}" data-alt="${esc(im.alt)}"><img src="${im.src}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+</div></div></section>
+<div class="lp-wrap np-art np-offer-body">
+<aside class="np-offer-side rv"><dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>${callBtn("Zapytaj o ofertę")}</aside>
+<div class="np-prose">${(o.description || "").split(/\n+/).filter(Boolean).map((t) => `<p class="rv">${esc(t)}</p>`).join("")}
+<aside class="np-cta rv"><p class="np-cta-k">Oglądanie</p><h2>Chcesz zobaczyć na żywo?</h2><p>Zadzwoń, opowiem o szczegółach i umówimy termin oglądania.</p><div class="np-cta-row">${callBtn()}</div></aside></div></div>
+${others.length ? `<section class="lp-section np-related"><div class="lp-wrap">${eyebrow("Inne oferty")}${title(["Zobacz też", "inne oferty."], 1, "h2")}<div class="np-grid">${others.map(offerCard).join("")}</div></div></section>` : ""}`,
+  });
+}
+
 /** Lista stron: [ścieżka bez końcowego ukośnika, html]. */
 export function nowaPages(version) {
   const v = (html) => html.replaceAll("__V__", version);
@@ -140,5 +174,6 @@ export function nowaPages(version) {
     [`${BASE}/poradnik`, v(guideIndex())],
     ...articles.map((x) => [`${BASE}/poradnik/${x.slug}`, v(articlePage(x))]),
     [`${BASE}/nieruchomosci`, v(estatePage())],
+    ...activeOffers.map((o) => [`${BASE}/nieruchomosci/${o.slug}`, v(offerPage(o))]),
   ];
 }
