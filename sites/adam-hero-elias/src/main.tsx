@@ -33,7 +33,7 @@ createRoot(document.getElementById('root')!).render(
       name={{ first: 'Halo,', last: 'kredyt?' }}
       intro={{ roles: ['Refinansowanie', 'Niższa rata', 'Trójmiasto'],
         headline: ['Pomagam ludziom', 'oszczędzać', 'tysiące.'],
-        description: 'Porównuję Twój kredyt z ofertami banków, liczę realną oszczędność i prowadzę przez całe refinansowanie. Pierwsza rozmowa jest bezpłatna.' }}
+        description: 'Porównuję Twój kredyt z ofertami banków, liczę realną oszczędność i prowadzę przez całe refinansowanie. Cały proces jest bezpłatny.' }}
       portrait={{ src: '/nowa/adam.webp', width: 1154, height: 1684, alt: 'Adam Dąbrówka rozmawia przez telefon' }}
       books={BOOKS}
       bookCard={{ href: '#jak', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}

@@ -3,13 +3,13 @@
 export const PHONE = { label: '660 480 415', href: 'tel:+48660480415' }
 
 /** Prawdziwe opinie (te same co na stronie głównej, sites/adam/src/config.mjs). **pogrubienie** = korzyść klienta.
- *  Kwoty oszczędności dopisujemy tylko prawdziwe, od klienta i za jego zgodą. */
+ *  saved = ile raty zaoszczędził klient (dane od Adama). */
 export const REVIEWS = [
-  { author: 'Julia', short: 'Adam spokojnie wyjaśnił mi dostępne możliwości i **pomógł uporządkować wszystkie kroki**.',
+  { author: 'Julia', saved: '≈ 1%', short: 'Adam spokojnie wyjaśnił mi dostępne możliwości i **pomógł uporządkować wszystkie kroki**.',
     text: 'Od dłuższego czasu zastanawiałam się nad refinansowaniem kredytu hipotecznego, ale nie wiedziałam, od czego zacząć. Adam spokojnie wyjaśnił mi dostępne możliwości i **pomógł uporządkować wszystkie kolejne kroki**. Cała współpraca przebiegła **sprawnie** i w bardzo miłej atmosferze.' },
-  { author: 'Klaudia', short: 'Nie wiedziałam, że można przenieść kredyt i **uzyskać korzystniejsze warunki**.',
+  { author: 'Klaudia', saved: '≈ 1,5%', short: 'Nie wiedziałam, że można przenieść kredyt i **uzyskać korzystniejsze warunki**.',
     text: 'Nigdy wcześniej nie interesowałam się refinansowaniem kredytu hipotecznego. Nie wiedziałam, że można przenieść kredyt do innego banku i **spróbować uzyskać korzystniejsze warunki**. Dopiero po rozmowie z Adamem zrozumiałam, na czym polega cały proces. Wszystko zostało mi spokojnie wyjaśnione, **bez niepotrzebnego stresu**.' },
-  { author: 'Bartosz', short: 'Adam wszystko wyjaśnił mi prostym językiem i **pomógł zrobić pierwszy krok**.',
+  { author: 'Bartosz', saved: '≈ 0,7%', short: 'Adam wszystko wyjaśnił mi prostym językiem i **pomógł zrobić pierwszy krok**.',
     text: 'Przez kilka lat nie zwracałem większej uwagi na warunki mojego kredytu hipotecznego. Dopiero rozmowa z Adamem uświadomiła mi, że **nie muszę ograniczać się do umowy, którą podpisałem kilka lat temu**. Adam wszystko wyjaśnił mi prostym językiem i **pomógł zrobić pierwszy krok**.' }
 ]
 

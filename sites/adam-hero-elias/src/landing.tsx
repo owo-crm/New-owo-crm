@@ -243,17 +243,17 @@ const Savings = () => {
 /* ---------------------------- Liczby ---------------------------- */
 
 const FACTS = [
-  { value: 0, format: (v: number) => `${Math.round(v)} zł`, label: 'płacisz za moją pomoc' },
-  { value: 1, format: (v: number) => `${Math.round(v)}`, label: 'rozmowa, żeby poznać liczby' },
+  { value: 550000, format: (v: number) => `≈ ${(Math.round(v / 1000) * 1000).toLocaleString('pl-PL')} zł`, label: 'zaoszczędzili moi klienci', wide: true },
   { value: 5, format: (v: number) => `${Math.round(v)} lat`, label: 'doświadczenia w Trójmieście' },
-  { value: 100, format: (v: number) => `${Math.round(v)}%`, label: 'decyzji należy do Ciebie' }
+  { value: 1, format: (v: number) => `${Math.round(v)}`, label: 'rozmowa, by się upewnić' },
+  { value: 100, format: (v: number) => `${Math.round(v)}%`, label: 'gwarancji przy prawidłowych warunkach' }
 ]
 
 const Facts = () => (
   <section className='lp-facts' aria-label='Najważniejsze liczby'>
     <div className='lp-wrap lp-facts-grid'>
       {FACTS.map((fact, index) => (
-        <Rise key={fact.label} delay={index * 0.08} className='lp-fact'>
+        <Rise key={fact.label} delay={index * 0.08} className={fact.wide ? 'lp-fact is-wide' : 'lp-fact'}>
           <b>
             <Counter value={fact.value} format={fact.format} />
           </b>
@@ -314,14 +314,30 @@ const Reviews = () => (
             viewport={{ once: true, margin: '0px 0px -10% 0px' }}
             transition={{ delay: index * 0.12, duration: 0.9, ease: EASE }}
           >
-            <span aria-hidden className='lp-review-quote'>“</span>
+            <span className='lp-review-stars' role='img' aria-label='5 na 5 gwiazdek'>
+              {[0, 1, 2, 3, 4].map(star => (
+                <m.svg
+                  key={star}
+                  viewBox='0 0 24 24'
+                  initial={{ scale: 0, rotate: -40 }}
+                  whileInView={{ scale: 1, rotate: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.5 + index * 0.12 + star * 0.08, type: 'spring', stiffness: 320, damping: 14 }}
+                >
+                  <path d='M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z' />
+                </m.svg>
+              ))}
+            </span>
             <blockquote>
               <Rich text={review.text} />
             </blockquote>
             <figcaption>
               <span aria-hidden className='lp-review-seal'>{review.author[0]}</span>
               <b>{review.author}</b>
-              <small>refinansowanie kredytu</small>
+              <span className='lp-review-meta'>
+                <small>refinansowanie kredytu</small>
+                <em>{review.saved} raty zaoszczędzone</em>
+              </span>
             </figcaption>
           </m.figure>
         ))}
@@ -436,10 +452,81 @@ const StickyCall = () => {
   )
 }
 
+/* ----------------------------- Wideo ----------------------------- */
+
+const VideoBlock = () => {
+  const video = useRef< HTMLVideoElement >(null)
+  const [sound, setSound] = useState(false)
+  const inView = useInView(video, { margin: '0px 0px -20% 0px' })
+  const reduce = useReducedMotion()
+
+  useEffect(() => {
+    const node = video.current
+
+    if (!node) return
+    if (inView) node.play().catch(() => {})
+    else node.pause()
+  }, [inView])
+
+  const toggle = () => {
+    const node = video.current
+
+    if (!node) return
+    node.muted = sound
+    if (!sound) {
+      node.currentTime = 0
+      node.play().catch(() => {})
+    }
+    setSound(!sound)
+  }
+
+  return (
+    <section className='lp-section lp-video'>
+      <div className='lp-wrap lp-video-grid'>
+        <Rise className='lp-video-card'>
+          <video ref={video} src='/video/hero.mp4' poster='/video/hero.webp' width={540} height={960} muted loop playsInline preload='metadata'
+            aria-label='Adam Dąbrówka: czy wiesz, że możesz płacić mniej za kredyt hipoteczny' />
+          <button type='button' className='lp-video-sound' aria-pressed={sound} onClick={toggle}>
+            {sound ? 'Wycisz' : 'Włącz dźwięk'}
+          </button>
+        </Rise>
+
+        <div className='lp-video-copy'>
+          <svg className='lp-video-arrow' viewBox='0 0 320 200' fill='none' aria-hidden>
+            <m.path
+              d='M300 20 C 250 10, 180 30, 170 90 C 162 140, 230 150, 220 110 C 210 70, 120 90, 30 160'
+              stroke='currentColor' strokeWidth='6' strokeLinecap='round'
+              initial={{ pathLength: 0 }}
+              whileInView={{ pathLength: 1 }}
+              viewport={{ once: true, margin: '0px 0px -20% 0px' }}
+              transition={reduce ? { duration: 0 } : { duration: 1.4, ease: [0.65, 0, 0.35, 1] }}
+            />
+            <m.path
+              d='M62 168 L30 160 L42 130'
+              stroke='currentColor' strokeWidth='6' strokeLinecap='round' strokeLinejoin='round'
+              initial={{ pathLength: 0, opacity: 0 }}
+              whileInView={{ pathLength: 1, opacity: 1 }}
+              viewport={{ once: true, margin: '0px 0px -20% 0px' }}
+              transition={reduce ? { duration: 0 } : { delay: 1.3, duration: 0.4, ease: EASE }}
+            />
+          </svg>
+          <Eyebrow>Posłuchaj Adama</Eyebrow>
+          <Title lines={['Co ty', 'gadasz!?']} accent={1} />
+          <Rise delay={0.2}>
+            <p className='lp-video-lead'>Tak, rata Twojego kredytu może być niższa. W minutę wyjaśniam, jak to możliwe i od czego zacząć.</p>
+            <CallButton />
+          </Rise>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 const Landing = () => (
   <LazyMotion features={domAnimation}>
     <div className='lp'>
       <Ticker />
+      <VideoBlock />
       <Savings />
       <Facts />
       <Steps />
