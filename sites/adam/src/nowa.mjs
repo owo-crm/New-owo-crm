@@ -81,7 +81,7 @@ function articlePage(x) {
   const { html, toc } = renderBody(x.body);
   const related = articles.filter((y) => y.slug !== x.slug && y.tag === x.tag).concat(articles.filter((y) => y.slug !== x.slug && y.tag !== x.tag)).slice(0, 3);
   const cta = isPurchase(x)
-    ? `<aside class="np-cta rv"><p class="np-cta-k">Szukasz mieszkania?</p><h2>Zobacz mieszkania z mojej oferty.</h2><p>Jestem agentem nieruchomości: pokażę mieszkania, umówię oglądanie i przeprowadzę przez zakup do aktu notarialnego.</p><div class="np-cta-row"><a class="lp-btn" href="${BASE}/nieruchomosci/"><span class="lp-btn-icon">${ICON.arrow}</span><span class="lp-btn-roll"><span>Zobacz oferty</span><span aria-hidden="true">Zobacz oferty</span></span></a>${callBtn("Zadzwoń", true)}</div></aside>`
+    ? `<aside class="np-cta rv"><p class="np-cta-k">Na sprzedaż</p><h2>Zobacz nieruchomości z mojej oferty.</h2><p>Sprzedaję kilka konkretnych mieszkań i domów w Trójmieście. Zadzwoń, jeśli któraś Cię interesuje.</p><div class="np-cta-row"><a class="lp-btn" href="${BASE}/nieruchomosci/"><span class="lp-btn-icon">${ICON.arrow}</span><span class="lp-btn-roll"><span>Zobacz oferty</span><span aria-hidden="true">Zobacz oferty</span></span></a>${callBtn("Zadzwoń", true)}</div></aside>`
     : `<aside class="np-cta rv"><p class="np-cta-k">Twój kredyt</p><h2>Sprawdźmy, ile możesz zaoszczędzić.</h2><p>Jeden telefon wystarczy, żeby poznać liczby. Moja pomoc jest bezpłatna.</p><div class="np-cta-row">${callBtn()}<a class="lp-link" href="${BASE}/#oszczednosc">Najpierw policzę sam ${ICON.arrow}</a></div></aside>`;
   return shell({
     title: `${x.title} | Poradnik Adama Dąbrówki`,
@@ -110,22 +110,22 @@ const offerCard = (o, i) => {
 
 function estatePage() {
   const steps = [
-    ["Wybierasz", "Przeglądasz mieszkania i domy z mojej oferty albo mówisz mi, czego szukasz."],
+    ["Wybierasz", "Wybierasz nieruchomość z mojej oferty i dzwonisz z pytaniami."],
     ["Oglądamy", "Umawiam oglądanie, odpowiadam na pytania i pokazuję dokumenty nieruchomości."],
-    ["Negocjujemy", "Pomagam ustalić warunki ze sprzedającym i przygotować umowę przedwstępną."],
-    ["Klucze", "Prowadzę Cię aż do aktu notarialnego i odbioru kluczy."],
+    ["Ustalamy", "Omawiamy cenę i warunki sprzedaży tej nieruchomości."],
+    ["Klucze", "Sprawa kończy się u notariusza i odbiorem kluczy."],
   ];
   return shell({
-    title: "Nieruchomości — kup mieszkanie ze mną | Adam Dąbrówka, Trójmiasto",
-    description: "Mieszkania i domy z oferty Adama Dąbrówki, agenta nieruchomości w Trójmieście. Oglądanie, negocjacje i wsparcie aż do aktu notarialnego.",
+    title: "Nieruchomości na sprzedaż | Adam Dąbrówka, Trójmiasto",
+    description: "Mieszkania i domy na sprzedaż z oferty Adama Dąbrówki, agenta nieruchomości w Trójmieście.",
     active: `${BASE}/nieruchomosci/`,
-    body: `<section class="lp-section np-hero"><div class="lp-wrap">${eyebrow("Nieruchomości · Trójmiasto")}${title(["Kup mieszkanie", "ze mną."])}
-<p class="np-lead rv">Jestem agentem nieruchomości. Pokażę Ci mieszkania i domy z mojej oferty, umówię oglądanie i przeprowadzę przez zakup aż do aktu notarialnego.</p>
-<p class="np-note rv"><b>Ważne:</b> przy zakupie mieszkania nie pośredniczę w kredycie. Kredyt na zakup załatwiasz w swoim banku lub u doradcy kredytowego. Ja pomagam w samej transakcji.</p>
-${activeOffers.length ? `<div class="np-grid">${activeOffers.map(offerCard).join("")}</div>` : `<p class="np-lead rv">Nowe oferty wkrótce. Zadzwoń — powiem, co mam w przygotowaniu.</p>`}</div></section>
+    body: `<section class="lp-section np-hero"><div class="lp-wrap">${eyebrow("Nieruchomości · Trójmiasto")}${title(["Nieruchomości", "na sprzedaż."])}
+<p class="np-lead rv">Jestem agentem nieruchomości i sprzedaję te konkretne nieruchomości. Jeśli któraś Cię interesuje — zadzwoń, opowiem o szczegółach i umówimy oglądanie.</p>
+<p class="np-note rv"><b>Ważne:</b> zajmuję się wyłącznie sprzedażą nieruchomości z mojej oferty poniżej. Nie szukam mieszkań na zamówienie i nie pomagam w zakupie innych nieruchomości ani w uzyskaniu kredytu na zakup.</p>
+${activeOffers.length ? `<div class="np-grid">${activeOffers.map(offerCard).join("")}</div>` : `<p class="np-lead rv">Obecnie brak ofert.</p>`}</div></section>
 <section class="lp-section lp-dark"><div class="lp-wrap">${eyebrow("Jak kupujemy")}${title(["Od oglądania", "do kluczy."], 1, "h2")}
 <ol class="lp-steps np-steps">${steps.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
-${finalCta("Halo,", "Adam?", "Zadzwoń i powiedz, czego szukasz. Opowiem o ofertach i umówimy oglądanie.")}`,
+${finalCta("Halo,", "Adam?", "Zadzwoń, opowiem o wybranej ofercie i umówimy oglądanie.")}`,
   });
 }
 
