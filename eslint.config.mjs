@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Statyczna strona Adama (osobny projekt, zbudowane pliki):
     "sites/*/dist/**",
+    "public/agent-site/**",
   ]),
 ]);
 

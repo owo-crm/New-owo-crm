@@ -43,7 +43,11 @@ const indexable = site.env === "production" ? pages.filter((p) => !p.noindex) : 
 await writeFile(join(out, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable
     .map((p) => `  <url><loc>${site.url}${p.path.length > 1 ? p.path.replace(/\/$/, "") : p.path}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-await writeFile(join(out, "_paths.json"), JSON.stringify(pages.map((p) => (p.path.length > 1 ? p.path.replace(/\/$/, "") : p.path))));
+// Osobna strona z nowym hero (sites/adam-hero-elias) — nie zastępuje strony głównej.
+await cp(join(root, "../adam-hero-elias/dist"), join(out, "nowa"), { recursive: true });
+const heroIndex = join(out, "nowa", "index.html");
+await writeFile(heroIndex, (await readFile(heroIndex, "utf8")).replace(/(href|src)="(styles\.css|app\.js)"/g, `$1="/nowa/$2?v=${V}"`));
+await writeFile(join(out, "_paths.json"), JSON.stringify([...pages.map((p) => (p.path.length > 1 ? p.path.replace(/\/$/, "") : p.path)), "/nowa"]));
 await writeFile(join(out, "robots.txt"), site.env === "production"
   ? `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`
   : "User-agent: *\nDisallow: /\n");

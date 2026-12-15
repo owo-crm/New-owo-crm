@@ -32,7 +32,7 @@ createRoot(document.getElementById('root')!).render(
     intro={{ roles: ['Nieruchomości', 'Kredyty', 'Trójmiasto'],
       headline: ['Mieszkanie i kredyt', 'bez stresu', 'i bez zgadywania.'],
       description: 'Prowadzę od pierwszej rozmowy do aktu notarialnego. Ty wybierasz dom, ja pilnuję reszty.' }}
-    portrait={{ src: 'adam.webp', width: 1154, height: 1684, alt: 'Adam Dąbrówka w kapeluszu' }}
+    portrait={{ src: '/nowa/adam.webp', width: 1154, height: 1684, alt: 'Adam Dąbrówka w kapeluszu' }}
     books={BOOKS}
     bookCard={{ href: '#poradniki', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
     letter={{ eyebrow: 'List do klienta', greeting: 'Drogi kliencie,', stamp: 'Podpisz i wyślij', postmark: 'Jutro', seal: 'AD',
