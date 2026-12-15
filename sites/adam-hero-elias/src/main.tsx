@@ -23,19 +23,19 @@ const BOOKS: NonNullable< EliasProps['books'] > = [
 
 createRoot(document.getElementById('root')!).render(
   <Elias
-    brand={{ name: 'Adam', href: '#top' }}
+    brand={{ name: 'Agent w kapeluszu', href: '#top' }}
     navLinks={{ left: [{ label: 'Start', href: '#top', active: true }, { label: 'O mnie', href: '#o-mnie' }],
       right: [{ label: 'Oferty', href: '#oferty' }, { label: 'Kredyty', href: '#kredyty' }] }}
     navCta={{ label: 'Kontakt', href: 'tel:+48660480415' }}
     navStatus={{ label: 'Dziś dostępny', detail: 'Trójmiasto' }}
-    name={{ first: 'Agent w', last: 'kapeluszu' }}
+    name={{ first: 'Adam', last: 'Dąbrówka' }}
     intro={{ roles: ['Nieruchomości', 'Kredyty', 'Trójmiasto'],
       headline: ['Mieszkanie i kredyt', 'bez stresu', 'i bez zgadywania.'],
       description: 'Prowadzę od pierwszej rozmowy do aktu notarialnego. Ty wybierasz dom, ja pilnuję reszty.' }}
-    portrait={{ src: 'adam.webp', width: 1000, height: 1250, alt: 'Adam Dąbrówka w kapeluszu' }}
+    portrait={{ src: 'adam.webp', width: 1154, height: 1684, alt: 'Adam Dąbrówka w kapeluszu' }}
     books={BOOKS}
     bookCard={{ href: '#poradniki', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
-    letter={{ eyebrow: 'List do klienta', greeting: 'Drogi kliencie,', stamp: 'Podpisz i wyślij', postmark: 'Jutro', seal: 'A',
+    letter={{ eyebrow: 'List do klienta', greeting: 'Drogi kliencie,', stamp: 'Podpisz i wyślij', postmark: 'Jutro', seal: 'AD',
       sealing: 'Zapieczętowane na jutro', counter: 'List',
       messages: ['Oddzwonię w ciągu 15 minut, nawet w sobotę.', 'Pokażę Ci trzy banki, a nie jeden.',
         'Przeczytam z Tobą każdą umowę, zanim ją podpiszesz.', 'Będę przy odbiorze kluczy.'] }}

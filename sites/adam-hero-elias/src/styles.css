@@ -74,7 +74,7 @@
 
 .ea-nav-link { font-size: clamp(12px, 3.4vw, 13px); letter-spacing: 0.06em; }
 .ea-nav-link[aria-current='page']::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.ea-nav-logo { font-size: 28px; }
+.ea-nav-logo { font-size: 19px; }
 
 @media (min-width: 640px) {
   .ea-nav {
@@ -92,7 +92,7 @@
   .ea-nav-right { grid-area: right; justify-self: start; gap: var(--ea-nav-gap); margin-left: var(--ea-nav-gap); }
   .ea-nav-cta { grid-area: right; }
   .ea-nav-link { font-size: clamp(13px, 14 * var(--ea-nav-u), 15px); }
-  .ea-nav-logo { font-size: clamp(26px, 29 * var(--ea-nav-u), 32px); }
+  .ea-nav-logo { font-size: clamp(22px, 24 * var(--ea-nav-u), 26px); }
 }
 @media (min-width: 1024px) { .ea-nav { --ea-nav-gap: clamp(36px, 64 * var(--ea-nav-u), 80px); } }
 
@@ -153,8 +153,8 @@
 .ea-letter-mask { clip-path: inset(var(--ea-mask-top) -0.25em var(--ea-mask-bottom) -0.25em); }
 
 /* Adam: "AGENT W" / "KAPELUSZU" are longer than ELIAS / MONROE, so the sizes are fitted to these words */
-.ea-name-first { font-size: 19.6cqw; margin-left: -0.039em; }
-.ea-name-last { align-self: flex-end; font-size: 15.2cqw; margin-right: -0.05em; }
+.ea-name-first { font-size: 27.4cqw; margin-left: -0.039em; }
+.ea-name-last { align-self: flex-end; font-size: 15.6cqw; margin-right: -0.05em; }
 
 .ea-figure::after {
   content: ''; display: block; width: 64cqw; height: 60cqw; margin: 3cqw 0 0 auto;
@@ -256,12 +256,12 @@
     --ea-u: max(min(100cqw / 1280, (100cqh - 40px) / 621), 100cqw / 1600);
     --ea-slack: max(0px, 100cqh - 685 * var(--ea-u));
     --ea-head: calc(55 * var(--ea-u));
-    --ea-portrait-max: max(640 * var(--ea-u), 560px);
-    --ea-portrait-left: max(100cqw - 1010 * var(--ea-u), 260px);
+    --ea-portrait-max: max(690 * var(--ea-u), 600px);
+    --ea-portrait-left: max(100cqw - 1010 * var(--ea-u), 300px);
     --ea-top: max(10 * var(--ea-u) + var(--ea-slack) * 0.15, 100cqh - var(--ea-portrait-max) - var(--ea-head));
     --ea-portrait-h: min(100cqh - var(--ea-top) - var(--ea-head), var(--ea-portrait-max));
-    --ea-last-top: calc(var(--ea-top) + 258 * var(--ea-u));
-    --ea-last-base: calc(var(--ea-top) + 372 * var(--ea-u));
+    --ea-last-top: calc(var(--ea-top) + 228 * var(--ea-u));
+    --ea-last-base: calc(var(--ea-top) + 350 * var(--ea-u));
     position: absolute; inset: 0; display: block; container-type: size;
   }
   .ea-figure { display: contents; }
@@ -271,8 +271,8 @@
   .ea-name { --ea-mask-top: 0.115em; --ea-mask-bottom: 0.115em; position: static; display: block; line-height: 1; }
   .ea-name-first, .ea-name-last { position: absolute; white-space: nowrap; }
   /* Adam: sized so "AGENT W" stops before the book card and "KAPELUSZU" spans the container, like ELIAS / MONROE */
-  .ea-name-first { top: calc(var(--ea-top) - 0.136em); left: -0.039em; margin: 0; font-size: calc(182 * var(--ea-u)); }
-  .ea-name-last { top: calc(var(--ea-last-top) - 0.136em); right: -0.05em; margin: 0; font-size: calc(152 * var(--ea-u)); }
+  .ea-name-first { top: calc(var(--ea-top) - 0.136em); left: -0.039em; margin: 0; font-size: calc(262 * var(--ea-u)); }
+  .ea-name-last { top: calc(var(--ea-last-top) - 0.136em); right: -0.05em; margin: 0; font-size: calc(160 * var(--ea-u)); }
   .ea-figure::after { display: none; }
   .ea-pad {
     position: absolute; z-index: 1; top: calc(var(--ea-last-base) + 16 * var(--ea-u)); left: calc(620 * var(--ea-u));
@@ -281,7 +281,7 @@
   .ea-pad-inner {
     min-height: 0;
     padding: calc(14 * var(--ea-u)) calc(18 * var(--ea-u)) 0
-      max(120 * var(--ea-u), var(--ea-portrait-left) + var(--ea-portrait-h) * 1000 / 1250 - 620 * var(--ea-u) + 14px + 24 * var(--ea-u));
+      max(120 * var(--ea-u), var(--ea-portrait-left) + var(--ea-portrait-h) * 1154 / 1684 - 620 * var(--ea-u) + 14px + 24 * var(--ea-u));
   }
   .ea-letter-sheet { padding: calc(24 * var(--ea-u)) calc(26 * var(--ea-u)) calc(18 * var(--ea-u)); border-radius: 4px 4px 0 0; }
   .ea-letter-eyebrow, .ea-letter-meta { font-size: max(10px, 11 * var(--ea-u)); }
@@ -377,3 +377,6 @@
 
 @keyframes ea-breathe { 0% { opacity: 0.55; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(3); } }
 @media (prefers-reduced-motion: reduce) { .ea-nav-status-dot::after, .ea-letter-caret { animation: none; } }
+
+/* Polish diacritics on the second line: Ó rises above the caps and Ą's ogonek drops below the baseline, so its mask opens up */
+.ea-name-last .ea-letter-mask { clip-path: inset(-0.3em -0.25em -0.3em -0.25em); }
