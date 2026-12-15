@@ -282,7 +282,7 @@
   .ea-pad-inner {
     min-height: 0;
     padding: calc(14 * var(--ea-u)) calc(18 * var(--ea-u)) 0
-      max(120 * var(--ea-u), var(--ea-portrait-left) + var(--ea-portrait-h) * 1154 / 1684 - 620 * var(--ea-u) + 14px + 24 * var(--ea-u));
+      max(120 * var(--ea-u), var(--ea-portrait-left) + var(--ea-portrait-h) * 998 / 1513 - 620 * var(--ea-u) + 14px + 24 * var(--ea-u));
   }
   .ea-letter-sheet { padding: calc(24 * var(--ea-u)) calc(26 * var(--ea-u)) calc(18 * var(--ea-u)); border-radius: 4px 4px 0 0; }
   .ea-letter-eyebrow, .ea-letter-meta { font-size: max(10px, 11 * var(--ea-u)); }
