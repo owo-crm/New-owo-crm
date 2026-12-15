@@ -6,9 +6,9 @@
 [data-slot='elias'],
 .ea-hero {
   --color-ea-page: #f6f4f0;
-  --color-ea-accent: #ff4829;
+  --color-ea-accent: #bd4f35;
   --color-ea-ink: #171412;
-  --color-ea-muted: #77716e;
+  --color-ea-muted: #5f5955;
   --color-ea-paper: #efe9df;
 
   --font-ea-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -234,7 +234,7 @@
 }
 .ea-wax-seal {
   top: 60%; left: 50%; display: grid; place-items: center; width: 17cqw; aspect-ratio: 1; margin: -8.5cqw 0 0 -8.5cqw; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ff7457, var(--color-ea-accent) 55%, #c9361c);
+  background: radial-gradient(circle at 35% 30%, #d4765c, var(--color-ea-accent) 55%, #9a3c27);
   box-shadow: 0 3px 6px rgb(23 20 18 / 0.3), inset 0 0 0 0.9cqw rgb(255 255 255 / 0.16);
   color: rgb(246 244 240 / 0.9); font-size: 7.5cqw; font-weight: 900; line-height: 1;
 }
