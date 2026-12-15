@@ -28,15 +28,15 @@ createRoot(document.getElementById('root')!).render(
     <Elias
       brand={{ name: 'Adam Dąbrówka', href: '#top' }}
       navLinks={{ left: [{ label: 'Start', href: '#top', active: true }, { label: 'Kalkulator', href: '#oszczednosc' }],
-        right: [{ label: 'Jak to działa', href: '#jak' }, { label: 'Opinie', href: '#opinie' }] }}
+        right: [{ label: 'Poradnik', href: '/nowa/poradnik/' }, { label: 'Nieruchomości', href: '/nowa/nieruchomosci/' }] }}
       navCta={{ label: 'Zadzwoń', href: PHONE.href }}
       name={{ first: 'Halo,', last: 'kredyt?' }}
       intro={{ roles: ['Refinansowanie', 'Niższa rata', 'Trójmiasto'],
         headline: ['Pomagam ludziom', 'oszczędzać', 'tysiące.'],
-        description: 'Porównuję Twój kredyt z ofertami banków, liczę realną oszczędność i prowadzę przez całe refinansowanie. Cały proces jest bezpłatny.' }}
+        description: 'Porównuję Twój kredyt z ofertami banków, liczę realną oszczędność i prowadzę przez całe refinansowanie. Moja pomoc jest bezpłatna.' }}
       portrait={{ src: '/nowa/adam.webp', width: 1154, height: 1684, alt: 'Adam Dąbrówka rozmawia przez telefon' }}
       books={BOOKS}
-      bookCard={{ href: '#jak', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
+      bookCard={{ href: '/nowa/poradnik/', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
       letter={{ eyebrow: 'Opinie klientów', greeting: 'Klient', stamp: 'Polecam', postmark: 'Dziękuję', seal: 'AD',
         sealing: 'O jedną szczęśliwą osobę więcej', counter: 'Opinia',
         messages: REVIEWS.map(review => review.short), authors: REVIEWS.map(review => `${review.author}:`) }}

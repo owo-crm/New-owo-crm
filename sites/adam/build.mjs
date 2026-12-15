@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { site, crm, offersSource } from "./src/config.mjs";
 import { pages, notFound, render } from "./src/pages.mjs";
+import { nowaPages } from "./src/nowa.mjs";
 
 if (offersSource.errors.length) {
   console.error("Błędy w pliku ofert:\n- " + offersSource.errors.join("\n- "));
@@ -47,7 +48,9 @@ await writeFile(join(out, "sitemap.xml"),
 await cp(join(root, "../adam-hero-elias/dist"), join(out, "nowa"), { recursive: true });
 const heroIndex = join(out, "nowa", "index.html");
 await writeFile(heroIndex, (await readFile(heroIndex, "utf8")).replace(/(href|src)="(styles\.css|app\.js)"/g, `$1="/nowa/$2?v=${V}"`));
-await writeFile(join(out, "_paths.json"), JSON.stringify([...pages.map((p) => (p.path.length > 1 ? p.path.replace(/\/$/, "") : p.path)), "/nowa"]));
+const nowa = nowaPages(V);
+for (const [path, html] of nowa) { await mkdir(join(out, path), { recursive: true }); await writeFile(join(out, path, "index.html"), html); }
+await writeFile(join(out, "_paths.json"), JSON.stringify([...pages.map((p) => (p.path.length > 1 ? p.path.replace(/\/$/, "") : p.path)), "/nowa", ...nowa.map(([path]) => path)]));
 await writeFile(join(out, "robots.txt"), site.env === "production"
   ? `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`
   : "User-agent: *\nDisallow: /\n");

@@ -456,67 +456,85 @@ const StickyCall = () => {
 
 const VideoBlock = () => {
   const video = useRef< HTMLVideoElement >(null)
-  const [sound, setSound] = useState(false)
-  const inView = useInView(video, { margin: '0px 0px -20% 0px' })
+  const [playing, setPlaying] = useState(false)
   const reduce = useReducedMotion()
+  const titleRef = useRef< HTMLHeadingElement >(null)
+  const titleIn = useInView(titleRef, { once: true, margin: '0px 0px -10% 0px' })
 
-  useEffect(() => {
+  const play = () => {
     const node = video.current
 
     if (!node) return
-    if (inView) node.play().catch(() => {})
-    else node.pause()
-  }, [inView])
-
-  const toggle = () => {
-    const node = video.current
-
-    if (!node) return
-    node.muted = sound
-    if (!sound) {
-      node.currentTime = 0
-      node.play().catch(() => {})
-    }
-    setSound(!sound)
+    node.muted = false
+    node.controls = true
+    node.play().catch(() => {})
+    setPlaying(true)
   }
+
+  const draw = (delay: number, duration: number) =>
+    reduce ? { duration: 0 } : { delay, duration, ease: [0.65, 0, 0.35, 1] as const }
 
   return (
     <section className='lp-section lp-video'>
-      <div className='lp-wrap lp-video-grid'>
-        <Rise className='lp-video-card'>
-          <video ref={video} src='/video/hero.mp4' poster='/video/hero.webp' width={540} height={960} muted loop playsInline preload='metadata'
-            aria-label='Adam Dąbrówka: czy wiesz, że możesz płacić mniej za kredyt hipoteczny' />
-          <button type='button' className='lp-video-sound' aria-pressed={sound} onClick={toggle}>
-            {sound ? 'Wycisz' : 'Włącz dźwięk'}
-          </button>
-        </Rise>
-
-        <div className='lp-video-copy'>
-          <svg className='lp-video-arrow' viewBox='0 0 320 200' fill='none' aria-hidden>
-            <m.path
-              d='M300 20 C 250 10, 180 30, 170 90 C 162 140, 230 150, 220 110 C 210 70, 120 90, 30 160'
-              stroke='currentColor' strokeWidth='6' strokeLinecap='round'
-              initial={{ pathLength: 0 }}
-              whileInView={{ pathLength: 1 }}
-              viewport={{ once: true, margin: '0px 0px -20% 0px' }}
-              transition={reduce ? { duration: 0 } : { duration: 1.4, ease: [0.65, 0, 0.35, 1] }}
-            />
-            <m.path
-              d='M62 168 L30 160 L42 130'
-              stroke='currentColor' strokeWidth='6' strokeLinecap='round' strokeLinejoin='round'
-              initial={{ pathLength: 0, opacity: 0 }}
-              whileInView={{ pathLength: 1, opacity: 1 }}
-              viewport={{ once: true, margin: '0px 0px -20% 0px' }}
-              transition={reduce ? { duration: 0 } : { delay: 1.3, duration: 0.4, ease: EASE }}
-            />
-          </svg>
-          <Eyebrow>Posłuchaj Adama</Eyebrow>
-          <Title lines={['Co ty', 'gadasz!?']} accent={1} />
-          <Rise delay={0.2}>
-            <p className='lp-video-lead'>Tak, rata Twojego kredytu może być niższa. W minutę wyjaśniam, jak to możliwe i od czego zacząć.</p>
-            <CallButton />
+      <div className='lp-wrap'>
+        <div className='lp-video-box'>
+          <Rise className='lp-video-card'>
+            <video ref={video} src='/video/hero.mp4' poster='/video/hero.webp' width={540} height={960} playsInline preload='metadata'
+              onPause={() => setPlaying(false)} onPlay={() => setPlaying(true)}
+              aria-label='Adam Dąbrówka: czy wiesz, że możesz płacić mniej za kredyt hipoteczny' />
+            <AnimatePresence>
+              {!playing && (
+                <m.button
+                  type='button'
+                  className='lp-video-play'
+                  aria-label='Odtwórz film'
+                  onClick={play}
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.4 }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                >
+                  <span className='lp-video-play-ring' />
+                  <svg viewBox='0 0 24 24' width='26' height='26' aria-hidden><path d='M8 5.5v13l11-6.5z' fill='currentColor' /></svg>
+                </m.button>
+              )}
+            </AnimatePresence>
           </Rise>
+
+          <div className='lp-video-copy'>
+            <h2 ref={titleRef} className='lp-video-title'>
+              <span className='lp-mask'>
+                <m.span className='lp-word' initial={{ y: '110%' }} animate={titleIn ? { y: '0%' } : undefined} transition={{ duration: 0.9, ease: EASE }}>
+                  Co ty
+                </m.span>
+              </span>
+              <span className='lp-mask is-accent'>
+                <m.span className='lp-word' initial={{ y: '110%' }} animate={titleIn ? { y: '0%' } : undefined} transition={{ delay: 0.12, duration: 0.9, ease: EASE }}>
+                  gadasz!?
+                </m.span>
+              </span>
+            </h2>
+            <svg className='lp-video-arrow' viewBox='0 0 200 260' fill='none' aria-hidden>
+              <m.path
+                d='M150 8 C 185 40, 150 70, 120 92 C 80 120, 150 150, 120 185 C 100 210, 60 225, 22 228'
+                stroke='currentColor' strokeWidth='7' strokeLinecap='round'
+                initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, margin: '0px 0px -15% 0px' }}
+                transition={draw(0.3, 1.3)}
+              />
+              <m.path
+                d='M48 204 L20 228 L52 246'
+                stroke='currentColor' strokeWidth='7' strokeLinecap='round' strokeLinejoin='round'
+                initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, margin: '0px 0px -15% 0px' }}
+                transition={draw(1.55, 0.4)}
+              />
+            </svg>
+          </div>
         </div>
+
+        <Rise delay={0.15} className='lp-video-foot'>
+          <p className='lp-video-lead'>Tak, rata Twojego kredytu może być niższa. W minutę wyjaśniam, jak to możliwe i od czego zacząć.</p>
+          <CallButton />
+        </Rise>
       </div>
     </section>
   )
