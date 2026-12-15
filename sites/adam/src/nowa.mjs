@@ -35,7 +35,7 @@ function shell({ title: docTitle, description, active, body }) {
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@900&family=Figtree:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${BASE}/pages.css?v=__V__"></head>
 <body class="lp np"><header class="np-head"><div class="lp-wrap np-head-in">
-<a class="np-logo" href="${BASE}/">Adam Dąbrówka</a>
+<a class="np-logo" href="${BASE}/"><svg aria-hidden="true" class="ea-nav-hat" viewBox="0 0 64 36"><path d="M17 24 C 17 10, 21 4, 32 4 C 43 4, 47 10, 47 24 Z"/><path class="ea-nav-hat-band" d="M17.4 19.5 H 46.6 V 24 H 17 Z"/><path d="M2 26.5 C 10 22.5, 54 22.5, 62 26.5 C 56 31.5, 8 31.5, 2 26.5 Z"/></svg>Agent w kapeluszu</a>
 <nav aria-label="Główna"><ul>${NAV.map(([href, label]) => `<li><a href="${href}"${active === href ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}</ul></nav>
 <a class="np-call" href="${PHONE.href}">${ICON.phone}<span>Zadzwoń</span></a></div></header>
 <main>${body}</main>

@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import Elias from './elias-author-hero'
 import type { EliasProps } from './elias-author-hero'
 import Landing from './landing'
-import { PHONE, REVIEWS } from './content'
+import { PHONE } from './content'
 
 const BOOKS: NonNullable< EliasProps['books'] > = [
   { label: 'Poradnik 01', title: 'Niższa rata', coverLines: ['Niższa', 'rata'], topics: ['Marża', 'WIBOR', 'Raty'],
@@ -13,7 +13,7 @@ const BOOKS: NonNullable< EliasProps['books'] > = [
     art: 'lamp', colors: { cover: '#d3e3d2', type: '#171412', spine: '#8fb59a' },
     chapter: 'Rozdział pierwszy', chapterTitle: 'Jeden wniosek, wiele banków',
     text: 'Nie chodzisz od oddziału do oddziału. Porównuję oferty za Ciebie, czarno na białym.' },
-  { label: 'Poradnik 03', title: 'Nadpłata czy refinansowanie', coverLines: ['Nadpłata', 'czy refi?'], topics: ['Odsetki', 'Okres', 'Zysk'],
+  { label: 'Poradnik 03', title: 'Nadpłata czy refinansowanie', coverLines: ['Nad-', 'płata', 'czy refi?'], topics: ['Odsetki', 'Okres', 'Zysk'],
     art: 'path', colors: { cover: '#e2daf0', type: '#171412', spine: '#b4a6d8' },
     chapter: 'Rozdział pierwszy', chapterTitle: 'Dwie drogi do zysku',
     text: 'Czasem lepsza jest nadpłata, czasem nowy bank. Liczymy obie drogi i wybierasz tańszą.' },
@@ -26,7 +26,7 @@ const BOOKS: NonNullable< EliasProps['books'] > = [
 createRoot(document.getElementById('root')!).render(
   <>
     <Elias
-      brand={{ name: 'Adam Dąbrówka', href: '#top' }}
+      brand={{ name: 'Agent w kapeluszu', href: '#top', author: 'Adam Dąbrówka' }}
       navLinks={{ left: [{ label: 'Start', href: '#top', active: true }, { label: 'Kalkulator', href: '#oszczednosc' }],
         right: [{ label: 'Poradnik', href: '/nowa/poradnik/' }, { label: 'Nieruchomości', href: '/nowa/nieruchomosci/' }] }}
       navCta={{ label: 'Zadzwoń', href: PHONE.href }}
@@ -37,9 +37,10 @@ createRoot(document.getElementById('root')!).render(
       portrait={{ src: '/nowa/adam.webp', width: 1154, height: 1684, alt: 'Adam Dąbrówka rozmawia przez telefon' }}
       books={BOOKS}
       bookCard={{ href: '/nowa/poradnik/', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
-      letter={{ eyebrow: 'Opinie klientów', greeting: 'Klient', stamp: 'Polecam', postmark: 'Dziękuję', seal: 'AD',
-        sealing: 'O jedną szczęśliwą osobę więcej', counter: 'Opinia',
-        messages: REVIEWS.map(review => review.short), authors: REVIEWS.map(review => `${review.author}:`) }}
+      letter={{ eyebrow: 'Halo, Adam?', greeting: 'Klient', stamp: 'OK!', postmark: 'Do zrobienia', seal: 'AD',
+        sealing: 'O jedną niższą ratę więcej', counter: 'Pytanie',
+        authors: ['— Zmniejszyć kredyt o 25 tys. zł?', '— Niższa rata od nowa?', '— Czy refinansowanie się opłaca?', '— Bez biegania po bankach?'],
+        messages: ['**Spoko!** Sprawdźmy Twoje warunki.', '**Da się.** Porównam oferty banków za Ciebie.', '**Policzmy to razem.** Moja pomoc jest bezpłatna.', '**Jasne!** Zacznijmy od jednego telefonu.'] }}
       socialLinks={[{ label: 'Instagram', href: 'https://www.instagram.com/agentwkapeluszu' }, { label: `+48 ${PHONE.label}`, href: PHONE.href }]}
     />
     <Landing />

@@ -83,7 +83,7 @@ export interface EliasSplash {
 type Overrides< T > = { [K in keyof T]?: T[K] extends object ? Partial< T[K] > : T[K] }
 
 export interface EliasProps {
-  brand?: { name: string; href: string }
+  brand?: { name: string; href: string; author?: string }
   navLinks?: { left: EliasNavItem[]; right: EliasNavItem[] }
   navCta?: { label: string; href: string }
   navStatus?: { label: string; detail: string }
@@ -133,7 +133,7 @@ const MEDIA = {
 }
 
 interface EliasContextValue {
-  BRAND: { name: string; href: string }
+  BRAND: { name: string; href: string; author?: string }
   NAV_LINKS: { left: EliasNavItem[]; right: EliasNavItem[] }
   NAV_CTA: { label: string; href: string } | undefined
   NAV_STATUS: { label: string; detail: string }
@@ -597,6 +597,11 @@ const HeroNavbar = () => {
             animate={started ? { transform: 'translateY(0%)' } : undefined}
             transition={reveal(reduceMotion, MOTION.delays.nav, 0.9)}
           >
+            <svg aria-hidden className='ea-nav-hat' viewBox='0 0 64 36'>
+              <path d='M17 24 C 17 10, 21 4, 32 4 C 43 4, 47 10, 47 24 Z' />
+              <path className='ea-nav-hat-band' d='M17.4 19.5 H 46.6 V 24 H 17 Z' />
+              <path d='M2 26.5 C 10 22.5, 54 22.5, 62 26.5 C 56 31.5, 8 31.5, 2 26.5 Z' />
+            </svg>
             {BRAND.name}
           </m.span>
         </a>
@@ -1144,7 +1149,7 @@ const FeaturedBook = () => {
                         ))}
                       </span>
                       <span className='ea-book-byline'>
-                        <span>{BRAND.name}</span>
+                        <span>{BRAND.author ?? BRAND.name}</span>
                       </span>
                     </span>
                     <span className='ea-book-cover-inside'>
