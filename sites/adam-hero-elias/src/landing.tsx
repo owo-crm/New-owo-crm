@@ -147,33 +147,29 @@ const Ticker = () => (
 
 /* -------------------------- Kalkulator -------------------------- */
 
-type Field = { key: 'balance' | 'years' | 'from' | 'to'; label: string; min: number; max: number; step: number; format: (v: number) => string }
+/* Orientacyjne oprocentowanie nowego kredytu po refinansowaniu — klient go nie zna, więc przyjmujemy typową stawkę (do potwierdzenia z Adamem). */
+const MARKET_RATE = 6.5
+const pct = (v: number) => `${v.toFixed(1).replace('.', ',')}%`
+
+type Field = { key: 'balance' | 'years' | 'from'; label: string; min: number; max: number; step: number; format: (v: number) => string }
 
 const FIELDS: Field[] = [
   { key: 'balance', label: 'Zostało do spłaty', min: 100000, max: 1200000, step: 10000, format: pln },
   { key: 'years', label: 'Zostało lat', min: 5, max: 35, step: 1, format: v => `${v} lat` },
-  { key: 'from', label: 'Twoje oprocentowanie', min: 3, max: 11, step: 0.1, format: v => `${v.toFixed(1).replace('.', ',')}%` },
-  { key: 'to', label: 'Po zmianie banku', min: 2, max: 10, step: 0.1, format: v => `${v.toFixed(1).replace('.', ',')}%` }
+  { key: 'from', label: 'Twoje obecne oprocentowanie', min: 4, max: 11, step: 0.1, format: pct }
 ]
 
 const Savings = () => {
-  const [state, setState] = useState({ balance: 400000, years: 25, from: 8, to: 6.5 })
+  const [state, setState] = useState({ balance: 400000, years: 25, from: 8 })
   const months = state.years * 12
+  const lower = state.from > MARKET_RATE
   const before = annuity(state.balance, state.from, months)
-  const after = annuity(state.balance, Math.min(state.to, state.from), months)
+  const after = annuity(state.balance, Math.min(MARKET_RATE, state.from), months)
   const monthly = Math.max(0, before - after)
   const total = monthly * months
   const share = before > 0 ? after / before : 1
 
-  const update = (key: Field['key'], value: number) =>
-    setState(current => {
-      const next = { ...current, [key]: value }
-
-      if (key === 'from' && next.to > value) next.to = value
-      if (key === 'to' && value > next.from) next.from = value
-
-      return next
-    })
+  const update = (key: Field['key'], value: number) => setState(current => ({ ...current, [key]: value }))
 
   return (
     <section id='oszczednosc' className='lp-section lp-savings'>
@@ -214,6 +210,11 @@ const Savings = () => {
             </p>
             <p className='lp-calc-monthly'>
               to <b><Counter value={monthly} /></b> mniej co miesiąc
+            </p>
+            <p className='lp-calc-assume'>
+              {lower
+                ? <>Liczę z oprocentowaniem ok. <b>{pct(MARKET_RATE)}</b> — tyle dziś zwykle mają nowe kredyty. Twoją realną stawkę sprawdzę za darmo.</>
+                : <>Masz już niskie oprocentowanie. Zadzwoń — sprawdzę, czy da się obniżyć marżę albo koszty dodatkowe.</>}
             </p>
 
             <div className='lp-bars' aria-hidden>

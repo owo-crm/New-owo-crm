@@ -200,3 +200,5 @@
 .nw-form-ok { display: grid; gap: 6px; } .nw-form-ok b { font-size: 22px; color: #1f9d55; }
 .np-foot-links { grid-column: 1 / -1; line-height: 1.8; }
 .lp-footer a { color: inherit; }
+.lp-calc-assume { margin: 14px 0 22px; max-width: 46ch; color: var(--lp-muted); font-size: 15px; line-height: 1.5; }
+.lp-calc-assume b { color: var(--lp-ink); }
