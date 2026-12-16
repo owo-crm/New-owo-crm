@@ -407,4 +407,4 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 
 ## Adam: быстрее загрузка + кнопка в hero
 - Загрузочный экран в 2 раза быстрее.
-- На телефоне проценты в бежевом блоке меньше, под ними кнопка «Zmniejsz ratę kredytu» → форма (#kontakt).
+- На телефоне проценты в бежевом блоке меньше, под ними кнопка «Zmniejsz ratę kredytu» со стрелкой → форма (#kontakt); круглая кнопка сверху справа на телефоне убрана.

@@ -1334,7 +1334,8 @@ const HeroSection = () => {
                   <m.span className='ea-rate-to' initial={{ opacity: 0, scale: 0.6 }} animate={started ? { opacity: 1, scale: 1 } : undefined} transition={reduceMotion ? { duration: 0 } : { delay: delays.portrait + 1.9, type: 'spring', stiffness: 260, damping: 14 }}>{RATE.to}</m.span>
                   {RATE.cta && (
                     <m.a className='ea-rate-cta' href={RATE.cta.href} initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, delays.portrait + 1.2, 0.7)}>
-                      {RATE.cta.label}
+                      <span>{RATE.cta.label}</span>
+                      <span className='ea-rate-cta-icon'><ArrowUpRightIcon strokeWidth={2.2} /></span>
                     </m.a>
                   )}
                 </div>

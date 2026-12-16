@@ -400,7 +400,12 @@
 .ea-rate-from { position: relative; font-family: var(--font-ea-display); font-weight: 900; font-size: 7.5cqw; line-height: 1; letter-spacing: -0.04em; color: var(--color-ea-accent); }
 .ea-rate-from i { position: absolute; left: -6%; right: -6%; top: 50%; height: 0.11em; margin-top: -0.055em; border-radius: 1em; background: var(--color-ea-accent); transform-origin: left; transform: rotate(-8deg); }
 .ea-rate-to { font-family: var(--font-ea-display); font-weight: 900; font-size: 11cqw; line-height: 1; letter-spacing: -0.04em; color: #1f9d55; }
-.ea-rate-cta { margin-top: 2.5cqw; display: inline-flex; align-items: center; min-height: 40px; padding: 0 4.2cqw; border-radius: 999px; background: var(--color-ea-accent); color: #fff; font-size: max(13px, 3.4cqw); font-weight: 600; letter-spacing: 0; text-transform: none; text-decoration: none; white-space: nowrap; box-shadow: 0 10px 22px -10px rgb(189 79 53 / .7); }
+.ea-rate-cta { margin-top: 2.5cqw; display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 4px 4px 4px 14px; border-radius: 999px; background: var(--color-ea-accent); color: #fff; font-size: max(13px, 3.4cqw); font-weight: 600; text-decoration: none; white-space: nowrap; box-shadow: 0 10px 22px -10px rgb(189 79 53 / .7); }
+.ea-rate-cta-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--color-ea-accent); transition: transform .3s; }
+.ea-rate-cta-icon svg { width: 16px; height: 16px; }
+.ea-rate-cta:hover .ea-rate-cta-icon { transform: rotate(45deg); }
+/* Na telefonie i tablecie przycisk z prawego górnego rogu przeniesiony pod procenty. */
+@media not all and (min-width: 1024px) and (min-aspect-ratio: 5/4) { .ea-nav-cta { display: none; } }
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) { .ea-rate { display: none; } }
 
 /* Telefon: niższa kartka z pytaniami */
