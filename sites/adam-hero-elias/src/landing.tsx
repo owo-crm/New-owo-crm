@@ -407,19 +407,23 @@ const Faq = () => {
 
 /* ---------------------------- Kontakt ---------------------------- */
 
-/* Formularz: tylko imię i telefon. Wysyłkę obsługuje /nowa/widgets.js (zasoby zostają w /nowa/) (do CRM). */
+/* Formularz: imię i nazwisko, telefon, e-mail. Wysyłkę obsługuje /nowa/widgets.js (zasoby zostają w /nowa/) (do CRM). */
 export const LeadForm = () => (
   <form className='nw-form' data-nw-form data-src='strona główna' noValidate>
     <p className='nw-form-k'>Wolisz, żebym to ja zadzwonił?</p>
     <input type='text' name='website' tabIndex={-1} autoComplete='off' className='nw-hp' aria-hidden />
     <div className='nw-form-row'>
       <label className='nw-cb-f'>
-        <span>Imię</span>
-        <input type='text' name='name' autoComplete='given-name' placeholder='np. Anna' required />
+        <span>Imię i nazwisko</span>
+        <input type='text' name='name' autoComplete='name' placeholder='np. Anna Kowalska' required />
       </label>
       <label className='nw-cb-f'>
         <span>Telefon</span>
         <input type='tel' name='phone' inputMode='tel' autoComplete='tel' placeholder='np. 500 600 700' required />
+      </label>
+      <label className='nw-cb-f nw-cb-wide'>
+        <span>E-mail</span>
+        <input type='email' name='email' inputMode='email' autoComplete='email' placeholder='np. anna@gmail.com' required />
       </label>
       <button type='submit' className='nw-b'>Oddzwoń do mnie</button>
     </div>
@@ -643,14 +647,14 @@ const VideoBlock = () => {
               <m.path
                 d='M150 8 C 185 40, 150 70, 120 92 C 80 120, 150 150, 120 185 C 100 210, 60 225, 22 228'
                 stroke='currentColor' strokeWidth='7' strokeLinecap='round'
-                initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, margin: '0px 0px -15% 0px' }}
-                transition={draw(0.3, 1.3)}
+                initial={{ pathLength: 0, opacity: 0 }} whileInView={{ pathLength: 1, opacity: 1 }} viewport={{ once: true, margin: '0px 0px -15% 0px' }}
+                transition={{ ...draw(0.2, 0.9), opacity: { delay: reduce ? 0 : 0.2, duration: 0.01 } }}
               />
               <m.path
                 d='M48 204 L20 228 L52 246'
                 stroke='currentColor' strokeWidth='7' strokeLinecap='round' strokeLinejoin='round'
-                initial={{ pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true, margin: '0px 0px -15% 0px' }}
-                transition={draw(1.55, 0.4)}
+                initial={{ pathLength: 0, opacity: 0 }} whileInView={{ pathLength: 1, opacity: 1 }} viewport={{ once: true, margin: '0px 0px -15% 0px' }}
+                transition={{ ...draw(1.1, 0.3), opacity: { delay: reduce ? 0 : 1.1, duration: 0.01 } }}
               />
             </svg>
           </div>

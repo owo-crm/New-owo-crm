@@ -2,6 +2,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, one } from "@/lib/db";
+import { timingSafeEqual } from "node:crypto";
 import { DUMMY_HASH, verifyPassword } from "@/lib/auth/crypto";
 import { createSession } from "@/lib/auth/repository";
 import { ORG_COOKIE, SESSION_COOKIE } from "@/lib/auth/session";
@@ -14,15 +15,26 @@ import { ORG_COOKIE, SESSION_COOKIE } from "@/lib/auth/session";
  */
 const ADAM_INTAKE_KEY = process.env.CRM_INTAKE_KEY || "baf24db7-6075-4ef8-b1cc-586341f44fea";
 
+const safeEqual = (a: string, b: string) => {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};
+
 export type CrmLoginState = { error?: string; login?: string };
 
 export async function crmAdminSignIn(_prev: CrmLoginState, form: FormData): Promise<CrmLoginState> {
   const login = String(form.get("login") ?? "").trim().toLowerCase();
   const password = String(form.get("password") ?? "");
-  const stored = process.env.CRM_ADMIN_PASSWORD_HASH;
-  const okLogin = login === (process.env.CRM_ADMIN_LOGIN || "admin").toLowerCase();
-  // Хэш проверяется всегда (и с пустым), чтобы время ответа не выдавало верный логин.
-  const okPass = await verifyPassword(password, stored || DUMMY_HASH);
+  // Hasło na Railway: hash scrypt (CRM_ADMIN_PASSWORD_HASH) albo zwykły tekst (CRM_ADMIN_PASSWORD
+  // lub wklejony do *_HASH). Spacje/cudzysłowy z kopiowania są obcinane.
+  const clean = (v?: string) => (v ?? "").trim().replace(/^["']|["']$/g, "");
+  const hash = clean(process.env.CRM_ADMIN_PASSWORD_HASH);
+  const plain = clean(process.env.CRM_ADMIN_PASSWORD) || (hash && !hash.startsWith("scrypt$") ? hash : "");
+  const stored = hash.startsWith("scrypt$") ? hash : plain;
+  const okLogin = login === (clean(process.env.CRM_ADMIN_LOGIN) || "admin").toLowerCase();
+  // Hash sprawdzany zawsze (i z pustym), żeby czas odpowiedzi nie zdradzał loginu.
+  const okHash = await verifyPassword(password, hash.startsWith("scrypt$") ? hash : DUMMY_HASH);
+  const okPass = hash.startsWith("scrypt$") ? okHash : Boolean(plain) && safeEqual(password, plain);
   if (!stored || !okLogin || !okPass) return { error: "Nieprawidłowy login lub hasło.", login };
 
   const db = getDb();

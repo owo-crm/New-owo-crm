@@ -268,3 +268,6 @@
 .lp-final .lp-title { line-height: 1.14; }
 /* Telefon: wstęga podciągnięta pod zdjęcie Adama — bez prześwitu */
 @media (max-width: 1023px) { .lp-ticker { margin-top: -34px; } }
+/* E-mail w formularzu: pełna szerokość pod imieniem i telefonem */
+@media (min-width: 800px) { .nw-form-row .nw-cb-wide { grid-column: 1 / 3; } }
+@media (min-width: 1024px) { .lp-final > div.lp-wrap > :last-child .nw-form-row .nw-cb-wide { grid-column: 1 / -1; } }

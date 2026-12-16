@@ -30,22 +30,24 @@
     const err = form.querySelector(".nw-cb-e"); err.textContent = "";
     const endpoint = document.querySelector('meta[name="owo-intake"]')?.content;
     const nameEl = form.elements.namedItem("name"), name = nameEl.value.trim(), phone = form.phone.value.trim(), digits = phone.replace(/\D/g, "");
-    if (name.length < 2) { err.textContent = "Podaj imię."; nameEl.focus(); return; }
+    if (name.length < 3 || !/\S\s+\S/.test(name)) { err.textContent = "Podaj imię i nazwisko."; nameEl.focus(); return; }
+    const emailEl = form.elements.namedItem("email"), email = emailEl ? emailEl.value.trim() : "";
+    if (emailEl && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = "Podaj poprawny adres e-mail."; emailEl.focus(); return; }
     if (digits.length < 9 || digits.length > 13) { err.textContent = "Podaj poprawny numer telefonu."; form.phone.focus(); return; }
     if (!form.consent.checked) { err.textContent = "Zaznacz zgodę na kontakt."; return; }
     if (!endpoint) { err.textContent = "Formularz chwilowo nie działa — zadzwoń, proszę."; return; }
     const btn = form.querySelector("button[type=submit]"); btn.disabled = true; const label = btn.textContent; btn.textContent = "Wysyłanie…";
     let u = {}; try { u = JSON.parse(sessionStorage.getItem("adam_utm") || "{}"); } catch {}
     const src = form.dataset.src || "nowa strona", topic = "Prośba o kontakt";
-    const payload = { name, phone, website: form.website.value, topic, consent: true,
-      message: `Temat: ${topic}\nFormularz (${src}): ${location.pathname}\nKlient zostawił imię i numer — oddzwonić jak najszybciej.`, page_url: location.href, referrer: document.referrer || undefined,
+    const payload = { name, phone, ...(email ? { email } : {}), website: form.website.value, topic, consent: true,
+      message: `Temat: ${topic}\nFormularz (${src}): ${location.pathname}\nKlient zostawił imię, nazwisko, numer${email ? " i e-mail" : ""} — oddzwonić jak najszybciej.`, page_url: location.href, referrer: document.referrer || undefined,
       submission_id: crypto.randomUUID?.(), custom_fields: { temat: topic, zrodlo: "nowa strona Adama — " + src, strona_wejscia: u.landing || location.pathname }, utm: Object.fromEntries(Object.entries(u).filter(([k]) => k.startsWith("utm_"))) };
     try {
       const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       if (!res.ok) throw new Error(String(res.status));
       track("lead_form_submit", { source: "nowa_form", topic });
       try { localStorage.setItem("adam_cb", String(Date.now())); } catch {}
-      form.innerHTML = '<div class="nw-form-ok"><b>Dziękuję, ' + name.replace(/[<>&"]/g, "") + '!</b><p>Numer dotarł. Oddzwonię jak najszybciej.</p></div>';
+      form.innerHTML = '<div class="nw-form-ok"><b>Dziękuję, ' + name.split(/\s+/)[0].replace(/[<>&"]/g, "") + '!</b><p>Numer dotarł. Oddzwonię jak najszybciej.</p></div>';
     } catch { btn.disabled = false; btn.textContent = label; err.textContent = "Nie udało się wysłać. Spróbuj ponownie lub zadzwoń."; }
   });
 

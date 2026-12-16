@@ -152,7 +152,7 @@ ${finalCta("Halo,", "Adam?", "Zadzwoń, opowiem o wybranej ofercie i umówimy og
 }
 
 const leadForm = (src) => `<form class="nw-form rv" data-nw-form data-src="${esc(src)}" novalidate><p class="nw-form-k">Wolisz, żebym to ja zadzwonił?</p><input type="text" name="website" tabindex="-1" autocomplete="off" class="nw-hp" aria-hidden="true">
-<div class="nw-form-row"><label class="nw-cb-f"><span>Imię</span><input type="text" name="name" autocomplete="given-name" placeholder="np. Anna" required></label><label class="nw-cb-f"><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label><button type="submit" class="nw-b">Oddzwoń do mnie</button></div>
+<div class="nw-form-row"><label class="nw-cb-f"><span>Imię i nazwisko</span><input type="text" name="name" autocomplete="name" placeholder="np. Anna Kowalska" required></label><label class="nw-cb-f"><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label><label class="nw-cb-f nw-cb-wide"><span>E-mail</span><input type="email" name="email" inputmode="email" autocomplete="email" placeholder="np. anna@gmail.com" required></label><button type="submit" class="nw-b">Oddzwoń do mnie</button></div>
 <label class="nw-cb-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="nw-cb-e" role="alert"></p></form>`;
 
 function finalCta(a = "Halo,", b = "Adam?", text = "Zadzwoń, opowiedz o swoim kredycie, a po rozmowie będziesz wiedzieć, ile możesz zaoszczędzić. Moja pomoc jest bezpłatna.", src = "poradnik") {
