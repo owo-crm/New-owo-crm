@@ -293,7 +293,7 @@
   .ea-letter-greeting { margin-top: calc(22 * var(--ea-u)); font-size: max(14px, 18 * var(--ea-u)); }
   .ea-letter-field { min-height: 0; font-size: max(14px, 18 * var(--ea-u)); }
   .ea-envelope { width: min(100%, 330 * var(--ea-u)); }
-  .ea-portrait { z-index: 2; top: calc(100% - var(--ea-portrait-h)); left: var(--ea-portrait-left); height: var(--ea-portrait-h); }
+  .ea-portrait { z-index: 2; top: calc(100% - var(--ea-portrait-h) + 34px); left: var(--ea-portrait-left); height: var(--ea-portrait-h); }
   .ea-intro { position: absolute; z-index: 3; top: calc(var(--ea-last-top) + 44 * var(--ea-u)); left: 0; width: calc(250 * var(--ea-u)); }
   .ea-intro-roles { gap: 0.4em 0.55em; font-size: max(10px, 11 * var(--ea-u)); letter-spacing: 0.15em; margin-bottom: calc(18 * var(--ea-u)); }
   .ea-intro-headline { font-size: max(19px, 26 * var(--ea-u)); line-height: 1.12; margin-bottom: calc(26 * var(--ea-u)); }
@@ -301,7 +301,7 @@
   .ea-intro-description { max-width: calc(240 * var(--ea-u)); font-size: max(14px, 15.5 * var(--ea-u)); line-height: 1.6; text-wrap: pretty; }
   .ea-book { position: absolute; z-index: 1; top: var(--ea-top); right: 0; width: calc(344 * var(--ea-u)); }
   .ea-book-frame { border-radius: calc(12 * var(--ea-u)); }
-  .ea-book-frame { height: calc(200 * var(--ea-u)); aspect-ratio: auto; }
+  .ea-book-frame { height: calc(158 * var(--ea-u)); aspect-ratio: auto; }
   .ea-book-caption { gap: calc(10 * var(--ea-u)); margin-top: calc(8 * var(--ea-u)); }
   .ea-book-label { font-size: max(12px, 14 * var(--ea-u)); }
   .ea-book-topics { font-size: max(11px, 12.5 * var(--ea-u)); }
