@@ -228,3 +228,5 @@
   .lp-about-grid { grid-template-columns: 1fr 1fr; gap: 64px; }
   .lp-about-why ul { grid-template-columns: repeat(3, 1fr); }
 }
+/* Finał: tytuł mieści się w lewej kolumnie i nie wchodzi na formularz */
+@media (min-width: 1024px) { .lp-final .lp-title { font-size: clamp(44px, 4.2vw, 76px); overflow-wrap: normal; } }

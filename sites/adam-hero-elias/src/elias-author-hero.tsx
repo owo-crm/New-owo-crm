@@ -1241,14 +1241,14 @@ const SplitStage = () => {
   const reduceMotion = useReduce()
   const started = useIntroStarted()
   const d = MOTION.delays
-  const [l1, l2, ...accent] = INTRO.headline
+  const [l1, ...accent] = INTRO.headline
 
   return (
     <div className='ea-wrap sp'>
       <div className='sp-copy'>
         <h1 className='sp-h font-ea-display font-black'>
           <span className='sr-only'>{INTRO.headline.join(' ')}</span>
-          {[[l1, l2].join(' '), accent.join(' ')].map((line, li) => (
+          {[l1, accent.join(' ')].map((line, li) => (
             <span key={line} className={li ? 'sp-line sp-accent' : 'sp-line'}>
               {line.split(' ').map((word, wi, all) => (
                 <Fragment key={word}>
@@ -1267,6 +1267,9 @@ const SplitStage = () => {
             <em>{RATE.to}</em>
           </m.p>
         )}
+        <m.p className='sp-text' initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, d.intro + 0.1, 0.8)}>
+          {INTRO.description.split('\n').map(line => <span key={line} className='block'>{line}</span>)}
+        </m.p>
         <m.div className='sp-ctas' initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, d.intro + 0.2, 0.8)}>
           {RATE?.cta && (
             <a className='ea-rate-cta sp-btn' href={RATE.cta.href} data-ev='consultation_cta_click'>
@@ -1274,7 +1277,6 @@ const SplitStage = () => {
               <span className='ea-rate-cta-icon'><ArrowUpRightIcon strokeWidth={2.2} /></span>
             </a>
           )}
-          <a className='sp-call' href='tel:+48660480415' data-ev='phone_click'>Zadzwoń: 660 480 415</a>
         </m.div>
       </div>
       <div className='sp-photo'>

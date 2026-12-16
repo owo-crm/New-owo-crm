@@ -30,10 +30,10 @@ createRoot(document.getElementById('root')!).render(
       navLinks={{ left: [{ label: 'Start', href: '#top', active: true }, { label: 'Poradnik', href: '/poradnik' }],
         right: [{ label: 'Nieruchomości', href: '/nieruchomosci' }] }}
       navCta={{ label: 'Zadzwoń', href: PHONE.href }}
-      name={{ first: 'Ta sama hipoteka.', last: 'Niższa rata.' }}
+      name={{ first: 'Zmniejsz', last: 'swoją ratę' }}
       intro={{ roles: [],
-        headline: ['Ta sama', 'hipoteka.', 'Niższa rata.'],
-        description: 'Od dawna spłacasz ten sam kredyt, a oferty banków potrafią dziś być znacznie korzystniejsze. Sprawdzę Twoje aktualne warunki i powiem wprost, czy przeniesienie do innego banku ma sens i ile możesz zaoszczędzić. Bezpłatnie i bez zobowiązań.' }}
+        headline: ['Zmniejsz', 'swoją ratę'],
+        description: 'Masz kredyt hipoteczny?\nSprawdźmy, czy może być tańszy.' }}
       portrait={{ src: '/nowa/adam.webp', width: 937, height: 1011, alt: 'Adam Dąbrówka w kapeluszu' }}
       rate={{ label: 'Oprocentowanie', from: '8%', to: '6,5%', cta: { label: 'Sprawdź, jak płacić mniej', href: '#kontakt' } }}
       books={BOOKS}

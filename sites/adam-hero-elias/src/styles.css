@@ -483,3 +483,5 @@
 }
 .ea-rate-cta.sp-btn { display: inline-flex; }
 @media (min-width: 1024px) and (min-aspect-ratio: 5/4) { .ea-rate-cta.sp-btn { display: inline-flex; } }
+.sp-text { font-size: clamp(17px, 1.6vw, 22px); line-height: 1.4; }
+.sp-h { margin-bottom: 0.32em; }
