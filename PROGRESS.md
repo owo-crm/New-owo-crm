@@ -457,3 +457,4 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - Новый блок: «Czym jest refinansowanie?», «Gdzie jest haczyk?», «Czy Twój kredyt mógłby być tańszy?» (3 выгоды).
 - Шаги, FAQ и финальный призыв — по текстам Адама. Калькулятор: ставка после смены банка = текущая − 1,2 п.п.
 - Проверено на 390/1280/1440/1920: заголовок не налезает на фото и карточку, без прокрутки вбок.
+- Правка: на телефоне 8% → 6,5% снова в бежевом блоке над кнопкой; вкладка «Kalkulator» убрана из меню.
