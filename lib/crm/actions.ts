@@ -91,3 +91,17 @@ export async function crmDeleteLead(id: string): Promise<{ error?: string }> {
   revalidatePath("/crm", "layout");
   return {};
 }
+
+/** Удаление задачи лида. */
+export async function crmDeleteTask(taskId: string): Promise<{ error?: string }> {
+  if (!uuid.safeParse(taskId).success) return { error: "Nie znaleziono zadania." };
+  try {
+    await withOrg((tx, { organization }) =>
+      tx.query("delete from public.lead_tasks where organization_id=$1 and id=$2", [organization.id, taskId]),
+    );
+  } catch {
+    return { error: "Nie udało się usunąć zadania." };
+  }
+  revalidatePath("/crm", "layout");
+  return {};
+}

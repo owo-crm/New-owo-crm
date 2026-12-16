@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, Mail, MessageSquareText, Pencil, Phone, Plus, Search, Trash2 } from "lucide-react";
 import type { CrmLead } from "@/lib/crm/queries";
-import { crmAddNote, crmAddTask, crmCalled, crmDeleteLead, crmEditLead, crmToggleTask, loadLeadDetail, type LeadDetail } from "@/lib/crm/actions";
+import { crmAddNote, crmAddTask, crmCalled, crmDeleteLead, crmDeleteTask, crmEditLead, crmToggleTask, loadLeadDetail, type LeadDetail } from "@/lib/crm/actions";
 import { dueInDays } from "@/lib/tasks/logic";
 import { Avatar, CALM, EXPO, Field, Land, Segmented, Sheet, relTime, zl } from "./kit";
 import { useLook } from "./shell";
@@ -100,6 +100,7 @@ function LeadSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
     });
   };
   const toggle = (taskId: string, done: boolean) => start(async () => after(await crmToggleTask(taskId, done), done ? "Zadanie zrobione" : "Zadanie otwarte"));
+  const dropTask = (taskId: string) => start(async () => after(await crmDeleteTask(taskId), "Zadanie usunięte"));
   const call = () => {
     if (!id || lead?.first_response_at) return;
     crmCalled(id).then(() => router.refresh());
@@ -268,12 +269,15 @@ function LeadSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
                 {lead.tasks.map((t) => {
                   const done = !!t.done_at;
                   return (
-                    <motion.li key={t.id} layout initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: CALM }}>
+                    <motion.li key={t.id} layout className="flex items-center gap-1" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.35, ease: CALM }}>
                       <button type="button" onClick={() => toggle(t.id, !done)} disabled={pending} className="cb-row flex w-full items-center gap-3 rounded-[12px] px-2 py-2 text-left">
                         <span className={`grid h-[22px] w-[22px] flex-none place-items-center rounded-[7px] transition-colors ${done ? "bg-[var(--cb-pill)] text-[var(--cb-on-pill)]" : "shadow-[inset_0_0_0_1.5px_var(--cb-line-2)]"}`}>
                           {done && <Check size={13} strokeWidth={3} aria-hidden="true" />}
                         </span>
                         <span className={`min-w-0 flex-1 ${done ? "cb-faint line-through" : "font-semibold"}`}>{t.title}</span>
+                      </button>
+                      <button type="button" onClick={() => dropTask(t.id)} disabled={pending} aria-label={`Usuń zadanie: ${t.title}`} className="cb-faint grid h-9 w-9 flex-none place-items-center rounded-full transition-colors hover:bg-[var(--cb-down-soft)] hover:text-[var(--cb-down)]">
+                        <Trash2 size={15} aria-hidden="true" />
                       </button>
                     </motion.li>
                   );

@@ -96,7 +96,7 @@ export function Segmented<T extends string>({ items, value, onChange, label, sma
     if (next) onChange(next.id);
   };
   return (
-    <div role="group" aria-label={label} onKeyDown={onKey} className="cb-well relative inline-grid auto-cols-fr grid-flow-col rounded-full p-[3px]">
+    <div role="group" aria-label={label} onKeyDown={onKey} className="cb-well relative inline-grid auto-cols-[minmax(max-content,1fr)] grid-flow-col rounded-full p-[3px]">
       <span className="pointer-events-none absolute inset-y-[3px] left-[3px]" style={{ width: `calc((100% - 6px) / ${items.length})` }} aria-hidden="true">
         <motion.span
           className="block h-full rounded-full bg-[var(--cb-glass-3)] shadow-[0_2px_8px_rgba(20,40,56,.1)] [.cb[data-theme=dark]_&]:bg-white/15"
