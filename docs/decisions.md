@@ -419,3 +419,10 @@ Barowo одновременно, а Barowo зарегистрировано кл
 - «Rozmowy» и «Notatki» — окна над теми же `lead_events` (`call`/`note`), отдельных таблиц нет.
 - Удаление CRM-кабинета клиента — только администратор платформы (миграция 0060, проверка в SQL).
 - Настройки этапов доступны agency и real-estate; у real-estate свой стартовый набор шаблонов (0061, состав согласовать).
+
+## 068 · Новая CRM Адама на его домене (/crm)
+- Адаму из CRM нужны только: аналитика рекламы (Meta Ads, Google Ads), лиды (имя, телефон, e-mail, заметки, задачи, «Zadzwoń») и настройки. Команда, дашборд и календарь не нужны.
+- Новая CRM — отдельный раздел `app/crm` на `agentwkapeluszu.pl/crm` (вход `/crm/logowanie`, не индексируется). Старая OWO CRM не удалена, но Адам ей больше не пользуется.
+- Технологии старой берём как есть: сессии и вход, RLS/`withOrg`, таблицы `leads`, `lead_events` (заметки), `lead_tasks`, `ad_accounts`/`ad_spend`, функция `ads_report` и действия записи (`addLeadNote`, `addTask`, `setTaskDone`, `markContacted`, действия рекламы). Новых таблиц нет.
+- Внешний вид — по шаблону Corbel (Code and Chill, бесплатная версия): свои токены внутри `.cb` (`components/crm/style.ts`), поэтому `app/globals.css` не меняется. Тема и палитра хранятся в cookie `crm-theme`/`crm-palette` (path=/crm).
+- `proxy.ts`: на домене Адама `/crm*` пропускается в Next, `/logowanie` → `/crm/logowanie`.

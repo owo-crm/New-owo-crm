@@ -417,3 +417,13 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - ПК: Адам опущен до ленты, подпись «Poradnik 01» не прилипает к KREDYT?.
 - Отступы между блоками меньше (было до 300 px, стало до 200 px).
 - Футер: «Halo, Adam?» меньше; на ПК текст и форма в одном ряду, на телефоне друг под другом.
+
+## Adam: лента без щели под фото
+- На ПК фото Адама уходит под ленту ещё на 26 px — щели между Адамом и лентой нет на любом экране.
+
+## Новая CRM Адама: agentwkapeluszu.pl/crm (решение 068)
+- Три раздела: **Kampanie** (wydatki, leady z reklam, koszt leada, klienci; zgłoszenia dzień po dniu; tabela kampanii; źródła), **Leady** (lista, filtry Nowe/Z zadaniami, szukaj; okno leada: telefon, e-mail, wiadomość, zadania, notatki, «Zadzwoń»), **Ustawienia** (konta Meta/Google, wydatki ręcznie, motyw i kolory, wyloguj).
+- Wygląd w stylu Corbel, jasny i ciemny motyw, 4 palety; telefon — dok na dole.
+- Dane i zapis — przez istniejące tabele i akcje OWO CRM; nowych tabel nie ma.
+- Sprawdzone lokalnie na 390 i 1440 px: bez przewijania w bok, bez błędów; notatka, zadanie i «zrobione» zapisują się w bazie.
+- Pobieranie wydatków z Meta/Google zacznie działać po dodaniu kluczy API na serwerze (META_ACCESS_TOKEN, GOOGLE_ADS_*).

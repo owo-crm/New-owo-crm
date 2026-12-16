@@ -43,6 +43,14 @@ export function proxy(request: NextRequest) {
       return NextResponse.redirect(url, 308);
     }
     if (pathname.startsWith("/api/intake/") || pathname.startsWith("/embed/")) return NextResponse.next();
+    // Новая CRM Адама живёт на его домене под /crm (вход — /crm/logowanie, проверка сессии в layout).
+    if (pathname === "/crm" || pathname.startsWith("/crm/")) return NextResponse.next();
+    if (pathname === "/logowanie") {
+      const to = request.nextUrl.clone();
+      to.pathname = "/crm/logowanie";
+      to.search = "";
+      return NextResponse.redirect(to, 307);
+    }
     const moved = agentMoved(pathname);
     if (moved) {
       const to = request.nextUrl.clone();

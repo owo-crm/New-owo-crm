@@ -1,0 +1,36 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { CrmShell } from "@/components/crm/shell";
+import { getCurrentUser, getOrganizations } from "@/lib/auth/session";
+import { withOrg } from "@/lib/db/user";
+
+export const dynamic = "force-dynamic";
+
+export default async function PanelLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser();
+  if (!user) redirect("/crm/logowanie");
+  if (!(await getOrganizations()).length) redirect("/crm/logowanie?brak=firmy");
+  const fresh = await withOrg(async (tx, { organization }) => {
+    const { rows } = await tx.query<{ n: number }>(
+      `select count(*)::int as n from public.leads l
+         join public.pipeline_stages st on st.organization_id=l.organization_id and st.key=l.stage_key
+        where l.organization_id=$1 and l.deleted_at is null and l.first_response_at is null and st.kind='open'`,
+      [organization.id],
+    );
+    return rows[0]?.n ?? 0;
+  });
+  const name = user.fullName || user.email;
+  const jar = await cookies();
+  const t = jar.get("crm-theme")?.value;
+  const p = jar.get("crm-palette")?.value;
+  return (
+    <CrmShell
+      userName={name}
+      newLeads={fresh}
+      initialTheme={t === "dark" ? "dark" : "light"}
+      initialPalette={p === "pastel" || p === "ocean" || p === "sage" ? p : "mono"}
+    >
+      {children}
+    </CrmShell>
+  );
+}

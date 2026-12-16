@@ -1,6 +1,7 @@
 /** Страницы, доступные без входа. Всё остальное требует логина. */
 const PUBLIC_PREFIXES = [
   "/logowanie",
+  "/crm/logowanie",
   "/rejestracja",
   "/reset-hasla",
   "/nowe-haslo",
