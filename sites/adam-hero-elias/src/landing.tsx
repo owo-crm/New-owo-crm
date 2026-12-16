@@ -147,8 +147,8 @@ const Ticker = () => (
 
 /* -------------------------- Kalkulator -------------------------- */
 
-/* Najniższe oprocentowanie na rynku to ok. 5%. Wg Adama: przy 5,5–6% po zmianie liczymy 5%, powyżej 6% — 5,5%. */
-const rateAfter = (from: number) => (Math.round(from * 10) <= 60 ? 5 : 5.5)
+/* Najniższe oprocentowanie na rynku to ok. 4,5%. Wg Adama: przy 5,5–6% po zmianie liczymy 4,5%, powyżej 6% — 5%. */
+const rateAfter = (from: number) => (Math.round(from * 10) <= 60 ? 4.5 : 5)
 const pct = (v: number) => `${v.toFixed(1).replace('.', ',')}%`
 
 type Field = { key: 'balance' | 'years' | 'from'; label: string; min: number; max: number; step: number; format: (v: number) => string }
@@ -211,7 +211,7 @@ const Savings = () => {
               to <b><Counter value={monthly} /></b> mniej co miesiąc
             </p>
             <p className='lp-calc-assume'>
-              Szacunkowe obniżenie oprocentowania: od <b>0,5</b> do nawet <b>5,5 punktu procentowego</b> i więcej, w zależności od Twojego obecnego oprocentowania.
+              Szacunkowe obniżenie oprocentowania: od <b>1</b> do nawet <b>6 punktów procentowych</b> i więcej, w zależności od Twojego obecnego oprocentowania.
             </p>
 
             <div className='lp-bars' aria-hidden>
