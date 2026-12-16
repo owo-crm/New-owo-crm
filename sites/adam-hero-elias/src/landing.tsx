@@ -556,8 +556,7 @@ const VideoCard = ({ video, active }: { video: (typeof VIDEOS)[number]; active: 
             exit={{ opacity: 0, scale: 1.4 }}
             transition={{ duration: 0.45, ease: EASE }}
           >
-            <span className='lp-video-play-ring' />
-            <svg viewBox='0 0 24 24' width='26' height='26' aria-hidden><path d='M8 5.5v13l11-6.5z' fill='currentColor' /></svg>
+            <svg viewBox='0 0 24 24' width='64' height='64' aria-hidden><path d='M7 5v14l12-7z' fill='currentColor' stroke='currentColor' strokeWidth='3' strokeLinejoin='round' /></svg>
           </m.button>
         )}
       </AnimatePresence>
