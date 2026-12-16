@@ -478,3 +478,4 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - Калькулятор: минимум 5,5%; при 5,5–6% после смены считаем 5%, выше 6% — 5,5%; текст «Szacunkowe obniżenie… od 0,5 do nawet 5,5 p.p. i więcej».
 - Калькулятор: после смены 4,5% (при 5,5–6%) и 5% (выше 6%); текст «od 1 do nawet 6 punktów procentowych i więcej».
 - Блок «Zmiana banku / Haczyk»: выделения как в отзывах — красным ключевые фразы, зелёным «Ja sprawdzam…» и «z oszczędnością».
+- Все кнопки «Zadzwoń» ведут на форму (#kontakt; на страницах без формы — на форму главной с автопрокруткой); нижняя плашка прячется, когда форма на экране.

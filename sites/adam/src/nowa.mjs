@@ -7,7 +7,7 @@ import { site } from "./config.mjs";
 import { CITY, rodo, polityka } from "./pages.mjs";
 import { annuity } from "./calc.mjs";
 
-const PHONE = { label: "660 480 415", href: "tel:+48660480415" };
+const PHONE = { label: "660 480 415", href: "#kontakt" };
 const BASE = "";
 const ASSETS = "/nowa";
 const PROD = site.env === "production";
@@ -22,7 +22,7 @@ const ICON = {
   arrow: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>',
 };
 
-const callBtn = (label = `Zadzwoń: ${PHONE.label}`, dark = false) =>
+const callBtn = (label = "Zadzwoń", dark = false) =>
   `<a class="lp-btn${dark ? " is-dark" : ""}" href="${PHONE.href}"><span class="lp-btn-icon">${ICON.phone}</span><span class="lp-btn-roll"><span>${label}</span><span aria-hidden="true">${label}</span></span></a>`;
 
 /** Nagłówek z maską słów — jak na stronie głównej. */
@@ -156,7 +156,7 @@ const leadForm = (src) => `<form class="nw-form rv" data-nw-form data-src="${esc
 <label class="nw-cb-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="nw-cb-e" role="alert"></p></form>`;
 
 function finalCta(a = "Halo,", b = "Adam?", text = "Zadzwoń, opowiedz o swoim kredycie, a po rozmowie będziesz wiedzieć, ile możesz zaoszczędzić. Moja pomoc jest bezpłatna.", src = "poradnik") {
-  return `<section class="lp-final"><div class="lp-wrap">${eyebrow("Jeden telefon")}${title([a, b], 0, "h2")}<div class="lp-final-row rv"><p>${text}</p><div class="lp-final-cta">${callBtn()}</div></div>${leadForm(src)}</div></section>`;
+  return `<section class="lp-final" id="kontakt"><div class="lp-wrap">${eyebrow("Jeden telefon")}${title([a, b], 0, "h2")}<div class="lp-final-row rv"><p>${text}</p><div class="lp-final-cta">${callBtn()}</div></div>${leadForm(src)}</div></section>`;
 }
 
 function offerPage(o) {
@@ -312,7 +312,9 @@ function notFoundPage() {
 
 /** Lista stron: [ścieżka bez końcowego ukośnika, html]. */
 export function nowaPages(version) {
-  const v = (html) => html.replaceAll("__V__", version).replace(/href="\/kalkulator[^"#]*"/g, 'href="/#oszczednosc"').replace(/href="\/oferta\/refinansowanie-kredytu-hipotecznego\/?"/g, 'href="/"');
+  // Przyciski „Zadzwoń” prowadzą do formularza: na stronie, jeśli jest, inaczej do formularza na głównej.
+  const form = (html) => (html.includes('id="kontakt"') ? html : html.replaceAll('href="#kontakt"', 'href="/#kontakt"'));
+  const v = (html) => form(html).replaceAll("__V__", version).replace(/href="\/kalkulator[^"#]*"/g, 'href="/#oszczednosc"').replace(/href="\/oferta\/refinansowanie-kredytu-hipotecznego\/?"/g, 'href="/"');
   return [
     [`${BASE}/poradnik`, v(guideIndex())],
     ...articles.map((x) => [`${BASE}/poradnik/${x.slug}`, v(articlePage(x))]),
@@ -325,6 +327,6 @@ export function nowaPages(version) {
   ];
 }
 
-export const notFoundHtml = (version) => notFoundPage().replaceAll("__V__", version);
+export const notFoundHtml = (version) => notFoundPage().replaceAll("__V__", version).replaceAll('href="#kontakt"', 'href="/#kontakt"');
 /** Strony do sitemap (bez dokumentów). */
 export const indexablePaths = () => ["/", "/poradnik", ...articles.map((x) => `/poradnik/${x.slug}`), "/nieruchomosci", ...activeOffers.map((o) => `/nieruchomosci/${o.slug}`), "/o-mnie", ...Object.values(CITY).map((c) => c.path.replace(/\/$/, ""))];

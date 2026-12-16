@@ -1,6 +1,6 @@
 // Treść strony /nowa — wszystko po polsku, w jednym miejscu.
 
-export const PHONE = { label: '660 480 415', href: 'tel:+48660480415' }
+export const PHONE = { label: '660 480 415', href: '#kontakt' }
 
 /** Prawdziwe opinie (te same co na stronie głównej, sites/adam/src/config.mjs). **pogrubienie** = korzyść klienta.
  *  saved = ile raty zaoszczędził klient (dane od Adama). */

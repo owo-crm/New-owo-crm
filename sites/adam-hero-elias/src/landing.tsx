@@ -122,7 +122,7 @@ const Counter = ({ value, format = pln }: { value: number; format?: (v: number) 
   return <span ref={ref}>{format(0)}</span>
 }
 
-const CallButton = ({ dark, label = `Zadzwoń: ${PHONE.label}` }: { dark?: boolean; label?: string }) => (
+const CallButton = ({ dark, label = 'Zadzwoń' }: { dark?: boolean; label?: string }) => (
   <a href={PHONE.href} className={dark ? 'lp-btn is-dark' : 'lp-btn'}>
     <span className='lp-btn-icon'>
       <PhoneIcon size={16} strokeWidth={2.2} />
@@ -498,7 +498,12 @@ const StickyCall = () => {
   const [shown, setShown] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setShown(window.scrollY > window.innerHeight * 0.9)
+    // Chowamy pasek, gdy formularz jest na ekranie — nie zasłania przycisku wysyłki.
+    const onScroll = () => {
+      const form = document.getElementById('kontakt')?.getBoundingClientRect()
+      const formVisible = form ? form.top < window.innerHeight && form.bottom > 0 : false
+      setShown(window.scrollY > window.innerHeight * 0.9 && !formVisible)
+    }
 
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -656,7 +661,19 @@ const VideoBlock = () => {
   )
 }
 
-const Landing = () => (
+/* Wejście z innej strony na /#kontakt: sekcja renderuje się po starcie Reacta i intro, więc przewijamy sami. */
+const useHashScroll = () => {
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1))
+    if (!id) return
+    const timers = [400, 1600, 3200].map(ms => window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), ms))
+    return () => timers.forEach(clearTimeout)
+  }, [])
+}
+
+const Landing = () => {
+  useHashScroll()
+  return (
   <LazyMotion features={domMax}>
     <div className='lp'>
       <Ticker />
@@ -671,6 +688,7 @@ const Landing = () => (
       <StickyCall />
     </div>
   </LazyMotion>
-)
+  )
+}
 
 export default Landing
