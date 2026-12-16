@@ -35,7 +35,12 @@ export async function crmAdminSignIn(_prev: CrmLoginState, form: FormData): Prom
   // Hash sprawdzany zawsze (i z pustym), żeby czas odpowiedzi nie zdradzał loginu.
   const okHash = await verifyPassword(password, hash.startsWith("scrypt$") ? hash : DUMMY_HASH);
   const okPass = hash.startsWith("scrypt$") ? okHash : Boolean(plain) && safeEqual(password, plain);
-  if (!stored || !okLogin || !okPass) return { error: "Nieprawidłowy login lub hasło.", login };
+  if (!stored || !okLogin || !okPass) {
+    // Diagnostyka bez sekretów: która część nie pasuje (widoczne w logach Railway).
+    console.warn("[crm-login] fail", JSON.stringify({ hasHashVar: Boolean(hash), hashIsScrypt: hash.startsWith("scrypt$"), hasPlainVar: Boolean(clean(process.env.CRM_ADMIN_PASSWORD)), loginVarSet: Boolean(clean(process.env.CRM_ADMIN_LOGIN)), okLogin, okPass }));
+    if (!stored) return { error: "Hasło CRM nie jest ustawione na serwerze (CRM_ADMIN_PASSWORD).", login };
+    return { error: okLogin ? "Nieprawidłowe hasło." : "Nieprawidłowy login.", login };
+  }
 
   const db = getDb();
   const owner = await one<{ user_id: string; organization_id: string }>(
