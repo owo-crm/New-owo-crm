@@ -47,7 +47,7 @@
 .ea-nav {
   container-type: inline-size;
   display: grid;
-  grid-template-columns: repeat(4, auto);
+  grid-template-columns: repeat(3, auto);
   justify-content: space-between;
   align-items: center;
   row-gap: 6px;
@@ -447,4 +447,9 @@
   .ea-intro-headline { font-size: max(17px, 22 * var(--ea-u)); }
   .ea-intro-description { font-size: max(13px, 14 * var(--ea-u)); line-height: 1.5; }
   .ea-pad-inner { padding-left: max(120 * var(--ea-u), var(--ea-portrait-left) + var(--ea-portrait-h) * 937 / 1011 - 620 * var(--ea-u) + 24px); }
+}
+/* Menu: 2 pozycje po lewej od krawędzi, 1 po prawej przed „Zadzwoń” — symetrycznie względem logo */
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .ea-nav-left { justify-self: start; margin-right: 0; }
+  .ea-nav-right { justify-self: end; margin-left: 0; margin-right: calc(150px + var(--ea-nav-gap)); }
 }

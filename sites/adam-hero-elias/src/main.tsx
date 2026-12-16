@@ -27,8 +27,8 @@ createRoot(document.getElementById('root')!).render(
   <>
     <Elias
       brand={{ name: 'Agent w kapeluszu', href: '#top', author: 'Adam Dąbrówka' }}
-      navLinks={{ left: [{ label: 'Start', href: '#top', active: true }],
-        right: [{ label: 'Poradnik', href: '/poradnik' }, { label: 'Nieruchomości', href: '/nieruchomosci' }] }}
+      navLinks={{ left: [{ label: 'Start', href: '#top', active: true }, { label: 'Poradnik', href: '/poradnik' }],
+        right: [{ label: 'Nieruchomości', href: '/nieruchomosci' }] }}
       navCta={{ label: 'Zadzwoń', href: PHONE.href }}
       name={{ first: 'Zmniejsz', last: 'swoją ratę' }}
       intro={{ roles: [],
