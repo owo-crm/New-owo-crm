@@ -130,8 +130,9 @@ export async function syncNowAction(): Promise<AdsResult> {
     return { error: t("ads.errors.admin") };
   }
   const { getDb } = await import("@/lib/db");
-  const { syncAdAccounts } = await import("./sync");
+  const { syncAdAccounts, syncAdBalances } = await import("./sync");
   const r = await syncAdAccounts(getDb(), process.env, new Date(), fetch, { organizationId });
+  await syncAdBalances(getDb(), process.env, fetch, { organizationId }).catch(() => null);
   revalidatePath("/reklama");
   if (r.synced + r.failed === 0) return { ok: true, info: t("ads.syncTooSoon") };
   return { ok: true, info: t("ads.syncDone", { count: r.rows }) };

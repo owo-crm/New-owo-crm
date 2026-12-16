@@ -19,9 +19,12 @@ export async function runNotifications(leadId?: string) {
   const repository = createQueueRepository(db);
   // Расходы рекламы: раз в сутки на аккаунт (внутри стоит проверка «20+ часов»), без ключей — ничего.
   if (!leadId) {
-    const { syncAdAccounts } = await import("@/lib/ads/sync");
+    const { syncAdAccounts, syncAdBalances } = await import("@/lib/ads/sync");
     await syncAdAccounts(db, process.env).catch((error) =>
       console.error("[ads]", (error as Error).message),
+    );
+    await syncAdBalances(db, process.env).catch((error) =>
+      console.error("[ads-balance]", (error as Error).message),
     );
   }
   // Рассылки едут той же минутной очередью, но НЕ зависят от OUTBOUND_NOTIFICATIONS_ENABLED:

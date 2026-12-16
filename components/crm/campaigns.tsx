@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ChevronLeft, ChevronRight, Megaphone, Plug } from "lucide-react";
-import type { Campaign, Platform, Stats } from "@/lib/crm/queries";
+import type { AdBalanceRow, Campaign, Platform, Stats } from "@/lib/crm/queries";
 import { Count, Delta, EXPO, IN_OUT, InfoDot, Land, Segmented, num, useSize, zl, zl2 } from "./kit";
 
 const MONTHS = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
@@ -232,7 +232,41 @@ function CampaignTable({ rows }: { rows: Campaign[] }) {
   );
 }
 
-export function CampaignsView({ stats, accounts }: { stats: Stats; accounts: number }) {
+/** Karta „Konto reklamowe”: ile zostało na koncie Meta (przedpłata), ile do zapłaty i limit. */
+function BalanceCard({ rows }: { rows: AdBalanceRow[] }) {
+  if (!rows.length) return null;
+  const money = (g: number) => zl2(g);
+  return (
+    <Land i={0} className="cb-pane grid gap-3 p-5 max-sm:p-4" label="Konto reklamowe">
+      {rows.map((r) => {
+        const b = r.balance;
+        const when = r.balance_at ? new Date(r.balance_at).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }) : "";
+        if (!b || "error" in b && b.error)
+          return <p key={r.name} className="cb-muted text-[13px]"><b>{r.name}</b>: nie udało się pobrać balansu z Meta.</p>;
+        const ok = b as Exclude<typeof b, { error: string }>;
+        const main = ok.prepaid
+          ? ok.availableGrosze !== null ? { label: "Zostało na koncie", value: money(ok.availableGrosze) } : { label: "Środki na koncie", value: ok.funding ?? "—" }
+          : { label: "Do zapłaty (od ostatniego obciążenia)", value: money(ok.unbilledGrosze) };
+        const low = ok.prepaid && ok.availableGrosze !== null && ok.availableGrosze < 10000;
+        return (
+          <div key={r.name} className="flex flex-wrap items-end justify-between gap-3">
+            <span className="grid gap-0.5">
+              <span className="cb-muted text-[12.5px]">{r.name} · Meta · {main.label}</span>
+              <b className={`text-[28px] font-semibold leading-none tracking-tight ${low ? "text-[#c0392b]" : ""}`}>{main.value}</b>
+              {low && <span className="text-[12.5px] text-[#c0392b]">Mało środków — doładuj konto, żeby reklamy się nie zatrzymały.</span>}
+            </span>
+            <span className="cb-muted grid gap-0.5 text-right text-[12.5px]">
+              {ok.capLeftGrosze !== null && <span>Limit: zostało {money(ok.capLeftGrosze)} z {money(ok.spendCapGrosze!)}</span>}
+              {when && <span>Aktualizacja: {when}</span>}
+            </span>
+          </div>
+        );
+      })}
+    </Land>
+  );
+}
+
+export function CampaignsView({ stats, accounts, balances = [] }: { stats: Stats; accounts: number; balances?: AdBalanceRow[] }) {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>("all");
   const { report, prev, month } = stats;
@@ -285,6 +319,8 @@ export function CampaignsView({ stats, accounts }: { stats: Stats; accounts: num
           <Link href="/crm/ustawienia" className="cb-btn bg-white text-[#121212] shadow-none hover:bg-white/90">Ustawienia <ArrowRight size={15} aria-hidden="true" /></Link>
         </Land>
       )}
+
+      <BalanceCard rows={balances} />
 
       <section aria-label="Najważniejsze liczby" className="grid grid-cols-2 gap-4 max-sm:gap-2.5 xl:grid-cols-4">
         <Tile i={0} tone="sky" label="Wydatki" tip="Ile kosztowały reklamy w tym miesiącu." value={spend} format={zl} delta={pSpend ? ratio(spend, pSpend) : null} foot={prevLabel} />

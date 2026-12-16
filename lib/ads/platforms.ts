@@ -163,3 +163,57 @@ export async function fetchGoogleSpend(
     })),
   );
 }
+
+/** Баланс рекламного аккаунта Meta. Суммы Meta отдаёт в минимальных единицах валюты (гроши). */
+export type AdBalance = {
+  currency: string;
+  prepaid: boolean;
+  /** Текст Meta о способе оплаты, напр. «Dostępne środki: 123,45 zł» (для предоплаты это и есть остаток). */
+  funding: string | null;
+  /** Предоплата: остаток в грошах, если Meta его отдаёт явно. */
+  availableGrosze: number | null;
+  /** Постоплата: потрачено с последнего списания. */
+  unbilledGrosze: number;
+  /** Лимит расходов аккаунта и сколько от него осталось. */
+  spendCapGrosze: number | null;
+  capLeftGrosze: number | null;
+};
+export async function fetchMetaBalance(
+  accountId: string,
+  env: Env,
+  fetchImpl: Fetch = fetch,
+): Promise<AdBalance> {
+  const version = env.META_API_VERSION || "v21.0";
+  const act = accountId.startsWith("act_") ? accountId : `act_${accountId}`;
+  const params = new URLSearchParams({
+    fields: "currency,balance,amount_spent,spend_cap,is_prepay_account,funding_source_details",
+    access_token: env.META_ACCESS_TOKEN ?? "",
+  });
+  const res = await fetchImpl(`https://graph.facebook.com/${version}/${act}?${params}`);
+  const json = (await res.json()) as {
+    currency?: string;
+    balance?: string;
+    amount_spent?: string;
+    spend_cap?: string;
+    is_prepay_account?: boolean;
+    funding_source_details?: { display_string?: string };
+    error?: { message?: string };
+  };
+  if (!res.ok) throw new Error(`Meta: ${json.error?.message ?? res.status}`);
+  const cap = Number(json.spend_cap ?? 0);
+  const spent = Number(json.amount_spent ?? 0);
+  const funding = json.funding_source_details?.display_string ?? null;
+  const prepaid = Boolean(json.is_prepay_account);
+  // Предоплата: Meta пишет остаток в display_string («... 123,45 zł» / «... PLN 123.45»).
+  const match = prepaid && funding ? /(\d[\d\s.,]*\d|\d)/.exec(funding.replace(/\u00a0/g, " ")) : null;
+  const available = match ? Math.round(Number(match[1].replace(/\s/g, "").replace(/\.(?=\d{3}\b)/g, "").replace(",", ".")) * 100) : null;
+  return {
+    currency: json.currency ?? "PLN",
+    prepaid,
+    funding,
+    availableGrosze: available !== null && Number.isFinite(available) ? available : null,
+    unbilledGrosze: Number(json.balance ?? 0),
+    spendCapGrosze: cap > 0 ? cap : null,
+    capLeftGrosze: cap > 0 ? Math.max(0, cap - spent) : null,
+  };
+}

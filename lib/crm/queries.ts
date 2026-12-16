@@ -154,6 +154,22 @@ export type AdAccount = {
   last_error: string | null;
 };
 
+export type AdBalanceRow = {
+  name: string;
+  balance_at: string | null;
+  balance: (import("@/lib/ads/platforms").AdBalance & { error?: undefined }) | { error: string } | null;
+};
+/** Balans kont Meta (z ostatniego pobrania, co godzinę). */
+export function getAdBalances() {
+  return withOrg(async (tx, { organization }) => {
+    const { rows } = await tx.query<AdBalanceRow>(
+      "select name, balance, balance_at from public.ad_accounts where organization_id=$1 and platform='meta' and status='active' and balance is not null order by created_at",
+      [organization.id],
+    );
+    return rows;
+  });
+}
+
 export function getAdAccounts() {
   return withOrg(async (tx, { organization, user }) => {
     const { rows } = await tx.query<AdAccount>(

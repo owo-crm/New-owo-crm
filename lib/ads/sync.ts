@@ -1,6 +1,7 @@
 import type { Database } from "../db/core.ts";
 import {
   fetchGoogleSpend,
+  fetchMetaBalance,
   fetchMetaSpend,
   googleConfigured,
   metaConfigured,
@@ -87,4 +88,34 @@ export async function syncAdAccounts(
     }
   }
   return { synced, failed, skipped: false, rows: rowsSaved };
+}
+
+/** Баланс аккаунтов Meta — раз в час (ошибка пишется в balance.error и не мешает остальным). */
+export async function syncAdBalances(
+  db: Database,
+  env: Record<string, string | undefined>,
+  fetchImpl: typeof fetch = fetch,
+  only?: { organizationId: string },
+) {
+  if (!metaConfigured(env)) return { updated: 0 };
+  const { rows } = await db.query<{ id: string; external_id: string }>(
+    `select id, external_id from public.ad_accounts
+     where status = 'active' and platform = 'meta' and external_id is not null
+       and (balance_at is null or balance_at < now() - $1::interval)
+       and ($2::uuid is null or organization_id = $2)
+     order by balance_at nulls first limit 20`,
+    [only ? "1 minute" : "1 hour", only?.organizationId ?? null],
+  );
+  let updated = 0;
+  for (const a of rows) {
+    let balance: unknown;
+    try {
+      balance = await fetchMetaBalance(a.external_id, env, fetchImpl);
+      updated++;
+    } catch (error) {
+      balance = { error: (error as Error).message.slice(0, 300) };
+    }
+    await db.query("update public.ad_accounts set balance = $2, balance_at = now() where id = $1", [a.id, JSON.stringify(balance)]);
+  }
+  return { updated };
 }
