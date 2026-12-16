@@ -34,7 +34,7 @@ createRoot(document.getElementById('root')!).render(
       intro={{ roles: [],
         headline: ['Zmniejsz', 'swoją ratę'],
         description: 'Masz kredyt hipoteczny?\nSprawdźmy, czy może być tańszy.' }}
-      portrait={{ src: '/nowa/adam.webp', width: 937, height: 1011, alt: 'Adam Dąbrówka w kapeluszu' }}
+      portrait={{ src: '/nowa/adam.webp', width: 1220, height: 1160, alt: 'Adam Dąbrówka w kapeluszu' }}
       rate={{ label: 'Oprocentowanie', from: '8%', to: '6,5%', cta: { label: 'Sprawdź, jak płacić mniej', href: '#kontakt' } }}
       books={BOOKS}
       bookCard={{ href: '/poradnik', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}

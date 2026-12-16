@@ -213,7 +213,7 @@ function aboutPage() {
 <p class="np-lead rv">Jestem agentem nieruchomości z Sopotu i od pięciu lat pracuję z klientami w Trójmieście. Osobom spłacającym kredyt hipoteczny pomagam sprawdzić, czy da się go spłacać taniej — i przeprowadzam je przez zmianę banku. Moja pomoc jest bezpłatna.</p>
 <p class="np-lead rv">Sprzedaję też kilka konkretnych nieruchomości z <a class="lp-link" href="/nieruchomosci/">mojej oferty</a>.</p>
 <div class="np-cta-row rv">${callBtn()}</div></div>
-<figure class="np-about-img rv"><img src="${ASSETS}/adam.webp" width="998" height="1513" alt="Adam Dąbrówka" loading="lazy"></figure></div></section>
+<figure class="np-about-img rv"><img src="${ASSETS}/adam.webp" width="1220" height="1160" alt="Adam Dąbrówka" loading="lazy"></figure></div></section>
 <section class="lp-section lp-dark"><div class="lp-wrap">${eyebrow("Jak pracuję")}${title(["Bank widzi wniosek.", "Ja — całą sytuację."], 1, "h2")}
 <p class="np-quote rv">„Kredyt to nie wniosek, tylko kilkanaście lat Twojego budżetu. Zanim cokolwiek podpiszesz, chcę, żebyś rozumiał, za co płacisz.”</p>
 <ol class="lp-steps np-steps">${DUTIES.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
