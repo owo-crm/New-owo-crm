@@ -126,7 +126,7 @@ const CallButton = ({ dark, label = `Zadzwoń: ${PHONE.label}` }: { dark?: boole
 
 /* ---------------------------- Pasek ---------------------------- */
 
-const TICKER = ['Niższa rata', 'Krótszy kredyt', '0 zł za moją pomoc', 'Liczby po jednej rozmowie', 'Trójmiasto i online']
+const TICKER = ['Niższa rata', 'Krótszy kredyt', '0 zł za moją pomoc', 'Spotkanie w Gdańsku lub Gdyni', 'Trójmiasto']
 
 const Ticker = () => (
   <div className='lp-ticker' aria-hidden>
@@ -469,7 +469,7 @@ const Final = () => (
       </Rise>
     </div>
     <footer className='lp-wrap lp-footer'>
-      <p>© 2026 Adam Dąbrówka · Trójmiasto i online</p>
+      <p>© 2026 Adam Dąbrówka · Trójmiasto</p>
       <p>Adam Dąbrówka nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p>
       <p>
         <a href='/polityka-prywatnosci'>Polityka prywatności</a> · <a href='/rodo'>RODO</a>

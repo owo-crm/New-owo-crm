@@ -55,7 +55,7 @@ ${metaTags({ title: docTitle, description, path, noindex, image })}${ld}
 <nav aria-label="Główna"><ul>${NAV.map(([href, label]) => `<li><a href="${href}"${active === href ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}</ul></nav>
 <a class="np-call" href="${PHONE.href}">${ICON.phone}<span>Zadzwoń</span></a></div></header>
 <main>${body}</main>
-<footer class="lp-wrap lp-footer"><p>© 2026 Adam Dąbrówka · Trójmiasto i online</p><p>Adam Dąbrówka nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a> · <a href="/rodo/">RODO</a></p><p class="np-foot-links">${FOOT_LINKS}</p></footer>
+<footer class="lp-wrap lp-footer"><p>© 2026 Adam Dąbrówka · Trójmiasto</p><p>Adam Dąbrówka nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a> · <a href="/rodo/">RODO</a></p><p class="np-foot-links">${FOOT_LINKS}</p></footer>
 <a class="lp-sticky np-sticky" href="${PHONE.href}">${ICON.phone}<span>Zadzwoń: ${PHONE.label}</span></a>
 <script>(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});document.querySelectorAll(".rv,.lp-title,.np-card").forEach(el=>io.observe(el));
 const chips=document.querySelectorAll("[data-tag]");chips.forEach(c=>c.addEventListener("click",()=>{chips.forEach(x=>x.setAttribute("aria-pressed",x===c));const t=c.dataset.tag;document.querySelectorAll("[data-card-tag]").forEach(k=>{k.hidden=t!=="*"&&k.dataset.cardTag!==t})}));document.querySelectorAll("[data-gallery]").forEach(g=>{const main=g.querySelector("[data-main]");g.querySelectorAll("[data-src]").forEach(b=>b.addEventListener("click",()=>{main.animate([{opacity:.2,transform:"scale(1.03)"},{opacity:1,transform:"none"}],{duration:500,easing:"cubic-bezier(.16,1,.3,1)"});main.src=b.dataset.src;main.alt=b.dataset.alt;g.querySelectorAll("[data-src]").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true")}))})})();</script>
@@ -101,7 +101,7 @@ function articlePage(x) {
   const related = articles.filter((y) => y.slug !== x.slug && y.tag === x.tag).concat(articles.filter((y) => y.slug !== x.slug && y.tag !== x.tag)).slice(0, 3);
   const cta = isPurchase(x)
     ? `<aside class="np-cta rv"><p class="np-cta-k">Na sprzedaż</p><h2>Zobacz nieruchomości z mojej oferty.</h2><p>Sprzedaję kilka konkretnych mieszkań i domów w Trójmieście. Zadzwoń, jeśli któraś Cię interesuje.</p><div class="np-cta-row"><a class="lp-btn" href="${BASE}/nieruchomosci/"><span class="lp-btn-icon">${ICON.arrow}</span><span class="lp-btn-roll"><span>Zobacz oferty</span><span aria-hidden="true">Zobacz oferty</span></span></a>${callBtn("Zadzwoń", true)}</div></aside>`
-    : `<aside class="np-cta rv"><p class="np-cta-k">Twój kredyt</p><h2>Sprawdźmy, ile możesz zaoszczędzić.</h2><p>Jeden telefon wystarczy, żeby poznać liczby. Moja pomoc jest bezpłatna.</p><div class="np-cta-row">${callBtn()}<a class="lp-link" href="${BASE}/#oszczednosc">Najpierw policzę sam ${ICON.arrow}</a></div></aside>`;
+    : `<aside class="np-cta rv"><p class="np-cta-k">Twój kredyt</p><h2>Sprawdźmy, ile możesz zaoszczędzić.</h2><p>Zadzwoń, umówimy spotkanie i policzę, ile możesz zaoszczędzić. Moja pomoc jest bezpłatna.</p><div class="np-cta-row">${callBtn()}<a class="lp-link" href="${BASE}/#oszczednosc">Najpierw policzę sam ${ICON.arrow}</a></div></aside>`;
   return shell({
     title: `${x.title} | Poradnik Adama Dąbrówki`,
     path: `/poradnik/${x.slug}/`,
@@ -229,6 +229,7 @@ const faqList = (items) => `<div class="lp-faq">${items.map(([q, a], i) => `<det
 const CITY_FAQ = (c) => [
   [`Czy refinansowanie kredytu ${c.in} zawsze się opłaca?`, "Nie. Zależy to od różnicy w oprocentowaniu, pozostałego kapitału, okresu spłaty i kosztów zmiany. Dlatego najpierw liczymy — czasem uczciwa odpowiedź brzmi „na razie nie”."],
   ["Ile kosztuje Twoja pomoc?", "Moja pomoc jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości (orientacyjnie około 800 zł), płatna osobie wykonującej wycenę."],
+  ["Ile trwa refinansowanie?", "Zwykle od 2 do 5 miesięcy, w zależności od banku i Twojej sytuacji."],
   ["Czy muszę mieć dokumenty na pierwszą rozmowę?", "Nie. Wystarczy, że opowiesz o kredycie: ile zostało do spłaty, jakie masz oprocentowanie i co chcesz osiągnąć."],
   ["Kto podejmuje decyzję kredytową?", "Zawsze bank. Ja porównuję warunki i prowadzę Cię przez proces, a Ty decydujesz, czy z tego skorzystać."],
   ...c.faq,
@@ -245,8 +246,8 @@ function cityPage(key) {
   const c = CITY[key];
   const e = c.ex, eF = annuity(e.balance, e.from, e.years * 12), eT = annuity(e.balance, e.to, e.years * 12);
   const steps = [
-    ["Dzwonisz", "Wystarczy telefon lub numer w formularzu. Opowiadasz o kredycie — bez dokumentów na start."],
-    ["Porównuję", "Zestawiam Twoje warunki z ofertami banków i liczę pełny koszt zmiany."],
+    ["Dzwonisz", "Telefon lub numer w formularzu. Krótko opowiadasz o kredycie i umawiamy spotkanie."],
+    ["Spotykamy się", "W biurze w Gdańsku lub w Gdyni porównuję Twoje warunki z ofertami banków i liczę pełny koszt zmiany."],
     ["Decydujesz", "Dostajesz konkretne liczby. Jeśli zmiana się opłaca — prowadzę Cię przez cały proces."],
   ];
   const local = key === "trojmiasto"
@@ -268,7 +269,7 @@ function cityPage(key) {
 <div class="np-example rv"><p>Oprocentowanie <s>${pct(e.from)}</s> → <b>${pct(e.to)}</b></p><p class="np-example-r"><s>${pln(eF)}</s><strong>${pln(eT)}</strong><span>rata miesięcznie</span></p><p class="np-example-s">To ok. <b>${pln(eF - eT)}</b> mniej co miesiąc. Przykład poglądowy — przed decyzją liczę też koszty zmiany.</p></div></div></section>
 <section class="lp-section np-related"><div class="lp-wrap">${eyebrow(key === "trojmiasto" ? "Obszar działania" : `Rynek ${c.in}`)}${title(key === "trojmiasto" ? ["Trzy miasta,", "jedna rozmowa."] : ["Kredyty", `${c.in}.`], 1, "h2")}
 <p class="np-lead rv">${esc(c.localIntro)}</p><div class="np-grid">${local}</div></div></section>
-<section class="lp-section lp-dark"><div class="lp-wrap">${eyebrow("Jak to działa")}${title(["Trzy kroki,", "jeden telefon."], 1, "h2")}
+<section class="lp-section lp-dark"><div class="lp-wrap">${eyebrow("Jak to działa")}${title(["Trzy kroki", "do niższej raty."], 1, "h2")}
 <ol class="lp-steps np-steps np-steps-3">${steps.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
 <section class="lp-section lp-faq-section np-faq"><div class="lp-wrap lp-faq-grid"><div>${eyebrow("Pytania")}${title(["Zanim", "zadzwonisz."], 1, "h2")}</div>${faqList(CITY_FAQ(c))}</div></section>
 ${guides.length ? `<section class="lp-section np-related"><div class="lp-wrap">${eyebrow("Poradnik")}${title(["Przeczytaj,", "zanim zdecydujesz."], 1, "h2")}<div class="np-grid">${guides.map(card).join("")}</div></div></section>` : ""}

@@ -88,7 +88,7 @@ const home = {
 <section id="proces" class="dark proc"><div class="dk-in"><div class="sh"><div><p class="eyebrow lt">proces</p><h2>Cały proces prowadzę razem z Tobą</h2></div><p class="sh-r">Nie kończę na pierwszej rozmowie. Kredyt hipoteczny bierze się raz, ale pracuje się nad nim przez lata.</p></div>
 <ol class="steps5">${proc.map(([t, d], k) => `<li><span class="pill">Etap 0${k + 1}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
 
-<section class="blk lp-area">${sec("obszar działania", "Pomagam w całym Trójmieście i online")}<p class="sec-p">Refinansowanie kredytu hipotecznego i zakup mieszkania — Gdańsk, Gdynia, Sopot oraz okolice. Pierwszą rozmowę możemy odbyć zdalnie, więc nie musisz być na miejscu.</p><div class="g3">
+<section class="blk lp-area">${sec("obszar działania", "Pomagam w całym Trójmieście")}<p class="sec-p">Refinansowanie kredytu hipotecznego i zakup mieszkania — Gdańsk, Gdynia, Sopot oraz okolice. Spotykamy się osobiście w biurze w Gdańsku lub w Gdyni.</p><div class="g3">
 <a class="cic" href="/refinansowanie-kredytu-hipotecznego-gdansk/"><h3>Refinansowanie kredytu w Gdańsku</h3><p>Wrzeszcz, Oliwa, Przymorze, Zaspa, Śródmieście i inne dzielnice.</p><i>Zobacz ${arrow}</i></a>
 <a class="cic" href="/refinansowanie-kredytu-hipotecznego-gdynia/"><h3>Refinansowanie kredytu w Gdyni</h3><p>Orłowo, Redłowo, Chylonia, Mały Kack, Witomino i inne dzielnice.</p><i>Zobacz ${arrow}</i></a>
 <a class="cic" href="/refinansowanie-kredytu-hipotecznego-sopot/"><h3>Refinansowanie kredytu w Sopocie</h3><p>Dolny i Górny Sopot, Kamienny Potok, Brodwino.</p><i>Zobacz ${arrow}</i></a></div></section>
@@ -181,7 +181,7 @@ ${contact({ topic: "Refinansowanie kredytu hipotecznego", heading: "Porozmawiajm
 // ───────────────────────── Bezpłatna konsultacja ─────────────────────────
 const consult = {
   path: "/bezplatna-konsultacja/",
-  title: "Bezpłatna konsultacja kredytowa — Trójmiasto i online | Adam Dąbrówka",
+  title: "Bezpłatna konsultacja kredytowa — Trójmiasto | Adam Dąbrówka",
   description: "Bezpłatna rozmowa o Twoim kredycie hipotecznym: zostaw numer lub zadzwoń. Bez dokumentów, bez zobowiązań.",
   nav: "/oferta/",
   crumbs: [["/bezplatna-konsultacja/", "Bezpłatna konsultacja"]],
@@ -409,7 +409,7 @@ const zakupFaq = [
   ["Czy muszę mieć gotowe dokumenty?", "Na pierwszą rozmowę nie. Wystarczy, że opowiesz, jakiego mieszkania szukasz i jaki masz budżet. Listę dokumentów omówimy, gdy zdecydujesz się iść dalej."],
   ["Czy mogę kupić mieszkanie na kredyt?", "Tak, większość osób kupuje z kredytem. Decyzję kredytową zawsze podejmuje bank — warto wcześniej sprawdzić swoją zdolność kredytową, np. w kalkulatorze na stronie."],
   ["Jakie są koszty dodatkowe przy zakupie?", "Do ceny mieszkania dochodzą m.in. podatek od czynności cywilnych (przy rynku wtórnym), taksa notarialna i opłaty sądowe. Omówimy je przed podjęciem decyzji, a ostateczne kwoty potwierdzi notariusz."],
-  ["Czy działasz tylko w Trójmieście?", "Moim głównym obszarem są Gdańsk, Gdynia i Sopot oraz okolice. Pierwszą rozmowę możemy odbyć zdalnie."],
+  ["Czy działasz tylko w Trójmieście?", "Moim głównym obszarem są Gdańsk, Gdynia i Sopot oraz okolice. Spotykamy się w biurze w Gdańsku lub w Gdyni."],
 ];
 const zakupSteps = [
   ["Rozmowa", "Opowiadasz, jakiego mieszkania szukasz: lokalizacja, metraż, budżet i termin."],
@@ -452,8 +452,8 @@ export const CITY = {
     ],
     ex: { balance: 400000, years: 25, from: 8, to: 6.5 },
     faq: [
-      ["Czy działasz tylko w Trójmieście?", "Moim głównym obszarem jest Trójmiasto, ale pierwszą rozmowę możemy odbyć zdalnie — również jeśli mieszkasz poza Trójmiastem."],
-      ["Gdzie możemy się spotkać?", "Rozmowa telefoniczna lub online w zupełności wystarcza. Jeśli wolisz spotkanie, umówimy je w Sopocie, gdzie mam biuro, albo ustalimy inne dogodne miejsce w Trójmieście."],
+      ["Czy działasz tylko w Trójmieście?", "Moim głównym obszarem jest Trójmiasto i okolice. Spotykamy się w biurze w Gdańsku lub w Gdyni."],
+      ["Gdzie możemy się spotkać?", "Spotykamy się osobiście w moim biurze w Gdańsku lub w Gdyni. Telefonicznie ustalamy tylko szczegóły i formalności."],
     ],
   },
   gdansk: {
@@ -475,7 +475,7 @@ export const CITY = {
     ex: { balance: 450000, years: 28, from: 8, to: 6.5 },
     faq: [
       ["Czy refinansowanie jest możliwe przy mieszkaniu w kamienicy lub bloku z wielkiej płyty?", "Tak, rodzaj budynku sam w sobie nie wyklucza refinansowania. Banki mogą inaczej oceniać wartość lokalu i prosić o dodatkowe dokumenty, dlatego sprawdzam to jeszcze przed złożeniem wniosku."],
-      ["Czy muszę być w Gdańsku, żeby porozmawiać?", "Nie. Rozmowa telefoniczna lub online w zupełności wystarcza. Jeśli wolisz spotkanie, umówimy je w Sopocie, gdzie mam biuro, albo ustalimy inne dogodne miejsce w Trójmieście."],
+      ["Gdzie się spotykamy?", "Spotykamy się osobiście w moim biurze w Gdańsku lub w Gdyni. Telefonicznie ustalamy tylko szczegóły i formalności."],
     ],
   },
   gdynia: {
@@ -497,7 +497,7 @@ export const CITY = {
     ex: { balance: 400000, years: 25, from: 8, to: 6.5 },
     faq: [
       ["Co się dzieje, gdy kończy się okres stałego oprocentowania?", "Bank proponuje nowe warunki, zwykle ze stopą zmienną lub nowym okresem stałej stopy. To dobry moment, żeby porównać je z ofertami innych banków — chętnie to dla Ciebie policzę."],
-      ["Czy mogę porozmawiać zdalnie, jeśli mieszkam w Gdyni?", "Tak. Rozmowa telefoniczna lub online w zupełności wystarcza. Jeśli wolisz spotkanie, umówimy je w Sopocie, gdzie mam biuro, albo ustalimy inne dogodne miejsce w Trójmieście."],
+      ["Czy spotkamy się w Gdyni?", "Tak. Spotykamy się osobiście w moim biurze w Gdańsku lub w Gdyni. Telefonicznie ustalamy tylko szczegóły i formalności."],
     ],
   },
   sopot: {
@@ -519,7 +519,7 @@ export const CITY = {
     ex: { balance: 700000, years: 25, from: 8, to: 6.5 },
     faq: [
       ["Czy refinansowanie ma sens przy wyższej kwocie kredytu?", "Zwykle tak, bo przy większej kwocie nawet niewielka różnica w marży daje wyraźną różnicę w racie. Mimo to zawsze liczę pełny koszt zmiany banku — czasem odpowiedź brzmi „jeszcze nie”."],
-      ["Gdzie mogę się z Tobą spotkać w Sopocie?", "Mam biuro w Sopocie i tam chętnie umówię spotkanie. Rozmowa telefoniczna lub online również w zupełności wystarcza."],
+      ["Gdzie się spotkamy, jeśli mieszkam w Sopocie?", "Spotykamy się osobiście w moim biurze w Gdańsku lub w Gdyni. Telefonicznie ustalamy tylko szczegóły i formalności. Z Sopotu to kilkanaście minut."],
     ],
   },
 };
@@ -553,7 +553,7 @@ const cityLp = (key) => {
 <h1>${h1}</h1>
 <p class="lead">${c.lead}</p>
 <ul class="lp-ticks"><li>Bezpłatna rozmowa, bez zobowiązań</li><li>Nie potrzebujesz dokumentów na start</li><li>Uczciwa odpowiedź — także gdy zmiana nie ma sensu</li></ul>
-<div class="lp-by"><img src="/img/adam-portret.webp" width="52" height="52" alt="Adam Dąbrówka" loading="lazy"><p><b>Adam Dąbrówka</b><span>Pomagam ${c.kw === "Trójmiasto" ? "w całym Trójmieście" : c.in} · biuro w Sopocie</span></p></div>
+<div class="lp-by"><img src="/img/adam-portret.webp" width="52" height="52" alt="Adam Dąbrówka" loading="lazy"><p><b>Adam Dąbrówka</b><span>Pomagam ${c.kw === "Trójmiasto" ? "w całym Trójmieście" : c.in} · biura w Gdańsku i Gdyni</span></p></div>
 <div class="lp-phone-row">${adam.phone ? `<a class="btn ghost" href="tel:${adam.phone.replace(/\s/g, "")}" data-ev="phone_click">Zadzwoń: ${esc(adam.phone)}</a>` : ""}<a class="btn ghost" href="/kalkulator-refinansowania-kredytu/">Policz, ile możesz zyskać</a></div></div>
 <aside class="lp-card" id="kontakt"><h2>Zostaw numer — oddzwonię</h2><p>Opowiesz o swoim kredycie, a ja sprawdzę, czy zmiana warunków ma sens.</p>${quickForm("hero")}</aside></section>
 <section class="lp-proof"><div><b>5 lat</b><span>doświadczenia w branży</span></div><div><b>0 zł</b><span>za pierwszą rozmowę</span></div><div><b>${c.kw}</b><span>i okolice</span></div></section>

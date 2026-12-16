@@ -37,7 +37,7 @@ const withWidgets = (html) => noSlash(html).replace("</head>", `${analytics()}</
 // Strona główna.
 const home = {
   title: "Refinansowanie kredytu hipotecznego w Trójmieście | Agent w kapeluszu — Adam Dąbrówka",
-  description: "Pomagam obniżyć ratę kredytu hipotecznego: porównam oferty banków, policzę koszt zmiany i przeprowadzę Cię przez refinansowanie. Trójmiasto i online. Pomoc bezpłatna.",
+  description: "Pomagam obniżyć ratę kredytu hipotecznego: porównam oferty banków, policzę koszt zmiany i przeprowadzę Cię przez refinansowanie. Spotkanie w Gdańsku lub w Gdyni. Pomoc bezpłatna.",
   path: "/",
 };
 const ld = {
