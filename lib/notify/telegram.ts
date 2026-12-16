@@ -23,12 +23,14 @@ export function escapeHtml(value: string) {
     (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]!,
   );
 }
+/** CRM agenta działa na jego domenie (agentwkapeluszu.pl/crm). */
+export const AGENT_CRM_ORIGIN = process.env.AGENT_CRM_ORIGIN || "https://agentwkapeluszu.pl";
 export function leadUrl(siteUrl: string, id: string, agent = false) {
   z.uuid().parse(id);
   const url = new URL(siteUrl);
   if (!["https:", "http:"].includes(url.protocol)) throw new Error("invalid_site_url");
   // Kabinet agenta pracuje w nowym CRM (/crm), reszta — w starym panelu.
-  return new URL(agent ? `/crm/leady?lead=${id}` : `/leady/${id}`, url).href;
+  return agent ? new URL(`/crm/leady?lead=${id}`, AGENT_CRM_ORIGIN).href : new URL(`/leady/${id}`, url).href;
 }
 /** Lead z kabinetu agenta (formularz „oddzwoń”): temat bez daty wydarzenia. */
 export function isAgentLead(lead: Pick<NotificationLead, "topic" | "event_type" | "event_date">) {
@@ -242,7 +244,7 @@ export function createTelegramBot(options: {
           await options.repository.queue(String(ctx.chat!.id), String(ctx.from.id)),
           "update",
         );
-        message.keyboard.row().url("📋 Otwórz CRM", new URL("/crm/leady", options.siteUrl).href);
+        message.keyboard.row().url("📋 Otwórz CRM", new URL("/crm/leady", AGENT_CRM_ORIGIN).href);
         await ctx.editMessageText(message.text, { parse_mode: "HTML", reply_markup: message.keyboard });
       } catch {
         // wiadomość bez zmian albo za stara do edycji — nic nie robimy

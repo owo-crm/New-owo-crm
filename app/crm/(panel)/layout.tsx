@@ -1,15 +1,24 @@
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { CrmShell } from "@/components/crm/shell";
 import { getCurrentUser, getOrganizations } from "@/lib/auth/session";
 import { withOrg } from "@/lib/db/user";
+import { ORG_COOKIE } from "@/lib/auth/session";
+import { crmOrganizationForHost } from "@/lib/crm/tenant";
 
 export const dynamic = "force-dynamic";
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/crm/logowanie");
-  if (!(await getOrganizations()).length) redirect("/crm/logowanie?brak=firmy");
+  const orgs = await getOrganizations();
+  if (!orgs.length) redirect("/crm/logowanie?brak=firmy");
+  // Firma CRM wynika z domeny, a nie z wyboru zapisanego w danej przeglądarce.
+  const tenant = await crmOrganizationForHost((await headers()).get("host"));
+  if (tenant) {
+    if (!orgs.some((o) => o.id === tenant)) redirect("/crm/logowanie?brak=firmy");
+    if ((await cookies()).get(ORG_COOKIE)?.value !== tenant) redirect("/crm/firma");
+  }
   const fresh = await withOrg(async (tx, { organization }) => {
     const { rows } = await tx.query<{ n: number }>(
       `select count(*)::int as n from public.leads l
