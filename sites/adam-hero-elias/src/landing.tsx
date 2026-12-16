@@ -147,8 +147,8 @@ const Ticker = () => (
 
 /* -------------------------- Kalkulator -------------------------- */
 
-/* Po refinansowaniu liczymy oprocentowanie niższe o 1,2 p.p. — średnie obniżenie wg Adama (może sięgać 3 p.p.). */
-const RATE_DROP = 1.2
+/* Najniższe oprocentowanie na rynku to ok. 5%. Wg Adama: przy 5,5–6% po zmianie liczymy 5%, powyżej 6% — 5,5%. */
+const rateAfter = (from: number) => (Math.round(from * 10) <= 60 ? 5 : 5.5)
 const pct = (v: number) => `${v.toFixed(1).replace('.', ',')}%`
 
 type Field = { key: 'balance' | 'years' | 'from'; label: string; min: number; max: number; step: number; format: (v: number) => string }
@@ -156,14 +156,14 @@ type Field = { key: 'balance' | 'years' | 'from'; label: string; min: number; ma
 const FIELDS: Field[] = [
   { key: 'balance', label: 'Zostało do spłaty', min: 100000, max: 1200000, step: 10000, format: pln },
   { key: 'years', label: 'Zostało lat', min: 5, max: 35, step: 1, format: v => `${v} lat` },
-  { key: 'from', label: 'Twoje obecne oprocentowanie', min: 4, max: 11, step: 0.1, format: pct }
+  { key: 'from', label: 'Twoje obecne oprocentowanie', min: 5.5, max: 11, step: 0.1, format: pct }
 ]
 
 const Savings = () => {
   const [state, setState] = useState({ balance: 400000, years: 25, from: 8 })
   const months = state.years * 12
   const before = annuity(state.balance, state.from, months)
-  const after = annuity(state.balance, Math.max(0.1, state.from - RATE_DROP), months)
+  const after = annuity(state.balance, rateAfter(state.from), months)
   const monthly = Math.max(0, before - after)
   const total = monthly * months
   const share = before > 0 ? after / before : 1
@@ -211,7 +211,7 @@ const Savings = () => {
               to <b><Counter value={monthly} /></b> mniej co miesiąc
             </p>
             <p className='lp-calc-assume'>
-              Liczę z oprocentowaniem niższym o <b>1,2 punktu procentowego</b> — to średnie obniżenie, ale może sięgać nawet <b>3 punktów</b>!
+              Szacunkowe obniżenie oprocentowania: od <b>0,5</b> do nawet <b>5,5 punktu procentowego</b> i więcej, w zależności od Twojego obecnego oprocentowania.
             </p>
 
             <div className='lp-bars' aria-hidden>
