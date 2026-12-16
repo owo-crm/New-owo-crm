@@ -293,7 +293,7 @@
   .ea-letter-greeting { margin-top: calc(22 * var(--ea-u)); font-size: max(14px, 18 * var(--ea-u)); }
   .ea-letter-field { min-height: 0; font-size: max(14px, 18 * var(--ea-u)); }
   .ea-envelope { width: min(100%, 330 * var(--ea-u)); }
-  .ea-portrait { z-index: 2; top: calc(100% - var(--ea-portrait-h) + 34px); left: var(--ea-portrait-left); height: var(--ea-portrait-h); }
+  .ea-portrait { z-index: 2; top: calc(100% - var(--ea-portrait-h) + 60px); left: var(--ea-portrait-left); height: var(--ea-portrait-h); }
   .ea-intro { position: absolute; z-index: 3; top: calc(var(--ea-last-top) + 44 * var(--ea-u)); left: 0; width: calc(250 * var(--ea-u)); }
   .ea-intro-roles { gap: 0.4em 0.55em; font-size: max(10px, 11 * var(--ea-u)); letter-spacing: 0.15em; margin-bottom: calc(18 * var(--ea-u)); }
   .ea-intro-headline { font-size: max(19px, 26 * var(--ea-u)); line-height: 1.12; margin-bottom: calc(26 * var(--ea-u)); }
