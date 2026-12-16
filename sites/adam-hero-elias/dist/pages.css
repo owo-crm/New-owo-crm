@@ -263,6 +263,9 @@
 /* Zdjęcie Adama dochodzi do ciemnej sekcji kroków bez prześwitu */
 .lp-facts { border-bottom: 0; }
 .lp-facts-photo img { margin-bottom: -2px; }
+/* Kropka nad Ż nie dotyka linii wyżej */
+.lp-title { line-height: 1.16; }
+.lp-final .lp-title { line-height: 1.14; }
 /* ------------------------- Podstrony /nowa (poradnik, nieruchomości) ------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
 body.np { margin: 0; }
