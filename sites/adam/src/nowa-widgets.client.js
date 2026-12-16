@@ -6,6 +6,17 @@
   const utmNow = Object.fromEntries([...params].filter(([k]) => k.startsWith("utm_")));
   try { if (Object.keys(utmNow).length) sessionStorage.setItem("adam_utm", JSON.stringify({ ...utmNow, landing: location.pathname })); } catch {}
 
+  // Linia kroków rośnie przy przewijaniu — jak na stronie głównej (tam robi to React).
+  const stepLines = () => {
+    const vh = innerHeight;
+    document.querySelectorAll("ol.np-steps").forEach((ol) => {
+      const r = ol.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.3)));
+      ol.querySelectorAll(".lp-steps-line").forEach((l) => (l.style.transform = l.classList.contains("is-x") ? `scaleX(${p})` : `scaleY(${p})`));
+    });
+  };
+  if (document.querySelector("ol.np-steps")) { addEventListener("scroll", stepLines, { passive: true }); addEventListener("resize", stepLines); stepLines(); }
+
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[href^='tel:']");
     if (a) track("phone_click", { href: a.getAttribute("href"), page: location.pathname });

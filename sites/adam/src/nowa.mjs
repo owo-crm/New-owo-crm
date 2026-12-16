@@ -146,7 +146,7 @@ function estatePage() {
 <p class="np-note rv"><b>Ważne:</b> zajmuję się wyłącznie sprzedażą nieruchomości z mojej oferty poniżej. Nie szukam mieszkań na zamówienie i nie pomagam w zakupie innych nieruchomości ani w uzyskaniu kredytu na zakup.</p>
 ${activeOffers.length ? `<div class="np-grid">${activeOffers.map(offerCard).join("")}</div>` : `<p class="np-lead rv">Obecnie brak ofert.</p>`}</div></section>
 <section class="lp-section lp-dark"><div class="lp-wrap">${eyebrow("Jak kupujemy")}${title(["Od oglądania", "do kluczy."], 1, "h2")}
-<ol class="lp-steps np-steps">${steps.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
+<ol class="lp-steps np-steps"><span aria-hidden="true" class="lp-steps-line is-x"></span><span aria-hidden="true" class="lp-steps-line is-y"></span>${steps.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
 ${finalCta("Halo,", "Adam?", "Zadzwoń, opowiem o wybranej ofercie i umówimy oglądanie.", "nieruchomości")}`,
   });
 }
@@ -216,7 +216,7 @@ function aboutPage() {
 <figure class="np-about-img rv"><img src="${ASSETS}/adam.webp" width="1220" height="1160" alt="Adam Dąbrówka" loading="lazy"></figure></div></section>
 <section class="lp-section lp-dark"><div class="lp-wrap">${eyebrow("Jak pracuję")}${title(["Bank widzi wniosek.", "Ja — całą sytuację."], 1, "h2")}
 <p class="np-quote rv">„Kredyt to nie wniosek, tylko kilkanaście lat Twojego budżetu. Zanim cokolwiek podpiszesz, chcę, żebyś rozumiał, za co płacisz.”</p>
-<ol class="lp-steps np-steps">${DUTIES.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
+<ol class="lp-steps np-steps"><span aria-hidden="true" class="lp-steps-line is-x"></span><span aria-hidden="true" class="lp-steps-line is-y"></span>${DUTIES.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
 <section class="lp-section"><div class="lp-wrap"><div class="np-stats">
 <div class="rv"><b>≈ 550 000 zł</b><span>zaoszczędzili moi klienci</span></div><div class="rv" style="--d:.08s"><b>5 lat</b><span>doświadczenia</span></div><div class="rv" style="--d:.16s"><b>0 zł</b><span>za moją pomoc</span></div></div></div></section>
 ${finalCta("Halo,", "Adam?", undefined, "o mnie")}`,
@@ -270,7 +270,7 @@ function cityPage(key) {
 <section class="lp-section np-related"><div class="lp-wrap">${eyebrow(key === "trojmiasto" ? "Obszar działania" : `Rynek ${c.in}`)}${title(key === "trojmiasto" ? ["Trzy miasta,", "jedna rozmowa."] : ["Kredyty", `${c.in}.`], 1, "h2")}
 <p class="np-lead rv">${esc(c.localIntro)}</p><div class="np-grid">${local}</div></div></section>
 <section class="lp-section lp-dark"><div class="lp-wrap">${eyebrow("Jak to działa")}${title(["Trzy kroki", "do niższej raty."], 1, "h2")}
-<ol class="lp-steps np-steps np-steps-3">${steps.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
+<ol class="lp-steps np-steps np-steps-3"><span aria-hidden="true" class="lp-steps-line is-x"></span><span aria-hidden="true" class="lp-steps-line is-y"></span>${steps.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
 <section class="lp-section lp-faq-section np-faq"><div class="lp-wrap lp-faq-grid"><div>${eyebrow("Pytania")}${title(["Zanim", "zadzwonisz."], 1, "h2")}</div>${faqList(CITY_FAQ(c))}</div></section>
 ${guides.length ? `<section class="lp-section np-related"><div class="lp-wrap">${eyebrow("Poradnik")}${title(["Przeczytaj,", "zanim zdecydujesz."], 1, "h2")}<div class="np-grid">${guides.map(card).join("")}</div></div></section>` : ""}
 ${finalCta("Halo,", "Adam?", undefined, `miasto: ${c.name}`)}`,

@@ -255,3 +255,11 @@
 /* Liczby po lewej, Adam po prawej */
 .lp-facts-split { grid-template-columns: 1fr 1fr; }
 @media (min-width: 1024px) { .lp-facts-split { grid-template-columns: 1.2fr 1fr; } }
+/* Większy odstęp między liniami nagłówków */
+.lp-title { line-height: 1.08; }
+.lp-final .lp-title { line-height: 1.04; }
+/* Telefon: „Sprawdźmy, ile / możesz zyskać.” w 3 liniach zamiast 4 */
+@media (max-width: 1023px) { .lp-final .lp-title { font-size: 9.8vw; } .lp-final .lp-title .lp-title-line:first-child { white-space: nowrap; } }
+/* Zdjęcie Adama dochodzi do ciemnej sekcji kroków bez prześwitu */
+.lp-facts { border-bottom: 0; }
+.lp-facts-photo img { margin-bottom: -2px; }
