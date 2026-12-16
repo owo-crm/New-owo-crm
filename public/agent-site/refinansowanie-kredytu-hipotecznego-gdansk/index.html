@@ -10,7 +10,8 @@
 gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500});
 window.owoTrack=function(e,d){d=d||{};try{window.dataLayer.push(Object.assign({event:e},d));var c=window.__cfg;
 if(c.ga||c.ads){gtag("event",e,d);if(e==="lead_form_submit"){gtag("event","generate_lead",d);if(c.ads&&c.label)gtag("event","conversion",{send_to:c.ads+"/"+c.label})}}
-if(window.fbq&&e==="lead_form_submit")window.fbq("track","Lead")}catch(x){}};
+var f=window.fbq;if(f){var m=d.source==="callback_popup";if(e==="lead_form_submit"||e==="property_inquiry_submit"){f("track","Lead",{content_name:d.source||"form",content_category:m?"lead_magnet":"form"});if(m)f("trackCustom","LeadMagnetSubmit",{source:d.source})}
+else if(e==="callback_popup_view")f("trackCustom","LeadMagnetView");else if(e==="phone_click")f("track","Contact",{content_name:"phone"});else if(e==="lead_form_start")f("trackCustom","FormStart",{source:d.source||""})}}catch(x){}};
 (function(){var c=window.__cfg,id=c.ga||c.ads;if(!id)return;var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+id;document.head.appendChild(s);gtag("js",new Date());if(c.ga)gtag("config",c.ga);if(c.ads)gtag("config",c.ads)})();</script></head>
 <body class="lp np"><header class="np-head"><div class="lp-wrap np-head-in">
 <a class="np-logo" href="/"><svg aria-hidden="true" class="ea-nav-hat" viewBox="0 0 64 36"><path d="M17 24 C 17 10, 21 4, 32 4 C 43 4, 47 10, 47 24 Z"/><path class="ea-nav-hat-band" d="M17.4 19.5 H 46.6 V 24 H 17 Z"/><path d="M2 26.5 C 10 22.5, 54 22.5, 62 26.5 C 56 31.5, 8 31.5, 2 26.5 Z"/></svg>Agent w kapeluszu</a>

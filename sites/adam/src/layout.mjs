@@ -26,7 +26,8 @@ export function analytics() {
 gtag("consent","default",{ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied",analytics_storage:"denied",wait_for_update:500});
 window.owoTrack=function(e,d){d=d||{};try{window.dataLayer.push(Object.assign({event:e},d));var c=window.__cfg;
 if(c.ga||c.ads){gtag("event",e,d);if(e==="lead_form_submit"){gtag("event","generate_lead",d);if(c.ads&&c.label)gtag("event","conversion",{send_to:c.ads+"/"+c.label})}}
-if(window.fbq&&e==="lead_form_submit")window.fbq("track","Lead")}catch(x){}};
+var f=window.fbq;if(f){var m=d.source==="callback_popup";if(e==="lead_form_submit"||e==="property_inquiry_submit"){f("track","Lead",{content_name:d.source||"form",content_category:m?"lead_magnet":"form"});if(m)f("trackCustom","LeadMagnetSubmit",{source:d.source})}
+else if(e==="callback_popup_view")f("trackCustom","LeadMagnetView");else if(e==="phone_click")f("track","Contact",{content_name:"phone"});else if(e==="lead_form_start")f("trackCustom","FormStart",{source:d.source||""})}}catch(x){}};
 (function(){var c=window.__cfg,id=c.ga||c.ads;if(!id)return;var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+id;document.head.appendChild(s);gtag("js",new Date());if(c.ga)gtag("config",c.ga);if(c.ads)gtag("config",c.ads)})();</script>`;
 }
 

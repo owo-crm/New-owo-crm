@@ -444,3 +444,8 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - ID пикселя вписан в сборку `build:agent`, страницы пересобраны.
 - Пиксель грузится только после согласия на cookies (как и было задумано); при заявке отправляется событие Lead.
 - Проверено: до согласия запросов к Meta нет, после — пиксель загружается.
+
+## Сайт Адама: события Meta Pixel для форм и лид-магнита
+- Заявка с любой формы → `Lead` (content_name = форма, content_category = form / lead_magnet).
+- Лид-магнит («oddzwonię» popup): показ → `LeadMagnetView`, заявка → `Lead` + `LeadMagnetSubmit`.
+- Клик по телефону → `Contact`. Проверено (без реальных заявок, запрос в CRM подменён).
