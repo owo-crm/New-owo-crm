@@ -122,7 +122,7 @@ const Counter = ({ value, format = pln }: { value: number; format?: (v: number) 
   return <span ref={ref}>{format(0)}</span>
 }
 
-const CallButton = ({ dark, label = 'Zadzwoń' }: { dark?: boolean; label?: string }) => (
+const CallButton = ({ dark, label = 'Zostaw telefon' }: { dark?: boolean; label?: string }) => (
   <a href={PHONE.href} className={dark ? 'lp-btn is-dark' : 'lp-btn'}>
     <span className='lp-btn-icon'>
       <PhoneIcon size={16} strokeWidth={2.2} />
@@ -476,7 +476,6 @@ const Final = () => (
       <Rise delay={0.2} className='lp-final-row'>
         <p>Zostaw numer, a zadzwonię i powiem, czy zmiana kredytu ma sens. Bez zobowiązań.</p>
         <div className='lp-final-cta'>
-          <CallButton />
           <a href='#oszczednosc' className='lp-link'>
             Najpierw policzę sam <ArrowUpRightIcon size={16} />
           </a>
@@ -531,7 +530,7 @@ const StickyCall = () => {
           transition={{ duration: 0.6, ease: EASE }}
         >
           <PhoneIcon size={18} strokeWidth={2.2} />
-          <span>Zadzwoń i sprawdź, ile zaoszczędzisz</span>
+          <span>Zostaw telefon i sprawdź, ile zaoszczędzisz</span>
         </m.a>
       )}
     </AnimatePresence>

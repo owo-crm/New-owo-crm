@@ -488,3 +488,4 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - CRM: фирма определяется по домену (lib/crm/tenant.ts), телефон и ПК видят одни данные; ссылки из уведомлений агента — на agentwkapeluszu.pl/crm. Для нового клиента — строка домен→ключ в CRM_TENANTS + домен в Railway.
 - Вход в CRM: исправлен редирект /crm/firma (был на внутренний адрес сервера за прокси). Лента на телефоне поднята под фото. Бот: «👤 Numer N» открывает карточку (номер, «✅ Skontaktowano», «⬅️ Wróć do listy»).
 - Стрелка к видео быстрее, без точек до линий. Формы: «Imię i nazwisko» (нужно 2 слова) + обязательный e-mail, уходит в CRM. Вход CRM: пароль на Railway принимается и как хэш, и как обычный текст (CRM_ADMIN_PASSWORD), обрезаются пробелы/кавычки.
+- «Zadzwoń» → «Zostaw telefon» на кнопках и в текстах; кнопка над формой в финале убрана; новое фото Адама в hero (adam-hero.webp).

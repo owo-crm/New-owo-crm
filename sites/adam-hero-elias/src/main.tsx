@@ -29,12 +29,12 @@ createRoot(document.getElementById('root')!).render(
       brand={{ name: 'Agent w kapeluszu', href: '#top', author: 'Adam Dąbrówka' }}
       navLinks={{ left: [{ label: 'Start', href: '#top', active: true }, { label: 'Poradnik', href: '/poradnik' }],
         right: [{ label: 'Nieruchomości', href: '/nieruchomosci' }] }}
-      navCta={{ label: 'Zadzwoń', href: PHONE.href }}
+      navCta={{ label: 'Zostaw telefon', href: PHONE.href }}
       name={{ first: 'Zmniejsz', last: 'swoją ratę' }}
       intro={{ roles: [],
         headline: ['Zmniejsz', 'swoją ratę'],
         description: 'Masz kredyt hipoteczny?\nSprawdźmy, czy może być tańszy.' }}
-      portrait={{ src: '/nowa/adam.webp', width: 1220, height: 1160, alt: 'Adam Dąbrówka w kapeluszu' }}
+      portrait={{ src: '/nowa/adam-hero.webp', width: 1200, height: 1463, alt: 'Adam Dąbrówka w kapeluszu' }}
       rate={{ label: 'Oprocentowanie', from: '8%', to: '6,5%', cta: { label: 'Sprawdź, jak płacić mniej', href: '#kontakt' } }}
       books={BOOKS}
       bookCard={{ href: '/poradnik', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}

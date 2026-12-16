@@ -22,7 +22,7 @@ const ICON = {
   arrow: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>',
 };
 
-const callBtn = (label = "Zadzwoń", dark = false) =>
+const callBtn = (label = "Zostaw telefon", dark = false) =>
   `<a class="lp-btn${dark ? " is-dark" : ""}" href="${PHONE.href}"><span class="lp-btn-icon">${ICON.phone}</span><span class="lp-btn-roll"><span>${label}</span><span aria-hidden="true">${label}</span></span></a>`;
 
 /** Nagłówek z maską słów — jak na stronie głównej. */
@@ -53,10 +53,10 @@ ${metaTags({ title: docTitle, description, path, noindex, image })}${ld}
 <body class="lp np"><header class="np-head"><div class="lp-wrap np-head-in">
 <a class="np-logo" href="${BASE}/"><svg aria-hidden="true" class="ea-nav-hat" viewBox="0 0 64 36"><path d="M17 24 C 17 10, 21 4, 32 4 C 43 4, 47 10, 47 24 Z"/><path class="ea-nav-hat-band" d="M17.4 19.5 H 46.6 V 24 H 17 Z"/><path d="M2 26.5 C 10 22.5, 54 22.5, 62 26.5 C 56 31.5, 8 31.5, 2 26.5 Z"/></svg>Agent w kapeluszu</a>
 <nav aria-label="Główna"><ul>${NAV.map(([href, label]) => `<li><a href="${href}"${active === href ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}</ul></nav>
-<a class="np-call" href="${PHONE.href}">${ICON.phone}<span>Zadzwoń</span></a></div></header>
+<a class="np-call" href="${PHONE.href}">${ICON.phone}<span>Zostaw telefon</span></a></div></header>
 <main>${body}</main>
 <footer class="lp-wrap lp-footer"><p>© 2026 Adam Dąbrówka · Trójmiasto</p><p>Adam Dąbrówka nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a> · <a href="/rodo/">RODO</a></p><p class="np-foot-links">${FOOT_LINKS}</p></footer>
-<a class="lp-sticky np-sticky" href="${PHONE.href}">${ICON.phone}<span>Zadzwoń: ${PHONE.label}</span></a>
+<a class="lp-sticky np-sticky" href="${PHONE.href}">${ICON.phone}<span>Zostaw telefon</span></a>
 <script>(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});document.querySelectorAll(".rv,.lp-title,.np-card").forEach(el=>io.observe(el));
 const chips=document.querySelectorAll("[data-tag]");chips.forEach(c=>c.addEventListener("click",()=>{chips.forEach(x=>x.setAttribute("aria-pressed",x===c));const t=c.dataset.tag;document.querySelectorAll("[data-card-tag]").forEach(k=>{k.hidden=t!=="*"&&k.dataset.cardTag!==t})}));document.querySelectorAll("[data-gallery]").forEach(g=>{const main=g.querySelector("[data-main]");g.querySelectorAll("[data-src]").forEach(b=>b.addEventListener("click",()=>{main.animate([{opacity:.2,transform:"scale(1.03)"},{opacity:1,transform:"none"}],{duration:500,easing:"cubic-bezier(.16,1,.3,1)"});main.src=b.dataset.src;main.alt=b.dataset.alt;g.querySelectorAll("[data-src]").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true")}))})})();</script>
 </body></html>`;
@@ -100,8 +100,8 @@ function articlePage(x) {
   const { html, toc } = renderBody(x.body);
   const related = articles.filter((y) => y.slug !== x.slug && y.tag === x.tag).concat(articles.filter((y) => y.slug !== x.slug && y.tag !== x.tag)).slice(0, 3);
   const cta = isPurchase(x)
-    ? `<aside class="np-cta rv"><p class="np-cta-k">Na sprzedaż</p><h2>Zobacz nieruchomości z mojej oferty.</h2><p>Sprzedaję kilka konkretnych mieszkań i domów w Trójmieście. Zadzwoń, jeśli któraś Cię interesuje.</p><div class="np-cta-row"><a class="lp-btn" href="${BASE}/nieruchomosci/"><span class="lp-btn-icon">${ICON.arrow}</span><span class="lp-btn-roll"><span>Zobacz oferty</span><span aria-hidden="true">Zobacz oferty</span></span></a>${callBtn("Zadzwoń", true)}</div></aside>`
-    : `<aside class="np-cta rv"><p class="np-cta-k">Twój kredyt</p><h2>Sprawdźmy, ile możesz zaoszczędzić.</h2><p>Zadzwoń, umówimy spotkanie i policzę, ile możesz zaoszczędzić. Moja pomoc jest bezpłatna.</p><div class="np-cta-row">${callBtn()}<a class="lp-link" href="${BASE}/#oszczednosc">Najpierw policzę sam ${ICON.arrow}</a></div></aside>`;
+    ? `<aside class="np-cta rv"><p class="np-cta-k">Na sprzedaż</p><h2>Zobacz nieruchomości z mojej oferty.</h2><p>Sprzedaję kilka konkretnych mieszkań i domów w Trójmieście. Zostaw telefon, jeśli któraś Cię interesuje.</p><div class="np-cta-row"><a class="lp-btn" href="${BASE}/nieruchomosci/"><span class="lp-btn-icon">${ICON.arrow}</span><span class="lp-btn-roll"><span>Zobacz oferty</span><span aria-hidden="true">Zobacz oferty</span></span></a>${callBtn("Zostaw telefon", true)}</div></aside>`
+    : `<aside class="np-cta rv"><p class="np-cta-k">Twój kredyt</p><h2>Sprawdźmy, ile możesz zaoszczędzić.</h2><p>Zostaw telefon, umówimy spotkanie i policzę, ile możesz zaoszczędzić. Moja pomoc jest bezpłatna.</p><div class="np-cta-row">${callBtn()}<a class="lp-link" href="${BASE}/#oszczednosc">Najpierw policzę sam ${ICON.arrow}</a></div></aside>`;
   return shell({
     title: `${x.title} | Poradnik Adama Dąbrówki`,
     path: `/poradnik/${x.slug}/`,
@@ -147,7 +147,7 @@ function estatePage() {
 ${activeOffers.length ? `<div class="np-grid">${activeOffers.map(offerCard).join("")}</div>` : `<p class="np-lead rv">Obecnie brak ofert.</p>`}</div></section>
 <section class="lp-section lp-dark"><div class="lp-wrap">${eyebrow("Jak kupujemy")}${title(["Od oglądania", "do kluczy."], 1, "h2")}
 <ol class="lp-steps np-steps"><span aria-hidden="true" class="lp-steps-line is-x"></span><span aria-hidden="true" class="lp-steps-line is-y"></span>${steps.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
-${finalCta("Halo,", "Adam?", "Zadzwoń, opowiem o wybranej ofercie i umówimy oglądanie.", "nieruchomości")}`,
+${finalCta("Halo,", "Adam?", "Zostaw telefon, opowiem o wybranej ofercie i umówimy oglądanie.", "nieruchomości")}`,
   });
 }
 
@@ -155,8 +155,8 @@ const leadForm = (src) => `<form class="nw-form rv" data-nw-form data-src="${esc
 <div class="nw-form-row"><label class="nw-cb-f"><span>Imię i nazwisko</span><input type="text" name="name" autocomplete="name" placeholder="np. Anna Kowalska" required></label><label class="nw-cb-f"><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label><label class="nw-cb-f nw-cb-wide"><span>E-mail</span><input type="email" name="email" inputmode="email" autocomplete="email" placeholder="np. anna@gmail.com" required></label><button type="submit" class="nw-b">Oddzwoń do mnie</button></div>
 <label class="nw-cb-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="nw-cb-e" role="alert"></p></form>`;
 
-function finalCta(a = "Halo,", b = "Adam?", text = "Zadzwoń, opowiedz o swoim kredycie, a po rozmowie będziesz wiedzieć, ile możesz zaoszczędzić. Moja pomoc jest bezpłatna.", src = "poradnik") {
-  return `<section class="lp-final" id="kontakt"><div class="lp-wrap">${eyebrow("Jeden telefon")}${title([a, b], 0, "h2")}<div class="lp-final-row rv"><p>${text}</p><div class="lp-final-cta">${callBtn()}</div></div>${leadForm(src)}</div></section>`;
+function finalCta(a = "Halo,", b = "Adam?", text = "Zostaw telefon i opowiedz o swoim kredycie, a po rozmowie będziesz wiedzieć, ile możesz zaoszczędzić. Moja pomoc jest bezpłatna.", src = "poradnik") {
+  return `<section class="lp-final" id="kontakt"><div class="lp-wrap">${eyebrow("Jeden telefon")}${title([a, b], 0, "h2")}<div class="lp-final-row rv"><p>${text}</p></div>${leadForm(src)}</div></section>`;
 }
 
 function offerPage(o) {
@@ -188,7 +188,7 @@ ${imgs.length > 1 ? `<div class="np-thumbs">${imgs.map((im, i) => `<button type=
 <div class="lp-wrap np-art np-offer-body">
 <aside class="np-offer-side rv"><dl>${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>${callBtn("Zapytaj o ofertę")}</aside>
 <div class="np-prose">${(o.description || "").split(/\n+/).filter(Boolean).map((t) => `<p class="rv">${esc(t)}</p>`).join("")}
-<aside class="np-cta rv"><p class="np-cta-k">Oglądanie</p><h2>Chcesz zobaczyć na żywo?</h2><p>Zadzwoń, opowiem o szczegółach i umówimy termin oglądania.</p><div class="np-cta-row">${callBtn()}</div></aside></div></div>
+<aside class="np-cta rv"><p class="np-cta-k">Oglądanie</p><h2>Chcesz zobaczyć na żywo?</h2><p>Zostaw telefon, opowiem o szczegółach i umówimy termin oglądania.</p><div class="np-cta-row">${callBtn()}</div></aside></div></div>
 ${others.length ? `<section class="lp-section np-related"><div class="lp-wrap">${eyebrow("Inne oferty")}${title(["Zobacz też", "inne oferty."], 1, "h2")}<div class="np-grid">${others.map(offerCard).join("")}</div></div></section>` : ""}`,
   });
 }
@@ -306,7 +306,7 @@ function notFoundPage() {
     active: "",
     body: `<section class="lp-section np-hero"><div class="lp-wrap">${eyebrow("404")}${title(["Tej strony", "nie ma."])}
 <p class="np-lead rv">Mogła zostać przeniesiona albo oferta jest już nieaktualna. Zacznij od strony głównej albo zadzwoń.</p>
-<div class="np-cta-row rv"><a class="lp-btn" href="/"><span class="lp-btn-icon">${ICON.arrow}</span><span class="lp-btn-roll"><span>Strona główna</span><span aria-hidden="true">Strona główna</span></span></a>${callBtn("Zadzwoń", true)}</div></div></section>`,
+<div class="np-cta-row rv"><a class="lp-btn" href="/"><span class="lp-btn-icon">${ICON.arrow}</span><span class="lp-btn-roll"><span>Strona główna</span><span aria-hidden="true">Strona główna</span></span></a>${callBtn("Zostaw telefon", true)}</div></div></section>`,
   });
 }
 
