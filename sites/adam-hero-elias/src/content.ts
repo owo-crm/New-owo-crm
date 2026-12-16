@@ -34,11 +34,11 @@ export const FAQ = [
 
 export const ABOUT = {
   what: { tag: 'Zmiana banku', title: 'Czym jest refinansowanie?',
-    text: ['Refinansowanie kredytu hipotecznego to przeniesienie go do innego banku na korzystniejszych warunkach. Nowy bank spłaca Twój obecny kredyt, a Ty od tej chwili spłacasz zobowiązanie już w nim, zazwyczaj z niższą marżą, a więc z niższą ratą.',
-      'Zadłużenie i mieszkanie zostają takie same. Zmienia się tylko bank oraz warunki, na jakich spłacasz kredyt. Ja sprawdzam, czy w Twoim przypadku to się opłaca.'] },
+    text: ['Refinansowanie kredytu hipotecznego to **przeniesienie go do innego banku na korzystniejszych warunkach**. Nowy bank spłaca Twój obecny kredyt, a Ty od tej chwili spłacasz zobowiązanie już w nim, zazwyczaj **z niższą marżą, a więc z niższą ratą**.',
+      'Zadłużenie i mieszkanie zostają takie same. Zmienia się tylko bank oraz warunki, na jakich spłacasz kredyt. __Ja sprawdzam, czy w Twoim przypadku to się opłaca__.'] },
   catch: { tag: 'Gdzie jest haczyk?', title: 'Zero opłat za moją pomoc.',
-    text: ['Za rozmowę, analizę i prowadzenie całego procesu nic nie płacisz. Wynagrodzenie otrzymuję od banków, z którymi współpracuję, dopiero po uruchomieniu kredytu, a warunki są takie same jak w oddziale.',
-      'Zanim cokolwiek podpiszesz, pokażę Ci krok po kroku, co się zmieni, jakie koszty wiążą się ze zmianą banku i jak wypadają one w porównaniu z oszczędnością.'] },
+    text: ['Za rozmowę, analizę i prowadzenie całego procesu **nic nie płacisz**. Wynagrodzenie otrzymuję od banków, z którymi współpracuję, dopiero po uruchomieniu kredytu, a warunki są takie same jak w oddziale.',
+      'Zanim cokolwiek podpiszesz, pokażę Ci krok po kroku, co się zmieni, jakie koszty wiążą się ze zmianą banku i jak wypadają one w porównaniu __z oszczędnością__.'] },
   why: [
     { title: 'Niższa marża, niższa rata', text: 'Nowy bank może zaproponować korzystniejsze warunki, które obniżą miesięczną ratę.' },
     { title: 'Niższe ubezpieczenie', text: 'Zmiana banku może obniżyć miesięczną składkę ubezpieczeniową, niekiedy nawet o ponad 100 zł.' },

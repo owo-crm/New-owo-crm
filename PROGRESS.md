@@ -477,3 +477,4 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - Новое фото Адама лучшего качества (1220×1160, прозрачный фон) на первом экране и на «O mnie».
 - Калькулятор: минимум 5,5%; при 5,5–6% после смены считаем 5%, выше 6% — 5,5%; текст «Szacunkowe obniżenie… od 0,5 do nawet 5,5 p.p. i więcej».
 - Калькулятор: после смены 4,5% (при 5,5–6%) и 5% (выше 6%); текст «od 1 do nawet 6 punktów procentowych i więcej».
+- Блок «Zmiana banku / Haczyk»: выделения как в отзывах — красным ключевые фразы, зелёным «Ja sprawdzam…» и «z oszczędnością».

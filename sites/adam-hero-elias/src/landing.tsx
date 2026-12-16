@@ -24,6 +24,16 @@ const Rich = ({ text }: { text: string }) => (
   </>
 )
 
+/* Tekst z wyróżnieniami: **czerwone** i __zielone__ podkreślenie. */
+const Marked = ({ text }: { text: string }) => (
+  <>
+    {text.split(/(\*\*[^*]+\*\*|__[^_]+__)/).map((part, index) =>
+      part.startsWith('**') ? <b key={index} className='lp-hl'>{part.slice(2, -2)}</b>
+        : part.startsWith('__') ? <b key={index} className='lp-hl is-green'>{part.slice(2, -2)}</b>
+          : <Fragment key={index}>{part}</Fragment>)}
+  </>
+)
+
 /* Nagłówek sekcji: słowa wjeżdżają spod maski, jak imię w hero. */
 const Title = ({ lines, accent }: { lines: string[]; accent?: number }) => {
   const ref = useRef< HTMLHeadingElement >(null)
@@ -429,7 +439,7 @@ const About = () => (
           <Rise key={block.title} delay={index * 0.1} className='lp-about-col'>
             <Eyebrow>{block.tag}</Eyebrow>
             <h2 className='lp-about-h'>{block.title}</h2>
-            {block.text.map(par => <p key={par}>{par}</p>)}
+            {block.text.map(par => <p key={par}><Marked text={par} /></p>)}
           </Rise>
         ))}
       </div>

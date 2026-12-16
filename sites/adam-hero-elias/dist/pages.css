@@ -233,6 +233,9 @@
 /* Play: sam biały trójkąt z zaokrąglonymi rogami, bez tła */
 .lp-video-play { width: 96px; height: 96px; margin: -48px 0 0 -48px; padding: 0 0 0 6px; background: transparent; color: #fff; box-shadow: none; filter: drop-shadow(0 4px 14px rgb(0 0 0 / .45)); transition: transform .2s ease; }
 .lp-video-play:hover { transform: scale(1.08); }
+/* Wyróżnienia w bloku „Zmiana banku / Haczyk” — jak w opiniach */
+.lp-hl { font-weight: 700; color: var(--lp-ink); background: linear-gradient(transparent 62%, color-mix(in oklab, var(--lp-accent) 26%, transparent) 62%); }
+.lp-hl.is-green { background: linear-gradient(transparent 62%, color-mix(in oklab, #1f9d55 28%, transparent) 62%); }
 /* ------------------------- Podstrony /nowa (poradnik, nieruchomości) ------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
 body.np { margin: 0; }
