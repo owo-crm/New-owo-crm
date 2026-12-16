@@ -1267,7 +1267,6 @@ const SplitStage = () => {
             <em>{RATE.to}</em>
           </m.p>
         )}
-        <m.p className='sp-text' initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, d.intro + 0.1, 0.8)}>{INTRO.description}</m.p>
         <m.div className='sp-ctas' initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, d.intro + 0.2, 0.8)}>
           {RATE?.cta && (
             <a className='ea-rate-cta sp-btn' href={RATE.cta.href} data-ev='consultation_cta_click'>
