@@ -119,7 +119,7 @@ describe("telegramMessage — kabinet agenta", () => {
   it("pokazuje tylko imię i numer — bez źródła, kampanii i tematu", () => {
     const msg = telegramMessage(agentLead);
     expect(msg).toContain("Anna");
-    expect(msg).toContain("+48 511 000 111");
+    expect(msg).toContain("<code>+48 511 000 111</code>");
     expect(msg).not.toContain("refi-gdansk");
     expect(msg).not.toContain("agentwkapeluszu");
     expect(msg).not.toContain("Prośba o kontakt");

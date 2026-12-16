@@ -52,7 +52,8 @@ export function agentQueueMessage(
   const head =
     kind === "new_lead" ? "🔔 <b>Nowe zgłoszenie</b>" : kind === "update" ? "📋 <b>Czekają na telefon</b>" : "⏰ <b>Przypomnienie: oddzwoń</b>";
   const name = (item: QueueItem) => `<b>${escapeHtml(item.client_name.slice(0, 80))}</b>`;
-  const phone = (item: QueueItem) => escapeHtml(formatPhone(item.phone_e164));
+  // <code> — w Telegramie numer kopiuje się jednym dotknięciem.
+  const phone = (item: QueueItem) => (item.phone_e164 ? `<code>${escapeHtml(formatPhone(item.phone_e164))}</code>` : escapeHtml(formatPhone(null)));
   if (list.length === 1) {
     keyboard.text("✅ Skontaktowano", `contact:${list[0].id}`);
     return { text: `${head}\n\n👤 ${name(list[0])}\n📞 ${phone(list[0])}`, keyboard };
