@@ -114,9 +114,9 @@
 /* PC: tekst z przyciskiem po lewej, formularz po prawej — w jednym rzędzie. */
 @media (min-width: 1024px) {
   .lp-final > div.lp-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); column-gap: 48px; align-items: start; }
-  .lp-final > div.lp-wrap > * { grid-column: 1 / -1; }
+  .lp-final > div.lp-wrap > * { grid-column: 1; }
   .lp-final > div.lp-wrap > .lp-final-row { grid-column: 1; grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .lp-final > div.lp-wrap > :last-child { grid-column: 2; grid-row: 3; margin-top: 36px; }
+  .lp-final > div.lp-wrap > :last-child { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin-top: 0; }
   .lp-final > div.lp-wrap > :last-child .nw-form { margin-top: 0; }
   .lp-final > div.lp-wrap > :last-child .nw-form-row { grid-template-columns: 1fr 1fr; }
   .lp-final > div.lp-wrap > :last-child .nw-form-row .nw-b { grid-column: 1 / -1; }
