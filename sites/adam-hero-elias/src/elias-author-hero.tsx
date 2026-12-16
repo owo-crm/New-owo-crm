@@ -1234,6 +1234,61 @@ const FeaturedBook = () => {
 
 const DEPTH_SPRING = { stiffness: 50, damping: 18, mass: 0.9 }
 
+/* ------------------------- Pierwszy ekran: tekst po lewej, Adam po prawej ------------------------- */
+
+const SplitStage = () => {
+  const { INTRO, IMAGES, RATE, MOTION } = useElias()
+  const reduceMotion = useReduce()
+  const started = useIntroStarted()
+  const d = MOTION.delays
+  const [l1, l2, ...accent] = INTRO.headline
+
+  return (
+    <div className='ea-wrap sp'>
+      <div className='sp-copy'>
+        <h1 className='sp-h font-ea-display font-black'>
+          <span className='sr-only'>{INTRO.headline.join(' ')}</span>
+          {[[l1, l2].join(' '), accent.join(' ')].map((line, li) => (
+            <span key={line} className={li ? 'sp-line sp-accent' : 'sp-line'}>
+              {line.split(' ').map((word, wi, all) => (
+                <Fragment key={word}>
+                  <MaskedWord text={word} delay={d.first + (li * 2 + wi) * 0.1} from='below' />
+                  {wi < all.length - 1 ? ' ' : null}
+                </Fragment>
+              ))}
+            </span>
+          ))}
+        </h1>
+        {RATE && (
+          <m.p className='sp-rate' aria-label={`${RATE.label}: ${RATE.from} → ${RATE.to}`} initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, d.intro, 0.8)}>
+            <small>{RATE.label}</small>
+            <s>{RATE.from}</s>
+            <span aria-hidden>→</span>
+            <em>{RATE.to}</em>
+          </m.p>
+        )}
+        <m.p className='sp-text' initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, d.intro + 0.1, 0.8)}>{INTRO.description}</m.p>
+        <m.div className='sp-ctas' initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, d.intro + 0.2, 0.8)}>
+          {RATE?.cta && (
+            <a className='ea-rate-cta sp-btn' href={RATE.cta.href} data-ev='consultation_cta_click'>
+              <span>{RATE.cta.label}</span>
+              <span className='ea-rate-cta-icon'><ArrowUpRightIcon strokeWidth={2.2} /></span>
+            </a>
+          )}
+          <a className='sp-call' href='tel:+48660480415' data-ev='phone_click'>Zadzwoń: 660 480 415</a>
+        </m.div>
+      </div>
+      <div className='sp-photo'>
+        <m.span aria-hidden className='sp-circle' initial={{ scale: 0.6, opacity: 0 }} animate={started ? { scale: 1, opacity: 1 } : undefined} transition={reveal(reduceMotion, d.portrait, 1.1)} />
+        {IMAGES.portrait && (
+          <m.img src={IMAGES.portrait.src} alt={IMAGES.portrait.alt} width={IMAGES.portrait.width} height={IMAGES.portrait.height} fetchPriority='high' decoding='async'
+            initial={{ clipPath: 'inset(100% 0% 0% 0%)' }} animate={started ? { clipPath: 'inset(0% 0% 0% 0%)' } : undefined} transition={reveal(reduceMotion, d.portrait + 0.15, 1.2)} />
+        )}
+      </div>
+    </div>
+  )
+}
+
 /**
  * Painted back to front: the giant name, the book and the letter, then the portrait. With a mouse, the portrait and
  * the name drift apart for depth. The ink spotlight and custom cursor of the original are left out (too heavy).
@@ -1312,65 +1367,7 @@ const HeroSection = () => {
       <IntroContext.Provider value={started}>
         <HeroNavbar />
 
-        <div className='ea-wrap ea-stage'>
-          <div className='ea-canvas'>
-            <div className='ea-figure'>
-              <div className='ea-layer ea-layer-name'>
-                <h1 className='ea-name font-ea-display font-black uppercase'>
-                  <span className='sr-only'>{`${NAME.first} ${NAME.last}`}</span>
-                  <m.span className='ea-name-first text-ea-accent' style={{ x: firstX, y: firstY }}>
-                    <MaskedWord text={NAME.first} delay={delays.first} from='below' />
-                  </m.span>
-                  <m.span className='ea-name-last text-ea-ink' style={{ x: lastX, y: lastY }}>
-                    <MaskedWord text={NAME.last} delay={delays.last} from='above' reverse />
-                  </m.span>
-                </h1>
-              </div>
-
-              {RATE && (
-                <div className='ea-rate' aria-label={`${RATE.label}: ${RATE.from} → ${RATE.to}`}>
-                  <m.span className='ea-rate-label' initial={{ opacity: 0 }} animate={started ? { opacity: 1 } : undefined} transition={reveal(reduceMotion, delays.portrait + 0.6, 0.8)}>{RATE.label}</m.span>
-                  <m.span className='ea-rate-from' initial={{ opacity: 0, y: 12 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, delays.portrait + 0.75, 0.8)}>
-                    {RATE.from}
-                    <m.i initial={{ scaleX: 0 }} animate={started ? { scaleX: 1 } : undefined} transition={reveal(reduceMotion, delays.portrait + 1.4, 0.6)} />
-                  </m.span>
-                  <m.span className='ea-rate-to' initial={{ opacity: 0, scale: 0.6 }} animate={started ? { opacity: 1, scale: 1 } : undefined} transition={reduceMotion ? { duration: 0 } : { delay: delays.portrait + 1.9, type: 'spring', stiffness: 260, damping: 14 }}>{RATE.to}</m.span>
-                </div>
-              )}
-              {RATE?.cta && (
-                <m.a className='ea-rate-cta' href={RATE.cta.href} initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, delays.portrait + 1.2, 0.7)}>
-                  <span>{RATE.cta.label}</span>
-                  <span className='ea-rate-cta-icon'><ArrowUpRightIcon strokeWidth={2.2} /></span>
-                </m.a>
-              )}
-
-              <div className='ea-layer ea-layer-portrait'>
-                {IMAGES.portrait && (
-                <m.img
-                  src={IMAGES.portrait.src}
-                  alt={IMAGES.portrait.alt}
-                  width={IMAGES.portrait.width}
-                  height={IMAGES.portrait.height}
-                  fetchPriority='high'
-                  decoding='async'
-                  className='ea-portrait origin-bottom'
-                  style={{ x: portraitX }}
-                  initial={{ clipPath: 'inset(100% 0% 0% 0%)', scale: 1.06 }}
-                  animate={started ? { clipPath: 'inset(0% 0% 0% 0%)', scale: 1 } : undefined}
-                  transition={reveal(reduceMotion, delays.portrait, 1.3)}
-                />
-                )}
-              </div>
-            </div>
-
-            <AuthorIntro />
-            <OnScreenContext.Provider value={onScreen}>
-              {letter.messages.length > 0 && <TomorrowLetter />}
-              {BOOKS.length > 0 && <FeaturedBook />}
-            </OnScreenContext.Provider>
-            <SocialLinks />
-          </div>
-        </div>
+        <SplitStage />
       </IntroContext.Provider>
     </section>
   )
