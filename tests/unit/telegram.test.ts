@@ -4,6 +4,7 @@ import {
   sendTelegramLead,
   telegramManualInput,
   telegramMessage,
+  agentQueueMessage,
   tokenHash,
   type TelegramRepository,
 } from "@/lib/notify/telegram";
@@ -101,24 +102,65 @@ it("invalid data or unlinked chat cannot create a lead", async () => {
 });
 
 describe("telegramMessage — kabinet agenta", () => {
-  it("pokazuje temat, telefon, źródło i kampanię zamiast daty wydarzenia", () => {
-    const msg = telegramMessage({
-      id: "00000000-0000-4000-8000-000000000001",
-      client_name: "Prośba o telefon (strona)",
-      phone_e164: "+48511000111",
-      email: null,
-      event_type: null,
-      event_date: null,
-      event_city: null,
-      guests: null,
-      message: "Klient zostawił numer",
-      source_label: "Strona agentwkapeluszu.pl",
-      topic: "Zakup mieszkania",
-      campaign: "refi-gdansk",
-    });
-    expect(msg).toContain("Zakup mieszkania");
-    expect(msg).toContain("+48511000111");
-    expect(msg).toContain("Reklama: refi-gdansk");
-    expect(msg).not.toContain("Data do ustalenia");
+  const agentLead = {
+    id: "00000000-0000-4000-8000-000000000001",
+    client_name: "Anna",
+    phone_e164: "+48511000111",
+    email: null,
+    event_type: null,
+    event_date: null,
+    event_city: null,
+    guests: null,
+    message: "Klient zostawił numer",
+    source_label: "Strona agentwkapeluszu.pl",
+    topic: "Prośba o kontakt",
+    campaign: "refi-gdansk",
+  };
+  it("pokazuje tylko imię i numer — bez źródła, kampanii i tematu", () => {
+    const msg = telegramMessage(agentLead);
+    expect(msg).toContain("Anna");
+    expect(msg).toContain("+48 511 000 111");
+    expect(msg).not.toContain("refi-gdansk");
+    expect(msg).not.toContain("agentwkapeluszu");
+    expect(msg).not.toContain("Prośba o kontakt");
   });
+  it("kilka osób w kolejce = jedna wiadomość z przyciskami Numer 1, Numer 2", () => {
+    const second = { id: "00000000-0000-4000-8000-000000000002", client_name: "Jan", phone_e164: "+48600700800" };
+    const { text, keyboard } = agentQueueMessage([agentLead, second], "unanswered_15m");
+    expect(text).toContain("1.");
+    expect(text).toContain("2.");
+    expect(text).toContain("Jan");
+    const buttons = keyboard.inline_keyboard.flat();
+    expect(buttons.map((b) => b.text)).toEqual(["✅ Numer 1", "✅ Numer 2"]);
+    expect(buttons.map((b) => ("callback_data" in b ? b.callback_data : ""))).toEqual([
+      `contact:${agentLead.id}`,
+      `contact:${second.id}`,
+    ]);
+    expect(agentQueueMessage([]).text).toContain("Wszyscy skontaktowani");
+  });
+});
+
+it("po kliknięciu Numer N lista w wiadomości się odświeża (synchronizacja z CRM)", async () => {
+  const { bot, repository, calls } = setup();
+  repository.contact = vi.fn().mockResolvedValue(true);
+  repository.queue = vi.fn().mockResolvedValue([{ id: ID, client_name: "Jan", phone_e164: "+48600700800" }]);
+  await bot.handleUpdate({
+    update_id: 2,
+    callback_query: {
+      id: "cb1",
+      chat_instance: "x",
+      from: { id: 456, is_bot: false, first_name: "Test" },
+      data: `contact:${ID}`,
+      message: {
+        message_id: 9,
+        date: 1,
+        chat: { id: 123, type: "private", first_name: "Test" },
+        text: "⏰ Przypomnienie: oddzwoń\nCzeka na telefon: 2",
+      },
+    },
+  });
+  expect(repository.contact).toHaveBeenCalledWith("123", "456", ID);
+  const edit = calls.map(String).find((body) => body.includes("Czekają na telefon"));
+  expect(edit).toBeTruthy();
+  expect(edit).toContain("Jan");
 });

@@ -29,23 +29,50 @@ export function leadUrl(siteUrl: string, id: string) {
   if (!["https:", "http:"].includes(url.protocol)) throw new Error("invalid_site_url");
   return new URL(`/leady/${id}`, url).href;
 }
+/** Lead z kabinetu agenta (formularz „oddzwoń”): temat bez daty wydarzenia. */
+export function isAgentLead(lead: Pick<NotificationLead, "topic" | "event_type" | "event_date">) {
+  return Boolean(lead.topic && !lead.event_type && !lead.event_date);
+}
+export type QueueItem = { id: string; client_name: string; phone_e164: string | null };
+/** +48500600700 → +48 500 600 700 */
+export function formatPhone(phone: string | null) {
+  if (!phone) return "brak numeru";
+  const m = /^\+48(\d{3})(\d{3})(\d{3})$/.exec(phone);
+  return m ? `+48 ${m[1]} ${m[2]} ${m[3]}` : phone;
+}
+/** Jedna wiadomość z całą kolejką osób czekających na telefon; przyciski „✅ Numer N” oznaczają kontakt. */
+export function agentQueueMessage(
+  items: QueueItem[],
+  kind: import("./email.ts").NotificationKind | "update" = "new_lead",
+) {
+  const list = items.slice(0, 10);
+  const keyboard = new InlineKeyboard();
+  if (!list.length) return { text: "✅ <b>Wszyscy skontaktowani</b>\nNikt nie czeka na telefon.", keyboard };
+  const head =
+    kind === "new_lead" ? "🔔 <b>Nowe zgłoszenie</b>" : kind === "update" ? "📋 <b>Czekają na telefon</b>" : "⏰ <b>Przypomnienie: oddzwoń</b>";
+  const name = (item: QueueItem) => `<b>${escapeHtml(item.client_name.slice(0, 80))}</b>`;
+  const phone = (item: QueueItem) => escapeHtml(formatPhone(item.phone_e164));
+  if (list.length === 1) {
+    keyboard.text("✅ Skontaktowano", `contact:${list[0].id}`);
+    return { text: `${head}\n\n👤 ${name(list[0])}\n📞 ${phone(list[0])}`, keyboard };
+  }
+  const rows = list.map((item, i) => `<b>${i + 1}.</b> ${name(item)} — ${phone(item)}`);
+  list.forEach((item, i) => {
+    keyboard.text(`✅ Numer ${i + 1}`, `contact:${item.id}`);
+    if (i % 2 === 1) keyboard.row();
+  });
+  return {
+    text: `${head}\nCzeka na telefon: <b>${items.length}</b>\n\n${rows.join("\n")}\n\nKliknij numer, gdy już zadzwonisz — status w CRM zmieni się na „Skontaktowany”.`,
+    keyboard,
+  };
+}
 export function telegramMessage(
   lead: NotificationLead,
   kind: import("./email.ts").NotificationKind = "new_lead",
 ) {
-  if (lead.topic && !lead.event_type && !lead.event_date) {
-    // Kabinet agenta nieruchomości: bez daty wydarzenia i gości — temat, telefon, źródło, kampania.
-    return [
-      `${t(kind === "new_lead" ? "notifications.newLead" : kind === "unanswered_15m" ? "notifications.reminder15" : "notifications.reminder2h")} · ${escapeHtml(lead.topic.slice(0, 120))}`,
-      `<b>${escapeHtml(lead.client_name.slice(0, 200))}</b> · ${escapeHtml(lead.phone_e164 || lead.email || t("notifications.noContact"))}`,
-      escapeHtml(t("notifications.source", { source: lead.source_label.slice(0, 120) })),
-      lead.campaign
-        ? escapeHtml(t("notifications.campaign", { campaign: lead.campaign.slice(0, 120) }))
-        : "",
-      escapeHtml(lead.message.slice(0, 500)),
-    ]
-      .filter(Boolean)
-      .join("\n");
+  if (isAgentLead(lead)) {
+    // Kabinet agenta: tylko imię i numer — źródło i kampania nie są agentowi potrzebne.
+    return agentQueueMessage([lead], kind).text;
   }
   const date = lead.event_date?.split("-").reverse().join(".") ?? t("notifications.noDate");
   return [
@@ -71,8 +98,14 @@ export async function sendTelegramLead(
   siteUrl: string,
   enabled = false,
   kind: import("./email.ts").NotificationKind = "new_lead",
+  queue?: QueueItem[],
 ) {
   if (!enabled) return { status: "disabled" as const };
+  if (isAgentLead(lead)) {
+    const message = agentQueueMessage(queue ?? [lead], kind);
+    await bot.api.sendMessage(chatId, message.text, { parse_mode: "HTML", reply_markup: message.keyboard });
+    return { status: "sent" as const };
+  }
   const keyboard = new InlineKeyboard()
     .text(t("notifications.contacted"), `contact:${lead.id}`)
     .row();
@@ -114,6 +147,8 @@ export type TelegramRepository = {
     updateId: number,
   ): Promise<{ id: string }>;
   contact(chat: string, user: string, leadId: string): Promise<boolean>;
+  /** Osoby czekające na telefon w firmie powiązanej z czatem (kabinet agenta). */
+  queue?(chat: string, user: string): Promise<QueueItem[]>;
 };
 export function createTelegramBot(options: {
   token: string;
@@ -197,6 +232,18 @@ export function createTelegramBot(options: {
     await ctx.answerCallbackQuery({
       text: t(ok ? "notifications.contactSaved" : "notifications.noAccess"),
     });
+    // Odświeżamy listę w wiadomości: zostają tylko ci, do których jeszcze nie dzwoniono.
+    if (ok && options.repository.queue && /^(🔔 Nowe zgłoszenie|⏰ Przypomnienie: oddzwoń|📋 Czekają na telefon)/u.test(ctx.callbackQuery.message?.text ?? "")) {
+      try {
+        const message = agentQueueMessage(
+          await options.repository.queue(String(ctx.chat!.id), String(ctx.from.id)),
+          "update",
+        );
+        await ctx.editMessageText(message.text, { parse_mode: "HTML", reply_markup: message.keyboard });
+      } catch {
+        // wiadomość bez zmian albo za stara do edycji — nic nie robimy
+      }
+    }
   });
   return bot;
 }

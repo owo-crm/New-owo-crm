@@ -1,5 +1,6 @@
 import { one, type Queryable } from "../db/core.ts";
-import type { TelegramRepository } from "./telegram.ts";
+import type { QueueItem, TelegramRepository } from "./telegram.ts";
+import { AGENT_QUEUE_SQL } from "./agent-queue.ts";
 export function createTelegramRepository(
   db: Queryable,
   onIngest?: (id: string) => void,
@@ -38,6 +39,16 @@ export function createTelegramRepository(
         [chat, user, id],
       );
       return row?.ok === true;
+    },
+    async queue(chat, user) {
+      const link = await one<{ organization_id: string }>(
+        db,
+        "select organization_id from public.telegram_links where chat_id=$1 and telegram_user_id=$2",
+        [chat, user],
+      );
+      if (!link) return [];
+      const { rows } = await db.query<QueueItem>(AGENT_QUEUE_SQL, [link.organization_id]);
+      return rows;
     },
   };
 }
