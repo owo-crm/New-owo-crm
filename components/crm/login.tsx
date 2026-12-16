@@ -1,14 +1,14 @@
 "use client";
 import { useActionState } from "react";
 import { motion } from "motion/react";
-import { signIn, type FormState } from "@/lib/auth/actions";
+import { crmAdminSignIn, type CrmLoginState } from "@/lib/crm/admin-auth";
 import { CRM_STYLE } from "./style";
 import { EXPO, Field } from "./kit";
 import { HatLogo } from "./shell";
 
 /** Вход в CRM на домене Адама; после входа — /crm. */
 export function CrmLogin({ noOrg }: { noOrg: boolean }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(signIn, {});
+  const [state, action, pending] = useActionState<CrmLoginState, FormData>(crmAdminSignIn, {});
   return (
     <div data-theme="light" data-palette="mono" className="cb relative isolate grid min-h-[100dvh] place-items-center px-4 py-10">
       <style>{CRM_STYLE}</style>
@@ -32,14 +32,13 @@ export function CrmLogin({ noOrg }: { noOrg: boolean }) {
           </span>
         </div>
         {noOrg && <p className="rounded-[14px] bg-[var(--cb-warn-soft)] px-3.5 py-2.5 text-[13px] text-[var(--cb-warn)]">To konto nie ma dostępu do CRM.</p>}
-        <input type="hidden" name="next" value="/crm" />
-        <Field label="E-mail" err={state.errors?.email}>
-          <input name="email" type="email" autoComplete="email" required defaultValue={state.email} className="cb-input max-md:text-base" />
+        <Field label="Login">
+          <input name="login" defaultValue={state.login} autoComplete="username" autoCapitalize="none" required className="cb-input max-md:text-base" />
         </Field>
-        <Field label="Hasło" err={state.errors?.password}>
+        <Field label="Hasło">
           <input name="password" type="password" autoComplete="current-password" required className="cb-input max-md:text-base" />
         </Field>
-        {state.message && <p className="text-[13px] font-semibold text-[var(--cb-down)]">{state.message}</p>}
+        {state.error && <p className="text-[13px] font-semibold text-[var(--cb-down)]">{state.error}</p>}
         <button type="submit" className="cb-btn cb-btn-ink h-11" disabled={pending}>{pending ? "Loguję…" : "Zaloguj się"}</button>
       </motion.form>
     </div>
