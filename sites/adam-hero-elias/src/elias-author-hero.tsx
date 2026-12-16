@@ -418,6 +418,9 @@ const FLOOD = { fromRadius: 70, toRadius: 760 }
 
 type InkSplashProps = { onOpen: () => void }
 
+/** Ekran ładowania pokazuje markę, nie nagłówek strony. */
+const SPLASH_TEXT = { first: 'AGENT W', last: 'KAPELUSZU' }
+
 const InkSplash = ({ onOpen }: InkSplashProps) => {
   const { INTRO, NAME, SPLASH } = useElias()
   const [tracing, setTracing] = useState(false)
@@ -529,20 +532,20 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
           </defs>
 
           <g clipPath={`url(#${wipeId})`} filter='url(#ea-ink-outline)' textAnchor='middle'>
-            <text x={500} y={255} fontSize={158} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
-              {NAME.first.toUpperCase()}
+            <text x={500} y={255} fontSize={196} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
+              {SPLASH_TEXT.first}
             </text>
-            <text x={500} y={424} fontSize={128} letterSpacing='0.02em' fill='var(--color-ea-page)'>
-              {NAME.last.toUpperCase()}
+            <text x={500} y={424} fontSize={150} letterSpacing='0.02em' fill='var(--color-ea-page)'>
+              {SPLASH_TEXT.last}
             </text>
           </g>
 
           <g clipPath={`url(#${clipId})`} textAnchor='middle'>
-            <text x={500} y={255} fontSize={158} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
-              {NAME.first.toUpperCase()}
+            <text x={500} y={255} fontSize={196} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
+              {SPLASH_TEXT.first}
             </text>
-            <text x={500} y={424} fontSize={128} letterSpacing='0.02em' fill='var(--color-ea-page)'>
-              {NAME.last.toUpperCase()}
+            <text x={500} y={424} fontSize={150} letterSpacing='0.02em' fill='var(--color-ea-page)'>
+              {SPLASH_TEXT.last}
             </text>
           </g>
 

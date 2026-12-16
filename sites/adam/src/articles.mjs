@@ -57,7 +57,7 @@ const base = [
     body: [
       ["p", "Zmiana kredytu to nie tylko niższa rata. Zanim ocenisz opłacalność, zbierz wszystkie koszty, jakie mogą się pojawić."],
       ["h2", "Z jakimi kosztami się liczyć"],
-      ["ul", ["prowizja za udzielenie nowego kredytu (nie każdy bank ją pobiera),", "wycena nieruchomości — orientacyjnie około 800 zł, płatna osobie wykonującej wycenę,", "ubezpieczenia wymagane przez nowy bank,", "opłaty związane z ustanowieniem lub zmianą zabezpieczeń."]],
+      ["ul", ["prowizja za udzielenie nowego kredytu (nie każdy bank ją pobiera),", "wycena nieruchomości — orientacyjnie około 450 zł za mieszkanie i 600 zł za dom, płatna osobie wykonującej wycenę,", "ubezpieczenia wymagane przez nowy bank,", "opłaty związane z ustanowieniem lub zmianą zabezpieczeń."]],
       ["h2", "Wcześniejsza spłata obecnego kredytu"],
       ["p", "W początkowym okresie obowiązywania umowy bank może pobrać prowizję za wcześniejszą spłatę. Sprawdź zapisy swojej umowy, zanim zaczniesz liczyć oszczędność."],
       ["h2", "Jak je uwzględnić"],

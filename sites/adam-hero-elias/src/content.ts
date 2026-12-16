@@ -15,20 +15,21 @@ export const REVIEWS = [
 
 export const STEPS = [
   { tag: 'Dziś', title: 'Krótki telefon', text: 'Pytam o bank, kwotę kredytu, pozostały kapitał, liczbę rat, marżę, ratę i składkę ubezpieczenia na życie. Umawiamy spotkanie.' },
-  { tag: 'W biurze', title: 'Spotkanie', text: 'Spotykamy się osobiście w biurze w Gdańsku lub w Gdyni. Wszystko jest jawne i możesz zadać każde pytanie.' },
+  { tag: 'W biurze', title: 'Spotkanie', text: 'Spotykamy się w biurze w Gdańsku lub w Gdyni, ewentualnie online, jeśli nie chcesz wychodzić z domu.' },
   { tag: 'Porównanie', title: 'Najlepsza oferta', text: 'Mam dostęp do ofert wielu banków. Zestawiamy je i wybieramy najkorzystniejszą w Twojej sytuacji.' },
   { tag: 'Do podpisu', title: 'Przenosimy kredyt', text: 'Przygotowuję dokumenty, omawiam umowy i prowadzę Cię przez formalności. Potem płacisz niższą ratę.' }
 ]
 
 export const FAQ = [
-  ['Czy refinansowanie kredytu hipotecznego się opłaca?', 'Zależy od Twojej umowy. Dlatego na początku sprawdzam ją i mówię wprost, czy zmiana ma sens oraz ile możesz zyskać. Jeśli się nie opłaca, nie namawiam.'],
-  ['Czy muszę coś dopłacać za pomoc?', 'Nie. Moja pomoc jest dla Ciebie bezpłatna, a koszty zmiany banku zwykle pokrywa bonus od nowego banku. Wszystkie koszty znasz przed decyzją.'],
-  ['Po jakim czasie można przenieść kredyt do innego banku?', 'To kwestia indywidualna, nie ma jednego przepisu. Zależy od Twojej umowy i banku. Sprawdzę Twój kredyt i powiem, czy możesz go już przenieść.'],
-  ['Czy muszę przyjść do biura?', 'Tak, spotykamy się osobiście w Trójmieście, w biurze w Gdańsku lub w Gdyni. Dzięki temu wszystko jest jawne, a Ty możesz zadać każde pytanie. Telefonicznie ustalamy tylko szczegóły i formalności.'],
-  ['Ile trwa refinansowanie?', 'Zwykle od 2 do 5 miesięcy, w zależności od banku i Twojej sytuacji. Przez cały ten czas pilnuję terminów i formalności.'],
-  ['Czy zmiana banku jest bezpieczna dla mojego kredytu?', 'Nic nie dzieje się bez Twojej wiedzy i zgody. Każdy krok omawiamy razem, a decyzję podejmujesz Ty.'],
-  ['Czy muszę zmieniać bank?', 'Niekoniecznie. Czasem lepsza jest nadpłata albo pozostanie przy obecnym kredycie. Porównamy wszystkie drogi.'],
-  ['Kto podejmuje decyzję kredytową?', 'Zawsze bank. Ja porównuję warunki i prowadzę Cię przez proces, a Ty decydujesz, czy z niego skorzystać.']
+  ['Czy refinansowanie kredytu hipotecznego się opłaca?', 'Zależy od Twojej obecnej umowy kredytowej. Dlatego na początku sprawdzam ją i mówię wprost, czy zmiana ma sens oraz ile możesz zyskać. Jeśli się nie opłaca, nie namawiam.'],
+  ['Po jakim czasie można przenieść kredyt do innego banku?', 'To kwestia indywidualna i nie wynika z jednego, ogólnego przepisu, który można by opisać na stronie. Zależy od Twojej umowy i banku. Sprawdzę Twój kredyt i powiem Ci, czy możesz go już przenieść.'],
+  ['Czy muszę coś dopłacać za pomoc?', 'Nie. Moja pomoc jest dla Ciebie w 100% bezpłatna. Po Twojej stronie będzie opłata za wycenę nieruchomości, około 450 zł za mieszkanie i 600 zł za dom, oraz wpis i wykreślenie hipoteki — 319 zł. Często banki proponują promocje za przeniesienie kredytu i oferują bonus w wysokości około 1000 zł, który może pokryć wszystkie koszty.'],
+  ['Czy zmiana banku jest bezpieczna dla mojego kredytu?', 'Oczywiście, nic nie dzieje się bez Twojej wiedzy i zgody. Każdy krok omawiamy razem, a decyzję podejmujesz Ty.'],
+  ['Czy muszę przyjść do biura?', 'Możemy spotkać się w biurze w Gdańsku lub Gdyni, ewentualnie online, jeśli nie chcesz wychodzić z domu.'],
+  ['Ile trwa cały proces?', 'Cały proces trwa około 4–8 tygodni, a jego długość zależy od wielu czynników.'],
+  ['Czy podczas refinansowania mogę zmienić okres kredytowania?', 'Tak. Można zarówno skrócić okres spłaty, aby ograniczyć odsetki, jak i go wydłużyć, aby obniżyć miesięczną ratę.'],
+  ['Czy można refinansować kredyt ze stałym oprocentowaniem?', 'Tak, ale w okresie obowiązywania stałej stopy procentowej można przenieść kredyt wyłącznie na inny kredyt z oprocentowaniem stałym, na odpowiednio długi okres. Nie ma możliwości przejścia na oprocentowanie zmienne przed zakończeniem obowiązującego okresu stałej stopy. Natomiast kredyt ze zmiennym oprocentowaniem można refinansować zarówno na stałe, jak i zmienne.'],
+  ['Czy wzrost wartości mojego mieszkania może pomóc w uzyskaniu lepszych warunków?', 'Tak. Wyższa wartość nieruchomości może poprawić wskaźnik LTV, co potencjalnie zwiększa szanse na uzyskanie korzystniejszej oferty.']
 ]
 
 export const ABOUT = {

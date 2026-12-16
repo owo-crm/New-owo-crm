@@ -464,3 +464,9 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - Везде вместо «можно онлайн/по телефону» — встречи в офисе в Гданьске или Гдыне, телефон только для деталей и формальностей.
 - FAQ: «Czy muszę przyjść do biura?» и «Ile trwa refinansowanie? — zwykle od 2 do 5 miesięcy».
 - «Biuro w Sopocie» заменено на «biura w Gdańsku i Gdyni» (по тексту Адама).
+
+## Сайт Адама: FAQ по файлу Адама, заставка с брендом
+- FAQ главной = 9 вопросов из файла Адама (стоимость: wycena ~450/600 zł, hipoteka 319 zł, bonus ~1000 zł; срок 4–8 недель; офис Гданьск/Гдыня или онлайн).
+- Те же цифры и формулировки — в FAQ городов и статьях (было «800 zł», «2–5 miesięcy», «tylko biuro»).
+- Заставка при загрузке показывает «AGENT W KAPELUSZU», а не заголовок страницы.
+- Сделаны 3 макета нового первого экрана на выбор (не на сайте).

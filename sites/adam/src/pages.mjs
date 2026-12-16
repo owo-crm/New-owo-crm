@@ -32,7 +32,7 @@ const ICONS = {
 };
 const faqItems = [
   ["Czy refinansowanie zawsze się opłaca?", "Nie. Wszystko zależy od różnicy w oprocentowaniu, pozostałego kapitału i okresu oraz indywidualnej oceny banku. Bywa, że zmiana nie ma sensu — i to też warto wiedzieć."],
-  ["Ile to kosztuje?", "Moja pomoc w kontakcie i organizacji procesu refinansowania jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości — jej orientacyjny koszt to około 800 zł. Opłatę klient przekazuje bezpośrednio osobie wykonującej wycenę, nie mnie. Dokładny koszt i konieczność wyceny są potwierdzane indywidualnie."],
+  ["Ile to kosztuje?", "Moja pomoc jest w 100% bezpłatna. Po Twojej stronie jest wycena nieruchomości (około 450 zł za mieszkanie, 600 zł za dom) oraz wpis i wykreślenie hipoteki — 319 zł. Banki często dają za przeniesienie kredytu bonus około 1000 zł, który może pokryć te koszty."],
   ["Czy muszę zmieniać bank?", "Niekoniecznie. Czasem wystarczy nadpłata albo pozostanie przy obecnym kredycie. Porównamy możliwe drogi."],
   ["Kto podejmuje decyzję?", "Decyzję kredytową podejmuje bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, Ty decydujesz, czy z niego skorzystać."],
   ["Jakie dane muszę podać w formularzu?", "W krótkim formularzu tylko imię i telefon (e-mail opcjonalnie). W formularzu wielokrokowym możesz dodatkowo podać orientacyjne dane kredytu — kwotę, ratę, oprocentowanie — żebym przygotował się do rozmowy. Nigdy nie prosimy o numery dokumentów ani loginy do bankowości."],
@@ -130,7 +130,7 @@ const calcList = [
 ];
 const guideCards = (slugs) => `<div class="g3">${slugs.map((sl) => articles.find((x) => x.slug === sl)).filter(Boolean).map(card).join("")}</div>`;
 const offerFaq = [
-  ["Czy pomoc w refinansowaniu jest płatna?", "Moja pomoc w kontakcie i organizacji procesu jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości (orientacyjnie około 800 zł), płatna osobie wykonującej wycenę. Dokładny koszt potwierdzamy indywidualnie."],
+  ["Czy pomoc w refinansowaniu jest płatna?", "Moja pomoc jest w 100% bezpłatna. Po Twojej stronie jest wycena nieruchomości (około 450 zł za mieszkanie, 600 zł za dom) oraz wpis i wykreślenie hipoteki — 319 zł. Banki często dają za przeniesienie kredytu bonus około 1000 zł, który może pokryć te koszty."],
   ["Czy muszę mieć dokumenty na pierwszą rozmowę?", "Nie. Wystarczy, że opowiesz o swoim kredycie. Dokumenty będą potrzebne dopiero, gdy zdecydujesz się iść dalej."],
   ["Czy zawsze trzeba zmieniać bank?", "Niekoniecznie. Czasem wystarczy nadpłata albo pozostanie przy obecnym kredycie. Porównamy możliwe drogi."],
   ["Kto podejmuje decyzję kredytową?", "Zawsze bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, a Ty decydujesz, czy z niego skorzystać."],
@@ -453,7 +453,7 @@ export const CITY = {
     ex: { balance: 400000, years: 25, from: 8, to: 6.5 },
     faq: [
       ["Czy działasz tylko w Trójmieście?", "Moim głównym obszarem jest Trójmiasto i okolice. Spotykamy się w biurze w Gdańsku lub w Gdyni."],
-      ["Gdzie możemy się spotkać?", "Spotykamy się osobiście w moim biurze w Gdańsku lub w Gdyni. Telefonicznie ustalamy tylko szczegóły i formalności."],
+      ["Gdzie możemy się spotkać?", "Spotykamy się w moim biurze w Gdańsku lub w Gdyni, ewentualnie online, jeśli nie chcesz wychodzić z domu."],
     ],
   },
   gdansk: {
@@ -475,7 +475,7 @@ export const CITY = {
     ex: { balance: 450000, years: 28, from: 8, to: 6.5 },
     faq: [
       ["Czy refinansowanie jest możliwe przy mieszkaniu w kamienicy lub bloku z wielkiej płyty?", "Tak, rodzaj budynku sam w sobie nie wyklucza refinansowania. Banki mogą inaczej oceniać wartość lokalu i prosić o dodatkowe dokumenty, dlatego sprawdzam to jeszcze przed złożeniem wniosku."],
-      ["Gdzie się spotykamy?", "Spotykamy się osobiście w moim biurze w Gdańsku lub w Gdyni. Telefonicznie ustalamy tylko szczegóły i formalności."],
+      ["Gdzie się spotykamy?", "Spotykamy się w moim biurze w Gdańsku lub w Gdyni, ewentualnie online, jeśli nie chcesz wychodzić z domu."],
     ],
   },
   gdynia: {
@@ -497,7 +497,7 @@ export const CITY = {
     ex: { balance: 400000, years: 25, from: 8, to: 6.5 },
     faq: [
       ["Co się dzieje, gdy kończy się okres stałego oprocentowania?", "Bank proponuje nowe warunki, zwykle ze stopą zmienną lub nowym okresem stałej stopy. To dobry moment, żeby porównać je z ofertami innych banków — chętnie to dla Ciebie policzę."],
-      ["Czy spotkamy się w Gdyni?", "Tak. Spotykamy się osobiście w moim biurze w Gdańsku lub w Gdyni. Telefonicznie ustalamy tylko szczegóły i formalności."],
+      ["Czy spotkamy się w Gdyni?", "Tak. Spotykamy się w moim biurze w Gdańsku lub w Gdyni, ewentualnie online, jeśli nie chcesz wychodzić z domu."],
     ],
   },
   sopot: {
@@ -519,13 +519,13 @@ export const CITY = {
     ex: { balance: 700000, years: 25, from: 8, to: 6.5 },
     faq: [
       ["Czy refinansowanie ma sens przy wyższej kwocie kredytu?", "Zwykle tak, bo przy większej kwocie nawet niewielka różnica w marży daje wyraźną różnicę w racie. Mimo to zawsze liczę pełny koszt zmiany banku — czasem odpowiedź brzmi „jeszcze nie”."],
-      ["Gdzie się spotkamy, jeśli mieszkam w Sopocie?", "Spotykamy się osobiście w moim biurze w Gdańsku lub w Gdyni. Telefonicznie ustalamy tylko szczegóły i formalności. Z Sopotu to kilkanaście minut."],
+      ["Gdzie się spotkamy, jeśli mieszkam w Sopocie?", "Spotykamy się w moim biurze w Gdańsku lub w Gdyni, ewentualnie online, jeśli nie chcesz wychodzić z domu. Z Sopotu to kilkanaście minut."],
     ],
   },
 };
 const lpFaq = (c) => [
   [`Czy refinansowanie kredytu ${c.in} zawsze się opłaca?`, "Nie. Zależy to od różnicy w oprocentowaniu, pozostałego kapitału, okresu spłaty i kosztów zmiany. Dlatego najpierw liczymy — czasem uczciwa odpowiedź brzmi „na razie nie”."],
-  ["Ile kosztuje Twoja pomoc?", "Moja pomoc w kontakcie i organizacji procesu refinansowania jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości (orientacyjnie około 800 zł), płatna osobie wykonującej wycenę."],
+  ["Ile kosztuje Twoja pomoc?", "Moja pomoc jest w 100% bezpłatna. Po Twojej stronie jest wycena nieruchomości (około 450 zł za mieszkanie, 600 zł za dom) oraz wpis i wykreślenie hipoteki — 319 zł. Banki często dają za przeniesienie kredytu bonus około 1000 zł, który może pokryć te koszty."],
   ["Czy muszę mieć dokumenty na pierwszą rozmowę?", "Nie. Wystarczy, że opowiesz o kredycie: ile zostało do spłaty, jakie masz oprocentowanie i co chcesz osiągnąć."],
   ["Kto podejmuje decyzję kredytową?", "Zawsze bank. Ja przygotowuję porównanie i prowadzę Cię przez proces, a Ty decydujesz, czy z niego skorzystać."],
   ...c.faq,

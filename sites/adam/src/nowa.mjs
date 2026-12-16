@@ -228,8 +228,8 @@ ${finalCta("Halo,", "Adam?", undefined, "o mnie")}`,
 const faqList = (items) => `<div class="lp-faq">${items.map(([q, a], i) => `<details class="lp-faq-item rv" style="--d:${i * 0.05}s"><summary><span>${esc(q)}</span><span class="lp-faq-icon" aria-hidden="true">+</span></summary><div class="lp-faq-answer"><p>${esc(a)}</p></div></details>`).join("")}</div>`;
 const CITY_FAQ = (c) => [
   [`Czy refinansowanie kredytu ${c.in} zawsze się opłaca?`, "Nie. Zależy to od różnicy w oprocentowaniu, pozostałego kapitału, okresu spłaty i kosztów zmiany. Dlatego najpierw liczymy — czasem uczciwa odpowiedź brzmi „na razie nie”."],
-  ["Ile kosztuje Twoja pomoc?", "Moja pomoc jest bezpłatna. W niektórych przypadkach potrzebna jest osobna wycena nieruchomości (orientacyjnie około 800 zł), płatna osobie wykonującej wycenę."],
-  ["Ile trwa refinansowanie?", "Zwykle od 2 do 5 miesięcy, w zależności od banku i Twojej sytuacji."],
+  ["Ile kosztuje Twoja pomoc?", "Moja pomoc jest w 100% bezpłatna. Po Twojej stronie jest wycena nieruchomości (około 450 zł za mieszkanie, 600 zł za dom) oraz wpis i wykreślenie hipoteki — 319 zł. Banki często dają za przeniesienie kredytu bonus około 1000 zł, który może pokryć te koszty."],
+  ["Ile trwa cały proces?", "Około 4–8 tygodni, a jego długość zależy od wielu czynników."],
   ["Czy muszę mieć dokumenty na pierwszą rozmowę?", "Nie. Wystarczy, że opowiesz o kredycie: ile zostało do spłaty, jakie masz oprocentowanie i co chcesz osiągnąć."],
   ["Kto podejmuje decyzję kredytową?", "Zawsze bank. Ja porównuję warunki i prowadzę Cię przez proces, a Ty decydujesz, czy z tego skorzystać."],
   ...c.faq,
@@ -247,7 +247,7 @@ function cityPage(key) {
   const e = c.ex, eF = annuity(e.balance, e.from, e.years * 12), eT = annuity(e.balance, e.to, e.years * 12);
   const steps = [
     ["Dzwonisz", "Telefon lub numer w formularzu. Krótko opowiadasz o kredycie i umawiamy spotkanie."],
-    ["Spotykamy się", "W biurze w Gdańsku lub w Gdyni porównuję Twoje warunki z ofertami banków i liczę pełny koszt zmiany."],
+    ["Spotykamy się", "W biurze w Gdańsku lub w Gdyni (ewentualnie online) porównuję Twoje warunki z ofertami banków i liczę pełny koszt zmiany."],
     ["Decydujesz", "Dostajesz konkretne liczby. Jeśli zmiana się opłaca — prowadzę Cię przez cały proces."],
   ];
   const local = key === "trojmiasto"
