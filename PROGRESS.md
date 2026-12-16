@@ -449,3 +449,11 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - Заявка с любой формы → `Lead` (content_name = форма, content_category = form / lead_magnet).
 - Лид-магнит («oddzwonię» popup): показ → `LeadMagnetView`, заявка → `Lead` + `LeadMagnetSubmit`.
 - Клик по телефону → `Contact`. Проверено (без реальных заявок, запрос в CRM подменён).
+
+## Сайт Адама: «Zmniejsz swoją ratę», новое фото, тексты Адама
+- Главный заголовок «Halo, kredyt?» → «Zmniejsz swoją ratę». Новое фото Адама (фон вырезан), стоит под заголовком и не закрывает буквы.
+- 8% → 6,5% — маленькие цифры рядом с заголовком; в бежевом блоке осталась только кнопка «Sprawdź, jak płacić mniej». Подписи «Refinansowanie / Niższa rata / Trójmiasto» убраны.
+- Текст под заголовком — из файла Адама («Masz kredyt hipoteczny? Sprawdźmy, czy może być tańszy.» + абзац).
+- Новый блок: «Czym jest refinansowanie?», «Gdzie jest haczyk?», «Czy Twój kredyt mógłby być tańszy?» (3 выгоды).
+- Шаги, FAQ и финальный призыв — по текстам Адама. Калькулятор: ставка после смены банка = текущая − 1,2 п.п.
+- Проверено на 390/1280/1440/1920: заголовок не налезает на фото и карточку, без прокрутки вбок.

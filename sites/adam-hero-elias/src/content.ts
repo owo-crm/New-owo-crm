@@ -14,16 +14,31 @@ export const REVIEWS = [
 ]
 
 export const STEPS = [
-  { tag: 'Dziś', title: 'Krótki telefon', text: 'Mówisz, ile zostało do spłaty i jaką masz ratę. Bez dokumentów i bez wizyty w banku.' },
-  { tag: 'Po rozmowie', title: 'Konkretne liczby', text: 'Porównuję Twój kredyt z ofertami banków i pokazuję: ile mniej co miesiąc i ile w sumie.' },
-  { tag: 'Ty decydujesz', title: 'Uczciwa ocena', text: 'Jeśli zmiana się nie opłaca, mówię to wprost. Bez presji i bez ukrytych kosztów.' },
-  { tag: 'Do podpisu', title: 'Formalności', text: 'Pomagam zebrać dokumenty i pilnuję terminów, aż do podpisania nowej umowy.' }
+  { tag: 'Dziś', title: 'Bezpłatna rozmowa', text: 'Dzwonię i pytam o bank, kwotę kredytu, pozostały kapitał, liczbę rat, marżę, wysokość raty i składki ubezpieczenia na życie.' },
+  { tag: 'Jak Ci wygodnie', title: 'Spotkanie', text: 'W biurze w Gdańsku, w Gdyni albo online, bez wychodzenia z domu.' },
+  { tag: 'Porównanie', title: 'Najlepsza oferta', text: 'Mam dostęp do ofert wielu banków. Zestawiamy je i wybieramy najkorzystniejszą w Twojej sytuacji.' },
+  { tag: 'Do podpisu', title: 'Przenosimy kredyt', text: 'Przygotowuję dokumenty, omawiam umowy i prowadzę Cię przez formalności. Potem płacisz niższą ratę.' }
 ]
 
 export const FAQ = [
-  ['Ile kosztuje Twoja pomoc?', 'Moja pomoc przy refinansowaniu jest bezpłatna. Czasem bank wymaga wyceny nieruchomości (orientacyjnie ok. 800 zł), którą płacisz bezpośrednio rzeczoznawcy. Wszystkie koszty znasz przed decyzją.'],
-  ['Czy refinansowanie zawsze się opłaca?', 'Nie. Zależy od różnicy w oprocentowaniu, pozostałej kwoty i okresu oraz od oceny banku. Jeśli się nie opłaca, powiem to od razu.'],
-  ['Jak szybko poznam wynik?', 'Orientacyjne liczby zwykle już po pierwszej rozmowie. Wiążącą ofertę i decyzję przygotowuje bank.'],
+  ['Czy refinansowanie kredytu hipotecznego się opłaca?', 'Zależy od Twojej umowy. Dlatego na początku sprawdzam ją i mówię wprost, czy zmiana ma sens oraz ile możesz zyskać. Jeśli się nie opłaca, nie namawiam.'],
+  ['Czy muszę coś dopłacać za pomoc?', 'Nie. Moja pomoc jest dla Ciebie bezpłatna, a koszty zmiany banku zwykle pokrywa bonus od nowego banku. Wszystkie koszty znasz przed decyzją.'],
+  ['Po jakim czasie można przenieść kredyt do innego banku?', 'To kwestia indywidualna, nie ma jednego przepisu. Zależy od Twojej umowy i banku. Sprawdzę Twój kredyt i powiem, czy możesz go już przenieść.'],
+  ['Czy zmiana banku jest bezpieczna dla mojego kredytu?', 'Nic nie dzieje się bez Twojej wiedzy i zgody. Każdy krok omawiamy razem, a decyzję podejmujesz Ty.'],
   ['Czy muszę zmieniać bank?', 'Niekoniecznie. Czasem lepsza jest nadpłata albo pozostanie przy obecnym kredycie. Porównamy wszystkie drogi.'],
   ['Kto podejmuje decyzję kredytową?', 'Zawsze bank. Ja porównuję warunki i prowadzę Cię przez proces, a Ty decydujesz, czy z niego skorzystać.']
 ]
+
+export const ABOUT = {
+  what: { tag: 'Zmiana banku', title: 'Czym jest refinansowanie?',
+    text: ['Refinansowanie kredytu hipotecznego to przeniesienie go do innego banku na korzystniejszych warunkach. Nowy bank spłaca Twój obecny kredyt, a Ty od tej chwili spłacasz zobowiązanie już w nim, zazwyczaj z niższą marżą, a więc z niższą ratą.',
+      'Zadłużenie i mieszkanie zostają takie same. Zmienia się tylko bank oraz warunki, na jakich spłacasz kredyt. Ja sprawdzam, czy w Twoim przypadku to się opłaca.'] },
+  catch: { tag: 'Gdzie jest haczyk?', title: 'Zero opłat za moją pomoc.',
+    text: ['Za rozmowę, analizę i prowadzenie całego procesu nic nie płacisz. Wynagrodzenie otrzymuję od banków, z którymi współpracuję, dopiero po uruchomieniu kredytu, a warunki są takie same jak w oddziale.',
+      'Zanim cokolwiek podpiszesz, pokażę Ci krok po kroku, co się zmieni, jakie koszty wiążą się ze zmianą banku i jak wypadają one w porównaniu z oszczędnością.'] },
+  why: [
+    { title: 'Niższa marża, niższa rata', text: 'Nowy bank może zaproponować korzystniejsze warunki, które obniżą miesięczną ratę.' },
+    { title: 'Niższe ubezpieczenie', text: 'Zmiana banku może obniżyć miesięczną składkę ubezpieczeniową, niekiedy nawet o ponad 100 zł.' },
+    { title: 'Bonus za przeniesienie', text: 'Niektóre banki oferują premie lub dodatkowe korzyści dla nowych klientów, którzy przenoszą kredyt.' }
+  ]
+}

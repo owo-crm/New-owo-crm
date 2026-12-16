@@ -417,3 +417,34 @@
   .ea-canvas { grid-template-columns: minmax(0, 1fr) !important; grid-template-areas: 'figure' 'intro' 'socials' !important; }
   .ea-intro-description { max-width: 46ch; }
 }
+
+/* ---------- Hero „Zmniejsz swoją ratę” (zdjęcie bez nakładania się na litery, procenty przy napisie) ---------- */
+.ea-name-first { font-size: 18.2cqw; }
+.ea-name-last { font-size: 10.4cqw; }
+.ea-figure::after { height: 66cqw; margin-top: 4cqw; }
+.ea-portrait { top: auto; bottom: 0; left: -2cqw; height: 59cqw; }
+.ea-rate { right: auto; bottom: auto; left: 0; top: 16.6cqw; justify-items: start; text-align: left; gap: 0.2cqw; z-index: 0; }
+.ea-rate-label { display: none; }
+.ea-rate-from { font-size: 4.4cqw; }
+.ea-rate-to { font-size: 6.4cqw; }
+.ea-rate-cta {
+  position: absolute; z-index: 3; right: 4cqw; bottom: 6cqw; max-width: 40cqw; margin: 0;
+  white-space: normal; line-height: 1.2; padding: 6px 5px 6px 14px;
+}
+.ea-rate-cta-icon { flex: none; }
+@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
+  .ea-rate { display: grid; top: calc(var(--ea-last-top) + 30 * var(--ea-u)); left: 0; gap: calc(4 * var(--ea-u)); }
+  .ea-rate-label { display: block; font-size: max(10px, 11 * var(--ea-u)); }
+  .ea-rate-from { font-size: calc(32 * var(--ea-u)); }
+  .ea-rate-to { font-size: calc(46 * var(--ea-u)); }
+  .ea-socials { display: none; }
+  .ea-rate-cta { display: none; }
+  .ea-name-first { font-size: calc(166 * var(--ea-u)); }
+  .ea-name-last { font-size: calc(150 * var(--ea-u)); }
+  .ea-canvas { --ea-portrait-h: calc(100cqh - var(--ea-last-base) - 34 * var(--ea-u)); --ea-portrait-left: calc(275 * var(--ea-u)); }
+  .ea-portrait { top: auto; bottom: 0; left: var(--ea-portrait-left); height: var(--ea-portrait-h); }
+  .ea-intro { top: calc(var(--ea-last-top) + 152 * var(--ea-u)); }
+  .ea-intro-headline { font-size: max(17px, 22 * var(--ea-u)); }
+  .ea-intro-description { font-size: max(13px, 14 * var(--ea-u)); line-height: 1.5; }
+  .ea-pad-inner { padding-left: max(120 * var(--ea-u), var(--ea-portrait-left) + var(--ea-portrait-h) * 937 / 1011 - 620 * var(--ea-u) + 24px); }
+}

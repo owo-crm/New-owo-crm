@@ -529,19 +529,19 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
           </defs>
 
           <g clipPath={`url(#${wipeId})`} filter='url(#ea-ink-outline)' textAnchor='middle'>
-            <text x={500} y={255} fontSize={250} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
+            <text x={500} y={255} fontSize={158} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
               {NAME.first.toUpperCase()}
             </text>
-            <text x={500} y={424} fontSize={160} letterSpacing='0.02em' fill='var(--color-ea-page)'>
+            <text x={500} y={424} fontSize={128} letterSpacing='0.02em' fill='var(--color-ea-page)'>
               {NAME.last.toUpperCase()}
             </text>
           </g>
 
           <g clipPath={`url(#${clipId})`} textAnchor='middle'>
-            <text x={500} y={255} fontSize={250} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
+            <text x={500} y={255} fontSize={158} letterSpacing='0.02em' fill='var(--color-ea-accent)'>
               {NAME.first.toUpperCase()}
             </text>
-            <text x={500} y={424} fontSize={160} letterSpacing='0.02em' fill='var(--color-ea-page)'>
+            <text x={500} y={424} fontSize={128} letterSpacing='0.02em' fill='var(--color-ea-page)'>
               {NAME.last.toUpperCase()}
             </text>
           </g>
@@ -662,7 +662,7 @@ const AuthorIntro = () => {
 
   return (
     <div className='ea-intro'>
-      <m.p
+      {INTRO.roles.length > 0 && <m.p
         className='ea-intro-roles text-ea-ink font-medium uppercase'
         initial={WRITTEN.hidden}
         animate={started ? WRITTEN.shown : undefined}
@@ -678,7 +678,7 @@ const AuthorIntro = () => {
             <span>{role}</span>
           </Fragment>
         ))}
-      </m.p>
+      </m.p>}
 
       <p className='ea-intro-headline text-ea-ink font-medium'>
         {INTRO.headline.map((line, index) => (
@@ -1332,13 +1332,13 @@ const HeroSection = () => {
                     <m.i initial={{ scaleX: 0 }} animate={started ? { scaleX: 1 } : undefined} transition={reveal(reduceMotion, delays.portrait + 1.4, 0.6)} />
                   </m.span>
                   <m.span className='ea-rate-to' initial={{ opacity: 0, scale: 0.6 }} animate={started ? { opacity: 1, scale: 1 } : undefined} transition={reduceMotion ? { duration: 0 } : { delay: delays.portrait + 1.9, type: 'spring', stiffness: 260, damping: 14 }}>{RATE.to}</m.span>
-                  {RATE.cta && (
-                    <m.a className='ea-rate-cta' href={RATE.cta.href} initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, delays.portrait + 1.2, 0.7)}>
-                      <span>{RATE.cta.label}</span>
-                      <span className='ea-rate-cta-icon'><ArrowUpRightIcon strokeWidth={2.2} /></span>
-                    </m.a>
-                  )}
                 </div>
+              )}
+              {RATE?.cta && (
+                <m.a className='ea-rate-cta' href={RATE.cta.href} initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, delays.portrait + 1.2, 0.7)}>
+                  <span>{RATE.cta.label}</span>
+                  <span className='ea-rate-cta-icon'><ArrowUpRightIcon strokeWidth={2.2} /></span>
+                </m.a>
               )}
 
               <div className='ea-layer ea-layer-portrait'>

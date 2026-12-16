@@ -30,12 +30,12 @@ createRoot(document.getElementById('root')!).render(
       navLinks={{ left: [{ label: 'Start', href: '#top', active: true }, { label: 'Kalkulator', href: '#oszczednosc' }],
         right: [{ label: 'Poradnik', href: '/poradnik' }, { label: 'Nieruchomości', href: '/nieruchomosci' }] }}
       navCta={{ label: 'Zadzwoń', href: PHONE.href }}
-      name={{ first: 'Halo,', last: 'kredyt?' }}
-      intro={{ roles: ['Refinansowanie', 'Niższa rata', 'Trójmiasto'],
-        headline: ['Pomagam ludziom', 'oszczędzać', 'tysiące.'],
-        description: 'Porównuję Twój kredyt z ofertami banków, liczę realną oszczędność i prowadzę przez całe refinansowanie. Moja pomoc jest bezpłatna.' }}
-      portrait={{ src: '/nowa/adam.webp', width: 998, height: 1513, alt: 'Adam Dąbrówka rozmawia przez telefon' }}
-      rate={{ label: 'Oprocentowanie', from: '8%', to: '6,5%', cta: { label: 'Zmniejsz ratę kredytu', href: '#kontakt' } }}
+      name={{ first: 'Zmniejsz', last: 'swoją ratę' }}
+      intro={{ roles: [],
+        headline: ['Masz kredyt hipoteczny?', 'Sprawdźmy, czy może być tańszy.'],
+        description: 'Od dawna spłacasz ten sam kredyt, a oferty banków potrafią dziś być znacznie korzystniejsze. Sprawdzę Twoje aktualne warunki i powiem wprost, czy przeniesienie do innego banku ma sens i ile możesz zaoszczędzić. Bezpłatnie i bez zobowiązań.' }}
+      portrait={{ src: '/nowa/adam.webp', width: 937, height: 1011, alt: 'Adam Dąbrówka w kapeluszu' }}
+      rate={{ label: 'Oprocentowanie', from: '8%', to: '6,5%', cta: { label: 'Sprawdź, jak płacić mniej', href: '#kontakt' } }}
       books={BOOKS}
       bookCard={{ href: '/poradnik', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
       letter={{ eyebrow: 'Halo, Adam?', greeting: 'Klient', stamp: 'OK!', postmark: 'Do zrobienia', seal: 'AD',

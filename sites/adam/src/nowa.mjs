@@ -1,4 +1,4 @@
-// Podstrony serwisu w stylu hero „Halo, kredyt?”: poradnik, nieruchomości, o mnie, miasta, dokumenty, 404.
+// Podstrony serwisu w stylu hero „Zmniejsz swoją ratę”: poradnik, nieruchomości, o mnie, miasta, dokumenty, 404.
 // Statyczny HTML + wspólny /nowa/pages.css (zasoby zostają w /nowa/) + mały skrypt animacji.
 import { articles } from "./articles.mjs";
 import { activeOffers } from "./catalog.mjs";

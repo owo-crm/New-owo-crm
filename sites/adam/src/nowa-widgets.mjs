@@ -8,7 +8,7 @@ export function widgets() {
     : "";
   const popup = endpoint
     ? `<div class="nw-cb" id="cb" role="dialog" aria-labelledby="cb-t" hidden data-endpoint="${endpoint}"><div class="nw-cb-card"><button type="button" class="nw-cb-x" aria-label="Zamknij" data-cb-close>×</button><div data-cb-body>
-<p class="nw-cb-k">Halo, kredyt?</p><h3 id="cb-t">Zostaw numer — oddzwonię i policzymy, ile możesz zaoszczędzić.</h3><p class="nw-cb-s">Moja pomoc jest bezpłatna i bez zobowiązań.</p>
+<p class="nw-cb-k">Zmniejsz swoją ratę</p><h3 id="cb-t">Zostaw numer — oddzwonię i policzymy, ile możesz zaoszczędzić.</h3><p class="nw-cb-s">Moja pomoc jest bezpłatna i bez zobowiązań.</p>
 <form novalidate><input type="text" name="website" tabindex="-1" autocomplete="off" class="nw-hp" aria-hidden="true"><label class="nw-cb-f"><span>Numer telefonu</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label>
 <label class="nw-cb-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="nw-cb-e" role="alert"></p><button type="submit" class="nw-b">Oddzwoń do mnie</button></form></div></div></div>`
     : "";

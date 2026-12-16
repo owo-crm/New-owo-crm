@@ -212,6 +212,22 @@
 .lp-footer a { color: inherit; }
 .lp-calc-assume { margin: 14px 0 22px; max-width: 46ch; color: var(--lp-muted); font-size: 15px; line-height: 1.5; }
 .lp-calc-assume b { color: var(--lp-ink); }
+
+/* Refinansowanie w skrócie: czym jest, gdzie haczyk, dlaczego warto */
+.lp-about-grid { display: grid; gap: 40px; }
+.lp-about-h { font-size: clamp(28px, 3.6vw, 46px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; margin: 6px 0 18px; }
+.lp-about-col p { color: var(--lp-muted); font-size: 16px; line-height: 1.6; margin: 0 0 12px; max-width: 560px; }
+.lp-about-why { margin-top: 48px; padding: clamp(22px, 3vw, 40px); border-radius: 20px; background: var(--lp-paper); }
+.lp-about-why-h { font-size: clamp(22px, 2.4vw, 30px); font-weight: 700; letter-spacing: -0.01em; margin: 0 0 10px; }
+.lp-about-why-lead { color: var(--lp-muted); max-width: 640px; margin: 0 0 22px; line-height: 1.55; }
+.lp-about-why ul { list-style: none; padding: 0; margin: 0 0 26px; display: grid; gap: 14px; }
+.lp-about-why li { display: grid; gap: 4px; padding: 16px 18px; border-radius: 14px; background: var(--lp-page); }
+.lp-about-why li b { font-size: 17px; }
+.lp-about-why li span { color: var(--lp-muted); line-height: 1.5; }
+@media (min-width: 900px) {
+  .lp-about-grid { grid-template-columns: 1fr 1fr; gap: 64px; }
+  .lp-about-why ul { grid-template-columns: repeat(3, 1fr); }
+}
 /* ------------------------- Podstrony /nowa (poradnik, nieruchomości) ------------------------- */
 *, *::before, *::after { box-sizing: border-box; }
 body.np { margin: 0; }

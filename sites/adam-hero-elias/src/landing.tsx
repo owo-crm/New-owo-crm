@@ -5,7 +5,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { animate, AnimatePresence, domMax, LazyMotion, m, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRightIcon, PhoneIcon, PlusIcon } from 'lucide-react'
-import { FAQ, PHONE, REVIEWS, STEPS } from './content'
+import { FAQ, PHONE, REVIEWS, STEPS, ABOUT } from './content'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -147,8 +147,8 @@ const Ticker = () => (
 
 /* -------------------------- Kalkulator -------------------------- */
 
-/* Orientacyjne oprocentowanie nowego kredytu po refinansowaniu — klient go nie zna, więc przyjmujemy typową stawkę (do potwierdzenia z Adamem). */
-const MARKET_RATE = 6.5
+/* Po refinansowaniu liczymy oprocentowanie niższe o 1,2 p.p. — średnie obniżenie wg Adama (może sięgać 3 p.p.). */
+const RATE_DROP = 1.2
 const pct = (v: number) => `${v.toFixed(1).replace('.', ',')}%`
 
 type Field = { key: 'balance' | 'years' | 'from'; label: string; min: number; max: number; step: number; format: (v: number) => string }
@@ -162,9 +162,8 @@ const FIELDS: Field[] = [
 const Savings = () => {
   const [state, setState] = useState({ balance: 400000, years: 25, from: 8 })
   const months = state.years * 12
-  const lower = state.from > MARKET_RATE
   const before = annuity(state.balance, state.from, months)
-  const after = annuity(state.balance, Math.min(MARKET_RATE, state.from), months)
+  const after = annuity(state.balance, Math.max(0.1, state.from - RATE_DROP), months)
   const monthly = Math.max(0, before - after)
   const total = monthly * months
   const share = before > 0 ? after / before : 1
@@ -212,9 +211,7 @@ const Savings = () => {
               to <b><Counter value={monthly} /></b> mniej co miesiąc
             </p>
             <p className='lp-calc-assume'>
-              {lower
-                ? <>Liczę z oprocentowaniem ok. <b>{pct(MARKET_RATE)}</b> — tyle dziś zwykle mają nowe kredyty. Twoją realną stawkę sprawdzę za darmo.</>
-                : <>Masz już niskie oprocentowanie. Zadzwoń — sprawdzę, czy da się obniżyć marżę albo koszty dodatkowe.</>}
+              Liczę z oprocentowaniem niższym o <b>1,2 punktu procentowego</b> — to średnie obniżenie, ale może sięgać nawet <b>3 punktów</b>!
             </p>
 
             <div className='lp-bars' aria-hidden>
@@ -230,7 +227,7 @@ const Savings = () => {
               </div>
             </div>
 
-            <CallButton dark label='Sprawdź moje liczby' />
+            <CallButton dark label='Chcę poznać dokładną kwotę' />
             <p className='lp-note'>
               Wyliczenie orientacyjne: raty równe, stałe oprocentowanie, bez kosztów zmiany banku. Wiążącą ofertę i decyzję kredytową przygotowuje bank.
             </p>
@@ -422,13 +419,44 @@ export const LeadForm = () => (
   </form>
 )
 
+/* ---------------------- Refinansowanie w skrócie ---------------------- */
+
+const About = () => (
+  <section id='refinansowanie' className='lp-section lp-about'>
+    <div className='lp-wrap'>
+      <div className='lp-about-grid'>
+        {[ABOUT.what, ABOUT.catch].map((block, index) => (
+          <Rise key={block.title} delay={index * 0.1} className='lp-about-col'>
+            <Eyebrow>{block.tag}</Eyebrow>
+            <h2 className='lp-about-h'>{block.title}</h2>
+            {block.text.map(par => <p key={par}>{par}</p>)}
+          </Rise>
+        ))}
+      </div>
+      <Rise className='lp-about-why'>
+        <h3 className='lp-about-why-h'>Czy Twój kredyt mógłby być tańszy?</h3>
+        <p className='lp-about-why-lead'>Po podpisaniu umowy rzadko wracamy do jej warunków. A banki regularnie przygotowują nowe oferty, również dla osób, które już spłacają kredyt.</p>
+        <ul>
+          {ABOUT.why.map(item => (
+            <li key={item.title}><b>{item.title}</b><span>{item.text}</span></li>
+          ))}
+        </ul>
+        <a href='#kontakt' className='lp-btn is-dark'>
+          <span className='lp-btn-icon'><ArrowUpRightIcon size={16} strokeWidth={2.2} /></span>
+          <span className='lp-btn-roll'><span>Sprawdź, czy to Twój przypadek</span><span aria-hidden>Sprawdź, czy to Twój przypadek</span></span>
+        </a>
+      </Rise>
+    </div>
+  </section>
+)
+
 const Final = () => (
   <section id='kontakt' className='lp-final'>
     <div className='lp-wrap'>
       <Eyebrow>Jeden telefon</Eyebrow>
-      <Title lines={['Halo,', 'Adam?']} accent={0} />
+      <Title lines={['Sprawdźmy, ile', 'możesz zyskać.']} accent={1} />
       <Rise delay={0.2} className='lp-final-row'>
-        <p>Zadzwoń, opowiedz o swoim kredycie, a po rozmowie będziesz wiedzieć, ile możesz zaoszczędzić. Bez zobowiązań.</p>
+        <p>Zostaw numer, a zadzwonię i powiem, czy zmiana kredytu ma sens. Bez zobowiązań.</p>
         <div className='lp-final-cta'>
           <CallButton />
           <a href='#oszczednosc' className='lp-link'>
@@ -624,6 +652,7 @@ const Landing = () => (
     <div className='lp'>
       <Ticker />
       <VideoBlock />
+      <About />
       <Savings />
       <Facts />
       <Steps />
