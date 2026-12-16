@@ -2,7 +2,7 @@
   "name": "adam-hero-elias",
   "private": true,
   "scripts": {
-    "build": "esbuild src/main.tsx --bundle --minify --format=esm --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/app.js && tailwindcss -i src/styles.css -o dist/styles.css --minify && cp index.html adam.webp dist/ && cat src/lp.css src/np.css > dist/pages.css"
+    "build": "esbuild src/main.tsx --bundle --minify --format=esm --jsx=automatic --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/app.js && tailwindcss -i src/styles.css -o dist/styles.css --minify && cp index.html adam.webp adam-garnitur.webp dist/ && cat src/lp.css src/np.css > dist/pages.css"
   },
   "dependencies": {
     "lucide-react": "0.548.0",

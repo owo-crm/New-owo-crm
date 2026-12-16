@@ -253,21 +253,25 @@ const Savings = () => {
 const FACTS = [
   { value: 550000, format: (v: number) => `≈ ${(Math.round(v / 1000) * 1000).toLocaleString('pl-PL')} zł`, label: 'zaoszczędzili moi klienci', wide: true },
   { value: 5, format: (v: number) => `${Math.round(v)} lat`, label: 'doświadczenia w Trójmieście' },
-  { value: 1, format: (v: number) => `${Math.round(v)}`, label: 'rozmowa, by się upewnić' },
   { value: 100, format: (v: number) => `${Math.round(v)}%`, label: 'gwarancji przy prawidłowych warunkach' }
 ]
 
 const Facts = () => (
   <section className='lp-facts' aria-label='Najważniejsze liczby'>
-    <div className='lp-wrap lp-facts-grid'>
-      {FACTS.map((fact, index) => (
-        <Rise key={fact.label} delay={index * 0.08} className={fact.wide ? 'lp-fact is-wide' : 'lp-fact'}>
-          <b>
-            <Counter value={fact.value} format={fact.format} />
-          </b>
-          <span>{fact.label}</span>
-        </Rise>
-      ))}
+    <div className='lp-wrap lp-facts-split'>
+      <Rise className='lp-facts-photo'>
+        <img src='/nowa/adam-garnitur.webp' width={820} height={1295} alt='Adam Dąbrówka w garniturze i kapeluszu' loading='lazy' />
+      </Rise>
+      <div className='lp-facts-grid'>
+        {FACTS.map((fact, index) => (
+          <Rise key={fact.label} delay={index * 0.08} className={fact.wide ? 'lp-fact is-wide' : 'lp-fact'}>
+            <b>
+              <Counter value={fact.value} format={fact.format} />
+            </b>
+            <span>{fact.label}</span>
+          </Rise>
+        ))}
+      </div>
     </div>
   </section>
 )

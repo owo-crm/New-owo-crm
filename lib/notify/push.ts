@@ -1,7 +1,7 @@
 import webpush from "web-push";
 import { z } from "zod";
 import { t } from "../i18n.ts";
-import { leadUrl, type NotificationLead } from "./telegram.ts";
+import { isAgentLead, leadUrl, type NotificationLead } from "./telegram.ts";
 const hosts = new Set([
   "fcm.googleapis.com",
   "web.push.apple.com",
@@ -52,7 +52,7 @@ export function pushPayload(
       .slice(0, 180),
     icon: "/icons/icon-192.png",
     tag: `lead-${lead.id}`,
-    url: new URL(leadUrl(siteUrl, lead.id)).pathname,
+    url: new URL(leadUrl(siteUrl, lead.id, isAgentLead(lead))).pathname,
   };
 }
 export type PushTransport = (

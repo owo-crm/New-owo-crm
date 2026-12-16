@@ -236,3 +236,19 @@
 /* Wyróżnienia w bloku „Zmiana banku / Haczyk” — jak w opiniach */
 .lp-hl { font-weight: 700; color: var(--lp-ink); background: linear-gradient(transparent 62%, color-mix(in oklab, var(--lp-accent) 26%, transparent) 62%); }
 .lp-hl.is-green { background: linear-gradient(transparent 62%, color-mix(in oklab, #1f9d55 28%, transparent) 62%); }
+/* Liczby: zdjęcie Adama po lewej, liczby po prawej */
+.lp-facts-split { display: grid; grid-template-columns: 0.8fr 1fr; gap: 16px; align-items: end; }
+.lp-facts-photo { align-self: end; }
+.lp-facts-photo img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; object-position: bottom; }
+.lp-facts-split .lp-facts-grid { grid-template-columns: 1fr; align-self: center; }
+.lp-facts-split .lp-fact { padding: 18px 0; }
+.lp-facts-split .lp-fact b { font-size: clamp(32px, 9vw, 84px); }
+.lp-facts-split .lp-fact:nth-child(odd) b { color: var(--lp-accent); }
+.lp-facts-split .lp-fact:nth-child(even) b { color: var(--lp-ink); }
+@media (min-width: 1024px) {
+  .lp-facts-split { grid-template-columns: 1fr 1.2fr; gap: 48px; }
+  .lp-facts-photo img { max-height: 640px; margin: 0 auto; }
+  .lp-facts-split .lp-fact { padding: 26px 0; }
+  .lp-facts-split .lp-fact.is-wide { grid-column: auto; }
+}
+@media (max-width: 1023px) { .lp-facts-split { grid-template-columns: 1fr 1fr; align-items: center; } .lp-facts-photo img { width: 100%; max-height: none; } }

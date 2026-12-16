@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { t } from "../i18n.ts";
-import { escapeHtml, leadUrl, type NotificationLead } from "./telegram.ts";
+import { escapeHtml, isAgentLead, leadUrl, type NotificationLead } from "./telegram.ts";
 export type NotificationKind =
   | "new_lead"
   | "unanswered_15m"
@@ -32,7 +32,7 @@ export function emailContent(
     .filter(Boolean)
     .join(" · ");
   const contact = lead.phone_e164 || lead.email || t("notifications.noContact");
-  const url = leadUrl(siteUrl, lead.id);
+  const url = leadUrl(siteUrl, lead.id, isAgentLead(lead));
   const lines = [
     title,
     name,
