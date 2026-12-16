@@ -252,3 +252,6 @@
   .lp-facts-split .lp-fact.is-wide { grid-column: auto; }
 }
 @media (max-width: 1023px) { .lp-facts-split { grid-template-columns: 1fr 1fr; align-items: center; } .lp-facts-photo img { width: 100%; max-height: none; } }
+/* Liczby po lewej, Adam po prawej */
+.lp-facts-split { grid-template-columns: 1fr 1fr; }
+@media (min-width: 1024px) { .lp-facts-split { grid-template-columns: 1.2fr 1fr; } }

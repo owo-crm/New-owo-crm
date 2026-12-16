@@ -259,9 +259,6 @@ const FACTS = [
 const Facts = () => (
   <section className='lp-facts' aria-label='Najważniejsze liczby'>
     <div className='lp-wrap lp-facts-split'>
-      <Rise className='lp-facts-photo'>
-        <img src='/nowa/adam-garnitur.webp' width={820} height={1295} alt='Adam Dąbrówka w garniturze i kapeluszu' loading='lazy' />
-      </Rise>
       <div className='lp-facts-grid'>
         {FACTS.map((fact, index) => (
           <Rise key={fact.label} delay={index * 0.08} className={fact.wide ? 'lp-fact is-wide' : 'lp-fact'}>
@@ -272,6 +269,9 @@ const Facts = () => (
           </Rise>
         ))}
       </div>
+      <Rise className='lp-facts-photo'>
+        <img src='/nowa/adam-garnitur.webp' width={820} height={1398} alt='Adam Dąbrówka w garniturze i kapeluszu' loading='lazy' />
+      </Rise>
     </div>
   </section>
 )
