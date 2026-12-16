@@ -10,7 +10,7 @@ import { HatLogo } from "./shell";
 export function CrmLogin({ noOrg }: { noOrg: boolean }) {
   const [state, action, pending] = useActionState<CrmLoginState, FormData>(crmAdminSignIn, {});
   return (
-    <div data-theme="light" data-palette="mono" className="cb relative isolate grid min-h-[100dvh] place-items-center px-4 py-10">
+    <div data-theme="light" data-palette="adam" className="cb relative isolate grid min-h-[100dvh] place-items-center px-4 py-10">
       <style>{CRM_STYLE}</style>
       <div className="cb-mesh pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
         <i />

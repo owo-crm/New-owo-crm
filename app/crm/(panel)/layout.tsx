@@ -28,7 +28,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       userName={name}
       newLeads={fresh}
       initialTheme={t === "dark" ? "dark" : "light"}
-      initialPalette={p === "pastel" || p === "ocean" || p === "sage" ? p : "mono"}
+      initialPalette={p === "mono" || p === "pastel" || p === "ocean" || p === "sage" ? p : "adam"}
     >
       {children}
     </CrmShell>

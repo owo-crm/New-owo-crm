@@ -427,3 +427,10 @@ Następny krok: publiczne API obiektów + pobieranie przez `sites/adam` (zamiast
 - Dane i zapis — przez istniejące tabele i akcje OWO CRM; nowych tabel nie ma.
 - Sprawdzone lokalnie na 390 i 1440 px: bez przewijania w bok, bez błędów; notatka, zadanie i «zrobione» zapisują się w bazie.
 - Pobieranie wydatków z Meta/Google zacznie działać po dodaniu kluczy API na serwerze (META_ACCESS_TOKEN, GOOGLE_ADS_*).
+
+## CRM Адама: статусы, заработок, редактирование (решение 070)
+- 4 статуса лида, фильтры по ним; поле «Zarobiono, zł» для статуса «Grosze zarobione», сумма видна в списке и в «Kampanie».
+- В окне лида: «Edytuj» (имя, телефон, e-mail) и «Usuń leada» с подтверждением.
+- Задачи без сроков, по умолчанию только «Skontaktować się»; служебные тексты заявок скрыты.
+- Цвета сайта Адама по умолчанию; в «Kampanie» периоды 7 дней / 31 день / месяц.
+- Проверено на 390 и 1440 px: без ошибок и прокрутки вбок; статус и сумма сохраняются.

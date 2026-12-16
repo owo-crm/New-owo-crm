@@ -12,6 +12,7 @@ import type { CrmPalette, CrmTheme } from "./style";
 
 type Tab = "reklama" | "wyglad" | "konto";
 const PALETTES: { id: CrmPalette; label: string; sw: string[] }[] = [
+  { id: "adam", label: "Adam", sw: ["#bd4f35", "#171412", "#f6f4f0", "#efe9df"] },
   { id: "mono", label: "Mono", sw: ["#121212", "#ffffff", "#e2e2de", "#a6a6a1"] },
   { id: "pastel", label: "Pastel", sw: ["#a9d2f1", "#a7e1ca", "#f1e08f", "#f6b4a3"] },
   { id: "ocean", label: "Ocean", sw: ["#173f5f", "#9fcbef", "#9fdce0", "#8fc6d6"] },
@@ -30,7 +31,7 @@ function PalettePicker({ value, onChange }: { value: CrmPalette; onChange: (p: C
     refs.current[n]?.focus();
   };
   return (
-    <div role="radiogroup" aria-label="Kolory" className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:grid-cols-4">
+    <div role="radiogroup" aria-label="Kolory" className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:grid-cols-5">
       {PALETTES.map((p, i) => {
         const on = p.id === value;
         return (
@@ -185,7 +186,7 @@ export function SettingsView({ accounts, canEdit, email, orgName, metaReady, goo
                 <Segmented<CrmTheme> label="Motyw" value={theme} onChange={(t) => setTheme(t, document.activeElement instanceof HTMLElement ? document.activeElement : null)} items={[{ id: "light", label: "Jasny" }, { id: "dark", label: "Ciemny" }]} />
               </Row>
               <div className="border-t border-[var(--cb-line)] pt-4">
-                <Row title="Kolory" desc="Domyślnie czarno-biały.">
+                <Row title="Kolory" desc="Domyślnie kolory strony Adama.">
                   <PalettePicker value={palette} onChange={setPalette} />
                 </Row>
               </div>

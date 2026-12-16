@@ -5,10 +5,11 @@ import { warsawToday } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Kampanie" };
 
-export default async function CampaignsPage({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
-  const raw = (await searchParams).m;
-  const now = warsawToday().slice(0, 7);
-  const month = raw && /^\d{4}-\d{2}$/.test(raw) && raw <= now ? raw : now;
-  const [stats, { accounts }] = await Promise.all([getStats(month), getAdAccounts()]);
+export default async function CampaignsPage({ searchParams }: { searchParams: Promise<{ m?: string; p?: string }> }) {
+  const { m: raw, p } = await searchParams;
+  const today = warsawToday();
+  const now = today.slice(0, 7);
+  const period = p === "7" || p === "31" ? p : raw && /^\d{4}-\d{2}$/.test(raw) && raw <= now ? raw : now;
+  const [stats, { accounts }] = await Promise.all([getStats(period, today), getAdAccounts()]);
   return <CampaignsView stats={stats} accounts={accounts.filter((a) => a.platform !== "manual").length} />;
 }

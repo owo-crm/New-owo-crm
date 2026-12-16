@@ -3,7 +3,7 @@
  * токены per palette/theme, стеклянные панели, плитки, док. Вся CRM живёт внутри `.cb`,
  * поэтому глобальные токены app/globals.css не трогаются.
  */
-export type CrmPalette = "mono" | "pastel" | "ocean" | "sage";
+export type CrmPalette = "adam" | "mono" | "pastel" | "ocean" | "sage";
 export type CrmTheme = "light" | "dark";
 
 export const CRM_STYLE = `
@@ -94,6 +94,33 @@ export const CRM_STYLE = `
   --cb-c1:#8fd1ad;--cb-c2:#c9e8d3;--cb-c3:#a6d36f;--cb-c4:#f0a576;--cb-c5:#e7c159;
   --cb-hatch:rgba(150,215,175,.26);--cb-hatch-bg:rgba(150,215,175,.06);
 }
+.cb[data-palette="adam"]{
+  --cb-bg:#f6f4f0;--cb-mesh-a:#efe2d6;--cb-mesh-b:#f9f7f3;--cb-mesh-c:#f1d9cf;
+  --cb-glass:rgba(255,255,255,.62);--cb-glass-2:rgba(255,255,255,.78);--cb-glass-3:rgba(255,255,255,.95);--cb-rim:rgba(255,255,255,.92);
+  --cb-float:#fdfcfa;--cb-surface:#fdfcfa;
+  --cb-well:rgba(23,20,18,.06);--cb-line:rgba(23,20,18,.1);--cb-line-2:rgba(23,20,18,.18);
+  --cb-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 22px 44px -30px rgba(60,30,10,.22);
+  --cb-text:#171412;--cb-muted:#5f5955;--cb-faint:#77716e;
+  --cb-primary:#bd4f35;--cb-primary-2:#e09a85;--cb-primary-ink:#9c3d27;--cb-primary-soft:#f6e1da;
+  --cb-pill:#bd4f35;--cb-on-pill:#ffffff;--cb-dock:#171412;--cb-on-dock:#f6f4f0;
+  --cb-sky:#bd4f35;--cb-mint:#ffffff;--cb-lemon:#efe9df;--cb-coral:#e6d6c4;
+  --cb-ocean:#171412;--cb-oc-1:#e09a85;--cb-oc-2:#efe9df;--cb-oc-3:#bd4f35;
+  --cb-c1:#bd4f35;--cb-c2:#d8b8a6;--cb-c3:#171412;--cb-c4:#8a8079;--cb-c5:#e0a24a;
+  --cb-hatch:rgba(189,79,53,.24);--cb-hatch-bg:rgba(189,79,53,.05);
+  --cb-sea:#9c3d27;--cb-sea-soft:#f6e1da;
+}
+.cb[data-palette="adam"][data-theme="dark"]{
+  --cb-bg:#12100f;--cb-mesh-a:rgba(189,79,53,.2);--cb-mesh-b:rgba(255,255,255,.03);--cb-mesh-c:rgba(189,79,53,.12);
+  --cb-glass:rgba(255,255,255,.045);--cb-glass-2:rgba(255,255,255,.08);--cb-glass-3:#24201d;--cb-rim:rgba(255,255,255,.075);
+  --cb-float:#1c1917;--cb-surface:#181513;
+  --cb-well:rgba(255,255,255,.065);--cb-line:rgba(255,255,255,.085);--cb-line-2:rgba(255,255,255,.16);
+  --cb-text:#f1ede7;--cb-muted:#b3aca5;--cb-faint:#958d86;
+  --cb-primary:#e0745a;--cb-primary-2:#f0a68f;--cb-primary-ink:#f0a68f;--cb-primary-soft:rgba(224,116,90,.15);
+  --cb-pill:#d65f43;--cb-on-pill:#ffffff;--cb-dock:rgba(255,255,255,.08);--cb-on-dock:#f1ede7;
+  --cb-sky:#bd4f35;--cb-mint:#f1ede7;--cb-lemon:#d9cfc1;--cb-coral:#b9a690;--cb-ocean:#24201d;
+  --cb-c1:#e0745a;--cb-c2:#8a6f62;--cb-c3:#f1ede7;--cb-c4:#a39a92;--cb-c5:#e7b552;
+  --cb-hatch:rgba(224,116,90,.28);--cb-hatch-bg:rgba(224,116,90,.06);
+}
 @layer components{
 .cb *,.cb *::before,.cb *::after{box-sizing:border-box}
 .cb button{cursor:pointer}
@@ -129,8 +156,8 @@ textarea.cb-input{height:auto;min-height:84px;padding:10px 14px;resize:vertical}
   color:var(--cb-text);border-radius:22px;
 }
 .cb-sky{background:var(--cb-sky)}.cb-mint{background:var(--cb-mint)}.cb-lemon{background:var(--cb-lemon)}.cb-coral{background:var(--cb-coral)}
-.cb[data-palette="mono"]:not([data-theme="dark"]) .cb-mint{box-shadow:inset 0 0 0 1px var(--cb-line)}
-.cb-ocean,.cb[data-palette="mono"]:not([data-theme="dark"]) .cb-sky{
+.cb[data-palette="mono"]:not([data-theme="dark"]) .cb-mint,.cb[data-palette="adam"] .cb-mint{box-shadow:inset 0 0 0 1px var(--cb-line)}
+.cb-ocean,.cb[data-palette="mono"]:not([data-theme="dark"]) .cb-sky,.cb[data-palette="adam"] .cb-sky{
   --cb-text:#f3f7f8;--cb-muted:rgba(243,247,248,.78);--cb-faint:rgba(243,247,248,.7);
   --cb-well:rgba(255,255,255,.12);--cb-line:rgba(255,255,255,.14);--cb-line-2:rgba(255,255,255,.24);
   --cb-surface:var(--cb-ocean);--cb-up:#8fe3c4;--cb-up-soft:rgba(143,227,196,.16);--cb-down:#ffb3a1;--cb-down-soft:rgba(255,179,161,.16);
@@ -154,7 +181,7 @@ textarea.cb-input{height:auto;min-height:84px;padding:10px 14px;resize:vertical}
 .cb-dock-btn:hover,.cb-dock-btn:focus-visible,.cb-dock-btn[aria-current="page"]{opacity:1;background:rgba(255,255,255,.13)}
 .cb-dock-btn:focus-visible{outline-color:var(--cb-on-dock)}
 .cb-dock-btn[aria-current="page"]::after{content:'';position:absolute;right:3px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--cb-mint)}
-.cb[data-palette="mono"]:not([data-theme="dark"]) .cb-dock-btn[aria-current="page"]::after{background:#fff}
+.cb[data-palette="mono"]:not([data-theme="dark"]) .cb-dock-btn[aria-current="page"]::after,.cb[data-palette="adam"] .cb-dock-btn[aria-current="page"]::after{background:#bd4f35}
 .cb-tipr{position:absolute;left:calc(100% + 14px);top:50%;translate:0 -50%;padding:6px 10px;border-radius:10px;background:var(--cb-float);color:var(--cb-text);box-shadow:var(--cb-shadow-pop);font-size:12.5px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .18s}
 .cb-dock-btn:hover .cb-tipr,.cb-dock-btn:focus-visible .cb-tipr{opacity:1}
 @media (max-width:1023.98px){
