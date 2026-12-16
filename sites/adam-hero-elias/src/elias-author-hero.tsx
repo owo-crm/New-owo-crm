@@ -95,7 +95,7 @@ export interface EliasProps {
   letter?: EliasLetter
   socialLinks?: EliasSocialLink[]
   /** Mobile only: rate change shown in the paper block next to the portrait */
-  rate?: { label: string; from: string; to: string }
+  rate?: { label: string; from: string; to: string; cta?: { label: string; href: string } }
   motion?: Overrides< EliasMotion >
   splash?: Partial< EliasSplash >
   reducedMotion?: boolean
@@ -119,13 +119,13 @@ const DEFAULT_MOTION: EliasMotion = {
 }
 
 const DEFAULT_SPLASH: EliasSplash = {
-  drawAt: 0.1,
-  drawDuration: 0.75,
-  floodAt: 0.7,
-  floodDuration: 0.65,
-  openAt: 1.4,
-  openDuration: 0.85,
-  fontTimeout: 1.2
+  drawAt: 0.05,
+  drawDuration: 0.38,
+  floodAt: 0.35,
+  floodDuration: 0.33,
+  openAt: 0.7,
+  openDuration: 0.43,
+  fontTimeout: 0.6
 }
 
 const MEDIA = {
@@ -146,7 +146,7 @@ interface EliasContextValue {
   BOOK_CARD: { href: string; open: string; close: string; folio: string }
   LETTER: EliasLetter
   SOCIAL_LINKS: EliasSocialLink[]
-  RATE?: { label: string; from: string; to: string }
+  RATE?: { label: string; from: string; to: string; cta?: { label: string; href: string } }
   MOTION: EliasMotion
   SPLASH: EliasSplash
   REDUCED: boolean | undefined
@@ -490,7 +490,7 @@ const InkSplash = ({ onOpen }: InkSplashProps) => {
           className='text-ea-page/70 flex gap-[0.6em] text-[11px] font-medium tracking-[0.2em] uppercase'
           initial={{ opacity: 0 }}
           animate={tracing ? { opacity: 1 } : undefined}
-          transition={{ delay: 0.2, duration: 0.8 }}
+          transition={{ delay: 0.1, duration: 0.4 }}
         >
           {INTRO.roles.map((role, index) => (
             <Fragment key={role}>
@@ -1332,6 +1332,11 @@ const HeroSection = () => {
                     <m.i initial={{ scaleX: 0 }} animate={started ? { scaleX: 1 } : undefined} transition={reveal(reduceMotion, delays.portrait + 1.4, 0.6)} />
                   </m.span>
                   <m.span className='ea-rate-to' initial={{ opacity: 0, scale: 0.6 }} animate={started ? { opacity: 1, scale: 1 } : undefined} transition={reduceMotion ? { duration: 0 } : { delay: delays.portrait + 1.9, type: 'spring', stiffness: 260, damping: 14 }}>{RATE.to}</m.span>
+                  {RATE.cta && (
+                    <m.a className='ea-rate-cta' href={RATE.cta.href} initial={{ opacity: 0, y: 10 }} animate={started ? { opacity: 1, y: 0 } : undefined} transition={reveal(reduceMotion, delays.portrait + 1.2, 0.7)}>
+                      {RATE.cta.label}
+                    </m.a>
+                  )}
                 </div>
               )}
 

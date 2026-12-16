@@ -35,7 +35,7 @@ createRoot(document.getElementById('root')!).render(
         headline: ['Pomagam ludziom', 'oszczędzać', 'tysiące.'],
         description: 'Porównuję Twój kredyt z ofertami banków, liczę realną oszczędność i prowadzę przez całe refinansowanie. Moja pomoc jest bezpłatna.' }}
       portrait={{ src: '/nowa/adam.webp', width: 998, height: 1513, alt: 'Adam Dąbrówka rozmawia przez telefon' }}
-      rate={{ label: 'Oprocentowanie', from: '8%', to: '6,5%' }}
+      rate={{ label: 'Oprocentowanie', from: '8%', to: '6,5%', cta: { label: 'Zmniejsz ratę kredytu', href: '#kontakt' } }}
       books={BOOKS}
       bookCard={{ href: '/poradnik', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
       letter={{ eyebrow: 'Halo, Adam?', greeting: 'Klient', stamp: 'OK!', postmark: 'Do zrobienia', seal: 'AD',
