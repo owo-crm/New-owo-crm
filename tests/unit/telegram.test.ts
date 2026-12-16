@@ -131,10 +131,10 @@ describe("telegramMessage — kabinet agenta", () => {
     expect(text).toContain("2.");
     expect(text).toContain("Jan");
     const buttons = keyboard.inline_keyboard.flat();
-    expect(buttons.map((b) => b.text)).toEqual(["✅ Numer 1", "✅ Numer 2"]);
+    expect(buttons.map((b) => b.text)).toEqual(["👤 Numer 1", "👤 Numer 2"]);
     expect(buttons.map((b) => ("callback_data" in b ? b.callback_data : ""))).toEqual([
-      `contact:${agentLead.id}`,
-      `contact:${second.id}`,
+      `pick:${agentLead.id}`,
+      `pick:${second.id}`,
     ]);
     expect(agentQueueMessage([]).text).toContain("Wszyscy skontaktowani");
   });
@@ -163,4 +163,19 @@ it("po kliknięciu Numer N lista w wiadomości się odświeża (synchronizacja z
   const edit = calls.map(String).find((body) => body.includes("Czekają na telefon"));
   expect(edit).toBeTruthy();
   expect(edit).toContain("Jan");
+});
+
+it("wybór osoby z listy pokazuje kontakt i przycisk powrotu", async () => {
+  const { bot, repository, calls } = setup();
+  repository.queue = vi.fn().mockResolvedValue([{ id: ID, client_name: "Jan", phone_e164: "+48600700800" }]);
+  await bot.handleUpdate({
+    update_id: 3,
+    callback_query: {
+      id: "cb2", chat_instance: "x", from: { id: 456, is_bot: false, first_name: "Test" }, data: `pick:${ID}`,
+      message: { message_id: 9, date: 1, chat: { id: 123, type: "private", first_name: "Test" }, text: "📋 Czekają na telefon" },
+    },
+  });
+  const edit = calls.map(String).find((body) => body.includes("Wróć do listy"));
+  expect(edit).toContain("Jan");
+  expect(edit).toContain(`contact:${ID}`);
 });

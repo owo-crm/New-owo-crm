@@ -266,3 +266,5 @@
 /* Kropka nad Ż nie dotyka linii wyżej */
 .lp-title { line-height: 1.16; }
 .lp-final .lp-title { line-height: 1.14; }
+/* Telefon: wstęga podciągnięta pod zdjęcie Adama — bez prześwitu */
+@media (max-width: 1023px) { .lp-ticker { margin-top: -34px; } }

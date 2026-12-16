@@ -62,13 +62,22 @@ export function agentQueueMessage(
   }
   const rows = list.map((item, i) => `<b>${i + 1}.</b> ${name(item)} — ${phone(item)}`);
   list.forEach((item, i) => {
-    keyboard.text(`✅ Numer ${i + 1}`, `contact:${item.id}`);
+    keyboard.text(`👤 Numer ${i + 1}`, `pick:${item.id}`);
     if (i % 2 === 1) keyboard.row();
   });
   return {
-    text: `${head}\nCzeka na telefon: <b>${items.length}</b>\n\n${rows.join("\n")}\n\nKliknij numer, gdy już zadzwonisz — status w CRM zmieni się na „Skontaktowany”.`,
+    text: `${head}\nCzeka na telefon: <b>${items.length}</b>\n\n${rows.join("\n")}\n\nWybierz numer, żeby zobaczyć kontakt i oznaczyć, że już dzwoniłeś.`,
     keyboard,
   };
+}
+/** Widok jednej osoby z kolejki: kontakt + „Skontaktowano” + powrót do listy. */
+export function agentLeadDetail(item: QueueItem) {
+  const keyboard = new InlineKeyboard()
+    .text("✅ Skontaktowano", `contact:${item.id}`)
+    .row()
+    .text("⬅️ Wróć do listy", "list");
+  const phone = item.phone_e164 ? `<code>${escapeHtml(formatPhone(item.phone_e164))}</code>` : escapeHtml(formatPhone(null));
+  return { text: `👤 <b>${escapeHtml(item.client_name.slice(0, 80))}</b>\n📞 ${phone}`, keyboard };
 }
 export function telegramMessage(
   lead: NotificationLead,
@@ -238,17 +247,37 @@ export function createTelegramBot(options: {
       text: t(ok ? "notifications.contactSaved" : "notifications.noAccess"),
     });
     // Odświeżamy listę w wiadomości: zostają tylko ci, do których jeszcze nie dzwoniono.
-    if (ok && options.repository.queue && /^(🔔 Nowe zgłoszenie|⏰ Przypomnienie: oddzwoń|📋 Czekają na telefon)/u.test(ctx.callbackQuery.message?.text ?? "")) {
-      try {
-        const message = agentQueueMessage(
-          await options.repository.queue(String(ctx.chat!.id), String(ctx.from.id)),
-          "update",
-        );
-        message.keyboard.row().url("📋 Otwórz CRM", new URL("/crm/leady", AGENT_CRM_ORIGIN).href);
-        await ctx.editMessageText(message.text, { parse_mode: "HTML", reply_markup: message.keyboard });
-      } catch {
-        // wiadomość bez zmian albo za stara do edycji — nic nie robimy
-      }
+    if (ok && /^(🔔 Nowe zgłoszenie|⏰ Przypomnienie: oddzwoń|📋 Czekają na telefon|👤 )/u.test(ctx.callbackQuery.message?.text ?? "")) await showList(ctx);
+  });
+  // Lista → wybór osoby → szczegóły z przyciskiem „Wróć do listy”.
+  const showList = async (ctx: import("grammy").Context) => {
+    if (!options.repository.queue) return;
+    try {
+      const message = agentQueueMessage(
+        await options.repository.queue(String(ctx.chat!.id), String(ctx.from!.id)),
+        "update",
+      );
+      message.keyboard.row().url("📋 Otwórz CRM", new URL("/crm/leady", AGENT_CRM_ORIGIN).href);
+      await ctx.editMessageText(message.text, { parse_mode: "HTML", reply_markup: message.keyboard });
+    } catch {
+      // wiadomość bez zmian albo za stara do edycji — nic nie robimy
+    }
+  };
+  bot.callbackQuery("list", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await showList(ctx);
+  });
+  bot.callbackQuery(/^pick:([0-9a-f-]{36})$/, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    if (!options.repository.queue) return;
+    const items = await options.repository.queue(String(ctx.chat!.id), String(ctx.from.id));
+    const item = items.find((x) => x.id === ctx.match[1]);
+    if (!item) return showList(ctx); // już skontaktowany (np. w CRM)
+    const detail = agentLeadDetail(item);
+    try {
+      await ctx.editMessageText(detail.text, { parse_mode: "HTML", reply_markup: detail.keyboard });
+    } catch {
+      // bez zmian
     }
   });
   return bot;
