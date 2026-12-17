@@ -91,7 +91,7 @@ const Rise = ({ children, delay = 0, className }: { children: ReactNode; delay?:
 )
 
 /* Liczba, która „dolicza się” do wartości (przy wejściu w widok i przy każdej zmianie). */
-const Counter = ({ value, format = pln }: { value: number; format?: (v: number) => string }) => {
+const Counter = ({ value, format = pln, steady }: { value: number; format?: (v: number) => string; steady?: boolean }) => {
   const ref = useRef< HTMLSpanElement >(null)
   const inView = useInView(ref, { once: true })
   const last = useRef(0)
@@ -119,7 +119,15 @@ const Counter = ({ value, format = pln }: { value: number; format?: (v: number) 
     return () => controls.stop()
   }, [value, inView, reduce, format])
 
-  return <span ref={ref}>{format(0)}</span>
+  if (!steady) return <span ref={ref}>{format(0)}</span>
+
+  // Stała szerokość: niewidoczna wartość końcowa trzyma miejsce, żeby licznik nie przesuwał układu (zdjęcie obok).
+  return (
+    <span className='lp-counter'>
+      <span aria-hidden>{format(value)}</span>
+      <span ref={ref}>{format(0)}</span>
+    </span>
+  )
 }
 
 const CallButton = ({ dark, label = 'Zostaw telefon' }: { dark?: boolean; label?: string }) => (
@@ -263,7 +271,7 @@ const Facts = () => (
         {FACTS.map((fact, index) => (
           <Rise key={fact.label} delay={index * 0.08} className={fact.wide ? 'lp-fact is-wide' : 'lp-fact'}>
             <b>
-              <Counter value={fact.value} format={fact.format} />
+              <Counter value={fact.value} format={fact.format} steady />
             </b>
             <span>{fact.label}</span>
           </Rise>
