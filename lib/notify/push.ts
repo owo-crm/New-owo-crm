@@ -46,13 +46,15 @@ export function pushPayload(
                 ? "notifications.paymentToday"
                 : "notifications.paymentOverdue",
     )}: ${lead.client_name.slice(0, 120)}`,
-    body: [lead.event_type, lead.event_date?.split("-").reverse().join("."), lead.event_city]
+    body: isAgentLead(lead)
+      ? `Telefon: ${lead.phone_e164 ? lead.phone_e164.replace(/^\+48(\d{3})(\d{3})(\d{3})$/, "+48 $1 $2 $3") : "—"}`
+      : [lead.event_type, lead.event_date?.split("-").reverse().join("."), lead.event_city]
       .filter(Boolean)
       .join(" · ")
       .slice(0, 180),
-    icon: "/icons/icon-192.png",
+    icon: isAgentLead(lead) ? "/crm-icon-192.png" : "/icons/icon-192.png",
     tag: `lead-${lead.id}`,
-    url: new URL(leadUrl(siteUrl, lead.id, isAgentLead(lead))).pathname,
+    url: (({ pathname, search }) => pathname + search)(new URL(leadUrl(siteUrl, lead.id, isAgentLead(lead)))),
   };
 }
 export type PushTransport = (

@@ -44,7 +44,7 @@ export function proxy(request: NextRequest) {
     }
     if (pathname.startsWith("/api/intake/") || pathname.startsWith("/embed/")) return NextResponse.next();
     // Ассеты CRM (лого, иконки приложения) и проверка домена для Android-приложения AWK.
-    if (/^\/crm-[\w-]+\.png$/.test(pathname) || pathname === "/.well-known/assetlinks.json") return NextResponse.next();
+    if (/^\/crm-[\w-]+\.png$/.test(pathname) || pathname === "/.well-known/assetlinks.json" || pathname === "/sw.js") return NextResponse.next();
     // Новая CRM Адама живёт на его домене под /crm (вход — /crm/logowanie, проверка сессии в layout).
     if (pathname === "/crm" || pathname.startsWith("/crm/")) return NextResponse.next();
     if (pathname === "/logowanie") {

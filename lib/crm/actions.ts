@@ -75,7 +75,10 @@ export async function crmCalled(id: string) {
 const FIELDS = ["client_name", "phone_e164", "email", "stage_key", "budget_grosze"] as const;
 export async function crmEditLead(id: string, version: string, field: (typeof FIELDS)[number], value: string) {
   if (!FIELDS.includes(field)) return { error: "Nie można zmienić tego pola." };
-  return editLead(id, version, field, value);
+  const res = await editLead(id, version, field, value);
+  // Любой статус кроме «Nowy» = контакт был: снимаем напоминания (push/Telegram).
+  if (!res.error && field === "stage_key" && value !== "new") await markContacted(id);
+  return res;
 }
 
 /** Удаление лида (мягкое: deleted_at, как в старой CRM). */

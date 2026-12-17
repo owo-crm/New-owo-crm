@@ -37,7 +37,7 @@ export async function syncAdAccounts(
        and (last_synced_at is null or last_synced_at < now() - $2::interval)
        and ($3::uuid is null or organization_id = $3)
      order by last_synced_at nulls first limit 50`,
-    [platforms, only ? "5 minutes" : "20 hours", only?.organizationId ?? null],
+    [platforms, only ? "5 minutes" : "55 minutes", only?.organizationId ?? null],
   );
   const day = (d: Date) => d.toISOString().slice(0, 10);
   const to = day(now);

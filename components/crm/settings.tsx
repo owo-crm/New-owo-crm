@@ -6,6 +6,7 @@ import { Check, LogOut, Plus, RefreshCw, Trash2 } from "lucide-react";
 import type { AdAccount } from "@/lib/crm/queries";
 import { addAdAccountAction, addManualSpendAction, deleteAdAccountAction, syncNowAction, toggleAdAccountAction } from "@/lib/ads/actions";
 import { signOut } from "@/lib/auth/actions";
+import { PushToggle } from "./push";
 import { CALM, Field, Row, Segmented, SetCard, Switch, relTime } from "./kit";
 import { useLook } from "./shell";
 import type { CrmPalette, CrmTheme } from "./style";
@@ -66,8 +67,8 @@ function PalettePicker({ value, onChange }: { value: CrmPalette; onChange: (p: C
   );
 }
 
-export function SettingsView({ accounts, canEdit, email, orgName, metaReady, googleReady }: {
-  accounts: AdAccount[]; canEdit: boolean; email: string; orgName: string; metaReady: boolean; googleReady: boolean;
+export function SettingsView({ accounts, canEdit, email, orgName, metaReady, googleReady, pushKey = "", pushReady = false }: {
+  accounts: AdAccount[]; canEdit: boolean; email: string; orgName: string; metaReady: boolean; googleReady: boolean; pushKey?: string; pushReady?: boolean;
 }) {
   const router = useRouter();
   const { theme, palette, setTheme, setPalette, toast } = useLook();
@@ -103,7 +104,7 @@ export function SettingsView({ accounts, canEdit, email, orgName, metaReady, goo
   return (
     <div className="grid gap-4 pb-2">
       <div className="cb-noscroll -mx-1 overflow-x-auto px-1 py-0.5">
-        <Segmented<Tab> label="Sekcje ustawień" value={tab} onChange={setTab} items={[{ id: "reklama", label: "Reklama" }, { id: "wyglad", label: "Wygląd" }, { id: "konto", label: "Konto" }]} />
+        <Segmented<Tab> label="Sekcje ustawień" value={tab} onChange={setTab} items={[{ id: "reklama", label: "Reklama" }, { id: "wyglad", label: "Wygląd" }, { id: "konto", label: "Konto i powiadomienia" }]} />
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={tab} className="grid gap-4" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6, transition: { duration: 0.18 } }} transition={{ duration: 0.45, ease: CALM }}>
@@ -194,11 +195,18 @@ export function SettingsView({ accounts, canEdit, email, orgName, metaReady, goo
           )}
 
           {tab === "konto" && (
-            <SetCard i={0} title="Konto" sub={orgName}>
+            <>
+            <SetCard i={0} title="Powiadomienia" sub="Nowe leady i przypomnienia o nieobsłużonych — na tym telefonie.">
+              <Row title="Na tym urządzeniu" desc="Włącz w aplikacji AWK na telefonie. Przypomnienia kończą się, gdy lead dostanie status inny niż „Nowy”.">
+                <PushToggle publicKey={pushKey} ready={pushReady} />
+              </Row>
+            </SetCard>
+            <SetCard i={1} title="Konto" sub={orgName}>
               <Row title="E-mail logowania" desc={email}>
                 <button type="button" className="cb-btn" onClick={() => signOut()}><LogOut size={16} aria-hidden="true" />Wyloguj</button>
               </Row>
             </SetCard>
+            </>
           )}
         </motion.div>
       </AnimatePresence>

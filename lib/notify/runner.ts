@@ -17,7 +17,7 @@ export async function runNotifications(leadId?: string) {
     vapidSubject: vapid.subject,
   };
   const repository = createQueueRepository(db);
-  // Расходы рекламы: раз в сутки на аккаунт (внутри стоит проверка «20+ часов»), без ключей — ничего.
+  // Расходы рекламы: раз в час на аккаунт (внутри проверка «55+ минут»), без ключей — ничего.
   if (!leadId) {
     const { syncAdAccounts, syncAdBalances } = await import("@/lib/ads/sync");
     await syncAdAccounts(db, process.env).catch((error) =>
