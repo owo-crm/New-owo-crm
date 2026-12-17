@@ -141,14 +141,8 @@ export function CrmShell({ userName, newLeads, initialTheme, initialPalette, chi
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EXPO }}
             >
-              <button type="button" onClick={() => go("kampanie")} className="inline-flex min-w-0 items-center gap-2.5 rounded-[14px] text-left" aria-label="Agent w kapeluszu: kampanie">
-                <span className="grid h-10 w-10 flex-none place-items-center rounded-[13px] bg-[var(--cb-pill)] text-[var(--cb-on-pill)]">
-                  <HatLogo />
-                </span>
-                <span className="grid min-w-0 leading-[1.2]">
-                  <b className="truncate text-[17px] font-bold tracking-[-0.02em] max-md:text-[15px]">Agent w kapeluszu</b>
-                  <small className="cb-muted whitespace-nowrap text-xs max-xl:hidden">Refinansowanie · CRM</small>
-                </span>
+              <button type="button" onClick={() => go("kampanie")} className="inline-flex min-w-0 items-center gap-2.5 rounded-[14px] text-left" aria-label="AWK: kampanie">
+                <span role="img" aria-label="AWK" className="block aspect-[640/249] h-10 max-md:h-8 flex-none bg-[var(--cb-text)] [mask:url(/crm-awk.png)_center/contain_no-repeat] [-webkit-mask:url(/crm-awk.png)_center/contain_no-repeat]" />
               </button>
               <div className="hidden min-w-0 justify-self-center lg:block">
                 <PillTabs<PageId> label="Sekcje" value={page} onSelect={go} items={PAGES.map((p) => ({ id: p.id, label: p.label, count: p.id === "leady" ? newLeads : undefined }))} />

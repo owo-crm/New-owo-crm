@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 /** Новая CRM Адама: agentwkapeluszu.pl/crm (скрытый раздел, не индексируется). */
 export const metadata: Metadata = {
-  title: { default: "CRM", template: "%s · CRM · Agent w kapeluszu" },
+  title: { default: "CRM", template: "%s · CRM · AWK" },
   robots: { index: false, follow: false },
 };
 

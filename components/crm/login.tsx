@@ -4,7 +4,6 @@ import { motion } from "motion/react";
 import { crmAdminSignIn, type CrmLoginState } from "@/lib/crm/admin-auth";
 import { CRM_STYLE } from "./style";
 import { EXPO, Field } from "./kit";
-import { HatLogo } from "./shell";
 
 /** Вход в CRM на домене Адама; после входа — /crm. */
 export function CrmLogin({ noOrg }: { noOrg: boolean }) {
@@ -25,11 +24,8 @@ export function CrmLogin({ noOrg }: { noOrg: boolean }) {
         transition={{ duration: 0.9, ease: EXPO }}
       >
         <div className="flex items-center gap-3">
-          <span className="grid h-11 w-11 place-items-center rounded-[13px] bg-[var(--cb-pill)] text-[var(--cb-on-pill)]"><HatLogo className="h-6 w-6" /></span>
-          <span className="grid leading-[1.2]">
-            <b className="text-[18px] font-bold tracking-[-0.02em]">Agent w kapeluszu</b>
-            <small className="cb-muted text-xs">CRM — logowanie</small>
-          </span>
+          <span role="img" aria-label="AWK" className="block aspect-[640/249] h-12 flex-none bg-[var(--cb-text)] [mask:url(/crm-awk.png)_center/contain_no-repeat] [-webkit-mask:url(/crm-awk.png)_center/contain_no-repeat]" />
+          <small className="cb-muted text-xs">CRM — logowanie</small>
         </div>
         {noOrg && <p className="rounded-[14px] bg-[var(--cb-warn-soft)] px-3.5 py-2.5 text-[13px] text-[var(--cb-warn)]">To konto nie ma dostępu do CRM.</p>}
         <Field label="Login">
