@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'pl.agentwkapeluszu.crm'
+  compileSdk 35
+  defaultConfig {
+    applicationId 'pl.agentwkapeluszu.crm'
+    minSdk 21
+    targetSdk 35
+    versionCode 1
+    versionName '1.0'
+  }
+  signingConfigs { release {
+    storeFile file(System.getenv('AWK_KS'))
+    storePassword System.getenv('AWK_PW')
+    keyAlias 'awk'
+    keyPassword System.getenv('AWK_PW')
+  } }
+  buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }

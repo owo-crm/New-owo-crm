@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "pl.agentwkapeluszu.crm",
+      "sha256_cert_fingerprints": ["44:0A:3E:A3:FE:DC:7B:FC:45:34:1C:55:E8:6C:88:23:FD:AB:A8:CE:12:B3:B3:9A:EF:42:61:A4:F6:35:05:F5"]
+    }
+  }
+]
