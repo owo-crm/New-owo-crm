@@ -378,37 +378,20 @@
   },
   "notifications": {
     "newLead": "🔔 Nowy lead",
-    "noDate": "Data do ustalenia",
     "noContact": "Kontakt do uzupełnienia",
     "source": "Źródło: {source}",
-    "guests": "{count} gości",
-    "contacted": "✅ Skontaktowano",
-    "offer": "📄 Wyślij ofertę",
     "open": "Otwórz w CRM",
-    "linked": "Telegram połączony z Twoją firmą.",
-    "invalidLink": "Link wygasł. Utwórz nowy w ustawieniach CRM.",
-    "notLinked": "Najpierw połącz Telegram w ustawieniach CRM.",
-    "manualHelp": "Dodaj zapytanie jednym poleceniem:\n/nowylead Imię i nazwisko | telefon lub e-mail | data (DD.MM.RRRR) | miejscowość | rodzaj wydarzenia\nImię i kontakt są wymagane.",
-    "manualAdded": "Zapytanie zapisane.",
-    "invalidLead": "Sprawdź imię, kontakt i datę zapytania.",
-    "contactSaved": "Kontakt zapisany.",
-    "noAccess": "Nie masz dostępu do tego zapytania.",
     "emailNew": "Nowe zapytanie",
     "reminder15": "Zapytanie czeka 15 minut",
     "reminder2h": "Zapytanie czeka ponad 2 godziny",
     "preferenceHint": "Wybierz, jak chcesz dowiadywać się o zapytaniach. Zmiany zapisują się od razu.",
     "channel": {
-      "telegram": "Telegram",
       "push": "Powiadomienia na telefonie",
       "email": "E-mail"
     },
-    "connectTelegram": "Połącz Telegram",
-    "openTelegram": "Otwórz Telegram i naciśnij Start (link ważny 10 minut)",
-    "linkFailed": "Nie udało się utworzyć połączenia. Spróbuj ponownie.",
     "payment3d": "Wpłata za 3 dni",
     "paymentToday": "Wpłata dziś",
-    "paymentOverdue": "Wpłata po terminie",
-    "campaign": "Reklama: {campaign}"
+    "paymentOverdue": "Wpłata po terminie"
   },
   "pwa": {
     "description": "Zapytania, oferty i umowy w jednym miejscu.",

@@ -2,7 +2,6 @@ import { createEmailPacer } from "@/lib/notify/pacing";
 import { expect, it, vi } from "vitest";
 import { runNotificationBatch, type Delivery, type QueueRepository } from "@/lib/notify/queue";
 import { createIntakeHandler } from "@/lib/channels/website";
-import { createTelegramBot, sendTelegramLead } from "@/lib/notify/telegram";
 const ID = "82000000-0000-4000-8000-000000000001";
 const lead = {
   id: ID,
@@ -21,7 +20,7 @@ const job: Delivery = {
   organization_id: ID,
   lead_id: ID,
   user_id: ID,
-  channel: "telegram",
+  channel: "push",
   kind: "new_lead",
   payment_id: null,
   lease_token: ID,
@@ -50,21 +49,8 @@ it("disabled batch never claims; skipped/failed jobs finish without throwing awa
   await runNotificationBatch(repo, sender, { enabled: true });
   expect(repo.finish).toHaveBeenCalledWith(job, "failed", "provider_failed");
 });
-it("POST intake starts mock Telegram delivery in under two seconds and waits in background", async () => {
-  const request = vi.fn(async () =>
-    Response.json({
-      ok: true,
-      result: { message_id: 1, chat: { id: 123, type: "private" }, date: 1, text: "test" },
-    }),
-  );
-  const bot = createTelegramBot({
-    token: "123:test",
-    username: "BarowoCrmBot",
-    repository: { redeem: vi.fn(), isLinked: vi.fn(), ingest: vi.fn(), contact: vi.fn() },
-    siteUrl: "https://app.example.com",
-    enabled: true,
-    fetch: request,
-  });
+it("POST intake starts mock push delivery in under two seconds and waits in background", async () => {
+  const request = vi.fn(async () => "sent" as const);
   const repo = repository();
   let background: Promise<unknown> | undefined;
   const handler = createIntakeHandler({
@@ -76,9 +62,8 @@ it("POST intake starts mock Telegram delivery in under two seconds and waits in 
     afterIngest: async () => {
       await runNotificationBatch(
         repo,
-        async (_job, lead) => {
-          await sendTelegramLead(bot, lead, "123", "https://app.example.com", true);
-          return "sent";
+        async () => {
+          return request();
         },
         { enabled: true, leadId: ID },
       );

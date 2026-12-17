@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { t } from "../i18n.ts";
-import { escapeHtml, isAgentLead, leadUrl, type NotificationLead } from "./telegram.ts";
+import { escapeHtml, isAgentLead, leadUrl, type NotificationLead } from "./lead.ts";
 export type NotificationKind =
   | "new_lead"
   | "unanswered_15m"

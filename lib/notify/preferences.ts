@@ -4,7 +4,7 @@ import { z } from "zod";
 import { t } from "@/lib/i18n";
 export async function saveNotificationPreference(channel: string, enabled: boolean) {
   if (
-    !z.enum(["telegram", "push", "email"]).safeParse(channel).success ||
+    !z.enum(["push", "email"]).safeParse(channel).success ||
     typeof enabled !== "boolean"
   )
     return { error: t("leads.saveError") };

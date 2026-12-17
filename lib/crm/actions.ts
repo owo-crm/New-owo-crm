@@ -76,7 +76,7 @@ const FIELDS = ["client_name", "phone_e164", "email", "stage_key", "budget_grosz
 export async function crmEditLead(id: string, version: string, field: (typeof FIELDS)[number], value: string) {
   if (!FIELDS.includes(field)) return { error: "Nie można zmienić tego pola." };
   const res = await editLead(id, version, field, value);
-  // Любой статус кроме «Nowy» = контакт был: снимаем напоминания (push/Telegram).
+  // Любой статус кроме «Nowy» = контакт был: снимаем напоминания (push).
   if (!res.error && field === "stage_key" && value !== "new") await markContacted(id);
   return res;
 }

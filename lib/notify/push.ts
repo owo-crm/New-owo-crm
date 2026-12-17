@@ -1,7 +1,7 @@
 import webpush from "web-push";
 import { z } from "zod";
 import { t } from "../i18n.ts";
-import { isAgentLead, leadUrl, type NotificationLead } from "./telegram.ts";
+import { isAgentLead, leadUrl, type NotificationLead } from "./lead.ts";
 const hosts = new Set([
   "fcm.googleapis.com",
   "web.push.apple.com",

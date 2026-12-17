@@ -1,11 +1,11 @@
 import type { NotificationKind } from "./email.ts";
-import type { NotificationLead } from "./telegram.ts";
+import type { NotificationLead } from "./lead.ts";
 export type Delivery = {
   id: string;
   organization_id: string;
   lead_id: string;
   user_id: string;
-  channel: "telegram" | "push" | "email";
+  channel: "push" | "email";
   kind: NotificationKind;
   payment_id: string | null;
   lease_token: string;

@@ -1,8 +1,5 @@
 import { createEmailPacer } from "./pacing.ts";
-import { Bot } from "grammy";
 import { one, type Queryable } from "../db/core.ts";
-import { isAgentLead, sendTelegramLead, type QueueItem } from "./telegram.ts";
-import { AGENT_QUEUE_SQL } from "./agent-queue.ts";
 import { sendPushLead, type StoredPushSubscription } from "./push.ts";
 import { emailContent, sendEmailLead } from "./email.ts";
 import { loadMailSettings, sendBusinessMail } from "../mail/service.ts";
@@ -10,52 +7,16 @@ import type { DeliverySender } from "./queue.ts";
 export type DeliveryConfig = {
   enabled: boolean;
   siteUrl: string;
-  telegramToken?: string;
   vapidPublicKey?: string;
   vapidPrivateKey?: string;
   vapidSubject?: string;
   resendKey?: string;
   emailFrom?: string;
 };
-/** Przypomnienia z listą wysyłamy do czatu najwyżej raz na 10 minut — lista i tak obejmuje wszystkich. */
-const lastQueueReminder = new Map<string, number>();
 export function createDeliverySender(db: Queryable, config: DeliveryConfig): DeliverySender {
   const paceEmail = createEmailPacer();
-  const sentInBatch = new Set<string>();
   return async (delivery, lead) => {
     if (!config.enabled) return "skipped";
-    if (delivery.channel === "telegram") {
-      if (!config.telegramToken) throw new Error("telegram_not_configured");
-      const link = await one<{ chat_id: string | null }>(
-        db,
-        "select chat_id::text from public.telegram_links where organization_id=$1 and user_id=$2",
-        [delivery.organization_id, delivery.user_id],
-      );
-      if (!link?.chat_id) return "skipped";
-      let queue: QueueItem[] | undefined;
-      if (isAgentLead(lead)) {
-        // Kilka osób w kolejce = jedna wiadomość z numerami 1, 2, … zamiast osobnych powiadomień.
-        const key = `${link.chat_id}:${delivery.kind === "new_lead" ? "new" : "reminder"}`;
-        if (sentInBatch.has(key)) return "sent";
-        if (delivery.kind !== "new_lead" && Date.now() - (lastQueueReminder.get(String(link.chat_id)) ?? 0) < 600000)
-          return "sent";
-        sentInBatch.add(key);
-        queue = (await db.query<QueueItem>(AGENT_QUEUE_SQL, [delivery.organization_id])).rows;
-        if (delivery.kind === "new_lead" && !queue.some((item) => item.id === lead.id)) queue.push(lead);
-        if (!queue.length) return "skipped";
-        if (delivery.kind !== "new_lead") lastQueueReminder.set(String(link.chat_id), Date.now());
-      }
-      await sendTelegramLead(
-        new Bot(config.telegramToken, { client: { timeoutSeconds: 5 } }),
-        lead,
-        String(link.chat_id),
-        config.siteUrl,
-        true,
-        delivery.kind,
-        queue,
-      );
-      return "sent";
-    }
     if (delivery.channel === "email") {
       const recipient = await one<{ email: string }>(
         db,

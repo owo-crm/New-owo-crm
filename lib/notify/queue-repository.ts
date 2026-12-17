@@ -1,6 +1,6 @@
 import { one, type Queryable } from "../db/core.ts";
 import type { Delivery, QueueRepository } from "./queue.ts";
-import type { NotificationLead } from "./telegram.ts";
+import type { NotificationLead } from "./lead.ts";
 /** Очередь доставок; работает от имени сервиса (владелец базы), каждый вызов — отдельная транзакция. */
 export function createQueueRepository(db: Queryable): QueueRepository {
   return {

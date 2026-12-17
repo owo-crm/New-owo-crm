@@ -18,6 +18,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(data.title.slice(0, 200), {
       body: typeof data.body === "string" ? data.body.slice(0, 500) : "",
       icon: data.icon === "/crm-icon-192.png" ? data.icon : "/icons/icon-192.png",
+      badge: data.icon === "/crm-icon-192.png" ? "/crm-badge.png" : undefined,
       tag: typeof data.tag === "string" ? data.tag : undefined,
       data: { url },
     }),

@@ -511,7 +511,7 @@ describe("notification_settings и notification_deliveries: RLS", () => {
     const own = await asUser(db, CELINA, () =>
       db.query<{ user_id: string }>(`select user_id from public.notification_settings`),
     );
-    expect(own.rows).toHaveLength(3);
+    expect(own.rows).toHaveLength(2);
     expect(own.rows.every((row) => row.user_id === CELINA)).toBe(true);
     const foreign = await asUser(db, BARTEK, () =>
       db.query(`select id from public.notification_deliveries where organization_id=$1`, [orgA]),

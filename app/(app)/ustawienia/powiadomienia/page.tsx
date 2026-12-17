@@ -6,20 +6,12 @@ import { vapidPublicKey } from "@/lib/notify/vapid";
 import { withOrg } from "@/lib/db/user";
 import { t } from "@/lib/i18n";
 export default async function NotificationSettingsPage() {
-  // Telegram-бот — только у Barowo и у кабинета OWO Ads; у остальных — push и e-mail.
-  const { rows: data, telegramAllowed } = await withOrg(async (tx, { user, organization }) => {
-    const telegramAllowed =
-      organization.documentEngine === "barowo" ||
-      organization.industryPreset === "agency" ||
-      organization.industryPreset === "real-estate";
-    const { rows } = await tx.query<{ channel: "telegram" | "push" | "email"; enabled: boolean }>(
-      "select channel,enabled from public.notification_settings where organization_id=$1 and user_id=$2",
+  const data = await withOrg(async (tx, { user, organization }) => {
+    const { rows } = await tx.query<{ channel: "push" | "email"; enabled: boolean }>(
+      "select channel,enabled from public.notification_settings where organization_id=$1 and user_id=$2 and channel<>'telegram'",
       [organization.id, user.id],
     );
-    return {
-      rows: telegramAllowed ? rows : rows.filter((r) => r.channel !== "telegram"),
-      telegramAllowed,
-    };
+    return rows;
   });
   return (
     <div className="max-w-2xl">
@@ -34,14 +26,7 @@ export default async function NotificationSettingsPage() {
         />
       </Card>
       <Card>
-        <NotificationPreferences
-          telegramAllowed={telegramAllowed}
-          initial={data ?? []}
-          telegramReady={
-            process.env.OUTBOUND_NOTIFICATIONS_ENABLED === "true" &&
-            Boolean(process.env.TELEGRAM_BOT_USERNAME)
-          }
-        />
+        <NotificationPreferences initial={data ?? []} />
         <Link href="/zainstaluj" className="mt-6 inline-flex min-h-11 items-center underline">
           {t("pwa.title")}
         </Link>
