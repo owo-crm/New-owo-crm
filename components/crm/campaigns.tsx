@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ChevronLeft, ChevronRight, Megaphone, Plug } from "lucide-react";
 import type { AdBalanceRow, Campaign, Platform, Stats } from "@/lib/crm/queries";
+import { CampaignDetails } from "./campaign-details";
 import { Count, Delta, EXPO, IN_OUT, InfoDot, Land, Segmented, num, useSize, zl, zl2 } from "./kit";
 
 const MONTHS = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
@@ -51,7 +52,10 @@ function DailyChart({ from, to, daily }: { from: string; to: string; daily: { da
   const keys = Array.from({ length: span }, (_, i) => new Date(Date.parse(`${from}T00:00:00Z`) + i * 864e5).toISOString().slice(0, 10));
   const days = keys.length;
   const data = keys.map((k) => daily.find((d) => d.day === k)?.n ?? 0);
-  const label = (i: number) => `${Number(keys[i]!.slice(8))} ${MON3[Number(keys[i]!.slice(5, 7)) - 1]}`;
+  const label = (i: number) => {
+    const k = keys[Math.max(0, Math.min(days - 1, i))] ?? from;
+    return `${Number(k.slice(8))} ${MON3[Number(k.slice(5, 7)) - 1]}`;
+  };
   const max = Math.max(4, ...data);
   const top = Math.ceil(max / 4) * 4;
   const todayKey = new Date().toISOString().slice(0, 10);
@@ -237,7 +241,7 @@ function BalanceCard({ rows }: { rows: AdBalanceRow[] }) {
   if (!rows.length) return null;
   const money = (g: number) => zl2(g);
   return (
-    <Land i={0} className="cb-pane grid gap-3 p-5 max-sm:p-4" label="Konto reklamowe">
+    <section aria-label="Konto reklamowe" className="grid gap-3 px-1">
       {rows.map((r) => {
         const b = r.balance;
         const when = r.balance_at ? new Date(r.balance_at).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }) : "";
@@ -256,19 +260,19 @@ function BalanceCard({ rows }: { rows: AdBalanceRow[] }) {
               {low && <span className="text-[12.5px] text-[#c0392b]">Mało środków — doładuj konto, żeby reklamy się nie zatrzymały.</span>}
             </span>
             <span className="cb-muted grid gap-0.5 text-right text-[12.5px]">
-              {ok.capLeftGrosze !== null && <span>Limit: zostało {money(ok.capLeftGrosze)} z {money(ok.spendCapGrosze!)}</span>}
               {when && <span>Aktualizacja: {when}</span>}
             </span>
           </div>
         );
       })}
-    </Land>
+    </section>
   );
 }
 
 export function CampaignsView({ stats, accounts, balances = [] }: { stats: Stats; accounts: number; balances?: AdBalanceRow[] }) {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>("all");
+  const [view, setView] = useState<"main" | "more">("main");
   const { report, prev, month } = stats;
   const isMonth = month.includes("-");
   const [y, m] = (isMonth ? month : new Date().toISOString().slice(0, 7)).split("-").map(Number);
@@ -292,7 +296,8 @@ export function CampaignsView({ stats, accounts, balances = [] }: { stats: Stats
   return (
     <div className="flex flex-col gap-4">
       <motion.div className="flex flex-wrap items-center justify-between gap-2.5" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}>
-        <div className="max-sm:flex-1 max-sm:[&>div]:w-full">
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>div]:flex-1">
+          <Segmented<"main" | "more"> label="Widok" value={view} onChange={setView} items={[{ id: "main", label: "Przegląd" }, { id: "more", label: "Szczegóły" }]} />
           <Segmented<Filter> label="Platforma" value={filter} onChange={setFilter} items={[{ id: "all", label: "Wszystkie" }, { id: "meta", label: "Meta" }, { id: "google", label: "Google" }]} />
         </div>
         <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
@@ -322,6 +327,7 @@ export function CampaignsView({ stats, accounts, balances = [] }: { stats: Stats
 
       <BalanceCard rows={balances} />
 
+      {view === "more" ? <CampaignDetails stats={stats} rows={cur} /> : <>
       <section aria-label="Najważniejsze liczby" className="grid grid-cols-2 gap-4 max-sm:gap-2.5 xl:grid-cols-4">
         <Tile i={0} tone="sky" label="Wydatki" tip="Ile kosztowały reklamy w tym miesiącu." value={spend} format={zl} delta={pSpend ? ratio(spend, pSpend) : null} foot={prevLabel} />
         <Tile i={1} tone="mint" label="Leady z reklam" tip="Zgłoszenia, które przyszły z linku kampanii." value={leads} format={num} delta={pLeads ? ratio(leads, pLeads) : null} foot={prevLabel} />
@@ -331,7 +337,7 @@ export function CampaignsView({ stats, accounts, balances = [] }: { stats: Stats
 
       <div className="grid grid-cols-12 gap-4 max-sm:gap-3">
         <Land i={2} className="cb-pane col-span-12 p-5 max-sm:p-4 xl:col-span-8" label="Zgłoszenia dzień po dniu">
-          <DailyChart from={stats.from} to={stats.to} daily={stats.daily} />
+          <DailyChart key={`${stats.from}-${stats.to}`} from={stats.from} to={stats.to} daily={stats.daily} />
         </Land>
         <Land i={3} className="cb-ocean col-span-12 flex flex-col gap-4 p-5 max-sm:p-4 xl:col-span-4" label="W skrócie">
           <h2 className="text-[15px] font-semibold">{isMonth ? "Miesiąc" : `${month} dni`} w skrócie</h2>
@@ -362,6 +368,7 @@ export function CampaignsView({ stats, accounts, balances = [] }: { stats: Stats
           <Sources sources={stats.sources} />
         </Land>
       </div>
+      </>}
     </div>
   );
 }

@@ -38,7 +38,10 @@ const nameOf = (n: string) => (/^(Prośba o|Zgłoszenie|Klient zostawił)/i.test
 function StatusDot({ status }: { status: Status }) {
   const s = STATUS.find((x) => x.id === status)!;
   return (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-medium">
+    <span
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12.5px] font-semibold"
+      style={{ color: `color-mix(in oklab, ${s.dot} 78%, var(--cb-text))`, background: `color-mix(in oklab, ${s.dot} 16%, transparent)` }}
+    >
       <span className="h-2 w-2 rounded-full" style={{ background: s.dot }} aria-hidden="true" />
       {s.label}
     </span>
@@ -326,6 +329,24 @@ export function LeadsView({ leads }: { leads: CrmLead[] }) {
       (!needle || `${nameOf(l.client_name)}${l.phone_e164 ?? ""}${l.email ?? ""}`.toLowerCase().replace(/\s/g, "").includes(needle)),
   );
   const setOpen = (id: string | null) => router.replace(id ? `/crm/leady?lead=${id}` : "/crm/leady", { scroll: false });
+  const { toast } = useLook();
+  const [arm, setArm] = useState<string | null>(null);
+  const [gone, setGone] = useState<string[]>([]);
+  const [, startDel] = useTransition();
+  const remove = (id: string) => {
+    if (arm !== id) return setArm(id);
+    setArm(null);
+    setGone((g) => [...g, id]);
+    startDel(async () => {
+      const res = await crmDeleteLead(id);
+      if (res.error) {
+        setGone((g) => g.filter((x) => x !== id));
+        return toast(res.error);
+      }
+      toast("Lead usunięty");
+      router.refresh();
+    });
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -353,11 +374,12 @@ export function LeadsView({ leads }: { leads: CrmLead[] }) {
                 <th scope="col" className="border-b border-[var(--cb-line)] py-2.5 pl-5 pr-3.5 font-semibold max-sm:pl-4">Klient</th>
                 <th scope="col" className="border-b border-[var(--cb-line)] px-3.5 py-2.5 font-semibold max-md:hidden">Telefon</th>
                 <th scope="col" className="border-b border-[var(--cb-line)] px-3.5 py-2.5 font-semibold max-sm:hidden">Kiedy</th>
-                <th scope="col" className="border-b border-[var(--cb-line)] py-2.5 pl-2 pr-4 font-semibold sm:pl-3.5 sm:pr-5">Status</th>
+                <th scope="col" className="border-b border-[var(--cb-line)] py-2.5 pl-2 pr-2 font-semibold sm:pl-3.5">Status</th>
+                <th scope="col" className="w-0 border-b border-[var(--cb-line)] py-2.5 pr-3 sm:pr-4"><span className="sr-only">Usuń</span></th>
               </tr>
             </thead>
             <tbody key={tab}>
-              {shown.map((l, i) => (
+              {shown.filter((l) => !gone.includes(l.id)).map((l, i) => (
                 <motion.tr
                   key={l.id}
                   tabIndex={0}
@@ -384,13 +406,26 @@ export function LeadsView({ leads }: { leads: CrmLead[] }) {
                   </td>
                   <td className="whitespace-nowrap px-3.5 py-1.5 max-md:hidden">{phoneText(l.phone_e164)}</td>
                   <td className="cb-muted whitespace-nowrap px-3.5 py-1.5 max-sm:hidden">{relTime(l.created_at)}</td>
-                  <td className="whitespace-nowrap py-1.5 pl-2 pr-4 sm:pl-3.5 sm:pr-5">
+                  <td className="whitespace-nowrap py-1.5 pl-2 pr-2 sm:pl-3.5">
                     <StatusDot status={statusOf(l.stage_key, l.closed)} />
                     {l.closed && l.budget_grosze ? (
                       <small className="block text-xs font-semibold text-[var(--cb-up)]">{zl(l.budget_grosze)}</small>
                     ) : l.open_tasks > 0 ? (
                       <small className="cb-faint block text-xs">{l.open_tasks} {l.open_tasks === 1 ? "zadanie" : "zadania"}</small>
                     ) : null}
+                  </td>
+                  <td className="py-1.5 pr-3 text-right sm:pr-4" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={() => remove(l.id)}
+                      onBlur={() => setArm((a) => (a === l.id ? null : a))}
+                      aria-label={arm === l.id ? "Potwierdź usunięcie leada" : "Usuń leada"}
+                      title={arm === l.id ? "Kliknij jeszcze raz, żeby usunąć" : "Usuń leada"}
+                      className={`inline-flex h-8 items-center justify-center gap-1 rounded-full text-[12px] font-semibold transition-colors ${arm === l.id ? "w-8 bg-[var(--cb-down)] text-white sm:w-auto sm:px-3" : "cb-faint w-8 hover:bg-[var(--cb-down-soft)] hover:text-[var(--cb-down)]"}`}
+                    >
+                      <Trash2 size={15} aria-hidden="true" />
+                      {arm === l.id && <span className="max-sm:hidden">Usuń?</span>}
+                    </button>
                   </td>
                 </motion.tr>
               ))}

@@ -40,6 +40,12 @@ export type Stats = {
   leadsPrev: number;
   /** Заработано с лидов «Grosze zarobione», созданных в периоде (гроши). */
   earned: number;
+  /** Реклама по дням: расходы, показы, клики (из ad_spend). */
+  adDaily: { day: string; spend_grosze: number; impressions: number; clicks: number; platform_leads: number }[];
+  /** Страницы сайта, с которых пришли заявки (custom_fields.strona_wejscia). */
+  pages: { label: string; n: number }[];
+  /** Заявки по часам суток (0–23, Варшава). */
+  hours: { h: number; n: number }[];
 };
 
 const EMPTY: AdsReport = { spend_grosze: 0, impressions: 0, clicks: 0, crm_leads: 0, won: 0, unmatched_leads: 0, campaigns: [] };
@@ -69,7 +75,7 @@ export function getStats(period: string, today: string): Promise<Stats> {
     const range = `l.organization_id=$1 and l.deleted_at is null
       and l.created_at >= ($2::date::timestamp at time zone 'Europe/Warsaw')
       and l.created_at < ($3::date::timestamp at time zone 'Europe/Warsaw')`;
-    const [cur, prev, daily, sources, totals] = await Promise.all([
+    const [cur, prev, daily, sources, totals, adDaily, pages, hours] = await Promise.all([
       report(from, to),
       report(prevFrom, from),
       tx.query<{ day: string; n: number }>(
@@ -93,6 +99,22 @@ export function getStats(period: string, today: string): Promise<Stats> {
             and l.created_at < ($4::date::timestamp at time zone 'Europe/Warsaw')`,
         [org, prevFrom, from, to],
       ),
+      tx.query<{ day: string; spend_grosze: string; impressions: string; clicks: string; platform_leads: string }>(
+        `select to_char(s.date, 'YYYY-MM-DD') as day, sum(s.spend_grosze) as spend_grosze, sum(s.impressions) as impressions,
+                sum(s.clicks) as clicks, sum(s.platform_leads) as platform_leads
+           from public.ad_spend s where s.organization_id=$1 and s.date >= $2::date and s.date < $3::date group by 1 order by 1`,
+        [org, from, to],
+      ),
+      tx.query<{ label: string; n: number }>(
+        `select coalesce(nullif(l.custom_fields->>'strona_wejscia',''), 'nieznana') as label, count(*)::int as n
+           from public.leads l where ${range} group by 1 order by 2 desc limit 8`,
+        [org, from, to],
+      ),
+      tx.query<{ h: number; n: number }>(
+        `select extract(hour from l.created_at at time zone 'Europe/Warsaw')::int as h, count(*)::int as n
+           from public.leads l where ${range} group by 1 order by 1`,
+        [org, from, to],
+      ),
     ]);
     return {
       month,
@@ -105,6 +127,15 @@ export function getStats(period: string, today: string): Promise<Stats> {
       leadsTotal: totals.rows[0]?.cur ?? 0,
       leadsPrev: totals.rows[0]?.prev ?? 0,
       earned: Number(totals.rows[0]?.earned ?? 0),
+      adDaily: adDaily.rows.map((r) => ({
+        day: r.day,
+        spend_grosze: Number(r.spend_grosze),
+        impressions: Number(r.impressions),
+        clicks: Number(r.clicks),
+        platform_leads: Number(r.platform_leads),
+      })),
+      pages: pages.rows,
+      hours: hours.rows,
     };
   });
 }
