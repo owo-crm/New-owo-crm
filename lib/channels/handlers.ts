@@ -38,7 +38,8 @@ export function websiteHandler() {
   const salt = process.env.INTAKE_IP_SALT;
   if (!salt) throw new Error("Brak INTAKE_IP_SALT");
   return createIntakeHandler({
-    repository: (submissionId) => createIngestRepository(db, submissionId),
+    // Повторная заявка того же человека дописывается к его открытому лиду (без второго лида и уведомления).
+    repository: (submissionId) => createIngestRepository(db, submissionId, { mergeRepeats: true }),
     // Railway проставляет реальный IP клиента в X-Real-IP; другой прокси — TRUSTED_IP_HEADER.
     clientIp: (req) => req.headers.get(process.env.TRUSTED_IP_HEADER || "x-real-ip"),
     async findChannel(key) {

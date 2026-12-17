@@ -12,6 +12,9 @@ export function normalizePhone(value: string): string | null {
   if (!/^\+[1-9]\d{7,14}$/.test(phone) || (phone.startsWith("+48") && phone.length !== 12)) {
     throw new Error("invalid_phone");
   }
+  // Мусор из спама: все цифры одинаковые (111 111 111) или подряд (123 456 789).
+  const local = phone.startsWith("+48") ? phone.slice(3) : phone.slice(1);
+  if (/^(\d)\1+$/.test(local) || "0123456789".includes(local) || "9876543210".includes(local)) throw new Error("invalid_phone");
   return phone;
 }
 
@@ -92,7 +95,13 @@ export type IngestContext = {
   sourceLabel: string;
   consentAt: string | null;
 };
-export type IngestResult = { id: string; number: number; duplicateIds: string[] };
+export type IngestResult = {
+  id: string;
+  number: number;
+  duplicateIds: string[];
+  /** Повторная заявка: новый лид не создан, отметка добавлена к открытому лиду. */
+  repeat?: boolean;
+};
 export type IngestRepository = {
   /** Atomic transaction: insert + created event + duplicate links (last 30 days, same tenant). */
   saveLead(context: IngestContext, lead: NormalizedLead): Promise<IngestResult>;
