@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 import { Bell, BellOff } from "lucide-react";
 import { subscribePush, unsubscribePush } from "@/lib/notify/push-actions";
 import { useLook } from "./shell";
@@ -8,7 +8,14 @@ import { useLook } from "./shell";
 export function PushToggle({ publicKey, ready }: { publicKey: string; ready: boolean }) {
   const { toast } = useLook();
   const [on, setOn] = useState<boolean | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, setPending] = useState(false);
+  // Не useTransition: зависший системный запрос не должен блокировать переходы по вкладкам.
+  const start = (fn: () => Promise<unknown>) => {
+    setPending(true);
+    void fn().finally(() => setPending(false));
+  };
+  const within = <T,>(p: Promise<T>, ms = 20000) =>
+    Promise.race([p, new Promise<never>((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
   const supported = typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window;
 
   useEffect(() => {
@@ -23,11 +30,11 @@ export function PushToggle({ publicKey, ready }: { publicKey: string; ready: boo
   const enable = () =>
     start(async () => {
       try {
-        if ((await Notification.requestPermission()) !== "granted") return toast("Powiadomienia są zablokowane w ustawieniach telefonu.");
+        if ((await within(Notification.requestPermission())) !== "granted") return toast("Powiadomienia są zablokowane w ustawieniach telefonu.");
         await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
-        const reg = await navigator.serviceWorker.ready;
+        const reg = await within(navigator.serviceWorker.ready);
         const key = Uint8Array.from(atob(publicKey.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-        const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+        const sub = (await reg.pushManager.getSubscription()) ?? (await within(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })));
         const res = await subscribePush(sub.toJSON());
         if (res.error) return toast(res.error);
         setOn(true);
