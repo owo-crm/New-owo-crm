@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Bell, BellOff } from "lucide-react";
 import { subscribePush, unsubscribePush } from "@/lib/notify/push-actions";
+import { crmPushLog, crmPushTest, type PushLogRow } from "@/lib/crm/push-test";
 import { useLook } from "./shell";
 
 /** Уведомления о новых лидах на этом телефоне (в приложении AWK и в браузере). */
@@ -43,6 +44,19 @@ export function PushToggle({ publicKey, ready }: { publicKey: string; ready: boo
         toast("Nie udało się włączyć powiadomień.");
       }
     });
+  const [log, setLog] = useState<PushLogRow[] | null>(null);
+  const test = () =>
+    start(async () => {
+      // Сначала заново привязываем это устройство (на случай удалённой подписки), потом шлём тест.
+      try {
+        const reg = await navigator.serviceWorker.getRegistration("/");
+        const sub = await reg?.pushManager.getSubscription();
+        if (sub) await subscribePush(sub.toJSON());
+      } catch {}
+      const res = await crmPushTest();
+      toast(res.error || res.info || "OK");
+      setLog(await crmPushLog().catch(() => []));
+    });
   const disable = () =>
     start(async () => {
       const sub = await (await navigator.serviceWorker.getRegistration("/"))?.pushManager.getSubscription();
@@ -56,9 +70,23 @@ export function PushToggle({ publicKey, ready }: { publicKey: string; ready: boo
 
   if (!supported) return <p className="cb-muted text-[13px]">Ta przeglądarka nie obsługuje powiadomień.</p>;
   if (!ready || !publicKey) return <p className="cb-muted text-[13px]">Powiadomienia nie są jeszcze skonfigurowane na serwerze.</p>;
-  return on ? (
-    <button type="button" className="cb-btn" disabled={pending} onClick={disable}><BellOff size={16} aria-hidden="true" />Wyłącz</button>
-  ) : (
-    <button type="button" className="cb-btn cb-btn-ink" disabled={pending || on === null} onClick={enable}><Bell size={16} aria-hidden="true" />Włącz powiadomienia</button>
+  return (
+    <div className="grid justify-items-end gap-2">
+      <div className="flex flex-wrap justify-end gap-2">
+        {on ? (
+          <button type="button" className="cb-btn" disabled={pending} onClick={disable}><BellOff size={16} aria-hidden="true" />Wyłącz</button>
+        ) : (
+          <button type="button" className="cb-btn cb-btn-ink" disabled={pending || on === null} onClick={enable}><Bell size={16} aria-hidden="true" />Włącz powiadomienia</button>
+        )}
+        <button type="button" className="cb-btn" disabled={pending} onClick={test}>Wyślij test</button>
+      </div>
+      {log && (
+        <ul className="cb-muted m-0 grid list-none gap-0.5 p-0 text-right text-[12px]">
+          {log.length ? log.map((r, i) => (
+            <li key={i}>{new Date(r.created_at).toLocaleString("pl-PL", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · {r.client_name ?? "—"} · {r.kind} · <b>{r.status}</b>{r.error ? ` (${r.error})` : ""}</li>
+          )) : <li>Brak wysyłek push dla tego konta.</li>}
+        </ul>
+      )}
+    </div>
   );
 }
