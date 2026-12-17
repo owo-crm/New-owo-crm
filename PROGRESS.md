@@ -6,6 +6,12 @@
 
 _(пусто — если задача прервана, описать здесь: что сделано, что осталось, какие файлы)_
 
+## 2026-12-17 · Claude · Strona Adama: poprawki mobilne podstron
+
+Nagłówek podstron ≤520 px: logo + okrągły przycisk telefonu w jednym rzędzie, menu pod spodem (bez nachodzenia na „Agent w kapeluszu”). Tytuł strony miasta: twarda spacja po „w” i rozmiar 10.8vw na telefonie (bez samotnego „W”, bez poziomego scrolla na 360 px). Formularz: „Oddzwonię jak najszybciej”. Popup: tytuł nie wchodzi pod ×. Sprawdzone 360/390/1440 px, `npm run check` zielony.
+
+---
+
 ## 2026-12-12 · Claude · Kabinet Adama: sekcja «Nieruchomości»
 
 `/nieruchomosci` (lista, szukanie), `/nieruchomosci/nowy`, `/nieruchomosci/[id]` (edycja, publikacja, zdjęcia, archiwizacja) — tylko pakiet `real-estate`; pozycja w menu (`NavItem.only`). Akcje `lib/realestate/actions.ts`, podgląd zdjęć `/api/obiekty-foto/[mediaId]`. Publikacja wymaga okładki, a zdjęcia — bucketu S3 (`FILES_S3_*`); bez niego formularz pokazuje komunikat. Sprawdzone ręcznie na 390 px (lokalny Postgres). `npm run check` zielony (442 testy).

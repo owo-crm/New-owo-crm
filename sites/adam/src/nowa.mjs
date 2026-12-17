@@ -53,7 +53,7 @@ ${metaTags({ title: docTitle, description, path, noindex, image })}${ld}
 <body class="lp np"><header class="np-head"><div class="lp-wrap np-head-in">
 <a class="np-logo" href="${BASE}/"><svg aria-hidden="true" class="ea-nav-hat" viewBox="0 0 64 36"><path d="M17 24 C 17 10, 21 4, 32 4 C 43 4, 47 10, 47 24 Z"/><path class="ea-nav-hat-band" d="M17.4 19.5 H 46.6 V 24 H 17 Z"/><path d="M2 26.5 C 10 22.5, 54 22.5, 62 26.5 C 56 31.5, 8 31.5, 2 26.5 Z"/></svg>Agent w kapeluszu</a>
 <nav aria-label="Główna"><ul>${NAV.map(([href, label]) => `<li><a href="${href}"${active === href ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}</ul></nav>
-<a class="np-call" href="${PHONE.href}">${ICON.phone}<span>Zostaw telefon</span></a></div></header>
+<a class="np-call" href="${PHONE.href}" aria-label="Zostaw telefon">${ICON.phone}<span>Zostaw telefon</span></a></div></header>
 <main>${body}</main>
 <footer class="lp-wrap lp-footer"><p>© 2026 Adam Dąbrówka · Trójmiasto</p><p>Adam Dąbrówka nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a> · <a href="/rodo/">RODO</a></p><p class="np-foot-links">${FOOT_LINKS}</p></footer>
 <a class="lp-sticky np-sticky" href="${PHONE.href}">${ICON.phone}<span>Zostaw telefon</span></a>
@@ -151,7 +151,7 @@ ${finalCta("Halo,", "Adam?", "Zostaw telefon, opowiem o wybranej ofercie i umów
   });
 }
 
-const leadForm = (src) => `<form class="nw-form rv" data-nw-form data-src="${esc(src)}" novalidate><p class="nw-form-k">Wolisz, żebym to ja zadzwonił?</p><input type="text" name="website" tabindex="-1" autocomplete="off" class="nw-hp" aria-hidden="true">
+const leadForm = (src) => `<form class="nw-form rv" data-nw-form data-src="${esc(src)}" novalidate><p class="nw-form-k">Oddzwonię jak najszybciej</p><input type="text" name="website" tabindex="-1" autocomplete="off" class="nw-hp" aria-hidden="true">
 <div class="nw-form-row"><label class="nw-cb-f"><span>Imię i nazwisko</span><input type="text" name="name" autocomplete="name" placeholder="np. Anna Kowalska" required></label><label class="nw-cb-f"><span>Telefon</span><input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="np. 500 600 700" required></label><label class="nw-cb-f nw-cb-wide"><span>E-mail</span><input type="email" name="email" inputmode="email" autocomplete="email" placeholder="np. anna@gmail.com" required></label><button type="submit" class="nw-b">Oddzwoń do mnie</button></div>
 <label class="nw-cb-c"><input type="checkbox" name="consent" required><span>Zgadzam się na kontakt telefoniczny w sprawie mojego zapytania. <a href="/polityka-prywatnosci/">Polityka prywatności</a></span></label><p class="nw-cb-e" role="alert"></p></form>`;
 
@@ -259,7 +259,7 @@ function cityPage(key) {
     description: CITY_DESC[key],
     path: c.path,
     active: "",
-    body: `<section class="lp-section np-hero"><div class="lp-wrap">${eyebrow(`Refinansowanie kredytu · ${c.name}`)}${title(["Niższa rata", `${c.in}.`])}
+    body: `<section class="lp-section np-hero"><div class="lp-wrap">${eyebrow(`Refinansowanie kredytu · ${c.name}`)}${title(["Niższa rata", `${c.in.replace(/^w /, "w\u00a0")}.`])}
 <p class="np-lead rv">${esc(c.lead)}</p>
 <ul class="np-ticks rv"><li>Pomoc bezpłatna, bez zobowiązań</li><li>Bez dokumentów na start</li><li>Uczciwa odpowiedź — także gdy zmiana nie ma sensu</li></ul>
 <div class="np-cta-row rv">${callBtn()}<a class="lp-link" href="/#oszczednosc">Policz, ile możesz zyskać ${ICON.arrow}</a></div></div></section>

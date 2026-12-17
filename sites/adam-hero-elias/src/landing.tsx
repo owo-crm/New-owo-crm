@@ -410,7 +410,7 @@ const Faq = () => {
 /* Formularz: imię i nazwisko, telefon, e-mail. Wysyłkę obsługuje /nowa/widgets.js (zasoby zostają w /nowa/) (do CRM). */
 export const LeadForm = () => (
   <form className='nw-form' data-nw-form data-src='strona główna' noValidate>
-    <p className='nw-form-k'>Wolisz, żebym to ja zadzwonił?</p>
+    <p className='nw-form-k'>Oddzwonię jak najszybciej</p>
     <input type='text' name='website' tabIndex={-1} autoComplete='off' className='nw-hp' aria-hidden />
     <div className='nw-form-row'>
       <label className='nw-cb-f'>

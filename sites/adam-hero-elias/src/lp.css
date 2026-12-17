@@ -189,8 +189,8 @@
 .nw-cb-card { position: relative; width: min(100%, 440px); padding: 30px 26px 26px; border-radius: 26px; background: #f6f4f0; color: #171412; transform: translateY(40px) scale(.96); opacity: 0; transition: transform .6s cubic-bezier(.16,1,.3,1), opacity .4s; }
 .nw-cb.is-open .nw-cb-card { transform: none; opacity: 1; }
 .nw-cb-x { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #171412; color: #fff; font-size: 22px; cursor: pointer; }
-.nw-cb-k { margin: 0 0 8px; font-family: 'Inter', sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -0.03em; font-size: 26px; color: #bd4f35; }
-.nw-cb h3 { margin: 0 0 8px; padding-right: 30px; font-size: 21px; line-height: 1.3; font-weight: 600; }
+.nw-cb-k { margin: 0 0 8px; padding-right: 44px; font-family: 'Inter', sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -0.03em; font-size: 26px; color: #bd4f35; }
+.nw-cb h3 { margin: 0 0 8px; padding-right: 12px; font-size: 21px; line-height: 1.3; font-weight: 600; }
 .nw-cb-s { margin: 0 0 18px; color: #77716e; }
 .nw-cb form { display: grid; gap: 12px; }
 .nw-cb-f { display: grid; gap: 6px; font-size: 13px; color: #77716e; }
