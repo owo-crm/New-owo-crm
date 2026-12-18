@@ -151,3 +151,5 @@ body.np { margin: 0; }
 .np-doc .np-prose { font-size: 17px; }
 .np-steps .lp-steps-line { transition: transform .15s linear; }
 @media (max-width: 600px) { .np-hero .lp-title { font-size: 10.8vw; } }
+/* Podstrony: stopka jest poza sekcją — formularz potrzebuje miejsca pod sobą. */
+.np .lp-final { padding-bottom: clamp(56px, 8vw, 110px); }
