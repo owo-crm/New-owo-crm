@@ -1,0 +1,23 @@
+/* Wspólne fonty makiet (pliki z Fontshare, bez Google Fonts). */
+@font-face{font-family:Panchang;src:url(../public/fonts/panchang-800.woff2);font-weight:800}
+@font-face{font-family:"General Sans";src:url(../public/fonts/general-sans-400.woff2);font-weight:400}
+@font-face{font-family:"General Sans";src:url(../public/fonts/general-sans-500.woff2);font-weight:500}
+@font-face{font-family:"General Sans";src:url(../public/fonts/general-sans-600.woff2);font-weight:600}
+@font-face{font-family:"General Sans";src:url(../public/fonts/general-sans-700.woff2);font-weight:700}
+@font-face{font-family:Switzer;src:url(../public/fonts/switzer-400.woff2);font-weight:400}
+@font-face{font-family:Switzer;src:url(../public/fonts/switzer-500.woff2);font-weight:500}
+@font-face{font-family:Switzer;src:url(../public/fonts/switzer-700.woff2);font-weight:700}
+@font-face{font-family:Switzer;src:url(../public/fonts/switzer-800.woff2);font-weight:800}
+@font-face{font-family:Zodiak;src:url(../public/fonts/zodiak-300.woff2);font-weight:300}
+@font-face{font-family:Zodiak;src:url(../public/fonts/zodiak-300i.woff2);font-weight:300;font-style:italic}
+@font-face{font-family:"Clash Display";src:url(../public/fonts/clash-display-500.woff2);font-weight:500}
+@font-face{font-family:"Clash Display";src:url(../public/fonts/clash-display-600.woff2);font-weight:600}
+@font-face{font-family:Satoshi;src:url(../public/fonts/satoshi-400.woff2);font-weight:400}
+@font-face{font-family:Satoshi;src:url(../public/fonts/satoshi-500.woff2);font-weight:500}
+@font-face{font-family:Satoshi;src:url(../public/fonts/satoshi-700.woff2);font-weight:700}
+@font-face{font-family:Satoshi;src:url(../public/fonts/satoshi-900.woff2);font-weight:900}
+:root{--mid:#05051a;--blue:#4b5bff;--ink:#f2f2fa;--mut:#a4a7c6;--pad:clamp(16px,4vw,56px)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{-webkit-font-smoothing:antialiased;font-family:"General Sans",sans-serif}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}

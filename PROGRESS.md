@@ -4,6 +4,12 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-18 · OWO Ads: makiety statyczne (strona główna, popup, 6 kadrów usług)
+- Zmiana koncepcji: serwis wielostronicowy. Główna = nieprzewijana szapka, formularz jako popup. Zakładka „Usługi” = 6 kadrów w różnych stylach: Film (kino, Zodiak), Branding (Bauhaus, Clash Display), Strona+SEO (brutalizm, Switzer), CRM (spokojny minimalizm, Satoshi), Reklama (pop/naklejki), Formularz (marka OWO, Panchang).
+- W kadrach u góry tylko maskotka, klik = wyjście na główną. Makiety bez animacji: `sites/owoads/mock/` (home.html, uslugi.html). Zdjęcie w kadrze Film to tymczasowy placeholder z picsum.
+- Zainstalowano skille open-design (nexu-io/open-design) do ~/.claude/skills w tym kontenerze (znikną z kontenerem).
+
+
 ### 2026-12-18 · OWO Ads (owoads.pl): strona-prezentacja, ekran startowy i 3 rozdziały
 - `sites/owoads/public`: strona się nie przewija, jeden ruch (kółko, palec, strzałki, kropki po prawej) zmienia cały rozdział; każdy rozdział ma inny styl, krój i animacje.
 - Ekran startowy z instrukcją „Jak czytać tę stronę” (przewijane słowa z Uiverse, MIT); przy kolejnej wizycie pokazuje się krótko; „?” otwiera instrukcję ponownie.
