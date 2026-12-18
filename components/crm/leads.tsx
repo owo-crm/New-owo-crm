@@ -183,7 +183,12 @@ function LeadSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
               <small className="cb-faint text-[12.5px]">{relTime(lead.created_at)}</small>
             </span>
             {!editing && (
-              <button type="button" onClick={startEdit} className="cb-btn cb-btn-sm"><Pencil size={14} aria-hidden="true" />Edytuj</button>
+              <span className="flex flex-none items-center gap-1.5">
+                <button type="button" onClick={startEdit} className="cb-btn cb-btn-sm"><Pencil size={14} aria-hidden="true" />Edytuj</button>
+                <button type="button" onClick={remove} disabled={pending} aria-label={confirmDel ? "Na pewno usunąć leada?" : "Usuń leada"} className={`cb-btn cb-btn-sm ${confirmDel ? "bg-[var(--cb-down)] text-white shadow-none" : "text-[var(--cb-down)]"}`}>
+                  <Trash2 size={14} aria-hidden="true" />{confirmDel ? "Na pewno?" : "Usuń"}
+                </button>
+              </span>
             )}
           </div>
 
@@ -195,9 +200,6 @@ function LeadSheet({ id, onClose }: { id: string | null; onClose: () => void }) 
               <div className="flex flex-wrap items-center gap-2">
                 <button type="submit" className="cb-btn cb-btn-ink" disabled={pending}>Zapisz</button>
                 <button type="button" className="cb-btn cb-btn-ghost" onClick={() => setEditing(false)}>Anuluj</button>
-                <button type="button" onClick={remove} disabled={pending} className={`cb-btn ml-auto ${confirmDel ? "bg-[var(--cb-down)] text-white shadow-none" : "cb-btn-ghost text-[var(--cb-down)]"}`}>
-                  <Trash2 size={15} aria-hidden="true" />{confirmDel ? "Na pewno usunąć?" : "Usuń leada"}
-                </button>
               </div>
             </form>
           ) : (

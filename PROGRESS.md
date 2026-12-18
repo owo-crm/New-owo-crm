@@ -6,6 +6,12 @@
 
 _(пусто — если задача прервана, описать здесь: что сделано, что осталось, какие файлы)_
 
+## 2026-12-18 · Claude · CRM: karta leada — fokus i przycisk „Usuń”
+
+`Sheet` trzyma `onClose` w ref — wcześniej nowy `onClose` przy każdym renderze restartował efekt i przenosił fokus na ×, więc na telefonie klawiatura zamykała się po każdym znaku. „Usuń” (z potwierdzeniem „Na pewno?”) stoi teraz obok „Edytuj”, a nie w formularzu edycji. Sprawdzone na 390 px (wpisywanie 5 znaków bez utraty fokusu), `npm run check` zielony.
+
+---
+
 ## 2026-12-18 · Claude · CRM: podkładka zakładek (Segmented)
 
 Podkładka wybranej zakładki mierzy rzeczywisty przycisk (offsetLeft/offsetWidth + ResizeObserver) zamiast równego podziału szerokości — zakładki o różnej długości (Leady: Wszystkie/Nowy/Skontaktowany, Ustawienia: Konto i powiadomienia) mają podkładkę dokładnie pod sobą. Sprawdzone na 390 px, `npm run check` zielony.

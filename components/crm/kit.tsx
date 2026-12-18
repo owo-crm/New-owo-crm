@@ -291,12 +291,17 @@ export function Land({ i = 0, className = "", children, label }: { i?: number; c
 /** Боковая панель, плавающая внутри окна (на телефоне — на весь экран). */
 export function Sheet({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode }) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  // onClose в ref: иначе новый onClose на каждом рендере перезапускал эффект и уводил фокус с поля (клавиатура закрывалась).
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
   useEffect(() => {
     if (!open) return;
     const back = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const tm = window.setTimeout(() => closeRef.current?.focus(), 60);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -304,7 +309,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
       window.removeEventListener("keydown", onKey);
       back?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
   return (
     <AnimatePresence>
       {open && (
