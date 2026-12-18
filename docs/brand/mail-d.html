@@ -23,6 +23,7 @@
 .up{font-size:13px;font-weight:700;color:#0a8f84}
 .inline{display:flex;margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
 .inline div{flex:1;padding:0 4px}.inline div+div{border-left:1px solid var(--line);padding-left:16px}
+.d{font-style:normal;font-size:11.5px;font-weight:700;color:var(--mut);white-space:nowrap;display:block;margin-top:3px}.d.good{color:#0a8f84}
 .inline span{display:block;font-size:12px;color:var(--mut)}.inline b{display:block;font-size:17px;margin-top:5px;font-weight:700}
 .band{background:var(--g);padding:26px 24px}
 .chart{display:flex;align-items:flex-end;gap:10px;height:100px;margin-top:16px}
@@ -52,24 +53,18 @@ td:first-child b{display:block;font-weight:600}td:first-child small{color:var(--
  </div>
  <div class="hi">
   <h2>Cześć <em>Adam</em>,</h2>
-  <div class="dates"><div><b>Okres raportu:</b><span>8 – 14 grudnia 2026</span></div><div><b>Porównanie z:</b><span>1 – 7 grudnia 2026</span></div></div>
+  <div class="dates"><div><b>Okres raportu:</b><span>8 – 14 grudnia 2026</span></div></div>
  </div>
  <div class="sec">
   <div class="k">Nowe leady z reklamy</div>
   <div class="big"><span class="n x">14</span><span class="up">▲ +3 vs poprz. tydzień</span></div>
-  <div class="inline"><div><span>Koszt leada</span><b>42 zł</b></div><div><span>Wydatki</span><b>588 zł</b></div><div><span>Kliknięcia</span><b>311</b></div></div>
+  <div class="inline"><div><span>Koszt leada</span><b>42 zł <em class="d good">▼ 6 zł</em></b></div><div><span>Wydatki</span><b>588 zł <em class="d">▲ 40 zł</em></b></div><div><span>Kliknięcia</span><b>311 <em class="d good">▲ 27</em></b></div></div>
  </div>
  <div class="band">
   <div class="k">Leady dzień po dniu</div>
   <div class="chart"><i style="height:30%"></i><i style="height:55%"></i><i style="height:40%"></i><i class="top" style="height:95%"></i><i style="height:60%"></i><i style="height:25%"></i><i style="height:35%"></i></div>
   <div class="days"><span>pn</span><span>wt</span><span>śr</span><span>cz</span><span>pt</span><span>sb</span><span>nd</span></div>
   <div class="note">Najlepszy dzień: <b>czwartek, 5 leadów</b></div>
- </div>
- <div class="sec">
-  <div class="k">Kampanie</div>
-  <table><tr><th>Kampania</th><th>Leady</th><th>Koszt leada</th></tr>
-   <tr><td><b>Kredyt hipoteczny</b><small>Sieć wyszukiwania</small></td><td>9</td><td>38 zł</td></tr>
-   <tr><td><b>Refinansowanie</b><small>Sieć wyszukiwania</small></td><td>5</td><td>49 zł</td></tr></table>
  </div>
  <hr class="cut">
  <div class="sec">
