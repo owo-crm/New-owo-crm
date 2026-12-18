@@ -4,6 +4,11 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-18 — OWO Ads: новая главная «орбита карточек»
+- `sites/owoads/mock/home.html` переписан: светлый фон, заголовок «Tworzymy dla was» + меняющееся слово (filmy / markę / strony / SEO / CRM / reklamy), в центре маскотка, вокруг крутится 3D-кольцо карточек услуг (идея компонента orbit-cards-hero с 21st.dev, перенесена на чистый HTML/JS, без React и Google Fonts; шрифты Zodiak + General Sans).
+- Убраны чужие картинки/аватарки и выдуманные цифры («Trusted by 50,000+»). Боковые карточки: «Od nagrania do telefonu», «Raport co tydzień»; внизу цветные кружки-ссылки на 6 разделов.
+- Форма — по-прежнему попап (`?popup`), теперь в светлом стиле. Проверено 1440×900, 1280×720, iPhone 13. Не задеплоено.
+
 ### 2026-12-18 · OWO Ads: makiety statyczne (strona główna, popup, 6 kadrów usług)
 - Zmiana koncepcji: serwis wielostronicowy. Główna = nieprzewijana szapka, formularz jako popup. Zakładka „Usługi” = 6 kadrów w różnych stylach: Film (kino, Zodiak), Branding (Bauhaus, Clash Display), Strona+SEO (brutalizm, Switzer), CRM (spokojny minimalizm, Satoshi), Reklama (pop/naklejki), Formularz (marka OWO, Panchang).
 - W kadrach u góry tylko maskotka, klik = wyjście na główną. Makiety bez animacji: `sites/owoads/mock/` (home.html, uslugi.html). Zdjęcie w kadrze Film to tymczasowy placeholder z picsum.
