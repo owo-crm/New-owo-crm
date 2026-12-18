@@ -260,6 +260,12 @@ const Savings = () => {
   )
 }
 
+const SOCIAL: [string, string, string][] = [
+  [COMPANY.instagram, 'Instagram', '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/>'],
+  [COMPANY.otodom, 'Otodom', '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><circle cx="12" cy="14.5" r="2.2"/>'],
+  [COMPANY.maps, 'Google Maps', '<path d="M12 21s-7-6.2-7-11.2a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.6"/>']
+]
+
 /* ---------------------------- Liczby ---------------------------- */
 
 const FACTS = [
@@ -508,10 +514,15 @@ const Final = () => (
         <a href='/refinansowanie-kredytu-hipotecznego-gdansk'>Gdańsk</a> · <a href='/refinansowanie-kredytu-hipotecznego-gdynia'>Gdynia</a> ·{' '}
         <a href='/refinansowanie-kredytu-hipotecznego-sopot'>Sopot</a>
       </p>
-      <p className='np-foot-links'>
-        {COMPANY.name} · NIP {COMPANY.nip} · REGON {COMPANY.regon} · {COMPANY.address} ·{' '}
-        <a href={COMPANY.maps} target='_blank' rel='noopener'>Google Maps</a> · <a href={COMPANY.otodom} target='_blank' rel='noopener'>Otodom</a> ·{' '}
-        <a href={COMPANY.instagram} target='_blank' rel='noopener'>Instagram</a>
+      <p className='np-foot-firm'>
+        {COMPANY.name} · NIP {COMPANY.nip} · REGON {COMPANY.regon} · {COMPANY.address}
+      </p>
+      <p className='np-social'>
+        {SOCIAL.map(([href, name, d]) => (
+          <a key={name} href={href} target='_blank' rel='noopener' aria-label={name} title={name}>
+            <svg viewBox='0 0 24 24' width={20} height={20} fill='none' stroke='currentColor' strokeWidth={1.8} strokeLinecap='round' strokeLinejoin='round' aria-hidden dangerouslySetInnerHTML={{ __html: d }} />
+          </a>
+        ))}
       </p>
     </footer>
   </section>

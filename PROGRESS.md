@@ -8,7 +8,7 @@ _(пусто — если задача прервана, описать здес
 
 ## 2026-12-18 · Claude · Strona Adama: dane firmy (E-E-A-T)
 
-Stopka (główna + podstrony): AD PRO Adam Dąbrówka, NIP, REGON, adres w Sopocie, linki Google Maps / Otodom / Instagram (dane z `sites/adam/src/config.mjs` → `adam`; dla strony głównej kopia w `adam-hero-elias/src/content.ts` → `COMPANY`). „O mnie”: akapit o Expanderze, danych firmy, mapie i profilu Otodom. JSON-LD strony głównej: pełny adres, legalName, taxID, hasMap, sameAs. Przywrócone „100% gwarancji” (prośba użytkownika). Sprawdzone 390/1440 px, `npm run check` zielony.
+Stopka (główna + podstrony): AD PRO Adam Dąbrówka, NIP, REGON, adres w Sopocie, linki Google Maps / Otodom / Instagram (dane z `sites/adam/src/config.mjs` → `adam`; dla strony głównej kopia w `adam-hero-elias/src/content.ts` → `COMPANY`). Poprawka: „O mnie” bez danych firmy (to strona SEO dla ludzi); dane firmy drobnym drukiem w stopce (`.np-foot-firm`), w RODO/polityce i JSON-LD; profile Instagram/Otodom/Google Maps jako ikony (`.np-social`). JSON-LD strony głównej: pełny adres, legalName, taxID, hasMap, sameAs. Przywrócone „100% gwarancji” (prośba użytkownika). Sprawdzone 390/1440 px, `npm run check` zielony.
 
 ---
 

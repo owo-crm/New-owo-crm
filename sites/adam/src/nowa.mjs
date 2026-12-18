@@ -42,8 +42,14 @@ export const metaTags = ({ title: t, description: d, path, noindex = false, imag
 
 const FOOT_LINKS = `<a href="/o-mnie/">O mnie</a> · Refinansowanie: ${Object.values(CITY).map((c) => `<a href="${c.path}">${c.name}</a>`).join(" · ")}`;
 
-const ext = (href, label, cls = "") => `<a${cls ? ` class="${cls}"` : ""} href="${href}" target="_blank" rel="noopener">${label}</a>`;
-const FIRM = `${esc(adam.company)} · NIP ${adam.nip} · REGON ${adam.regon} · ${esc(adam.address)} · ${ext(adam.maps, "Google Maps")} · ${ext(adam.otodom, "Otodom")} · ${ext(adam.instagram, "Instagram")}`;
+const SOCIAL_ICONS = [
+  [adam.instagram, "Instagram", '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6"/>'],
+  [adam.otodom, "Otodom", '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/><circle cx="12" cy="14.5" r="2.2"/>'],
+  [adam.maps, "Google Maps", '<path d="M12 21s-7-6.2-7-11.2a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.6"/>'],
+];
+// Ikony profili Adama + dane firmy drobnym drukiem (dla wyszukiwarek, nie na pierwszym planie).
+const SOCIAL = `<p class="np-social">${SOCIAL_ICONS.filter(([u]) => u).map(([u, n, d]) => `<a href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></a>`).join("")}</p>`;
+const FIRM = `${esc(adam.company)} · NIP ${adam.nip} · REGON ${adam.regon} · ${esc(adam.address)}`;
 
 function shell({ title: docTitle, description, active, body, path, noindex = false, image, ld = "" }) {
   return `<!doctype html>
@@ -58,7 +64,7 @@ ${metaTags({ title: docTitle, description, path, noindex, image })}${ld}
 <nav aria-label="Główna"><ul>${NAV.map(([href, label]) => `<li><a href="${href}"${active === href ? ' aria-current="page"' : ""}>${label}</a></li>`).join("")}</ul></nav>
 <a class="np-call" href="${PHONE.href}" aria-label="Zostaw telefon">${ICON.phone}<span>Zostaw telefon</span></a></div></header>
 <main>${body}</main>
-<footer class="lp-wrap lp-footer"><p>© 2026 Adam Dąbrówka · Trójmiasto</p><p>Adam Dąbrówka — pośrednik firmy Expander. Decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a> · <a href="/rodo/">RODO</a></p><p class="np-foot-links">${FOOT_LINKS}</p><p class="np-foot-links">${FIRM}</p></footer>
+<footer class="lp-wrap lp-footer"><p>© 2026 Adam Dąbrówka · Trójmiasto</p><p>Adam Dąbrówka — pośrednik firmy Expander. Decyzję kredytową podejmuje bank.</p><p><a href="/polityka-prywatnosci/">Polityka prywatności</a> · <a href="/rodo/">RODO</a></p><p class="np-foot-links">${FOOT_LINKS}</p><p class="np-foot-firm">${FIRM}</p>${SOCIAL}</footer>
 <a class="lp-sticky np-sticky" href="${PHONE.href}">${ICON.phone}<span>Zostaw telefon</span></a>
 <script>(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{rootMargin:"0px 0px -8% 0px"});document.querySelectorAll(".rv,.lp-title,.np-card").forEach(el=>io.observe(el));
 const chips=document.querySelectorAll("[data-tag]");chips.forEach(c=>c.addEventListener("click",()=>{chips.forEach(x=>x.setAttribute("aria-pressed",x===c));const t=c.dataset.tag;document.querySelectorAll("[data-card-tag]").forEach(k=>{k.hidden=t!=="*"&&k.dataset.cardTag!==t})}));document.querySelectorAll("[data-gallery]").forEach(g=>{const main=g.querySelector("[data-main]");g.querySelectorAll("[data-src]").forEach(b=>b.addEventListener("click",()=>{main.animate([{opacity:.2,transform:"scale(1.03)"},{opacity:1,transform:"none"}],{duration:500,easing:"cubic-bezier(.16,1,.3,1)"});main.src=b.dataset.src;main.alt=b.dataset.alt;g.querySelectorAll("[data-src]").forEach(x=>x.removeAttribute("aria-current"));b.setAttribute("aria-current","true")}))})})();</script>
@@ -214,8 +220,7 @@ function aboutPage() {
     body: `<section class="lp-section np-hero"><div class="lp-wrap np-about">
 <div>${eyebrow("O mnie · Sopot")}${title(["Cześć,", "jestem Adam."])}
 <p class="np-lead rv">Jestem agentem nieruchomości z Sopotu i od pięciu lat pracuję z klientami w Trójmieście. Osobom spłacającym kredyt hipoteczny pomagam sprawdzić, czy da się go spłacać taniej — i przeprowadzam je przez zmianę banku. Moja pomoc jest bezpłatna.</p>
-<p class="np-lead rv">Sprzedaję też kilka konkretnych nieruchomości z <a class="lp-link" href="/nieruchomosci/">mojej oferty</a> — wszystkie moje ogłoszenia znajdziesz też na ${ext(adam.otodom, "Otodom", "lp-link")}.</p>
-<p class="np-lead rv">Jestem pośrednikiem firmy Expander. Działalność prowadzę jako ${esc(adam.company)} (NIP ${adam.nip}, REGON ${adam.regon}), ${esc(adam.address)} — ${ext(adam.maps, "zobacz na mapie", "lp-link")}.</p>
+<p class="np-lead rv">Sprzedaję też kilka konkretnych nieruchomości z <a class="lp-link" href="/nieruchomosci/">mojej oferty</a>.</p>
 <div class="np-cta-row rv">${callBtn()}</div></div>
 <figure class="np-about-img rv"><img src="${ASSETS}/adam.webp" width="1220" height="1160" alt="Adam Dąbrówka" loading="lazy"></figure></div></section>
 <section class="lp-section lp-dark"><div class="lp-wrap">${eyebrow("Jak pracuję")}${title(["Bank widzi wniosek.", "Ja — całą sytuację."], 1, "h2")}
