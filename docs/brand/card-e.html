@@ -1,0 +1,83 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Wizytówka OWO Ads</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--mid:#05051a;--blue:#4b5bff}
+*{box-sizing:border-box}
+body{margin:0;width:900px;height:1100px;overflow:hidden;font-family:Satoshi,Helvetica,Arial,sans-serif;background:linear-gradient(160deg,#efe6da,#e2d6c6)}
+.cork{position:absolute;left:470px;top:560px;width:620px;height:700px;transform:rotate(-12deg);
+ background:radial-gradient(#b98a5e 1px,transparent 1.6px) 0 0/7px 7px,radial-gradient(#d9ae84 1px,transparent 1.5px) 3px 4px/9px 9px,#c99a6c;box-shadow:-20px 10px 40px rgba(80,50,20,.25)}
+.scene{position:absolute;inset:0;perspective:1600px}
+.card{position:absolute;width:525px;height:300px;border-radius:24px;overflow:hidden;transform-style:preserve-3d}
+.c1{left:215px;top:150px;transform:scale(1.18) rotateX(24deg) rotateZ(11deg);box-shadow:0 40px 50px -20px rgba(40,25,10,.55),0 6px 0 #1a1a2a}
+.c2{left:120px;top:560px;transform:scale(1.18) rotateX(24deg) rotateZ(11deg);box-shadow:0 40px 50px -20px rgba(40,25,10,.45),0 6px 0 #ddd}
+.corner{position:absolute;background:var(--blue)}
+.x{font-family:Panchang,'Arial Black',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.01em}
+.front{background:var(--mid);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.front .tl{left:-40px;top:-40px;width:200px;height:130px;border-radius:0 0 110px 0}
+.front .br{right:-40px;bottom:-40px;width:220px;height:130px;border-radius:110px 0 0 0}
+.front .sh{position:absolute;right:110px;bottom:-50px;width:280px;height:130px;background:#0d0d26;border-radius:110px 0 0 0}
+.front img{height:92px;position:relative}
+.rule{display:flex;align-items:center;gap:12px;font-size:10.5px;letter-spacing:.3em;color:#c9ccf0;position:relative;font-weight:500}
+.rule:before,.rule:after{content:"";width:26px;height:1px;background:var(--blue)}
+.back{background:#fff;display:grid;grid-template-columns:150px 1fr 100px;align-items:center;padding:0 24px 0 24px;color:var(--mid)}
+.back .tr{right:-40px;top:-40px;width:170px;height:110px;border-radius:0 0 0 100px}
+.back .bl{left:-40px;bottom:-40px;width:150px;height:100px;border-radius:0 100px 0 0}
+.back .soft{position:absolute;left:70px;bottom:-60px;width:320px;height:110px;background:#f0f1f7;border-radius:0 110px 0 0}
+.brand{position:relative;border-right:2px solid var(--blue);height:150px;display:flex;align-items:center;padding-right:18px}
+.brand img{width:100%}
+.who{padding-left:20px;position:relative}
+.who h2{margin:0;font-size:22px;letter-spacing:.01em}
+.role{font-size:9.5px;font-weight:600;letter-spacing:.16em;color:var(--blue);margin:6px 0 15px;text-transform:uppercase}
+.row{display:flex;align-items:center;gap:9px;font-size:11.5px;margin:7px 0;white-space:nowrap}
+.ic{width:20px;height:20px;border-radius:6px;background:var(--blue);display:grid;place-items:center}
+.ic svg{width:11px;height:11px;fill:#fff}
+.qr{position:relative}
+.qr img,.qr canvas{width:92px!important;height:92px!important;display:block}
+
+/* Objętość jak w „turn right”: poświata od dołu, jasna krawędź u góry, miękki blask na zewnątrz. */
+.cork{display:none}.scene{perspective:none;position:static;display:flex;flex-direction:column;gap:90px;align-items:center}
+body{width:auto;height:auto;overflow:visible;background:#0b0b12;padding:70px 80px 90px;display:flex;flex-direction:column;gap:90px;align-items:center}
+.card{position:relative!important;left:auto!important;top:auto!important;transform:none!important;border-radius:34px}
+.front{background:
+  radial-gradient(120% 75% at 50% 120%, rgba(75,91,255,.85) 0%, rgba(75,91,255,.35) 35%, rgba(11,11,140,.18) 60%, transparent 80%),
+  linear-gradient(180deg,#14142a 0%,#08081c 55%,#070720 100%)!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.16), inset 0 0 0 1px rgba(255,255,255,.06), inset 0 -30px 60px -30px rgba(140,150,255,.55),
+  0 40px 90px -30px rgba(75,91,255,.75)!important}
+.front:after{content:"";position:absolute;left:10%;right:10%;bottom:0;height:2px;background:linear-gradient(90deg,transparent,rgba(170,180,255,.95),transparent);filter:blur(.6px)}
+.front .sh{display:none}
+.corner{background:linear-gradient(160deg,#7b88ff 0%,#4b5bff 45%,#2f3bd9 100%)!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35), inset 0 -10px 24px -8px rgba(10,10,80,.45), 0 10px 30px -8px rgba(75,91,255,.7)}
+.front img{filter:drop-shadow(0 6px 18px rgba(75,91,255,.55))}
+.back{background:
+  radial-gradient(120% 70% at 50% 125%, rgba(75,91,255,.16) 0%, transparent 65%),
+  linear-gradient(180deg,#ffffff 0%,#f6f7fc 100%)!important;
+  box-shadow:inset 0 1.5px 0 #fff, inset 0 0 0 1px rgba(5,5,26,.06), inset 0 -24px 50px -30px rgba(75,91,255,.35),
+  0 40px 90px -30px rgba(75,91,255,.6)!important}
+.back .soft{background:linear-gradient(180deg,#eef0fb,#e6e9fa)!important;box-shadow:inset 0 1px 0 #fff}
+.ic{background:linear-gradient(160deg,#7b88ff,#4b5bff 55%,#3340e0)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 10px -3px rgba(75,91,255,.6)}
+.brand{border-right-color:rgba(75,91,255,.5)!important}
+.qr{padding:6px;background:#fff;border-radius:12px;box-shadow:0 0 0 1px rgba(5,5,26,.06),0 8px 20px -10px rgba(75,91,255,.5)}
+</style></head><body>
+<div class="cork"></div>
+<div class="scene">
+<div class="card front c1">
+  <div class="corner tl"></div><div class="sh"></div><div class="corner br"></div>
+  <img src="logo/owo_logo_white.svg" alt="OWO Ads">
+  <div class="rule">WIĘCEJ LEADÓW. MNIEJ CHAOSU.</div>
+</div>
+<div class="card back c2">
+  <div class="soft"></div><div class="corner tr"></div><div class="corner bl"></div>
+  <div class="brand"><img src="logo/owo_logo_black.svg" alt="OWO Ads"></div>
+  <div class="who">
+    <h2 class="x">Nikon</h2>
+    <div class="role">Specjalista ds. reklamy</div>
+    <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>+48 000 000 000</div>
+    <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></span>imie@owocrm.com</div>
+    <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="#fff" stroke-width="2"/></svg></span>owocrm.com</div>
+  </div>
+  <div class="qr" id="qr"></div>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>try{new QRCode(document.getElementById('qr'),{text:'https://owocrm.com',width:184,height:184,colorDark:'#05051a',colorLight:'#ffffff'})}catch(e){}</script>
+</body></html>
