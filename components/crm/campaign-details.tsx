@@ -70,32 +70,6 @@ function AdDaily({ stats }: { stats: Stats }) {
   );
 }
 
-function Bars({ title, rows, empty }: { title: string; rows: { label: string; n: number }[]; empty: string }) {
-  const max = Math.max(1, ...rows.map((r) => r.n));
-  return (
-    <>
-      <h2 className="mb-3 text-[15px] font-semibold">{title}</h2>
-      {rows.length ? (
-        <ul className="m-0 grid list-none gap-2.5 p-0">
-          {rows.map((r) => (
-            <li key={r.label} className="grid gap-1">
-              <span className="flex justify-between gap-3 text-[13px]">
-                <span className="truncate">{r.label}</span>
-                <b className="font-semibold">{num(r.n)}</b>
-              </span>
-              <span className="cb-well block h-1.5 overflow-hidden rounded-full">
-                <motion.span className="block h-full rounded-full bg-[var(--cb-primary)]" initial={{ width: 0 }} animate={{ width: `${(r.n / max) * 100}%` }} transition={{ duration: 0.8, ease: EXPO }} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="cb-muted text-[13px]">{empty}</p>
-      )}
-    </>
-  );
-}
-
 function Hours({ hours }: { hours: { h: number; n: number }[] }) {
   const data = Array.from({ length: 24 }, (_, h) => hours.find((x) => x.h === h)?.n ?? 0);
   const max = Math.max(1, ...data);
@@ -254,10 +228,7 @@ export function SiteView({ stats }: { stats: Stats }) {
       <Land i={1} className="cb-pane col-span-12 p-5 max-sm:p-4" label="Widoczność w Google">
         <Seo seo={stats.seo} />
       </Land>
-      <Land i={2} className="cb-pane col-span-12 p-5 max-sm:p-4 xl:col-span-6" label="Strony wejścia">
-        <Bars title="Z jakich stron przyszły zgłoszenia" rows={stats.pages.map((r) => ({ ...r, label: r.label === "/" ? "Strona główna" : r.label }))} empty="Brak zgłoszeń w tym okresie." />
-      </Land>
-      <Land i={3} className="cb-pane col-span-12 p-5 max-sm:p-4 xl:col-span-6" label="Godziny zgłoszeń">
+      <Land i={2} className="cb-pane col-span-12 p-5 max-sm:p-4" label="Godziny zgłoszeń">
         <Hours hours={stats.hours} />
       </Land>
     </div>

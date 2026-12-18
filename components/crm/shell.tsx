@@ -5,7 +5,7 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/
 import { ChartColumn, LogOut, Moon, Settings, Sun, Users } from "lucide-react";
 import { signOut } from "@/lib/auth/actions";
 import { CRM_STYLE, type CrmPalette, type CrmTheme } from "./style";
-import { Avatar, EXPO, PillTabs, RiseTitle } from "./kit";
+import { EXPO, PillTabs, RiseTitle } from "./kit";
 
 type Look = {
   theme: CrmTheme;
@@ -35,7 +35,7 @@ const write = (k: string, v: string) => {
   document.cookie = `${k}=${v}; path=/crm; max-age=31536000; samesite=lax`;
 };
 
-export function CrmShell({ userName, newLeads, initialTheme, initialPalette, children }: {
+export function CrmShell({ newLeads, initialTheme, initialPalette, children }: {
   userName: string;
   newLeads: number;
   initialTheme: CrmTheme;
@@ -147,9 +147,7 @@ export function CrmShell({ userName, newLeads, initialTheme, initialPalette, chi
               <div className="hidden min-w-0 justify-self-center lg:block">
                 <PillTabs<PageId> label="Sekcje" value={page} onSelect={go} items={PAGES.map((p) => ({ id: p.id, label: p.label, count: p.id === "leady" ? newLeads : undefined }))} />
               </div>
-              <span className="grid h-11 w-11 place-items-center justify-self-end rounded-full bg-[var(--cb-glass-2)] p-0.5 shadow-[inset_0_0_0_1px_var(--cb-rim)]" title={userName}>
-                <Avatar name={userName} size={38} />
-              </span>
+              <span className="hidden w-11 lg:block" aria-hidden="true" />
             </motion.header>
 
             <main className="min-w-0 flex-1 px-4 pb-[120px] sm:px-6 lg:pb-10 lg:pl-[104px] lg:pr-7">

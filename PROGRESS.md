@@ -8,7 +8,7 @@ _(пусто — если задача прервана, описать здес
 
 ## 2026-12-19 · Claude · Zakładka „Strona” w Kampaniach
 
-Filtr platformy: Wszystkie / Meta / Google / Strona. „Strona” (`SiteView` w campaign-details.tsx): widoczność w Google (SC), strony wejścia, godziny zgłoszeń. Na Meta/Google: „Miesiąc w skrócie” pokazuje leady tej platformy, bez wykresu wszystkich zgłoszeń i źródeł; balans Meta tylko na Wszystkie/Meta. Sprawdzone 390/1440.
+Filtr platformy: Wszystkie / Meta / Google / Strona. „Strona” (`SiteView` w campaign-details.tsx): widoczność w Google (SC), strony wejścia, godziny zgłoszeń. Na Meta/Google: „Miesiąc w skrócie” pokazuje leady tej platformy, bez wykresu wszystkich zgłoszeń i źródeł; balans Meta tylko na Wszystkie/Meta. Sprawdzone 390/1440. Potem: usunięte „Z jakich stron przyszły zgłoszenia” i kółko z inicjałem w nagłówku; `InfoDot` — podpowiedź po tapnięciu (telefon) i najechaniu (PC).
 
 ## 2026-12-19 · Claude · Search Console przez logowanie Google (OAuth)
 

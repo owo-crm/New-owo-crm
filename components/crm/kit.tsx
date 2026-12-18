@@ -72,10 +72,56 @@ export function Delta({ v }: { v: number }) {
 }
 
 export function InfoDot({ text }: { text: string }) {
+  // Подсказка по клику/тапу (на телефоне нет наведения); на ПК — ещё и по наведению.
+  const ref = useRef<HTMLButtonElement>(null);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const show = () => {
+    const r = ref.current?.getBoundingClientRect();
+    if (!r) return;
+    const w = Math.min(260, window.innerWidth - 24);
+    setPos({ x: Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2)), y: r.bottom + 8 });
+  };
+  useEffect(() => {
+    if (!pos) return;
+    const close = (e: Event) => {
+      if (e.type === "pointerdown" && ref.current?.contains(e.target as Node)) return;
+      setPos(null);
+    };
+    window.addEventListener("pointerdown", close);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      window.removeEventListener("pointerdown", close);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [pos]);
   return (
-    <span className="cb-faint inline-grid place-items-center rounded-full" tabIndex={0} role="note" aria-label={text} title={text}>
-      <Info size={14} aria-hidden="true" />
-    </span>
+    <>
+      <button
+        ref={ref}
+        type="button"
+        className="cb-faint -m-1.5 inline-grid place-items-center rounded-full p-1.5"
+        aria-label={text}
+        aria-expanded={Boolean(pos)}
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (pos) setPos(null);
+          else show();
+        }}
+        onPointerEnter={(e) => e.pointerType === "mouse" && show()}
+        onPointerLeave={(e) => e.pointerType === "mouse" && setPos(null)}
+        onBlur={() => setPos(null)}
+      >
+        <Info size={14} aria-hidden="true" />
+      </button>
+      {pos && (
+        <span role="tooltip" className="cb-tip fixed z-[80] rounded-xl px-3 py-2 text-left text-[12.5px] font-normal leading-snug" style={{ left: pos.x, top: pos.y, width: "min(260px, calc(100vw - 24px))" }}>
+          {text}
+        </span>
+      )}
+    </>
   );
 }
 
