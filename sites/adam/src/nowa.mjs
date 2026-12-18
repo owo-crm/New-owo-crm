@@ -152,7 +152,6 @@ function estatePage() {
     active: `${BASE}/nieruchomosci/`,
     body: `<section class="lp-section np-hero"><div class="lp-wrap">${eyebrow("Nieruchomości · Trójmiasto")}${title(["Nieruchomości", "na sprzedaż."])}
 <p class="np-lead rv">Jestem agentem nieruchomości i sprzedaję te konkretne nieruchomości. Jeśli któraś Cię interesuje — zadzwoń, opowiem o szczegółach i umówimy oglądanie.</p>
-<p class="np-note rv"><b>Ważne:</b> zajmuję się wyłącznie sprzedażą nieruchomości z mojej oferty poniżej. Nie szukam mieszkań na zamówienie i nie pomagam w zakupie innych nieruchomości ani w uzyskaniu kredytu na zakup.</p>
 ${activeOffers.length ? `<div class="np-grid">${activeOffers.map(offerCard).join("")}</div>` : `<p class="np-lead rv">Obecnie brak ofert.</p>`}</div></section>
 <section class="lp-section lp-dark"><div class="lp-wrap">${eyebrow("Jak kupujemy")}${title(["Od oglądania", "do kluczy."], 1, "h2")}
 <ol class="lp-steps np-steps"><span aria-hidden="true" class="lp-steps-line is-x"></span><span aria-hidden="true" class="lp-steps-line is-y"></span>${steps.map(([t, d], i) => `<li class="lp-step rv" style="--d:${i * 0.1}s"><span class="lp-step-num">${String(i + 1).padStart(2, "0")}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol></div></section>
