@@ -1,0 +1,45 @@
+@font-face{font-family:Panchang;src:url(fonts/panchang-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"General Sans";src:url(fonts/general-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"General Sans";src:url(fonts/general-sans-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"General Sans";src:url(fonts/general-sans-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Switzer;src:url(fonts/switzer-700.woff2) format("woff2");font-weight:700;font-display:swap}
+
+/* Paleta z brandbooka. Ciemne tło to kolor marki (Midnight), akcent tylko jeden: Electric Blue. */
+:root{--mid:#05051a;--deep:#0b0b8c;--blue:#4b5bff;--ink:#f2f2fa;--mut:#a4a7c6;--rule:rgba(255,255,255,.14)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--mid);color:var(--ink);font-family:"General Sans",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.x{font-family:Panchang,"Arial Black",sans-serif;font-weight:800;text-transform:uppercase}
+
+.nav{display:flex;align-items:center;gap:40px;padding:22px clamp(16px,4vw,56px)}
+.logo img{height:32px;display:block}
+.nav nav{display:flex;gap:28px;margin-left:auto;font-size:15px;color:var(--mut)}
+.nav nav a:hover{color:var(--ink)}
+.cta-s{font-size:14.5px;font-weight:600;padding:11px 16px;border-radius:8px;background:var(--blue);color:#fff}
+.cta-s:hover,.cta:hover{background:#3d4cf0}
+
+.hero{position:relative;overflow:hidden;padding:clamp(40px,7vw,96px) clamp(16px,4vw,56px) clamp(48px,6vw,80px)}
+/* Znak marki, nie dekoracja: duży, przycięty krawędzią ekranu, w Deep Glow. */
+.mark{position:absolute;right:-4vw;top:-6vw;height:min(64vw,820px);fill:#10104a;pointer-events:none}
+h1{position:relative;font-size:clamp(44px,10.4vw,168px);line-height:.92;letter-spacing:-.01em}
+h1 span{display:block;white-space:nowrap}
+h1 b{color:var(--blue);font-weight:800}
+
+.below{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,6vw,96px);margin-top:clamp(40px,5vw,72px);align-items:end}
+.pitch p{font-size:clamp(17px,1.5vw,20px);line-height:1.5;max-width:30em}
+.acts{display:flex;align-items:center;gap:26px;margin-top:30px;flex-wrap:wrap}
+.cta{font-weight:600;font-size:16px;padding:16px 24px;border-radius:8px;background:var(--blue);color:#fff}
+.more{font-weight:500;font-size:16px;border-bottom:1.5px solid var(--rule);padding-bottom:3px}
+.more:hover{border-color:var(--ink)}
+
+.chain{list-style:none;border-top:1px solid var(--rule)}
+.chain li{display:grid;grid-template-columns:52px 1fr;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--rule);font-size:clamp(16px,1.35vw,19px);font-weight:500}
+.chain span{font-family:Switzer,sans-serif;font-weight:700;font-size:13px;color:var(--blue)}
+
+@media (max-width:820px){
+  .nav nav{display:none}
+  .nav{justify-content:space-between}
+  .below{grid-template-columns:1fr}
+  .mark{height:110vw;right:-30vw;top:-8vw}
+  h1{font-size:10vw}
+}
