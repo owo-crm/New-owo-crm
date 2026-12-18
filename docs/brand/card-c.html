@@ -1,0 +1,52 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Wizytówka OWO Ads</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{background:#e9e4dc;padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:32px}
+.card{width:525px;height:300px;border-radius:22px;position:relative;overflow:hidden;box-shadow:0 18px 40px -18px rgba(5,5,26,.45)}
+.corner{position:absolute;background:var(--blue)}
+.front{background:var(--midnight);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff}
+.front .tl{left:-60px;top:-60px;width:210px;height:150px;border-radius:0 0 90px 0;transform:skewX(-18deg)}
+.front .br{right:-60px;bottom:-60px;width:230px;height:150px;border-radius:90px 0 0 0;transform:skewX(-18deg)}
+.front .shade{position:absolute;right:120px;bottom:-40px;width:260px;height:130px;background:#0c0c24;border-radius:90px 0 0 0;transform:skewX(-18deg)}
+.front img{height:64px;position:relative}
+.word{font-size:30px;position:relative}
+.word b{color:var(--blue);font-weight:900}
+.rule{display:flex;align-items:center;gap:12px;font-size:10.5px;letter-spacing:.32em;color:#c9ccf0;position:relative}
+.rule:before,.rule:after{content:"";width:28px;height:1px;background:var(--blue)}
+.back{background:#fff;color:var(--midnight);display:grid;grid-template-columns:170px 1fr 104px;align-items:center;padding:0 26px 0 22px}
+.back .tr{right:-50px;top:-50px;width:170px;height:120px;border-radius:0 0 0 80px;transform:skewX(-18deg)}
+.back .bl{left:-50px;bottom:-50px;width:150px;height:110px;border-radius:0 80px 0 0;transform:skewX(-18deg)}
+.back .soft{position:absolute;left:60px;bottom:-60px;width:300px;height:110px;background:#f1f2f8;border-radius:0 90px 0 0;transform:skewX(-18deg)}
+.brand{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;border-right:2px solid var(--blue);height:150px;justify-content:center;padding-right:18px}
+.brand img{height:46px;filter:brightness(0)}
+.brand .word{font-size:19px}
+.who{padding-left:20px;position:relative}
+.who h2{margin:0;font-size:22px}
+.who .role{font-size:9.5px;font-weight:700;letter-spacing:.14em;color:var(--blue);margin:6px 0 16px}
+.row{display:flex;align-items:center;gap:9px;font-size:11.5px;margin:7px 0;white-space:nowrap}
+.ic{width:20px;height:20px;border-radius:6px;background:var(--blue);display:grid;place-items:center;flex:none}
+.ic svg{width:11px;height:11px;fill:#fff}
+.qr{position:relative;width:96px;height:96px;padding:6px;background:#fff;border-radius:10px}
+.qr canvas,.qr img{width:84px!important;height:84px!important;display:block}
+</style></head><body>
+<div class="card front">
+  <div class="corner tl"></div><div class="shade"></div><div class="corner br"></div>
+  <img src="mark-w.png" alt="">
+  <div class="display word">OWO <b>ADS</b></div>
+  <div class="rule">WIĘCEJ LEADÓW. MNIEJ CHAOSU.</div>
+</div>
+<div class="card back">
+  <div class="soft"></div><div class="corner tr"></div><div class="corner bl"></div>
+  <div class="brand"><img src="mark-w.png" alt=""><div class="display word">OWO <b>ADS</b></div></div>
+  <div class="who">
+    <h2 class="display">NIKON</h2>
+    <div class="role">SPECJALISTA DS. REKLAMY</div>
+    <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>+48 000 000 000</div>
+    <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></span>imie@owocrm.com</div>
+    <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h3a15.7 15.7 0 0 0 1.4 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.4-3.6C8 5.6 7.6 6.8 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h3a8 8 0 0 1-4.4 3.6zm1.8-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4z"/></svg></span>owocrm.com</div>
+  </div>
+  <div class="qr" id="qr"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>try{new QRCode(document.getElementById('qr'),{text:'https://owocrm.com',width:168,height:168,colorDark:'#05051a',colorLight:'#ffffff'})}catch(e){}</script>
+</body></html>
