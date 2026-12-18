@@ -1,189 +1,180 @@
 <!doctype html>
 <!--
-  Szablon e-maila: tygodniowe podsumowanie Google Ads (nadawca: domena owocrm.com).
-  Dane poniżej są PRZYKŁADOWE — w wysyłce podstawiane z ad_spend / leads.
-  E-mail: tabele + style inline (Gmail, Outlook, Apple Mail), szerokość 600 px, działa na telefonie.
+  Szablon e-maila: tygodniowy raport Google Ads (+ Search Console) od OWO Ads (domena owocrm.com).
+  Styl jak w powitalnym e-mailu OWO Ads: biała karta, Inter, indygo.
+  Liczby są PRZYKŁADOWE; {imię}, {firma}, {telefon_*} — zmienne wysyłki.
+  E-mail: tabele + style inline (Gmail, Outlook, Apple Mail), 600 px, działa na telefonie.
 -->
 <html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light only">
-<title>Podsumowanie Google Ads · 8–14 grudnia</title>
+<title>Raport tygodniowy · Google Ads · 8–14 grudnia</title>
 <style>
   @media (max-width: 620px) {
     .wrap { width: 100% !important; }
-    .px { padding-left: 20px !important; padding-right: 20px !important; }
-    .kpi { display: block !important; width: 100% !important; padding: 0 0 10px 0 !important; }
-    .hero-num { font-size: 40px !important; }
+    .px { padding-left: 22px !important; padding-right: 22px !important; }
+    .h1 { font-size: 28px !important; }
+    .kv { font-size: 22px !important; }
+    .team td { display: block !important; width: 100% !important; padding: 0 0 14px 0 !important; }
   }
 </style>
 </head>
-<body style="margin:0;padding:0;background:#eef2f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#14202a;">
-<!-- Podgląd w skrzynce -->
-<div style="display:none;max-height:0;overflow:hidden;">9 nowych leadów z Google Ads w tym tygodniu · koszt leada 58 zł (−12%)</div>
+<body style="margin:0;padding:0;background:#1d1d22;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0b0b1a;">
+<div style="display:none;max-height:0;overflow:hidden;">9 nowych leadów z Google Ads · koszt leada 58 zł (−12%)</div>
 
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f5;">
-<tr><td align="center" style="padding:28px 12px;">
-<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1d1d22;">
+<tr><td align="center" style="padding:28px 10px;">
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#ffffff;border-radius:18px;">
+<tr><td class="px" style="padding:36px 40px 30px 40px;">
+
+  <!-- Logo -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+    <td><img src="https://owocrm.com/logo/owo-ads-black.png" width="140" height="51" alt="OWO Ads" style="display:block;border:0;"></td>
+    <td align="right" style="font-size:10px;letter-spacing:.14em;color:#5b5b72;">MARKETING · WEB · CRM</td>
+  </tr></table>
 
   <!-- Nagłówek -->
-  <tr><td class="px" style="padding:0 8px 18px 8px;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td><img src="https://owocrm.com/logo/owo-ads-black.png" width="96" height="35" alt="OWO" style="display:block;border:0;"></td>
-      <td align="right" style="font-size:13px;color:#5f6d78;">Raport tygodniowy</td>
-    </tr></table>
-  </td></tr>
+  <p style="margin:34px 0 14px 0;font-size:11px;font-weight:700;letter-spacing:.14em;color:#1f1a8f;">RAPORT TYGODNIOWY · GOOGLE ADS</p>
+  <h1 class="h1" style="margin:0;font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-.02em;color:#0b0b1a;">Twój tydzień w Google.<br><span style="color:#1f1a8f;">9 nowych leadów.</span></h1>
+  <p style="margin:26px 0 0 0;font-size:16px;font-weight:700;">Cześć {imię},</p>
+  <p style="margin:14px 0 0 0;font-size:15px;line-height:1.65;color:#5b5b72;">oto podsumowanie reklamy i widoczności {firma} w Google za ostatni tydzień. Wszystkie leady czekają już w CRM.</p>
+  <div style="margin:24px 0 0 0;height:2px;background:#1f1a8f;background-image:linear-gradient(90deg,#1f1a8f,#e6e6f2);line-height:2px;font-size:0;">&nbsp;</div>
 
-  <!-- Karta główna -->
-  <tr><td style="background:#ffffff;border-radius:20px;overflow:hidden;">
+  <!-- Okres -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:26px;background:#f5f5fb;border:1px solid #e6e6f2;border-radius:12px;">
+    <tr><td style="padding:16px 20px;font-size:10px;letter-spacing:.14em;color:#5b5b72;">OKRES</td>
+        <td align="right" style="padding:16px 20px;font-size:13px;font-weight:700;color:#0b0b1a;">8–14 grudnia 2026</td></tr>
+  </table>
 
-    <!-- Hero -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      <tr><td class="px" style="padding:32px 36px 8px 36px;">
-        <p style="margin:0 0 6px 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#2a6f9a;">
-          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4285f4;margin-right:6px;vertical-align:1px;"></span>Google Ads · 8–14 grudnia 2026
-        </p>
-        <h1 style="margin:0 0 4px 0;font-size:24px;line-height:1.3;font-weight:700;">Dzień dobry, Adam!</h1>
-        <p style="margin:0;font-size:15px;line-height:1.55;color:#4c5a65;">Oto jak w tym tygodniu pracowała Twoja reklama w Google.</p>
-      </td></tr>
-      <tr><td class="px" style="padding:22px 36px 6px 36px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#d6e8f5;border-radius:16px;">
-          <tr><td style="padding:22px 24px;">
-            <p style="margin:0;font-size:13px;color:#1d5578;font-weight:600;">Nowe leady z reklamy</p>
-            <p class="hero-num" style="margin:4px 0 2px 0;font-size:48px;line-height:1;font-weight:800;color:#14202a;">9</p>
-            <p style="margin:0;font-size:14px;color:#1d5578;"><span style="color:#22735c;font-weight:700;">▲ +3</span> względem poprzedniego tygodnia</p>
-          </td></tr>
-        </table>
-      </td></tr>
-    </table>
+  <!-- KPI 2×2, równe kafelki (stała wysokość) -->
+  <p style="margin:30px 0 12px 0;font-size:17px;font-weight:700;">Reklama Google Ads</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;">
+    <tr>
+      <td width="50%" style="padding:0 6px 12px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6e6f2;border-radius:12px;"><tr><td height="96" valign="top" style="height:96px;padding:16px 18px;">
+          <p style="margin:0;font-size:10px;letter-spacing:.12em;color:#5b5b72;">LEADY</p>
+          <p class="kv" style="margin:8px 0 6px 0;font-size:26px;font-weight:800;color:#0b0b1a;">9</p>
+          <p style="margin:0;font-size:12px;font-weight:600;color:#1a7f5a;">▲ +3</p>
+        </td></tr></table>
+      </td>
+      <td width="50%" style="padding:0 0 12px 6px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6e6f2;border-radius:12px;"><tr><td height="96" valign="top" style="height:96px;padding:16px 18px;">
+          <p style="margin:0;font-size:10px;letter-spacing:.12em;color:#5b5b72;">KOSZT LEADA</p>
+          <p class="kv" style="margin:8px 0 6px 0;font-size:26px;font-weight:800;color:#0b0b1a;">58 zł</p>
+          <p style="margin:0;font-size:12px;font-weight:600;color:#1a7f5a;">▼ 12% taniej</p>
+        </td></tr></table>
+      </td>
+    </tr>
+    <tr>
+      <td width="50%" style="padding:0 6px 0 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6e6f2;border-radius:12px;"><tr><td height="96" valign="top" style="height:96px;padding:16px 18px;">
+          <p style="margin:0;font-size:10px;letter-spacing:.12em;color:#5b5b72;">WYDATKI</p>
+          <p class="kv" style="margin:8px 0 6px 0;font-size:26px;font-weight:800;color:#0b0b1a;">521 zł</p>
+          <p style="margin:0;font-size:12px;color:#5b5b72;">▲ 4%</p>
+        </td></tr></table>
+      </td>
+      <td width="50%" style="padding:0 0 0 6px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6e6f2;border-radius:12px;"><tr><td height="96" valign="top" style="height:96px;padding:16px 18px;">
+          <p style="margin:0;font-size:10px;letter-spacing:.12em;color:#5b5b72;">KLIKNIĘCIA</p>
+          <p class="kv" style="margin:8px 0 6px 0;font-size:26px;font-weight:800;color:#0b0b1a;">214</p>
+          <p style="margin:0;font-size:12px;color:#5b5b72;">CTR 6,1%</p>
+        </td></tr></table>
+      </td>
+    </tr>
+  </table>
 
-    <!-- KPI -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      <tr><td class="px" style="padding:14px 28px 0 28px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-          <td class="kpi" width="33%" style="padding:0 8px;vertical-align:top;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e3e9ee;border-radius:14px;"><tr><td style="padding:16px;">
-              <p style="margin:0;font-size:12px;color:#5f6d78;">Wydatki</p>
-              <p style="margin:4px 0 2px 0;font-size:22px;font-weight:700;">521 zł</p>
-              <p style="margin:0;font-size:12px;color:#5f6d78;">▲ 4% · budżet 75 zł/dzień</p>
-            </td></tr></table>
-          </td>
-          <td class="kpi" width="33%" style="padding:0 8px;vertical-align:top;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e3e9ee;border-radius:14px;"><tr><td style="padding:16px;">
-              <p style="margin:0;font-size:12px;color:#5f6d78;">Koszt leada</p>
-              <p style="margin:4px 0 2px 0;font-size:22px;font-weight:700;">58 zł</p>
-              <p style="margin:0;font-size:12px;color:#22735c;font-weight:600;">▼ 12% taniej</p>
-            </td></tr></table>
-          </td>
-          <td class="kpi" width="33%" style="padding:0 8px;vertical-align:top;">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e3e9ee;border-radius:14px;"><tr><td style="padding:16px;">
-              <p style="margin:0;font-size:12px;color:#5f6d78;">Kliknięcia</p>
-              <p style="margin:4px 0 2px 0;font-size:22px;font-weight:700;">214</p>
-              <p style="margin:0;font-size:12px;color:#5f6d78;">CTR 6,1% · CPC 2,43 zł</p>
-            </td></tr></table>
-          </td>
-        </tr></table>
-      </td></tr>
-    </table>
+  <!-- Leady dzień po dniu -->
+  <p style="margin:30px 0 14px 0;font-size:15px;font-weight:700;">Leady dzień po dniu</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;">
+    <tr>
+      <td align="center" valign="bottom" style="height:104px;padding:0 4px;"><p style="margin:0 0 5px 0;font-size:11px;color:#5b5b72;">1</p><div style="height:28px;background:#c9c7f2;border-radius:6px 6px 2px 2px;"></div></td>
+      <td align="center" valign="bottom" style="height:104px;padding:0 4px;"><p style="margin:0 0 5px 0;font-size:11px;color:#5b5b72;">2</p><div style="height:56px;background:#c9c7f2;border-radius:6px 6px 2px 2px;"></div></td>
+      <td align="center" valign="bottom" style="height:104px;padding:0 4px;"><p style="margin:0 0 5px 0;font-size:11px;color:#5b5b72;">1</p><div style="height:28px;background:#c9c7f2;border-radius:6px 6px 2px 2px;"></div></td>
+      <td align="center" valign="bottom" style="height:104px;padding:0 4px;"><p style="margin:0 0 5px 0;font-size:11px;font-weight:700;color:#1f1a8f;">3</p><div style="height:84px;background:#2f25d8;background-image:linear-gradient(180deg,#3d2ff0,#1f1a8f);border-radius:6px 6px 2px 2px;"></div></td>
+      <td align="center" valign="bottom" style="height:104px;padding:0 4px;"><p style="margin:0 0 5px 0;font-size:11px;color:#5b5b72;">1</p><div style="height:28px;background:#c9c7f2;border-radius:6px 6px 2px 2px;"></div></td>
+      <td align="center" valign="bottom" style="height:104px;padding:0 4px;"><p style="margin:0 0 5px 0;font-size:11px;color:#5b5b72;">0</p><div style="height:4px;background:#e6e6f2;border-radius:2px;"></div></td>
+      <td align="center" valign="bottom" style="height:104px;padding:0 4px;"><p style="margin:0 0 5px 0;font-size:11px;color:#5b5b72;">1</p><div style="height:28px;background:#c9c7f2;border-radius:6px 6px 2px 2px;"></div></td>
+    </tr>
+    <tr>
+      <td align="center" style="padding-top:8px;font-size:11px;color:#5b5b72;">pon</td>
+      <td align="center" style="padding-top:8px;font-size:11px;color:#5b5b72;">wt</td>
+      <td align="center" style="padding-top:8px;font-size:11px;color:#5b5b72;">śr</td>
+      <td align="center" style="padding-top:8px;font-size:11px;font-weight:700;color:#1f1a8f;">czw</td>
+      <td align="center" style="padding-top:8px;font-size:11px;color:#5b5b72;">pt</td>
+      <td align="center" style="padding-top:8px;font-size:11px;color:#5b5b72;">sob</td>
+      <td align="center" style="padding-top:8px;font-size:11px;color:#5b5b72;">ndz</td>
+    </tr>
+  </table>
 
-    <!-- Wykres dzienny (słupki z tabel — działa w każdej skrzynce) -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      <tr><td class="px" style="padding:28px 36px 0 36px;">
-        <p style="margin:0 0 12px 0;font-size:15px;font-weight:700;">Leady dzień po dniu</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;">
-          <tr style="height:110px;">
-            <!-- wysokość słupka = leady / max × 90 px -->
-            <td align="center" valign="bottom" style="padding:0 4px;"><p style="margin:0 0 4px 0;font-size:11px;color:#5f6d78;">1</p><div style="height:30px;background:#8ec3ea;border-radius:6px 6px 2px 2px;"></div></td>
-            <td align="center" valign="bottom" style="padding:0 4px;"><p style="margin:0 0 4px 0;font-size:11px;color:#5f6d78;">2</p><div style="height:60px;background:#8ec3ea;border-radius:6px 6px 2px 2px;"></div></td>
-            <td align="center" valign="bottom" style="padding:0 4px;"><p style="margin:0 0 4px 0;font-size:11px;color:#5f6d78;">1</p><div style="height:30px;background:#8ec3ea;border-radius:6px 6px 2px 2px;"></div></td>
-            <td align="center" valign="bottom" style="padding:0 4px;"><p style="margin:0 0 4px 0;font-size:11px;color:#14202a;font-weight:700;">3</p><div style="height:90px;background:#2a6f9a;border-radius:6px 6px 2px 2px;"></div></td>
-            <td align="center" valign="bottom" style="padding:0 4px;"><p style="margin:0 0 4px 0;font-size:11px;color:#5f6d78;">1</p><div style="height:30px;background:#8ec3ea;border-radius:6px 6px 2px 2px;"></div></td>
-            <td align="center" valign="bottom" style="padding:0 4px;"><p style="margin:0 0 4px 0;font-size:11px;color:#5f6d78;">0</p><div style="height:4px;background:#d6e8f5;border-radius:2px;"></div></td>
-            <td align="center" valign="bottom" style="padding:0 4px;"><p style="margin:0 0 4px 0;font-size:11px;color:#5f6d78;">1</p><div style="height:30px;background:#8ec3ea;border-radius:6px 6px 2px 2px;"></div></td>
-          </tr>
-          <tr>
-            <td align="center" style="padding-top:8px;font-size:12px;color:#5f6d78;">pon</td>
-            <td align="center" style="padding-top:8px;font-size:12px;color:#5f6d78;">wt</td>
-            <td align="center" style="padding-top:8px;font-size:12px;color:#5f6d78;">śr</td>
-            <td align="center" style="padding-top:8px;font-size:12px;color:#14202a;font-weight:700;">czw</td>
-            <td align="center" style="padding-top:8px;font-size:12px;color:#5f6d78;">pt</td>
-            <td align="center" style="padding-top:8px;font-size:12px;color:#5f6d78;">sob</td>
-            <td align="center" style="padding-top:8px;font-size:12px;color:#5f6d78;">ndz</td>
-          </tr>
-        </table>
-      </td></tr>
-    </table>
+  <!-- Kampanie -->
+  <p style="margin:30px 0 8px 0;font-size:15px;font-weight:700;">Kampanie</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:13px;">
+    <tr style="font-size:10px;letter-spacing:.12em;color:#5b5b72;">
+      <td style="padding:8px 0;border-bottom:1px solid #e6e6f2;">KAMPANIA</td>
+      <td align="right" style="padding:8px 0 8px 10px;border-bottom:1px solid #e6e6f2;">LEADY</td>
+      <td align="right" style="padding:8px 0 8px 10px;border-bottom:1px solid #e6e6f2;white-space:nowrap;">KOSZT LEADA</td>
+    </tr>
+    <tr>
+      <td style="padding:13px 0;border-bottom:1px solid #f0f0f7;font-weight:600;">Refinansowanie · Gdańsk</td>
+      <td align="right" style="padding:13px 0 13px 10px;border-bottom:1px solid #f0f0f7;font-weight:700;">6</td>
+      <td align="right" style="padding:13px 0 13px 10px;border-bottom:1px solid #f0f0f7;white-space:nowrap;">50 zł</td>
+    </tr>
+    <tr>
+      <td style="padding:13px 0;border-bottom:1px solid #f0f0f7;font-weight:600;">Refinansowanie · Gdynia</td>
+      <td align="right" style="padding:13px 0 13px 10px;border-bottom:1px solid #f0f0f7;font-weight:700;">3</td>
+      <td align="right" style="padding:13px 0 13px 10px;border-bottom:1px solid #f0f0f7;white-space:nowrap;">74 zł</td>
+    </tr>
+  </table>
 
-    <!-- Kampanie -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      <tr><td class="px" style="padding:30px 36px 0 36px;">
-        <p style="margin:0 0 10px 0;font-size:15px;font-weight:700;">Kampanie</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:13px;">
-          <tr style="color:#5f6d78;">
-            <td style="padding:8px 0;border-bottom:1px solid #e3e9ee;">Kampania</td>
-            <td align="right" style="padding:8px 0 8px 12px;border-bottom:1px solid #e3e9ee;white-space:nowrap;">Wydatki</td>
-            <td align="right" style="padding:8px 0 8px 12px;border-bottom:1px solid #e3e9ee;white-space:nowrap;">Leady</td>
-            <td align="right" style="padding:8px 0 8px 12px;border-bottom:1px solid #e3e9ee;white-space:nowrap;">Koszt leada</td>
-          </tr>
-          <tr>
-            <td style="padding:12px 8px 12px 0;border-bottom:1px solid #eef2f5;font-weight:600;">Refinansowanie · Gdańsk</td>
-            <td align="right" style="padding:12px 0 12px 12px;white-space:nowrap;border-bottom:1px solid #eef2f5;">298 zł</td>
-            <td align="right" style="padding:12px 0 12px 12px;white-space:nowrap;border-bottom:1px solid #eef2f5;font-weight:700;">6</td>
-            <td align="right" style="padding:12px 0 12px 12px;white-space:nowrap;border-bottom:1px solid #eef2f5;"><span style="background:#d5eee4;color:#22735c;border-radius:99px;padding:3px 9px;font-weight:600;">50 zł</span></td>
-          </tr>
-          <tr>
-            <td style="padding:12px 8px 12px 0;border-bottom:1px solid #eef2f5;font-weight:600;">Refinansowanie · Gdynia</td>
-            <td align="right" style="padding:12px 0 12px 12px;white-space:nowrap;border-bottom:1px solid #eef2f5;">223 zł</td>
-            <td align="right" style="padding:12px 0 12px 12px;white-space:nowrap;border-bottom:1px solid #eef2f5;font-weight:700;">3</td>
-            <td align="right" style="padding:12px 0 12px 12px;white-space:nowrap;border-bottom:1px solid #eef2f5;"><span style="background:#f8e1da;color:#b1412a;border-radius:99px;padding:3px 9px;font-weight:600;">74 zł</span></td>
-          </tr>
-        </table>
-      </td></tr>
-    </table>
+  <!-- Search Console -->
+  <p style="margin:34px 0 12px 0;font-size:17px;font-weight:700;">Widoczność strony w Google</p>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5fb;border:1px solid #e6e6f2;border-radius:12px;table-layout:fixed;">
+    <tr>
+      <td width="33%" valign="top" style="padding:18px 8px 18px 20px;">
+        <p style="margin:0;font-size:10px;letter-spacing:.12em;color:#5b5b72;">ŚR. POZYCJA</p>
+        <p class="kv" style="margin:8px 0 4px 0;font-size:24px;font-weight:800;">8,4</p>
+        <p style="margin:0;font-size:12px;font-weight:600;color:#1a7f5a;">▲ o 1,2 wyżej</p>
+      </td>
+      <td width="34%" valign="top" style="padding:18px 8px;">
+        <p style="margin:0;font-size:10px;letter-spacing:.12em;color:#5b5b72;">WYŚWIETLENIA</p>
+        <p class="kv" style="margin:8px 0 4px 0;font-size:24px;font-weight:800;">3 120</p>
+        <p style="margin:0;font-size:12px;color:#5b5b72;">▲ 18%</p>
+      </td>
+      <td width="33%" valign="top" style="padding:18px 20px 18px 8px;">
+        <p style="margin:0;font-size:10px;letter-spacing:.12em;color:#5b5b72;">KLIKNIĘCIA</p>
+        <p class="kv" style="margin:8px 0 4px 0;font-size:24px;font-weight:800;">96</p>
+        <p style="margin:0;font-size:12px;color:#5b5b72;">▲ 9%</p>
+      </td>
+    </tr>
+    <tr><td colspan="3" style="padding:0 20px 16px 20px;font-size:12px;color:#5b5b72;border-top:1px solid #e6e6f2;padding-top:12px;">
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#1a7f5a;margin-right:6px;"></span>Indeksowanie: 29 z 29 stron w Google · bez błędów
+    </td></tr>
+  </table>
 
-    <!-- Czego szukali -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      <tr><td class="px" style="padding:30px 36px 0 36px;">
-        <p style="margin:0 0 10px 0;font-size:15px;font-weight:700;">Czego szukali klienci</p>
-        <p style="margin:0;line-height:2.2;font-size:13px;">
-          <span style="display:inline-block;background:#eef2f5;border-radius:99px;padding:4px 12px;margin:0 4px 0 0;line-height:1.5;">refinansowanie kredytu gdańsk <b style="color:#2a6f9a;">48</b></span>
-          <span style="display:inline-block;background:#eef2f5;border-radius:99px;padding:4px 12px;margin:0 4px 0 0;line-height:1.5;">jak obniżyć ratę kredytu <b style="color:#2a6f9a;">31</b></span>
-          <span style="display:inline-block;background:#eef2f5;border-radius:99px;padding:4px 12px;margin:0 4px 0 0;line-height:1.5;">przeniesienie kredytu hipotecznego <b style="color:#2a6f9a;">22</b></span>
-        </p>
-        <p style="margin:6px 0 0 0;font-size:12px;color:#5f6d78;">liczba = kliknięcia z tej frazy</p>
-      </td></tr>
-    </table>
+  <!-- CTA -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:30px;">
+    <tr><td style="background:#2f25d8;background-image:linear-gradient(90deg,#3d2ff0,#1a1570);border-radius:10px;">
+      <a href="https://owocrm.com/crm/kampanie" style="display:block;padding:18px 24px;color:#ffffff;text-decoration:none;font-size:16px;font-weight:600;">
+        <span style="float:right;">→</span>Zobacz pełny raport w CRM
+      </a>
+    </td></tr>
+  </table>
+  <p style="margin:14px 0 0 0;font-size:13px;color:#5b5b72;">Masz pytania? Odpowiedz na tę wiadomość — jesteśmy do dyspozycji.</p>
 
-    <!-- Wniosek -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      <tr><td class="px" style="padding:30px 36px 0 36px;">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f8fa;border-left:4px solid #2a6f9a;border-radius:4px 14px 14px 4px;">
-          <tr><td style="padding:18px 20px;">
-            <p style="margin:0 0 6px 0;font-size:13px;font-weight:700;color:#2a6f9a;">Co dalej</p>
-            <p style="margin:0;font-size:14px;line-height:1.6;color:#14202a;">Gdańsk daje leady o 1/3 taniej niż Gdynia. Proponujemy przesunąć 15 zł dziennie z Gdyni do Gdańska i sprawdzić wynik za tydzień.</p>
-          </td></tr>
-        </table>
-      </td></tr>
-    </table>
+  <!-- Zespół -->
+  <div style="margin:26px 0 22px 0;height:1px;background:#e6e6f2;line-height:1px;font-size:0;">&nbsp;</div>
+  <table role="presentation" class="team" width="100%" cellpadding="0" cellspacing="0" style="font-size:12px;line-height:1.6;">
+    <tr>
+      <td width="33%" valign="top"><b style="font-size:13px;color:#0b0b1a;">Nikon</b><br><span style="color:#5b5b72;">Web &amp; CRM</span><br>{telefon_nikon}</td>
+      <td width="33%" valign="top"><b style="font-size:13px;color:#0b0b1a;">Ivan</b><br><span style="color:#5b5b72;">Marketing &amp; reklama</span><br>{telefon_ivan}</td>
+      <td width="34%" valign="top"><b style="font-size:13px;color:#0b0b1a;">owoads.pl</b><br><span style="color:#5b5b72;">Marketing · Web · CRM<br>Razem dla Twojej firmy</span></td>
+    </tr>
+  </table>
+  <p style="margin:18px 0 0 0;font-size:11px;color:#5b5b72;">OWO Ads · Marketing, który łączy się z technologią. · <a href="https://owocrm.com/unsubscribe" style="color:#5b5b72;">Wypisz się z raportów</a></p>
 
-    <!-- CTA -->
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
-      <tr><td class="px" align="center" style="padding:30px 36px 34px 36px;">
-        <a href="https://owocrm.com/crm/kampanie" style="display:inline-block;background:#14202a;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;border-radius:99px;padding:14px 28px;">Zobacz szczegóły w CRM →</a>
-        <p style="margin:12px 0 0 0;font-size:12px;color:#5f6d78;">9 leadów czeka w CRM · 2 jeszcze bez kontaktu</p>
-      </td></tr>
-    </table>
-
-  </td></tr>
-
-  <!-- Stopka -->
-  <tr><td class="px" align="center" style="padding:22px 20px 8px 20px;font-size:12px;line-height:1.6;color:#5f6d78;">
-    Raport przygotował OWO CRM na podstawie danych z Google Ads i Twojego CRM.<br>
-    Okres: 8–14 grudnia 2026 (pon–ndz), porównanie z 1–7 grudnia.<br>
-    <a href="https://owocrm.com/crm/ustawienia" style="color:#5f6d78;">Ustawienia raportów</a> · <a href="https://owocrm.com/unsubscribe" style="color:#5f6d78;">Wypisz się</a>
-  </td></tr>
-
+</td></tr>
 </table>
 </td></tr>
 </table>
