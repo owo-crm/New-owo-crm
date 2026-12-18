@@ -4,6 +4,11 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-18 · OWO Ads makieta: animacje usług (sites/owoads/mock/uslugi.html)
+- Każdy rozdział animuje się przy wejściu na ekran (IntersectionObserver), bez prefers-reduced-motion i w trybie webdriver (`?anim` wymusza).
+- Film: kinowe paski, Ken Burns, słowa z rozmycia, REC miga, timecode leci. Marka: kształty wpadają, żółte podkreślenie, kręcące się koła, paleta rośnie. Strona: adres się pisze, zielone podświetlenie. CRM: pętla — nowe zgłoszenie, przesuwanie kart między kolumnami, liczniki. Reklama: naklejki spadają, „telefony” uderza. Formularz: pola po kolei.
+- Kropki po prawej są klikalne. Nie wdrożone, nie zmergowane.
+
 ### 2026-12-18 — OWO Ads: рука с iPhone и орбита 1:1 с референса
 - Рука с iPhone 15 Pro сгенерирована в Higgsfield (nano_banana_3, зелёный экран). Фон вырезан, экран сделан прозрачным: `mock/img/hand.webp`. CRM-экран наложен через matrix3d по 4 углам экрана.
 - Орбита: раскладка 14 панелей и наклон 1:1 с orbit-cards-hero, кольцо поднято. Задние панели тёмные, а не исчезают. Стоковые фото убраны: остались графические плитки и кадр со съёмки.
