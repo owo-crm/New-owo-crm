@@ -152,4 +152,6 @@ body.np { margin: 0; }
 .np-steps .lp-steps-line { transition: transform .15s linear; }
 @media (max-width: 600px) { .np-hero .lp-title { font-size: 10.8vw; } }
 /* Podstrony: stopka jest poza sekcją — formularz potrzebuje miejsca pod sobą. */
-.np .lp-final { padding-bottom: clamp(56px, 8vw, 110px); }
+.np .lp-final { padding-bottom: clamp(28px, 4vw, 56px); }
+/* Stopka podstron w kolorze jak na stronie głównej (tam leży w sekcji .lp-final). */
+.np .lp-footer { background: var(--lp-paper); box-shadow: 0 0 0 100vmax var(--lp-paper); clip-path: inset(0 -100vmax); }
