@@ -4,6 +4,14 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-18 · OWO Ads (owoads.pl): strona-prezentacja, ekran startowy i 3 rozdziały
+- `sites/owoads/public`: strona się nie przewija, jeden ruch (kółko, palec, strzałki, kropki po prawej) zmienia cały rozdział; każdy rozdział ma inny styl, krój i animacje.
+- Ekran startowy z instrukcją „Jak czytać tę stronę” (przewijane słowa z Uiverse, MIT); przy kolejnej wizycie pokazuje się krótko; „?” otwiera instrukcję ponownie.
+- Rozdziały: 01 marka (Panchang, ciemny), 02 „Dlaczego” w stylu szwajcarskim (Switzer, siatka, efekt tasowania liter), 03 „Film” jak kadr kinowy (Zodiak, ziarno, kod czasowy, pisane napisy).
+- Przyciski z Uiverse (MIT, autorzy w komentarzach), fonty tylko z Fontshare, bez Google Fonts. Jeszcze nie wdrożone (brak osobnego serwisu i domeny).
+- Do zrobienia: rozdziały 4–10 (logo, strona, SEO, reklamy, CRM, poczta, formularz) po akceptacji pierwszych trzech.
+
+
 _(пусто — если задача прервана, описать здесь: что сделано, что осталось, какие файлы)_
 
 ## 2026-12-19 · Claude · Zakładka „Strona” w Kampaniach
