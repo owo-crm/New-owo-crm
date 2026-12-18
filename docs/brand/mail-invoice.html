@@ -1,10 +1,10 @@
-<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Faktura OWO Ads</title>
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rozliczenie OWO Ads</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{--mid:#05051a;--blue:#4b5bff;--cyan:#2ee6d6;--mut:#6b6f85;--line:#e7e8f0;--g:#f5f6fa}
-*{box-sizing:border-box}body{margin:0;background:#dfe2ea;font-family:Inter,sans-serif;color:var(--mid);padding:24px 0}
+*{box-sizing:border-box}body{margin:0;background:#dfe2ea;font-family:Inter,sans-serif;color:var(--mid);padding:24px 12px}
 .x{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:900;text-transform:uppercase}
-.w{max-width:600px;margin:0 auto;background:#fff}
+.w{max-width:600px;margin:0 auto;background:#fff;border-radius:22px;overflow:hidden}
 .hd{position:relative;background:var(--mid);color:#fff;padding:30px 28px 92px;overflow:hidden;text-align:center}
 .hd .c1{position:absolute;right:-40px;top:-40px;width:170px;height:110px;background:var(--blue);border-radius:0 0 0 100px}
 .hd .c2{position:absolute;left:-40px;bottom:-40px;width:120px;height:90px;background:var(--blue);border-radius:0 80px 0 0}
@@ -63,47 +63,32 @@ td:first-child b{display:block;font-weight:600}td:first-child small{color:var(--
  <div class="hd"><div class="c1"></div><div class="c2"></div>
   <img src="logo/owo_logo_white.svg" alt="OWO Ads">
   <h1 class="x">Rozliczenie<br>za grudzień</h1>
-  <p>Faktura za obsługę reklam i CRM</p>
+  <p>Podsumowanie usług reklamy i CRM</p>
  </div>
  <div class="hi">
   <h2>Cześć <em>Adam</em>,</h2>
   <div class="dates">
-   <div><b>Faktura nr:</b><span>OWO/12/2026/014</span></div>
-   <div><b>Data wystawienia:</b><span>31 grudnia 2026</span></div>
+   <div><b>Okres:</b><span>1 – 31 grudnia 2026</span></div>
    <div><b>Termin płatności:</b><span>7 stycznia 2027</span></div>
   </div>
  </div>
  <div class="sec">
   <div class="k">Za co płacisz</div>
   <table class="items">
-   <tr><th>Usługa</th><th>Kwota netto</th></tr>
+   <tr><th>Usługa</th><th>Kwota</th></tr>
    <tr><td><b>Prowadzenie kampanii Google Ads</b><small>Ustawienie i codzienna optymalizacja kampanii, słowa kluczowe, teksty reklam, cotygodniowe raporty.</small></td><td>{kwota}</td></tr>
    <tr><td><b>Kampania Meta (Facebook / Instagram)</b><small>Grafiki i teksty reklam, lead magnet, testy grup odbiorców.</small></td><td>{kwota}</td></tr>
    <tr><td><b>OWO CRM — abonament</b><small>Leady z formularzy w jednym miejscu, powiadomienia, aplikacja na telefon.</small></td><td>{kwota}</td></tr>
   </table>
-  <div class="sum">
-   <div><span>Razem netto</span><b>{netto}</b></div>
-   <div><span>VAT 23%</span><b>{vat}</b></div>
-  </div>
-  <div class="total"><span>DO ZAPŁATY</span><b class="x">{brutto}</b></div>
-  <p class="small">Budżet na same reklamy płacisz bezpośrednio Google i Meta z własnej karty — nie ma go w tej fakturze.</p>
+  <div class="total"><span>DO ZAPŁATY</span><b class="x">{razem}</b></div>
+  <p class="small">Płatność gotówką przy spotkaniu, do 7 stycznia. Budżet na same reklamy płacisz bezpośrednio Google i Meta z własnej karty — nie ma go w tym rozliczeniu.</p>
  </div>
  <div class="band">
-  <div class="k">Dane do przelewu</div>
-  <div class="pay">
-   <div><span>Odbiorca</span><b>{nazwa_firmy_owo}</b></div>
-   <div><span>Numer konta</span><b class="mono">{numer_konta}</b></div>
-   <div><span>Tytuł przelewu</span><b>OWO/12/2026/014</b></div>
-   <div><span>Kwota</span><b>{brutto}</b></div>
-  </div>
- </div>
- <div class="sec" style="padding-bottom:8px">
   <div class="k">W tym miesiącu reklama dała</div>
   <div class="inline" style="border-top:0;padding-top:4px;margin-top:10px">
    <div><span>Nowe leady</span><b>{leady}</b></div><div><span>Koszt leada</span><b>{koszt_leada}</b></div><div><span>Wydatki</span><b>{wydatki}</b></div>
   </div>
  </div>
- <div class="ctaw" style="padding-top:22px"><a class="cta" href="#">Pobierz fakturę PDF</a></div>
  <div class="ft"><img src="logo/owo_logo_white.svg" alt="OWO Ads">
-  <p>{nazwa_firmy_owo} · NIP {nip} · {adres}<br>Pytania o fakturę: {telefon} · {email}</p></div>
+  <p>Pytania o rozliczenie? {telefon} · {email}<br>© 2026 OWO Ads · owocrm.com</p></div>
 </div></body></html>
