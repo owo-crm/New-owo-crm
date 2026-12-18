@@ -28,7 +28,7 @@ for (const f of ["app.js", "styles.css", "pages.css"]) hash.update(await readFil
 hash.update(await readFile(join(root, "src/nowa-widgets.client.js")));
 const V = hash.digest("hex").slice(0, 10);
 
-await cp(hero, join(out, "nowa"), { recursive: true, filter: (src) => !src.endsWith("index.html") });
+await cp(hero, join(out, "nowa"), { recursive: true, filter: (src) => !src.endsWith("index.html") && !src.endsWith("ssr.html") });
 await cp(join(root, "src/nowa-widgets.client.js"), join(out, "nowa", "widgets.js"));
 // Linki wewnętrzne bez końcowego „/” (jak canonical i sitemap).
 const noSlash = (html) => html.replace(/href="(\/[^"#?]*?[^\/"#?])\/([#?"])/g, 'href="$1$2');
@@ -52,9 +52,12 @@ const ld = {
   address: { "@type": "PostalAddress", addressLocality: "Sopot", addressCountry: "PL" },
   sameAs: ["https://www.instagram.com/agentwkapeluszu"],
 };
+const ssr = await readFile(join(hero, "ssr.html"), "utf8");
 const heroHtml = (await readFile(join(hero, "index.html"), "utf8"))
   .replace(/<title>[^<]*<\/title>/, `<title>${home.title}</title><meta name="description" content="${home.description}">\n${metaTags(home)}<script type="application/ld+json">${JSON.stringify(ld)}</script>`)
-  .replace(/(href|src)="(styles\.css|app\.js)"/g, `$1="/nowa/$2?v=${V}"`);
+  .replace(/(href|src)="(styles\.css|app\.js)"/g, `$1="/nowa/$2?v=${V}"`)
+  // Prerenderowany HTML (adam-hero-elias/dist/ssr.html): treść i linki widoczne dla wyszukiwarek bez JS.
+  .replace('<div id="root"></div>', () => `<div id="root">${ssr}</div>`);
 await writeFile(join(out, "index.html"), withWidgets(heroHtml));
 
 const pages = nowaPages(V);

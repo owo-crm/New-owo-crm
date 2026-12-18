@@ -1,7 +1,7 @@
 // Ciąg dalszy strony głównej (pod hero): oszczędność, kalkulator, jak to działa, opinie, FAQ, kontakt.
 // Ten sam styl co hero: kremowe tło, czerwony akcent, Inter 900 w nagłówkach, animacje przy przewijaniu.
 
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { animate, AnimatePresence, domMax, LazyMotion, m, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRightIcon, PhoneIcon, PlusIcon } from 'lucide-react'
@@ -97,6 +97,16 @@ const Counter = ({ value, format = pln, steady }: { value: number; format?: (v: 
   const last = useRef(0)
   const reduce = useReducedMotion()
 
+  // steady: w HTML (prerender) od razu wartość końcowa; w przeglądarce blokujemy jej szerokość
+  // i liczymy od zera — licznik nie przesuwa układu (zdjęcie obok nie drga).
+  useLayoutEffect(() => {
+    const node = ref.current
+
+    if (!steady || !node || reduce) return
+    node.style.minWidth = `${node.getBoundingClientRect().width}px`
+    node.textContent = format(0)
+  }, [steady, reduce, format])
+
   useEffect(() => {
     const node = ref.current
 
@@ -121,13 +131,7 @@ const Counter = ({ value, format = pln, steady }: { value: number; format?: (v: 
 
   if (!steady) return <span ref={ref}>{format(0)}</span>
 
-  // Stała szerokość: niewidoczna wartość końcowa trzyma miejsce, żeby licznik nie przesuwał układu (zdjęcie obok).
-  return (
-    <span className='lp-counter'>
-      <span aria-hidden>{format(value)}</span>
-      <span ref={ref}>{format(0)}</span>
-    </span>
-  )
+  return <span ref={ref} className='lp-counter'>{format(value)}</span>
 }
 
 const CallButton = ({ dark, label = 'Zostaw telefon' }: { dark?: boolean; label?: string }) => (
@@ -261,7 +265,7 @@ const Savings = () => {
 const FACTS = [
   { value: 550000, format: (v: number) => `≈ ${(Math.round(v / 1000) * 1000).toLocaleString('pl-PL')} zł`, label: 'zaoszczędzili moi klienci', wide: true },
   { value: 5, format: (v: number) => `${Math.round(v)} lat`, label: 'doświadczenia w Trójmieście' },
-  { value: 100, format: (v: number) => `${Math.round(v)}%`, label: 'gwarancji przy prawidłowych warunkach' }
+  { value: 0, format: (v: number) => `${Math.round(v)} zł`, label: 'kosztuje Cię moja pomoc' }
 ]
 
 const Facts = () => (
@@ -495,7 +499,7 @@ const Final = () => (
     </div>
     <footer className='lp-wrap lp-footer'>
       <p>© 2026 Adam Dąbrówka · Trójmiasto</p>
-      <p>Adam Dąbrówka nie jest doradcą kredytowym; decyzję kredytową podejmuje bank.</p>
+      <p>Jestem pośrednikiem firmy Expander. Decyzję kredytową podejmuje bank.</p>
       <p>
         <a href='/polityka-prywatnosci'>Polityka prywatności</a> · <a href='/rodo'>RODO</a>
       </p>

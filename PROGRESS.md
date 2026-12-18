@@ -6,6 +6,13 @@
 
 _(пусто — если задача прервана, описать здесь: что сделано, что осталось, какие файлы)_
 
+## 2026-12-18 · Claude · Strona Adama: SEO strony głównej
+
+Strona główna była pusta bez JS (`<div id="root"></div>`) — audyt SEO nie widział tekstu ani linków. Teraz `adam-hero-elias` prerenderuje stronę (`src/prerender.tsx` → `dist/ssr.html`, React `renderToString`), a `adam/build.mjs` wstawia ją do `#root`; w przeglądarce `createRoot` renderuje od nowa. Liczniki w HTML mają od razu wartości końcowe (bez dubli tekstu). „100% gwarancji” → „0 zł — kosztuje Cię moja pomoc”. Stopka: „pośrednik firmy Expander” zamiast „nie jest doradcą kredytowym”. W menu głównym „O mnie”. robots.txt i sitemap.xml działały już wcześniej (200). Sprawdzone 390/1440 px bez błędów konsoli, `npm run check` zielony.
+Do zrobienia (dane od Adama): numer w rejestrze KNF / dane Expandera, adres biura, LinkedIn — nie wpisywać bez potwierdzenia.
+
+---
+
 ## 2026-12-18 · Claude · CRM: karta leada — fokus i przycisk „Usuń”
 
 `Sheet` trzyma `onClose` w ref — wcześniej nowy `onClose` przy każdym renderze restartował efekt i przenosił fokus na ×, więc na telefonie klawiatura zamykała się po każdym znaku. „Usuń” (z potwierdzeniem „Na pewno?”) stoi teraz obok „Edytuj”, a nie w formularzu edycji. Sprawdzone na 390 px (wpisywanie 5 znaków bez utraty fokusu), `npm run check` zielony.
