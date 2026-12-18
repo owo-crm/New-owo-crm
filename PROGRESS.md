@@ -6,6 +6,10 @@
 
 _(пусто — если задача прервана, описать здесь: что сделано, что осталось, какие файлы)_
 
+## 2026-12-19 · Claude · Zakładka „Strona” w Kampaniach
+
+Filtr platformy: Wszystkie / Meta / Google / Strona. „Strona” (`SiteView` w campaign-details.tsx): widoczność w Google (SC), strony wejścia, godziny zgłoszeń. Na Meta/Google: „Miesiąc w skrócie” pokazuje leady tej platformy, bez wykresu wszystkich zgłoszeń i źródeł; balans Meta tylko na Wszystkie/Meta. Sprawdzone 390/1440.
+
 ## 2026-12-19 · Claude · Search Console przez logowanie Google (OAuth)
 
 Organizacja Google blokowała klucze kont usługi, więc dodane logowanie: Ustawienia → Reklama → „Połącz z Google” (`/crm/google/start` → `/crm/google/callback`, state w cookie). Migracja 0068: `google_connections` (refresh token zaszyfrowany `MAIL_SECRET_KEY`, bez dostępu dla użytkowników). `lib/ads/google-oauth.ts`; `syncAdAccounts` bierze token firmy, a bez niego — konto usługi. Zmienne: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`; redirect URI `https://<domena>/crm/google/callback`. Branding: `docs/brand` (mail-d — wybrany raport, card-d/wizytowka-*.png).

@@ -230,13 +230,9 @@ export function CampaignDetails({ stats, rows }: { stats: Stats; rows: Campaign[
         </dl>
       </Land>
 
-      <Land i={2} className="cb-pane col-span-12 p-5 max-sm:p-4 xl:col-span-8" label="Reklama dzień po dniu">
+      <Land i={2} className="cb-pane col-span-12 p-5 max-sm:p-4" label="Reklama dzień po dniu">
         <AdDaily stats={stats} />
       </Land>
-      <Land i={3} className="cb-pane col-span-12 p-5 max-sm:p-4 xl:col-span-4" label="Godziny zgłoszeń">
-        <Hours hours={stats.hours} />
-      </Land>
-
       <Land i={4} className="cb-pane col-span-12 overflow-hidden xl:col-span-8" label="Kampanie szczegółowo">
         <header className="flex items-center gap-2 px-5 pb-3 pt-5 max-sm:px-4">
           <BarChart3 size={16} aria-hidden="true" />
@@ -244,12 +240,25 @@ export function CampaignDetails({ stats, rows }: { stats: Stats; rows: Campaign[
         </header>
         <CampaignStats rows={rows} />
       </Land>
-      <Land i={5} className="cb-pane col-span-12 p-5 max-sm:p-4 xl:col-span-4" label="Strony wejścia">
+      <Land i={5} className="cb-pane col-span-12 p-5 max-sm:p-4 xl:col-span-4" label="Godziny zgłoszeń">
+        <Hours hours={stats.hours} />
+      </Land>
+    </div>
+  );
+}
+
+/** Zakładka „Strona”: widoczność w Google (Search Console) i strony, z których przychodzą zgłoszenia. */
+export function SiteView({ stats }: { stats: Stats }) {
+  return (
+    <div className="grid grid-cols-12 gap-4 max-sm:gap-3">
+      <Land i={1} className="cb-pane col-span-12 p-5 max-sm:p-4" label="Widoczność w Google">
+        <Seo seo={stats.seo} />
+      </Land>
+      <Land i={2} className="cb-pane col-span-12 p-5 max-sm:p-4 xl:col-span-6" label="Strony wejścia">
         <Bars title="Z jakich stron przyszły zgłoszenia" rows={stats.pages.map((r) => ({ ...r, label: r.label === "/" ? "Strona główna" : r.label }))} empty="Brak zgłoszeń w tym okresie." />
       </Land>
-
-      <Land i={6} className="cb-pane col-span-12 p-5 max-sm:p-4" label="Widoczność w Google">
-        <Seo seo={stats.seo} />
+      <Land i={3} className="cb-pane col-span-12 p-5 max-sm:p-4 xl:col-span-6" label="Godziny zgłoszeń">
+        <Hours hours={stats.hours} />
       </Land>
     </div>
   );

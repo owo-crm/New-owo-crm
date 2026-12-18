@@ -5,13 +5,13 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowRight, ChevronLeft, ChevronRight, Megaphone, Plug } from "lucide-react";
 import type { AdBalanceRow, Campaign, Platform, Stats } from "@/lib/crm/queries";
-import { CampaignDetails } from "./campaign-details";
+import { CampaignDetails, SiteView } from "./campaign-details";
 import { Count, Delta, EXPO, IN_OUT, InfoDot, Land, Segmented, num, useSize, zl, zl2 } from "./kit";
 
 const MONTHS = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 const MON3 = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
 const PLATFORM: Record<Platform, string> = { meta: "Meta Ads", google: "Google Ads", manual: "Ręcznie" };
-type Filter = "all" | "meta" | "google";
+type Filter = "all" | "meta" | "google" | "strona";
 type Period = "7" | "31" | "m";
 
 const shift = (month: string, d: number) => {
@@ -277,7 +277,8 @@ export function CampaignsView({ stats, accounts, balances = [] }: { stats: Stats
   const isMonth = month.includes("-");
   const [y, m] = (isMonth ? month : new Date().toISOString().slice(0, 7)).split("-").map(Number);
   const prevLabel = isMonth ? "vs poprzedni miesiąc" : `vs poprzednie ${month} dni`;
-  const pick = (c: Campaign[]) => (filter === "all" ? c : c.filter((x) => x.platform === filter));
+  const pick = (c: Campaign[]) => (filter === "all" || filter === "strona" ? c : c.filter((x) => x.platform === filter));
+  const platformName = filter === "meta" ? "Meta" : filter === "google" ? "Google" : null;
   const cur = useMemo(() => pick(report.campaigns), [report, filter]); // eslint-disable-line react-hooks/exhaustive-deps
   const old = useMemo(() => pick(prev.campaigns), [prev, filter]); // eslint-disable-line react-hooks/exhaustive-deps
   const spend = sum(cur, "spend_grosze");
@@ -297,8 +298,8 @@ export function CampaignsView({ stats, accounts, balances = [] }: { stats: Stats
     <div className="flex flex-col gap-4">
       <motion.div className="flex flex-wrap items-center justify-between gap-2.5" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.1 }}>
         <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>div]:flex-1">
-          <Segmented<"main" | "more"> label="Widok" value={view} onChange={setView} items={[{ id: "main", label: "Przegląd" }, { id: "more", label: "Szczegóły" }]} />
-          <Segmented<Filter> label="Platforma" value={filter} onChange={setFilter} items={[{ id: "all", label: "Wszystkie" }, { id: "meta", label: "Meta" }, { id: "google", label: "Google" }]} />
+          {filter !== "strona" && <Segmented<"main" | "more"> label="Widok" value={view} onChange={setView} items={[{ id: "main", label: "Przegląd" }, { id: "more", label: "Szczegóły" }]} />}
+          <Segmented<Filter> label="Platforma" value={filter} onChange={setFilter} items={[{ id: "all", label: "Wszystkie" }, { id: "meta", label: "Meta" }, { id: "google", label: "Google" }, { id: "strona", label: "Strona" }]} />
         </div>
         <div className="flex flex-wrap items-center gap-2 max-sm:w-full">
           <Segmented<Period> label="Okres" value={isMonth ? "m" : (month as Period)} onChange={setPeriod} items={[{ id: "7", label: "7 dni" }, { id: "31", label: "31 dni" }, { id: "m", label: "Miesiąc" }]} />
@@ -325,9 +326,9 @@ export function CampaignsView({ stats, accounts, balances = [] }: { stats: Stats
         </Land>
       )}
 
-      <BalanceCard rows={balances} />
+      {(filter === "all" || filter === "meta") && <BalanceCard rows={balances} />}
 
-      {view === "more" ? <CampaignDetails stats={stats} rows={cur} /> : <>
+      {filter === "strona" ? <SiteView stats={stats} /> : view === "more" ? <CampaignDetails stats={stats} rows={cur} /> : <>
       <section aria-label="Najważniejsze liczby" className="grid grid-cols-2 gap-4 max-sm:gap-2.5 xl:grid-cols-4">
         <Tile i={0} tone="sky" label="Wydatki" tip="Ile kosztowały reklamy w tym miesiącu." value={spend} format={zl} delta={pSpend ? ratio(spend, pSpend) : null} foot={prevLabel} />
         <Tile i={1} tone="mint" label="Leady z reklam" tip="Zgłoszenia, które przyszły z linku kampanii." value={leads} format={num} delta={pLeads ? ratio(leads, pLeads) : null} foot={prevLabel} />
@@ -336,14 +337,26 @@ export function CampaignsView({ stats, accounts, balances = [] }: { stats: Stats
       </section>
 
       <div className="grid grid-cols-12 gap-4 max-sm:gap-3">
+        {/* Wykres i źródła liczą wszystkie zgłoszenia — w zakładce Meta/Google ich nie pokazujemy. */}
+        {!platformName && (
         <Land i={2} className="cb-pane col-span-12 p-5 max-sm:p-4 xl:col-span-8" label="Zgłoszenia dzień po dniu">
           <DailyChart key={`${stats.from}-${stats.to}`} from={stats.from} to={stats.to} daily={stats.daily} />
         </Land>
-        <Land i={3} className="cb-ocean col-span-12 flex flex-col gap-4 p-5 max-sm:p-4 xl:col-span-4" label="W skrócie">
+        )}
+        <Land i={3} className={`cb-ocean col-span-12 flex flex-col gap-4 p-5 max-sm:p-4 xl:col-span-4 ${platformName ? "xl:order-last" : ""}`} label="W skrócie">
           <h2 className="text-[15px] font-semibold">{isMonth ? "Miesiąc" : `${month} dni`} w skrócie</h2>
           <div>
-            <p className="text-[40px] font-semibold leading-none tracking-[-0.035em]"><Count value={stats.leadsTotal} format={num} /></p>
-            <p className="cb-muted mt-1.5 flex items-center gap-1.5 text-[12.5px]">wszystkich zgłoszeń {stats.leadsPrev ? <Delta v={ratio(stats.leadsTotal, stats.leadsPrev)} /> : null}</p>
+            {platformName ? (
+              <>
+                <p className="text-[40px] font-semibold leading-none tracking-[-0.035em]"><Count value={leads} format={num} /></p>
+                <p className="cb-muted mt-1.5 flex items-center gap-1.5 text-[12.5px]">leadów z {platformName} {pLeads ? <Delta v={ratio(leads, pLeads)} /> : null}</p>
+              </>
+            ) : (
+              <>
+                <p className="text-[40px] font-semibold leading-none tracking-[-0.035em]"><Count value={stats.leadsTotal} format={num} /></p>
+                <p className="cb-muted mt-1.5 flex items-center gap-1.5 text-[12.5px]">wszystkich zgłoszeń {stats.leadsPrev ? <Delta v={ratio(stats.leadsTotal, stats.leadsPrev)} /> : null}</p>
+              </>
+            )}
           </div>
           <dl className="m-0 mt-auto grid grid-cols-2 gap-3 border-t border-[var(--cb-line)] pt-4 text-[12.5px]">
             <div><dt className="cb-muted">Kliknięcia</dt><dd className="m-0 text-[17px] font-semibold">{num(clicks)}</dd></div>
@@ -364,9 +377,11 @@ export function CampaignsView({ stats, accounts, balances = [] }: { stats: Stats
             </div>
           )}
         </Land>
+        {!platformName && (
         <Land i={5} className="cb-pane col-span-12 p-5 max-sm:p-4 xl:col-span-4" label="Źródła">
           <Sources sources={stats.sources} />
         </Land>
+        )}
       </div>
       </>}
     </div>
