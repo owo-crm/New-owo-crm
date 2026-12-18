@@ -88,6 +88,22 @@ export function Segmented<T extends string>({ items, value, onChange, label, sma
   small?: boolean;
 }) {
   const i = Math.max(0, items.findIndex((x) => x.id === value));
+  const wrap = useRef<HTMLDivElement>(null);
+  // Подложка меряет реальную кнопку: вкладки бывают разной ширины.
+  const [box, setBox] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const measure = () => {
+      const btn = el.querySelectorAll<HTMLButtonElement>("button")[i];
+      if (btn) setBox((b) => (b && b.x === btn.offsetLeft && b.w === btn.offsetWidth ? b : { x: btn.offsetLeft, w: btn.offsetWidth }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    el.querySelectorAll("button").forEach((b) => ro.observe(b));
+    return () => ro.disconnect();
+  }, [i, items.length]);
   const onKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
@@ -96,15 +112,16 @@ export function Segmented<T extends string>({ items, value, onChange, label, sma
     if (next) onChange(next.id);
   };
   return (
-    <div role="group" aria-label={label} onKeyDown={onKey} className="cb-well relative inline-grid auto-cols-[minmax(max-content,1fr)] grid-flow-col rounded-full p-[3px]">
-      <span className="pointer-events-none absolute inset-y-[3px] left-[3px]" style={{ width: `calc((100% - 6px) / ${items.length})` }} aria-hidden="true">
+    <div ref={wrap} role="group" aria-label={label} onKeyDown={onKey} className="cb-well relative inline-grid auto-cols-[minmax(max-content,1fr)] grid-flow-col rounded-full p-[3px]">
+      {box && (
         <motion.span
-          className="block h-full rounded-full bg-[var(--cb-glass-3)] shadow-[0_2px_8px_rgba(20,40,56,.1)] [.cb[data-theme=dark]_&]:bg-white/15"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-[3px] left-0 block rounded-full bg-[var(--cb-glass-3)] shadow-[0_2px_8px_rgba(20,40,56,.1)] [.cb[data-theme=dark]_&]:bg-white/15"
           initial={false}
-          animate={{ x: `${i * 100}%` }}
+          animate={{ x: box.x, width: box.w }}
           transition={{ duration: 0.5, ease: EXPO }}
         />
-      </span>
+      )}
       {items.map((it) => {
         const on = it.id === value;
         return (

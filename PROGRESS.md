@@ -6,6 +6,12 @@
 
 _(пусто — если задача прервана, описать здесь: что сделано, что осталось, какие файлы)_
 
+## 2026-12-18 · Claude · CRM: podkładka zakładek (Segmented)
+
+Podkładka wybranej zakładki mierzy rzeczywisty przycisk (offsetLeft/offsetWidth + ResizeObserver) zamiast równego podziału szerokości — zakładki o różnej długości (Leady: Wszystkie/Nowy/Skontaktowany, Ustawienia: Konto i powiadomienia) mają podkładkę dokładnie pod sobą. Sprawdzone na 390 px, `npm run check` zielony.
+
+---
+
 ## 2026-12-17 · Claude · Strona Adama: poprawki mobilne podstron
 
 Nagłówek podstron ≤520 px: logo + okrągły przycisk telefonu w jednym rzędzie, menu pod spodem (bez nachodzenia na „Agent w kapeluszu”). Tytuł strony miasta: twarda spacja po „w” i rozmiar 10.8vw na telefonie (bez samotnego „W”, bez poziomego scrolla na 360 px). Formularz: „Oddzwonię jak najszybciej”. Popup: tytuł nie wchodzi pod ×. Sprawdzone 360/390/1440 px, `npm run check` zielony. Blok liczb (≈ 550 000 zł): licznik ma stałą szerokość (`Counter steady`), więc zdjęcie Adama nie drga podczas animacji.
