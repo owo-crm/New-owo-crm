@@ -1284,7 +1284,7 @@
     "remove": "Usuń",
     "manualAccount": "Wydatki ręczne",
     "errors": {
-      "account": "Sprawdź ID konta (tylko cyfry, myślniki lub act_).",
+      "account": "Sprawdź ID konta (cyfry, myślniki lub act_) albo adres strony z Search Console (sc-domain:… lub https://…/).",
       "duplicate": "To konto jest już dodane.",
       "admin": "Zmieniać może tylko właściciel lub administrator.",
       "spend": "Sprawdź nazwę kampanii i kwotę."

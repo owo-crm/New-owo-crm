@@ -6,6 +6,13 @@
 
 _(пусто — если задача прервана, описать здесь: что сделано, что осталось, какие файлы)_
 
+## 2026-12-18 · Claude · Google Search Console w CRM
+
+Strona klienta = konto `ad_accounts.platform='search_console'` (external_id: `sc-domain:…` lub `https://…/`). Migracja 0067: tabela `seo_daily` (RLS, organization_id), kolumna `ad_accounts.seo_status`. `lib/ads/search-console.ts`: konto usługi Google (JWT RS256, bez zależności) → Search Analytics (dni: kliknięcia, wyświetlenia, pozycja) + mapy witryny. Synchronizacja w `syncAdAccounts` co godzinę razem z reklamą. UI: Ustawienia → Reklama → „Search Console” (instrukcja z e-mailem konta usługi), Kampanie → Szczegóły → karta „Widoczność strony w Google” (pozycja ważona wyświetleniami, zmiana vs poprzedni okres, stan mapy). Test `tests/db/search-console-sync.test.ts`. Szablon e-maila raportu: `docs/email/weekly-google-ads.html` (styl OWO Ads, dane przykładowe).
+Do zrobienia: konto usługi w Google Cloud (włączone „Google Search Console API”), zmienne Railway `GOOGLE_SC_CLIENT_EMAIL`, `GOOGLE_SC_PRIVATE_KEY`; dodać e-mail konta usługi w SC strony Adama; potem wysyłka raportu e-mail.
+
+---
+
 ## 2026-12-18 · Claude · Strona Adama: dane firmy (E-E-A-T)
 
 Stopka (główna + podstrony): AD PRO Adam Dąbrówka, NIP, REGON, adres w Sopocie, linki Google Maps / Otodom / Instagram (dane z `sites/adam/src/config.mjs` → `adam`; dla strony głównej kopia w `adam-hero-elias/src/content.ts` → `COMPANY`). Poprawka: „O mnie” bez danych firmy (to strona SEO dla ludzi); dane firmy drobnym drukiem w stopce (`.np-foot-firm`), w RODO/polityce i JSON-LD; profile Instagram/Otodom/Google Maps jako ikony (`.np-social`). JSON-LD strony głównej: pełny adres, legalName, taxID, hasMap, sameAs. Przywrócone „100% gwarancji” (prośba użytkownika). Sprawdzone 390/1440 px, `npm run check` zielony.

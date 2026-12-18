@@ -46,6 +46,18 @@ export type Stats = {
   pages: { label: string; n: number }[];
   /** Заявки по часам суток (0–23, Варшава). */
   hours: { h: number; n: number }[];
+  /** Google Search Console: widoczność strony (null — strona nie podłączona). */
+  seo: SeoSummary | null;
+};
+
+export type SeoTotals = { clicks: number; impressions: number; position: number | null };
+export type SeoSummary = {
+  cur: SeoTotals;
+  prev: SeoTotals;
+  /** Do którego dnia SC ma już dane (opóźnienie 2–3 dni). */
+  lastDay: string | null;
+  status: import("@/lib/ads/search-console").SeoStatus | null;
+  error: string | null;
 };
 
 const EMPTY: AdsReport = { spend_grosze: 0, impressions: 0, clicks: 0, crm_leads: 0, won: 0, unmatched_leads: 0, campaigns: [] };
@@ -75,7 +87,7 @@ export function getStats(period: string, today: string): Promise<Stats> {
     const range = `l.organization_id=$1 and l.deleted_at is null
       and l.created_at >= ($2::date::timestamp at time zone 'Europe/Warsaw')
       and l.created_at < ($3::date::timestamp at time zone 'Europe/Warsaw')`;
-    const [cur, prev, daily, sources, totals, adDaily, pages, hours] = await Promise.all([
+    const [cur, prev, daily, sources, totals, adDaily, pages, hours, seoAcc, seoAgg] = await Promise.all([
       report(from, to),
       report(prevFrom, from),
       tx.query<{ day: string; n: number }>(
@@ -115,7 +127,26 @@ export function getStats(period: string, today: string): Promise<Stats> {
            from public.leads l where ${range} group by 1 order by 1`,
         [org, from, to],
       ),
+      tx.query<{ status: SeoSummary["status"]; last_error: string | null }>(
+        `select seo_status as status, last_error from public.ad_accounts
+          where organization_id=$1 and platform='search_console' and status='active' order by created_at limit 1`,
+        [org],
+      ),
+      // Pozycja ważona wyświetleniami — jak „średnia pozycja” w raporcie SC.
+      tx.query<{ cur: boolean; clicks: string; impressions: string; position: string | null; last_day: string | null }>(
+        `select d.date >= $3::date as cur, sum(d.clicks) as clicks, sum(d.impressions) as impressions,
+                round(sum(d.position * d.impressions) / nullif(sum(d.impressions) filter (where d.position is not null), 0), 1) as position,
+                to_char(max(d.date), 'YYYY-MM-DD') as last_day
+           from public.seo_daily d
+          where d.organization_id=$1 and d.date >= $2::date and d.date < $4::date group by 1`,
+        [org, prevFrom, from, to],
+      ),
     ]);
+    const seoTotals = (isCur: boolean): SeoTotals => {
+      const r = seoAgg.rows.find((x) => x.cur === isCur);
+      return { clicks: Number(r?.clicks ?? 0), impressions: Number(r?.impressions ?? 0), position: r?.position == null ? null : Number(r.position) };
+    };
+    const seoRow = seoAcc.rows[0];
     return {
       month,
       from,
@@ -136,6 +167,15 @@ export function getStats(period: string, today: string): Promise<Stats> {
       })),
       pages: pages.rows,
       hours: hours.rows,
+      seo: seoRow
+        ? {
+            cur: seoTotals(true),
+            prev: seoTotals(false),
+            lastDay: seoAgg.rows.find((x) => x.cur)?.last_day ?? null,
+            status: seoRow.status && !("error" in seoRow.status && seoRow.status.error) ? seoRow.status : null,
+            error: seoRow.last_error,
+          }
+        : null,
     };
   });
 }
@@ -177,7 +217,7 @@ export function getCrmLeads(): Promise<CrmLead[]> {
 
 export type AdAccount = {
   id: string;
-  platform: Platform;
+  platform: Platform | "search_console";
   external_id: string | null;
   name: string;
   status: string;

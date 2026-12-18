@@ -7,6 +7,12 @@ import {
   metaConfigured,
   type SpendRow,
 } from "./platforms.ts";
+import {
+  fetchSeoDaily,
+  fetchSeoStatus,
+  searchConsoleConfigured,
+  serviceAccountToken,
+} from "./search-console.ts";
 
 /**
  * Ежедневная синхронизация расходов (решение 046): аккаунты Meta/Google, не обновлявшиеся
@@ -24,12 +30,13 @@ export async function syncAdAccounts(
   const platforms = [
     metaConfigured(env) ? "meta" : null,
     googleConfigured(env) ? "google" : null,
+    searchConsoleConfigured(env) ? "search_console" : null,
   ].filter(Boolean);
   if (!platforms.length) return { synced: 0, failed: 0, skipped: true, rows: 0 };
   const { rows: accounts } = await db.query<{
     id: string;
     organization_id: string;
-    platform: "meta" | "google";
+    platform: "meta" | "google" | "search_console";
     external_id: string;
   }>(
     `select id, organization_id, platform, external_id from public.ad_accounts
@@ -46,8 +53,33 @@ export async function syncAdAccounts(
   let rowsSaved = 0;
   let synced = 0;
   let failed = 0;
+  let scToken: string | null = null;
   for (const a of accounts) {
     try {
+      if (a.platform === "search_console") {
+        scToken ??= await serviceAccountToken(env, fetchImpl, now.getTime());
+        const seo = await fetchSeoDaily(a.external_id, from, to, scToken, fetchImpl);
+        const status = await fetchSeoStatus(a.external_id, scToken, fetchImpl).catch((e: Error) => ({
+          error: e.message.slice(0, 300),
+        }));
+        rowsSaved += seo.length;
+        await db.transaction(async (tx) => {
+          for (const r of seo)
+            await tx.query(
+              `insert into public.seo_daily (organization_id, ad_account_id, date, clicks, impressions, position, updated_at)
+               values ($1,$2,$3::date,$4,$5,$6, now())
+               on conflict (ad_account_id, date) do update set clicks = excluded.clicks,
+                 impressions = excluded.impressions, position = excluded.position, updated_at = now()`,
+              [a.organization_id, a.id, r.date, r.clicks, r.impressions, r.position],
+            );
+          await tx.query(
+            "update public.ad_accounts set last_synced_at = now(), last_error = null, seo_status = $2 where id = $1",
+            [a.id, JSON.stringify(status)],
+          );
+        });
+        synced++;
+        continue;
+      }
       const rows: SpendRow[] =
         a.platform === "meta"
           ? await fetchMetaSpend(a.external_id, from, to, env, fetchImpl)

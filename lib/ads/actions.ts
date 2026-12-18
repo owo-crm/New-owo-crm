@@ -12,15 +12,16 @@ const admin = (role: string) => ["owner", "admin"].includes(role);
 export async function addAdAccountAction(raw: unknown): Promise<AdsResult> {
   const parsed = z
     .object({
-      platform: z.enum(["meta", "google"]),
-      externalId: z
-        .string()
-        .trim()
-        .min(3)
-        .max(40)
-        .regex(/^(act_)?[0-9-]+$/),
+      platform: z.enum(["meta", "google", "search_console"]),
+      externalId: z.string().trim().min(3).max(200),
       name: z.string().trim().min(1).max(120),
     })
+    // Reklama: cyfry/myślniki/act_. Search Console: „sc-domain:domena.pl” albo adres https://…/ (jak w SC).
+    .refine((v) =>
+      v.platform === "search_console"
+        ? /^(sc-domain:[a-z0-9.-]+\.[a-z]{2,}|https?:\/\/[^\s/]+\/[^\s]*)$/i.test(v.externalId)
+        : v.externalId.length <= 40 && /^(act_)?[0-9-]+$/.test(v.externalId),
+    )
     .safeParse(raw);
   if (!parsed.success) return { error: t("ads.errors.account") };
   try {

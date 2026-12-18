@@ -19,7 +19,9 @@ const PALETTES: { id: CrmPalette; label: string; sw: string[] }[] = [
   { id: "ocean", label: "Ocean", sw: ["#173f5f", "#9fcbef", "#9fdce0", "#8fc6d6"] },
   { id: "sage", label: "Sage", sw: ["#234a3a", "#bfe0c4", "#ece2a8", "#e9c9a7"] },
 ];
-const NAME = { meta: "Meta Ads", google: "Google Ads", manual: "Wpisane ręcznie" } as const;
+const NAME = { meta: "Meta Ads", google: "Google Ads", manual: "Wpisane ręcznie", search_console: "Search Console" } as const;
+type OnlinePlatform = "meta" | "google" | "search_console";
+const ID_HINT: Record<OnlinePlatform, string> = { meta: "act_1234567890", google: "123-456-7890", search_console: "sc-domain:twojastrona.pl" };
 
 function PalettePicker({ value, onChange }: { value: CrmPalette; onChange: (p: CrmPalette) => void }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -67,14 +69,14 @@ function PalettePicker({ value, onChange }: { value: CrmPalette; onChange: (p: C
   );
 }
 
-export function SettingsView({ accounts, canEdit, email, orgName, metaReady, googleReady, pushKey = "", pushReady = false }: {
-  accounts: AdAccount[]; canEdit: boolean; email: string; orgName: string; metaReady: boolean; googleReady: boolean; pushKey?: string; pushReady?: boolean;
+export function SettingsView({ accounts, canEdit, email, orgName, metaReady, googleReady, scReady = false, scEmail = "", pushKey = "", pushReady = false }: {
+  accounts: AdAccount[]; canEdit: boolean; email: string; orgName: string; metaReady: boolean; googleReady: boolean; scReady?: boolean; scEmail?: string; pushKey?: string; pushReady?: boolean;
 }) {
   const router = useRouter();
   const { theme, palette, setTheme, setPalette, toast } = useLook();
   const [tab, setTab] = useState<Tab>("reklama");
   const [pending, start] = useTransition();
-  const [acc, setAcc] = useState({ platform: "meta" as "meta" | "google", externalId: "", name: "" });
+  const [acc, setAcc] = useState({ platform: "meta" as OnlinePlatform, externalId: "", name: "" });
   const [spend, setSpend] = useState({ campaign: "", month: new Date().toISOString().slice(0, 7), amount: "", clicks: "" });
 
   const run = (fn: () => Promise<{ error?: string; info?: string }>, ok: string, done?: () => void) =>
@@ -113,7 +115,7 @@ export function SettingsView({ accounts, canEdit, email, orgName, metaReady, goo
               <SetCard
                 i={0}
                 title="Konta reklamowe"
-                sub="Meta Ads i Google Ads. Wydatki i kliknięcia pobierają się same raz na dobę."
+                sub="Meta Ads, Google Ads i Google Search Console. Dane pobierają się same co godzinę."
                 action={online.length > 0 && canEdit ? (
                   <button type="button" className="cb-btn cb-btn-sm" disabled={pending} onClick={() => run(syncNowAction, "Pobrano dane")}>
                     <RefreshCw size={14} aria-hidden="true" className={pending ? "animate-spin" : ""} />Pobierz teraz
@@ -125,11 +127,20 @@ export function SettingsView({ accounts, canEdit, email, orgName, metaReady, goo
                     {!metaReady && !googleReady ? "Połączenie z Meta i Google" : !metaReady ? "Połączenie z Meta" : "Połączenie z Google"} czeka na klucze API na serwerze. Konta możesz dodać już teraz — dane zaczną spływać po podłączeniu.
                   </p>
                 )}
+                {canEdit && acc.platform === "search_console" && (
+                  <p className="cb-well rounded-[14px] px-3.5 py-2.5 text-[12.5px] leading-relaxed">
+                    {scReady && scEmail ? (
+                      <>W Search Console strony: Ustawienia → Użytkownicy i uprawnienia → Dodaj użytkownika → <b className="break-all">{scEmail}</b> (uprawnienia „Ograniczone”). Potem wpisz tu stronę dokładnie jak w SC, np. <b>sc-domain:twojastrona.pl</b>.</>
+                    ) : (
+                      <>Połączenie z Search Console czeka na klucz konta usługi Google na serwerze. Stronę możesz dodać już teraz.</>
+                    )}
+                  </p>
+                )}
                 <ul className="m-0 grid list-none p-0">
                   {accounts.map((a) => (
                     <li key={a.id} className="flex flex-wrap items-center gap-3 border-b border-[var(--cb-line)] py-3 last:border-b-0">
-                      <span className="grid h-9 w-9 flex-none place-items-center rounded-full text-[12px] font-bold" style={{ background: a.platform === "meta" ? "var(--cb-sky)" : a.platform === "google" ? "var(--cb-coral)" : "var(--cb-lemon)", color: "#14202a" }}>
-                        {a.platform === "meta" ? "M" : a.platform === "google" ? "G" : "R"}
+                      <span className="grid h-9 w-9 flex-none place-items-center rounded-full text-[12px] font-bold" style={{ background: a.platform === "meta" ? "var(--cb-sky)" : a.platform === "google" ? "var(--cb-coral)" : a.platform === "search_console" ? "var(--cb-up-soft)" : "var(--cb-lemon)", color: "#14202a" }}>
+                        {a.platform === "meta" ? "M" : a.platform === "google" ? "G" : a.platform === "search_console" ? "SC" : "R"}
                       </span>
                       <span className="grid min-w-0 flex-1 basis-[160px]">
                         <b className="truncate font-semibold">{a.name}</b>
@@ -152,16 +163,17 @@ export function SettingsView({ accounts, canEdit, email, orgName, metaReady, goo
                 {canEdit && (
                   <form onSubmit={addAccount} className="grid gap-2.5 border-t border-[var(--cb-line)] pt-4 sm:grid-cols-[150px_minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
                     <Field label="Platforma">
-                      <select className="cb-input" value={acc.platform} onChange={(e) => setAcc((a) => ({ ...a, platform: e.target.value as "meta" | "google" }))}>
+                      <select className="cb-input" value={acc.platform} onChange={(e) => setAcc((a) => ({ ...a, platform: e.target.value as OnlinePlatform }))}>
                         <option value="meta">Meta Ads</option>
                         <option value="google">Google Ads</option>
+                        <option value="search_console">Search Console</option>
                       </select>
                     </Field>
-                    <Field label="ID konta">
-                      <input className="cb-input max-md:text-base" placeholder={acc.platform === "meta" ? "act_1234567890" : "123-456-7890"} value={acc.externalId} onChange={(e) => setAcc((a) => ({ ...a, externalId: e.target.value }))} />
+                    <Field label={acc.platform === "search_console" ? "Strona w Search Console" : "ID konta"}>
+                      <input className="cb-input max-md:text-base" placeholder={ID_HINT[acc.platform]} value={acc.externalId} onChange={(e) => setAcc((a) => ({ ...a, externalId: e.target.value }))} />
                     </Field>
                     <Field label="Nazwa">
-                      <input className="cb-input max-md:text-base" placeholder="Np. Refinansowanie Trójmiasto" value={acc.name} maxLength={120} onChange={(e) => setAcc((a) => ({ ...a, name: e.target.value }))} />
+                      <input className="cb-input max-md:text-base" placeholder={acc.platform === "search_console" ? "Np. agentwkapeluszu.pl" : "Np. Refinansowanie Trójmiasto"} value={acc.name} maxLength={120} onChange={(e) => setAcc((a) => ({ ...a, name: e.target.value }))} />
                     </Field>
                     <button type="submit" className="cb-btn cb-btn-ink" disabled={pending || !acc.externalId.trim() || !acc.name.trim()}><Plus size={16} aria-hidden="true" />Dodaj</button>
                   </form>

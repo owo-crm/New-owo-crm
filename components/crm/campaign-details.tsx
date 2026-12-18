@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { BarChart3, Globe } from "lucide-react";
-import type { Campaign, Stats } from "@/lib/crm/queries";
-import { EXPO, InfoDot, Land, Segmented, num, zl, zl2 } from "./kit";
+import type { Campaign, SeoSummary, Stats } from "@/lib/crm/queries";
+import { Delta, EXPO, InfoDot, Land, Segmented, num, zl, zl2 } from "./kit";
 
 /** Расширенная аналитика вкладки «Kampanie»: всё, что есть в данных рекламы и заявок. */
 
@@ -157,6 +157,57 @@ function CampaignStats({ rows }: { rows: Campaign[] }) {
   );
 }
 
+const change = (a: number, b: number) => (b ? (a - b) / b : 0);
+const pos = (v: number | null) => (v == null ? "—" : v.toLocaleString("pl-PL", { maximumFractionDigits: 1 }));
+
+/** Google Search Console: średnia pozycja, wyświetlenia i kliknięcia z wyszukiwarki + stan mapy witryny. */
+function Seo({ seo }: { seo: SeoSummary | null }) {
+  const head = (
+    <header className="mb-4 flex items-center gap-2">
+      <Globe size={16} aria-hidden="true" />
+      <h2 className="text-[15px] font-semibold">Widoczność strony w Google</h2>
+    </header>
+  );
+  if (!seo)
+    return (
+      <>
+        {head}
+        <p className="cb-muted m-0 text-[13px]">Podłącz stronę w Ustawienia → Reklama → Search Console. Pojawią się tu średnia pozycja w Google, wyświetlenia i kliknięcia z wyszukiwarki.</p>
+      </>
+    );
+  const { cur, prev } = seo;
+  // Pozycja: mniej = lepiej, więc zmianę pokazujemy odwrotnie (spadek liczby = wzrost w Google).
+  const posUp = cur.position != null && prev.position != null && prev.position ? (prev.position - cur.position) / prev.position : 0;
+  const st = seo.status;
+  return (
+    <>
+      {head}
+      <dl className="m-0 grid grid-cols-3 gap-4 max-sm:gap-3">
+        <div className="grid gap-1">
+          <dt className="cb-muted flex items-center gap-1 text-[12.5px]">Śr. pozycja <InfoDot text="Średnie miejsce strony w wynikach Google (ważone wyświetleniami). Mniej = wyżej w Google." /></dt>
+          <dd className="m-0 flex flex-wrap items-baseline gap-2 text-[22px] font-semibold leading-none tracking-tight max-sm:text-[19px]">{pos(cur.position)}{posUp !== 0 && <Delta v={posUp} />}</dd>
+        </div>
+        <div className="grid gap-1">
+          <dt className="cb-muted flex items-center gap-1 text-[12.5px]">Wyświetlenia <InfoDot text="Ile razy strona pokazała się w wynikach wyszukiwania Google." /></dt>
+          <dd className="m-0 flex flex-wrap items-baseline gap-2 text-[22px] font-semibold leading-none tracking-tight max-sm:text-[19px]">{num(cur.impressions)}{prev.impressions > 0 && <Delta v={change(cur.impressions, prev.impressions)} />}</dd>
+        </div>
+        <div className="grid gap-1">
+          <dt className="cb-muted flex items-center gap-1 text-[12.5px]">Kliknięcia <InfoDot text="Ile osób weszło na stronę z wyników Google (bez reklam)." /></dt>
+          <dd className="m-0 flex flex-wrap items-baseline gap-2 text-[22px] font-semibold leading-none tracking-tight max-sm:text-[19px]">{num(cur.clicks)}{prev.clicks > 0 && <Delta v={change(cur.clicks, prev.clicks)} />}</dd>
+        </div>
+      </dl>
+      <p className={`m-0 mt-4 border-t border-[var(--cb-line)] pt-3 text-[12.5px] ${seo.error ? "text-[var(--cb-down)]" : "cb-faint"}`}>
+        {seo.error
+          ? seo.error
+          : [
+              st ? (st.errors || st.warnings ? `Mapa witryny: błędy ${st.errors}, ostrzeżenia ${st.warnings}` : st.sitemaps ? "Mapa witryny bez błędów" : "Brak mapy witryny w Search Console") : null,
+              seo.lastDay ? `dane do ${Number(seo.lastDay.slice(8))}.${seo.lastDay.slice(5, 7)} (Google podaje je z 2–3 dniowym opóźnieniem)` : "Google nie ma jeszcze danych za ten okres",
+            ].filter(Boolean).join(" · ")}
+      </p>
+    </>
+  );
+}
+
 export function CampaignDetails({ stats, rows }: { stats: Stats; rows: Campaign[] }) {
   const s = (k: keyof Campaign) => rows.reduce((a, c) => a + Number(c[k] ?? 0), 0);
   const spend = s("spend_grosze");
@@ -197,14 +248,8 @@ export function CampaignDetails({ stats, rows }: { stats: Stats; rows: Campaign[
         <Bars title="Z jakich stron przyszły zgłoszenia" rows={stats.pages.map((r) => ({ ...r, label: r.label === "/" ? "Strona główna" : r.label }))} empty="Brak zgłoszeń w tym okresie." />
       </Land>
 
-      <Land i={6} className="cb-ocean col-span-12 flex flex-wrap items-center gap-4 p-5 max-sm:p-4" label="Ruch na stronie i SEO">
-        <span className="grid h-11 w-11 flex-none place-items-center rounded-[13px] bg-white/15"><Globe size={20} aria-hidden="true" /></span>
-        <span className="grid min-w-0 flex-1 basis-[260px] gap-0.5">
-          <b className="text-[15px] font-semibold">Ruch na stronie i SEO — do podłączenia</b>
-          <span className="cb-muted text-[13px]">
-            Liczba odwiedzin, skąd przychodzą ludzie, pozycje w Google i kliknięcia z wyszukiwarki pojawią się tu po podłączeniu Google Analytics 4 i Google Search Console do strony.
-          </span>
-        </span>
+      <Land i={6} className="cb-pane col-span-12 p-5 max-sm:p-4" label="Widoczność w Google">
+        <Seo seo={stats.seo} />
       </Land>
     </div>
   );
