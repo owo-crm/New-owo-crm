@@ -1,0 +1,84 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="base.css">
+<style>
+body { background: #eceef7; color: var(--midnight); }
+.wrap { max-width: 600px; margin: 0 auto; padding: 28px 14px 40px; }
+.card { background: #fff; border-radius: 30px; padding: 14px; box-shadow: 0 20px 60px -30px rgba(11, 11, 140, 0.35); }
+.hero { padding: 26px 26px 30px; color: #fff; }
+.hero .head { display: flex; justify-content: space-between; align-items: center; }
+.hero img { height: 34px; }
+.hero h1 { margin: 34px 0 0; font-size: 15px; font-family: Inter; font-weight: 600; color: var(--ink-2); }
+.hero .n { font-size: 120px; margin-top: 10px; line-height: .82; text-shadow: 0 0 40px rgba(125, 134, 255, 0.6); }
+.hero .sub { display: flex; justify-content: space-between; align-items: end; margin-top: 14px; }
+.hero .sub span { font-size: 14px; color: var(--ink-2); }
+.pill { white-space: nowrap; border-radius: 99px; padding: 7px 12px; font-size: 13px; font-weight: 600; background: rgba(46, 230, 214, 0.14); color: var(--cyan); border: 1px solid rgba(46, 230, 214, 0.35); box-shadow: 0 0 18px rgba(46, 230, 214, 0.25); }
+.body { padding: 26px 14px 10px; }
+.hi { font-size: 16px; font-weight: 700; margin: 0; }
+.lead { margin: 8px 0 0; color: #50537a; font-size: 14.5px; line-height: 1.6; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 22px; }
+.t { border-radius: 20px; background: #f4f5fd; border: 1px solid #e4e6f6; padding: 16px; height: 100px; }
+.t .k { font-size: 10px; letter-spacing: .06em; white-space: nowrap; text-transform: uppercase; color: #6c71a3; }
+.t .v { font-size: 22px; font-weight: 800; margin: 8px 0 4px; }
+.t .d { font-size: 12px; color: #6c71a3; } .t .g { color: #10a99c; font-weight: 600; }
+h2 { font-size: 15px; margin: 30px 0 14px; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 110px; }
+.days div { display: grid; gap: 6px; justify-items: center; font-size: 11px; color: #6c71a3; }
+.days i { width: 100%; border-radius: 9px 9px 4px 4px; background: #dfe2fb; }
+.days .hot i { background: linear-gradient(180deg, #8f98ff, var(--blue)); box-shadow: 0 8px 20px -4px rgba(75, 91, 255, 0.7); }
+.days .hot { color: var(--deep); font-weight: 700; }
+.camp { display: grid; gap: 8px; }
+.c { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 14px 16px; border-radius: 16px; border: 1px solid #e4e6f6; font-size: 14px; }
+.c .bar { grid-column: 1 / -1; background: #eceef9; height: 5px; } .c .bar i { box-shadow: none; }
+.c em { font-style: normal; color: #6c71a3; font-size: 13px; }
+.seo { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 10px; }
+.seo .s1 { color: #fff; padding: 16px; border-radius: 20px; }
+.seo .s1 .v { font-size: 34px; margin-top: 8px; }
+.cta { display: flex; justify-content: space-between; margin: 26px 0 0; padding: 18px 22px; border-radius: 18px; color: #fff; text-decoration: none; font-weight: 600;
+  background: linear-gradient(90deg, var(--blue), var(--deep)); box-shadow: 0 16px 34px -12px rgba(75, 91, 255, 0.85); }
+.foot { padding: 22px 14px 6px; display: flex; gap: 22px; flex-wrap: wrap; font-size: 12px; color: #6c71a3; }
+.foot b { color: var(--midnight); }
+.tag { text-align: center; margin-top: 22px; font-size: 11px; color: #6c71a3; }
+@media (max-width: 520px) { .hero .n { font-size: 92px; } .tiles { gap: 8px; } .t { padding: 13px; } .t .v { font-size: 19px; } .seo { grid-template-columns: 1fr 1fr; } .seo .s1 { grid-column: 1 / -1; } }
+</style></head><body><div class="wrap"><div class="card">
+
+<section class="glow hero">
+  <div class="head"><img src="logo-w.png" alt="OWO Ads"><span class="eyebrow mono">8–14.12</span></div>
+  <h1>Nowe leady z Google Ads</h1>
+  <div class="display n">9</div>
+  <div class="sub"><span>Raport tygodniowy dla {firma}</span><span class="pill">▲ +3 vs poprz.</span></div>
+</section>
+
+<div class="body">
+  <p class="hi">Cześć {imię},</p>
+  <p class="lead">reklama pracowała cały tydzień — wszystkie leady są już w CRM.</p>
+
+  <div class="tiles">
+    <div class="t"><div class="k mono">Koszt leada</div><div class="v">58 zł</div><div class="d g">▼ 12% taniej</div></div>
+    <div class="t"><div class="k mono">Wydatki</div><div class="v">521 zł</div><div class="d">▲ 4%</div></div>
+    <div class="t"><div class="k mono">Kliknięcia</div><div class="v">214</div><div class="d">CTR 6,1%</div></div>
+  </div>
+
+  <h2>Leady dzień po dniu</h2>
+  <div class="days">
+    <div><i style="height:24px"></i>pn</div><div><i style="height:48px"></i>wt</div><div><i style="height:24px"></i>śr</div>
+    <div class="hot"><i style="height:76px"></i>czw</div><div><i style="height:24px"></i>pt</div><div><i style="height:4px"></i>sb</div><div><i style="height:24px"></i>nd</div>
+  </div>
+
+  <h2>Kampanie</h2>
+  <div class="camp">
+    <div class="c"><b>Refinansowanie · Gdańsk</b><em>6 leadów · 50 zł</em><div class="bar"><i style="width:67%"></i></div></div>
+    <div class="c"><b>Refinansowanie · Gdynia</b><em>3 leady · 74 zł</em><div class="bar"><i style="width:33%"></i></div></div>
+  </div>
+
+  <h2>Widoczność w Google</h2>
+  <div class="seo">
+    <div class="glow s1"><div class="eyebrow mono">Śr. pozycja</div><div class="display v">8,4</div><div style="font-size:12px;margin-top:6px" class="up">▲ o 1,2 wyżej</div></div>
+    <div class="t"><div class="k mono">Wyświetlenia</div><div class="v">3 120</div><div class="d g">▲ 18%</div></div>
+    <div class="t"><div class="k mono">Kliknięcia</div><div class="v">96</div><div class="d g">▲ 9%</div></div>
+  </div>
+
+  <a class="cta" href="#">Przejdź do raportu w CRM <span>→</span></a>
+</div>
+<div class="foot"><span><b>Nikon</b> · Web &amp; CRM · [telefon]</span><span><b>Ivan</b> · Marketing · [telefon]</span></div>
+</div>
+<p class="tag mono">OWO ADS · WIĘCEJ LEADÓW. MNIEJ CHAOSU.</p>
+</div></body></html>

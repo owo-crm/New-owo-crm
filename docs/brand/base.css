@@ -1,0 +1,45 @@
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap");
+:root {
+  --midnight: #05051a;
+  --deep: #0b0b8c;
+  --blue: #4b5bff;
+  --cyan: #2ee6d6;
+  --white: #ffffff;
+  --ink-2: #a9aed6;
+  --ink-3: #6c71a3;
+  --glass: rgba(255, 255, 255, 0.06);
+  --line: rgba(255, 255, 255, 0.09);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+/* Akira Expanded (płatny) — w podglądzie zastępuje go Unbounded. */
+.display { font-family: "Akira Expanded", Unbounded, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.98; }
+.mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+.eyebrow { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-2); }
+
+/* Squircle z poświatą — styl „turn right”: ciemny szkło, gradient fioletowo-niebieski od dołu, jasna krawędź, zewnętrzny blask. */
+.glow {
+  position: relative;
+  border-radius: 34px;
+  background:
+    radial-gradient(120% 70% at 50% 115%, rgba(75, 91, 255, 0.95) 0%, rgba(75, 91, 255, 0.45) 30%, rgba(11, 11, 140, 0.25) 55%, transparent 75%),
+    linear-gradient(180deg, #15152a 0%, #0c0c1f 60%, #0b0b30 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 30px 80px -20px rgba(75, 91, 255, 0.55),
+    0 0 120px -30px rgba(75, 91, 255, 0.6);
+  overflow: hidden;
+}
+.glow::after { /* jasna linia na dole, jak „podłoga” poświaty */
+  content: ""; position: absolute; left: 8%; right: 8%; bottom: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(160, 170, 255, 0.9), transparent);
+  filter: blur(1px);
+}
+.chip {
+  border-radius: 18px; background: var(--glass); border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px);
+}
+.bar { height: 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.bar > i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #7d86ff, var(--blue)); box-shadow: 0 0 12px rgba(125, 134, 255, 0.9); }
+.up { color: var(--cyan); }

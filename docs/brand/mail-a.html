@@ -1,0 +1,85 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="base.css">
+<style>
+body { background: var(--midnight); color: var(--white); }
+.wrap { max-width: 600px; margin: 0 auto; padding: 32px 18px 40px; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+.top img { height: 40px; }
+.hero { padding: 30px 28px 34px; }
+.hero h1 { margin: 14px 0 0; font-size: 34px; }
+.hero h1 b { color: var(--cyan); text-shadow: 0 0 24px rgba(46, 230, 214, 0.55); font-weight: inherit; }
+.hero p { margin: 16px 0 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.6; }
+.prog { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
+.prog .bar { flex: 1; } .prog span { font-size: 13px; color: var(--white); }
+.big { display: flex; align-items: flex-end; gap: 14px; margin-top: 26px; }
+.big .n { font-size: 96px; line-height: 0.8; }
+.big small { font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.tile { padding: 16px; height: 104px; }
+.tile .eyebrow { letter-spacing: .06em; white-space: nowrap; font-size: 10px; }
+.tile .v { font-size: 22px; font-weight: 700; margin: 8px 0 4px; }
+.tile .d { font-size: 12px; color: var(--ink-3); }
+.sec { margin-top: 14px; padding: 22px; }
+.sec h2 { margin: 0 0 16px; font-size: 15px; font-weight: 600; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; align-items: end; height: 118px; }
+.days div { display: grid; gap: 6px; justify-items: center; font-size: 11px; color: var(--ink-3); }
+.days i { width: 100%; border-radius: 9px 9px 4px 4px; background: rgba(125, 134, 255, 0.28); }
+.days .hot i { background: linear-gradient(180deg, #8f98ff, var(--blue) 70%, var(--deep)); box-shadow: 0 0 22px rgba(75, 91, 255, 0.85); }
+.days .hot { color: var(--white); }
+.row { display: flex; justify-content: space-between; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.row:first-of-type { border-top: 0; }
+.row em { font-style: normal; color: var(--ink-2); }
+.seo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.seo .v { font-size: 20px; font-weight: 700; margin-top: 6px; }
+.cta { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; padding: 18px 22px; border-radius: 18px; color: #fff; text-decoration: none; font-weight: 600;
+  background: linear-gradient(90deg, var(--blue), #2f2fd0 60%, var(--deep)); box-shadow: 0 14px 40px -10px rgba(75, 91, 255, 0.9), inset 0 1px 0 rgba(255,255,255,.25); }
+.foot { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; font-size: 12px; color: var(--ink-3); line-height: 1.6; }
+.foot b { color: var(--white); font-size: 13px; }
+@media (max-width: 520px) { .grid, .seo { gap: 8px; } .tile { padding: 13px; } .tile .eyebrow { letter-spacing: .06em; white-space: nowrap; font-size: 10px; }
+.tile .v { font-size: 19px; } .hero h1 { font-size: 26px; } .big .n { font-size: 78px; } .foot { grid-template-columns: 1fr; } }
+</style></head><body><div class="wrap">
+<div class="top"><img src="logo-w.png" alt="OWO Ads"><span class="eyebrow mono">Raport tygodniowy</span></div>
+
+<section class="glow hero">
+  <p class="eyebrow mono" style="margin:0">Google Ads · 8–14 grudnia</p>
+  <h1 class="display">Twój tydzień.<br><b>Więcej leadów.</b></h1>
+  <div class="big"><span class="display n">9</span><small>nowych leadów z reklamy<br><span class="up">▲ +3</span> vs poprzedni tydzień</small></div>
+  <div class="prog"><div class="bar"><i style="width:62%"></i></div><span>521 / 840 zł budżetu</span></div>
+</section>
+
+<div class="grid">
+  <div class="chip tile"><div class="eyebrow mono">Koszt leada</div><div class="v">58 zł</div><div class="d up">▼ 12% taniej</div></div>
+  <div class="chip tile"><div class="eyebrow mono">Kliknięcia</div><div class="v">214</div><div class="d">CTR 6,1%</div></div>
+  <div class="chip tile"><div class="eyebrow mono">Wydatki</div><div class="v">521 zł</div><div class="d">▲ 4%</div></div>
+</div>
+
+<section class="chip sec">
+  <h2>Leady dzień po dniu</h2>
+  <div class="days">
+    <div><i style="height:26px"></i>pn</div><div><i style="height:52px"></i>wt</div><div><i style="height:26px"></i>śr</div>
+    <div class="hot"><i style="height:80px"></i>czw</div><div><i style="height:26px"></i>pt</div><div><i style="height:4px"></i>sb</div><div><i style="height:26px"></i>nd</div>
+  </div>
+</section>
+
+<section class="chip sec">
+  <h2>Kampanie</h2>
+  <div class="row"><span>Refinansowanie · Gdańsk</span><em>6 leadów · <b class="up">50 zł</b></em></div>
+  <div class="row"><span>Refinansowanie · Gdynia</span><em>3 leady · 74 zł</em></div>
+</section>
+
+<section class="chip sec">
+  <h2>Widoczność w Google</h2>
+  <div class="seo">
+    <div><div class="eyebrow mono">Śr. pozycja</div><div class="v">8,4 <span class="up" style="font-size:12px">▲ 1,2</span></div></div>
+    <div><div class="eyebrow mono">Wyświetlenia</div><div class="v">3 120</div></div>
+    <div><div class="eyebrow mono">Kliknięcia</div><div class="v">96</div></div>
+  </div>
+</section>
+
+<a class="cta" href="#">Zobacz pełny raport w CRM <span>→</span></a>
+
+<div class="foot">
+  <div><b>Nikon</b><br>Web &amp; CRM<br>[telefon]</div>
+  <div><b>Ivan</b><br>Marketing &amp; reklama<br>[telefon]</div>
+  <div><b>owoads.pl</b><br>Więcej leadów.<br>Mniej chaosu.</div>
+</div>
+</div></body></html>
