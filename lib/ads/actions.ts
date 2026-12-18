@@ -138,3 +138,22 @@ export async function syncNowAction(): Promise<AdsResult> {
   if (r.synced + r.failed === 0) return { ok: true, info: t("ads.syncTooSoon") };
   return { ok: true, info: t("ads.syncDone", { count: r.rows }) };
 }
+
+/** Rozłącza logowanie Google (Search Console) firmy — usuwa zapisany token. */
+export async function disconnectGoogleAction(): Promise<AdsResult> {
+  let organizationId: string;
+  try {
+    organizationId = await withOrg(async (_tx, { organization }) => {
+      if (!admin(organization.role)) throw new Error("forbidden");
+      return organization.id;
+    });
+  } catch {
+    return { error: t("ads.errors.admin") };
+  }
+  const { asService, getDb } = await import("@/lib/db");
+  await asService(getDb(), (tx) =>
+    tx.query("delete from public.google_connections where organization_id = $1", [organizationId]),
+  );
+  revalidatePath("/crm/ustawienia");
+  return { ok: true };
+}

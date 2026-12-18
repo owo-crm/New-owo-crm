@@ -1,10 +1,10 @@
 "use client";
-import { useRef, useState, useTransition, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, LogOut, Plus, RefreshCw, Trash2 } from "lucide-react";
 import type { AdAccount } from "@/lib/crm/queries";
-import { addAdAccountAction, addManualSpendAction, deleteAdAccountAction, syncNowAction, toggleAdAccountAction } from "@/lib/ads/actions";
+import { addAdAccountAction, addManualSpendAction, deleteAdAccountAction, disconnectGoogleAction, syncNowAction, toggleAdAccountAction } from "@/lib/ads/actions";
 import { signOut } from "@/lib/auth/actions";
 import { PushToggle } from "./push";
 import { CALM, Field, Row, Segmented, SetCard, Switch, relTime } from "./kit";
@@ -20,6 +20,14 @@ const PALETTES: { id: CrmPalette; label: string; sw: string[] }[] = [
   { id: "sage", label: "Sage", sw: ["#234a3a", "#bfe0c4", "#ece2a8", "#e9c9a7"] },
 ];
 const NAME = { meta: "Meta Ads", google: "Google Ads", manual: "Wpisane ręcznie", search_console: "Search Console" } as const;
+const GOOGLE_MSG: Record<string, string> = {
+  ok: "Połączono z Google — dane Search Console pobiorą się w ciągu godziny",
+  cancelled: "Logowanie Google anulowane",
+  forbidden: "Tylko właściciel lub admin może połączyć Google",
+  notconfigured: "Brak kluczy Google na serwerze",
+  state: "Sesja logowania wygasła — spróbuj jeszcze raz",
+  error: "Nie udało się połączyć z Google — spróbuj jeszcze raz",
+};
 type OnlinePlatform = "meta" | "google" | "search_console";
 const ID_HINT: Record<OnlinePlatform, string> = { meta: "act_1234567890", google: "123-456-7890", search_console: "sc-domain:twojastrona.pl" };
 
@@ -69,12 +77,19 @@ function PalettePicker({ value, onChange }: { value: CrmPalette; onChange: (p: C
   );
 }
 
-export function SettingsView({ accounts, canEdit, email, orgName, metaReady, googleReady, scReady = false, scEmail = "", pushKey = "", pushReady = false }: {
-  accounts: AdAccount[]; canEdit: boolean; email: string; orgName: string; metaReady: boolean; googleReady: boolean; scReady?: boolean; scEmail?: string; pushKey?: string; pushReady?: boolean;
+export function SettingsView({ accounts, canEdit, email, orgName, metaReady, googleReady, scReady = false, scEmail = "", googleOAuthReady = false, googleEmail = "", pushKey = "", pushReady = false }: {
+  accounts: AdAccount[]; canEdit: boolean; email: string; orgName: string; metaReady: boolean; googleReady: boolean; scReady?: boolean; scEmail?: string; googleOAuthReady?: boolean; googleEmail?: string; pushKey?: string; pushReady?: boolean;
 }) {
   const router = useRouter();
   const { theme, palette, setTheme, setPalette, toast } = useLook();
   const [tab, setTab] = useState<Tab>("reklama");
+  useEffect(() => {
+    const g = new URLSearchParams(window.location.search).get("google");
+    if (!g) return;
+    toast(GOOGLE_MSG[g] ?? GOOGLE_MSG.error!);
+    window.history.replaceState(null, "", window.location.pathname);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [pending, start] = useTransition();
   const [acc, setAcc] = useState({ platform: "meta" as OnlinePlatform, externalId: "", name: "" });
   const [spend, setSpend] = useState({ campaign: "", month: new Date().toISOString().slice(0, 7), amount: "", clicks: "" });
@@ -127,14 +142,24 @@ export function SettingsView({ accounts, canEdit, email, orgName, metaReady, goo
                     {!metaReady && !googleReady ? "Połączenie z Meta i Google" : !metaReady ? "Połączenie z Meta" : "Połączenie z Google"} czeka na klucze API na serwerze. Konta możesz dodać już teraz — dane zaczną spływać po podłączeniu.
                   </p>
                 )}
-                {canEdit && acc.platform === "search_console" && (
-                  <p className="cb-well rounded-[14px] px-3.5 py-2.5 text-[12.5px] leading-relaxed">
-                    {scReady && scEmail ? (
-                      <>W Search Console strony: Ustawienia → Użytkownicy i uprawnienia → Dodaj użytkownika → <b className="break-all">{scEmail}</b> (uprawnienia „Ograniczone”). Potem wpisz tu stronę dokładnie jak w SC, np. <b>sc-domain:twojastrona.pl</b>.</>
+                {canEdit && (googleOAuthReady || acc.platform === "search_console" || googleEmail) && (
+                  <div className="cb-well flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] px-3.5 py-2.5 text-[12.5px] leading-relaxed">
+                    {googleEmail ? (
+                      <>
+                        <span>Search Console: połączono z <b className="break-all">{googleEmail}</b></span>
+                        <button type="button" className="cb-btn cb-btn-sm" disabled={pending} onClick={() => confirm("Rozłączyć konto Google?") && run(disconnectGoogleAction, "Rozłączono")}>Rozłącz</button>
+                      </>
+                    ) : googleOAuthReady ? (
+                      <>
+                        <span>Zaloguj się kontem Google, które ma dostęp do strony w Search Console. Potem dodaj stronę poniżej, np. <b>sc-domain:twojastrona.pl</b>.</span>
+                        <a className="cb-btn cb-btn-sm" href="/crm/google/start">Połącz z Google</a>
+                      </>
+                    ) : scReady && scEmail ? (
+                      <span>W Search Console strony: Ustawienia → Użytkownicy i uprawnienia → Dodaj użytkownika → <b className="break-all">{scEmail}</b> (uprawnienia „Ograniczone”).</span>
                     ) : (
-                      <>Połączenie z Search Console czeka na klucz konta usługi Google na serwerze. Stronę możesz dodać już teraz.</>
+                      <span>Połączenie z Search Console czeka na klucze Google na serwerze. Stronę możesz dodać już teraz.</span>
                     )}
-                  </p>
+                  </div>
                 )}
                 <ul className="m-0 grid list-none p-0">
                   {accounts.map((a) => (

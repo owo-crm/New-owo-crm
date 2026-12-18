@@ -66,7 +66,7 @@ async function scError(res: Response) {
   // Najczęstszy przypadek: konto usługi nie zostało dodane do usługi SC klienta.
   return new Error(
     res.status === 403
-      ? "Search Console: brak dostępu — dodaj e-mail konta usługi jako użytkownika strony"
+      ? "Search Console: brak dostępu do tej strony — połącz konto Google, które ma dostęp do niej w Search Console"
       : `Search Console: ${msg}`,
   );
 }

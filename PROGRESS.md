@@ -6,6 +6,10 @@
 
 _(пусто — если задача прервана, описать здесь: что сделано, что осталось, какие файлы)_
 
+## 2026-12-19 · Claude · Search Console przez logowanie Google (OAuth)
+
+Organizacja Google blokowała klucze kont usługi, więc dodane logowanie: Ustawienia → Reklama → „Połącz z Google” (`/crm/google/start` → `/crm/google/callback`, state w cookie). Migracja 0068: `google_connections` (refresh token zaszyfrowany `MAIL_SECRET_KEY`, bez dostępu dla użytkowników). `lib/ads/google-oauth.ts`; `syncAdAccounts` bierze token firmy, a bez niego — konto usługi. Zmienne: `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`; redirect URI `https://<domena>/crm/google/callback`. Branding: `docs/brand` (mail-d — wybrany raport, card-d/wizytowka-*.png).
+
 ## 2026-12-18 · Claude · Google Search Console w CRM
 
 Strona klienta = konto `ad_accounts.platform='search_console'` (external_id: `sc-domain:…` lub `https://…/`). Migracja 0067: tabela `seo_daily` (RLS, organization_id), kolumna `ad_accounts.seo_status`. `lib/ads/search-console.ts`: konto usługi Google (JWT RS256, bez zależności) → Search Analytics (dni: kliknięcia, wyświetlenia, pozycja) + mapy witryny. Synchronizacja w `syncAdAccounts` co godzinę razem z reklamą. UI: Ustawienia → Reklama → „Search Console” (instrukcja z e-mailem konta usługi), Kampanie → Szczegóły → karta „Widoczność strony w Google” (pozycja ważona wyświetleniami, zmiana vs poprzedni okres, stan mapy). Test `tests/db/search-console-sync.test.ts`. Szablon e-maila raportu: `docs/email/weekly-google-ads.html` (styl OWO Ads, dane przykładowe).

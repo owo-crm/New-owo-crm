@@ -13,6 +13,8 @@ import {
   searchConsoleConfigured,
   serviceAccountToken,
 } from "./search-console.ts";
+import { googleAccessToken, googleOAuthConfigured } from "./google-oauth.ts";
+import { decryptSecret } from "../mail/secret.ts";
 
 /**
  * Ежедневная синхронизация расходов (решение 046): аккаунты Meta/Google, не обновлявшиеся
@@ -30,7 +32,7 @@ export async function syncAdAccounts(
   const platforms = [
     metaConfigured(env) ? "meta" : null,
     googleConfigured(env) ? "google" : null,
-    searchConsoleConfigured(env) ? "search_console" : null,
+    searchConsoleConfigured(env) || googleOAuthConfigured(env) ? "search_console" : null,
   ].filter(Boolean);
   if (!platforms.length) return { synced: 0, failed: 0, skipped: true, rows: 0 };
   const { rows: accounts } = await db.query<{
@@ -53,11 +55,32 @@ export async function syncAdAccounts(
   let rowsSaved = 0;
   let synced = 0;
   let failed = 0;
-  let scToken: string | null = null;
+  let saToken: string | null = null;
+  const orgTokens = new Map<string, string>();
+  // Token SC: logowanie Google firmy (OAuth), a gdy go brak — konto usługi z kluczem.
+  const scTokenFor = async (orgId: string) => {
+    const cached = orgTokens.get(orgId);
+    if (cached) return cached;
+    if (googleOAuthConfigured(env)) {
+      const { rows } = await db.query<{ refresh_token_enc: string }>(
+        "select refresh_token_enc from public.google_connections where organization_id = $1",
+        [orgId],
+      );
+      if (rows[0]) {
+        const token = await googleAccessToken(env, decryptSecret(rows[0].refresh_token_enc, env.MAIL_SECRET_KEY), fetchImpl);
+        orgTokens.set(orgId, token);
+        return token;
+      }
+    }
+    if (!searchConsoleConfigured(env))
+      throw new Error("Search Console: kliknij „Połącz z Google” w Ustawieniach → Reklama");
+    saToken ??= await serviceAccountToken(env, fetchImpl, now.getTime());
+    return saToken;
+  };
   for (const a of accounts) {
     try {
       if (a.platform === "search_console") {
-        scToken ??= await serviceAccountToken(env, fetchImpl, now.getTime());
+        const scToken = await scTokenFor(a.organization_id);
         const seo = await fetchSeoDaily(a.external_id, from, to, scToken, fetchImpl);
         const status = await fetchSeoStatus(a.external_id, scToken, fetchImpl).catch((e: Error) => ({
           error: e.message.slice(0, 300),

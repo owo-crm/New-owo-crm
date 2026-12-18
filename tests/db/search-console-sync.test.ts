@@ -4,6 +4,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { createTestDb, createUser, asUser } from "./harness";
 import { TYPE_PARSERS, type Database } from "@/lib/db/core";
 import { syncAdAccounts } from "@/lib/ads/sync";
+import { encryptSecret } from "@/lib/mail/secret";
 
 /** Synchronizacja Google Search Console bez sieci: odpowiedzi Google podmienione. */
 const OWNER = "f2000000-0000-4000-8000-000000000001";
@@ -26,6 +27,9 @@ const fakeFetch: typeof fetch = async (input, init) => {
   const url = String(input);
   seen.push(url);
   if (url.includes("oauth2.googleapis.com")) {
+    const body = new URLSearchParams(String(init?.body));
+    if (body.get("grant_type") === "refresh_token")
+      return body.get("refresh_token") === "rt-good" ? json({ access_token: "oauth-tok" }) : json({ error: "invalid_grant" }, 400);
     const assertion = new URLSearchParams(String(init?.body)).get("assertion") ?? "";
     return assertion.split(".").length === 3 ? json({ access_token: "tok" }) : json({ error: "invalid_grant" }, 400);
   }
@@ -90,6 +94,21 @@ describe("Search Console", () => {
       String(input).includes("searchAnalytics") ? json({ error: { message: "User does not have sufficient permission for site" } }, 403) : fakeFetch(input, init);
     expect(await syncAdAccounts(db, ENV, new Date("2026-12-14"), denied)).toMatchObject({ failed: 1 });
     const acc = await pg.query<{ last_error: string }>("select last_error from public.ad_accounts where platform='search_console'");
-    expect(acc.rows[0].last_error).toContain("dodaj e-mail konta usługi");
+    expect(acc.rows[0].last_error).toContain("brak dostępu do tej strony");
+  });
+
+  it("logowanie Google firmy (OAuth) zamiast klucza; wygasłe połączenie — czytelny błąd", async () => {
+    const KEY = Buffer.alloc(32, 7).toString("base64");
+    const OAUTH = { GOOGLE_OAUTH_CLIENT_ID: "id", GOOGLE_OAUTH_CLIENT_SECRET: "sec", MAIL_SECRET_KEY: KEY };
+    await pg.query("update public.ad_accounts set last_synced_at = null");
+    expect(await syncAdAccounts(db, OAUTH, new Date("2026-12-14"), fakeFetch)).toMatchObject({ failed: 1 });
+    await pg.query("insert into public.google_connections (organization_id, refresh_token_enc, email) values ($1,$2,'a@b.pl')", [org, encryptSecret("rt-good", KEY)]);
+    await pg.query("update public.ad_accounts set last_synced_at = null");
+    expect(await syncAdAccounts(db, OAUTH, new Date("2026-12-14"), fakeFetch)).toMatchObject({ synced: 1, failed: 0 });
+    await pg.query("update public.google_connections set refresh_token_enc = $1", [encryptSecret("rt-bad", KEY)]);
+    await pg.query("update public.ad_accounts set last_synced_at = null");
+    expect(await syncAdAccounts(db, OAUTH, new Date("2026-12-14"), fakeFetch)).toMatchObject({ failed: 1 });
+    const acc = await pg.query<{ last_error: string }>("select last_error from public.ad_accounts where platform='search_console'");
+    expect(acc.rows[0].last_error).toContain("połączenie wygasło");
   });
 });
