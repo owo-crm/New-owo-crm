@@ -6,6 +6,12 @@
 
 _(пусто — если задача прервана, описать здесь: что сделано, что осталось, какие файлы)_
 
+## 2026-12-18 · Claude · Strona Adama: dane firmy (E-E-A-T)
+
+Stopka (główna + podstrony): AD PRO Adam Dąbrówka, NIP, REGON, adres w Sopocie, linki Google Maps / Otodom / Instagram (dane z `sites/adam/src/config.mjs` → `adam`; dla strony głównej kopia w `adam-hero-elias/src/content.ts` → `COMPANY`). „O mnie”: akapit o Expanderze, danych firmy, mapie i profilu Otodom. JSON-LD strony głównej: pełny adres, legalName, taxID, hasMap, sameAs. Przywrócone „100% gwarancji” (prośba użytkownika). Sprawdzone 390/1440 px, `npm run check` zielony.
+
+---
+
 ## 2026-12-18 · Claude · Strona Adama: SEO strony głównej
 
 Strona główna była pusta bez JS (`<div id="root"></div>`) — audyt SEO nie widział tekstu ani linków. Teraz `adam-hero-elias` prerenderuje stronę (`src/prerender.tsx` → `dist/ssr.html`, React `renderToString`), a `adam/build.mjs` wstawia ją do `#root`; w przeglądarce `createRoot` renderuje od nowa. Liczniki w HTML mają od razu wartości końcowe (bez dubli tekstu). „100% gwarancji” → „0 zł — kosztuje Cię moja pomoc”. Stopka: „pośrednik firmy Expander” zamiast „nie jest doradcą kredytowym”. W menu głównym „O mnie”. robots.txt i sitemap.xml działały już wcześniej (200). Sprawdzone 390/1440 px bez błędów konsoli, `npm run check` zielony.

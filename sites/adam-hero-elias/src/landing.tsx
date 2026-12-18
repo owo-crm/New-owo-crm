@@ -5,7 +5,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { animate, AnimatePresence, domMax, LazyMotion, m, useInView, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { ArrowUpRightIcon, PhoneIcon, PlusIcon } from 'lucide-react'
-import { FAQ, PHONE, REVIEWS, STEPS, ABOUT } from './content'
+import { FAQ, PHONE, REVIEWS, STEPS, ABOUT, COMPANY } from './content'
 
 const EASE = [0.16, 1, 0.3, 1] as const
 
@@ -265,7 +265,7 @@ const Savings = () => {
 const FACTS = [
   { value: 550000, format: (v: number) => `≈ ${(Math.round(v / 1000) * 1000).toLocaleString('pl-PL')} zł`, label: 'zaoszczędzili moi klienci', wide: true },
   { value: 5, format: (v: number) => `${Math.round(v)} lat`, label: 'doświadczenia w Trójmieście' },
-  { value: 0, format: (v: number) => `${Math.round(v)} zł`, label: 'kosztuje Cię moja pomoc' }
+  { value: 100, format: (v: number) => `${Math.round(v)}%`, label: 'gwarancji przy prawidłowych warunkach' }
 ]
 
 const Facts = () => (
@@ -507,6 +507,11 @@ const Final = () => (
         <a href='/o-mnie'>O mnie</a> · Refinansowanie: <a href='/refinansowanie-kredytu-hipotecznego-trojmiasto'>Trójmiasto</a> ·{' '}
         <a href='/refinansowanie-kredytu-hipotecznego-gdansk'>Gdańsk</a> · <a href='/refinansowanie-kredytu-hipotecznego-gdynia'>Gdynia</a> ·{' '}
         <a href='/refinansowanie-kredytu-hipotecznego-sopot'>Sopot</a>
+      </p>
+      <p className='np-foot-links'>
+        {COMPANY.name} · NIP {COMPANY.nip} · REGON {COMPANY.regon} · {COMPANY.address} ·{' '}
+        <a href={COMPANY.maps} target='_blank' rel='noopener'>Google Maps</a> · <a href={COMPANY.otodom} target='_blank' rel='noopener'>Otodom</a> ·{' '}
+        <a href={COMPANY.instagram} target='_blank' rel='noopener'>Instagram</a>
       </p>
     </footer>
   </section>

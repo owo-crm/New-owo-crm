@@ -5,7 +5,7 @@ import { mkdir, rm, writeFile, cp, readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { site, crm, offersSource } from "./src/config.mjs";
+import { site, crm, offersSource, adam } from "./src/config.mjs";
 import { nowaPages, notFoundHtml, indexablePaths, metaTags } from "./src/nowa.mjs";
 import { widgets } from "./src/nowa-widgets.mjs";
 import { analytics } from "./src/layout.mjs";
@@ -49,8 +49,11 @@ const ld = {
   telephone: "+48660480415",
   image: `${site.url}/nowa/adam.webp`,
   areaServed: ["Gdańsk", "Gdynia", "Sopot"],
-  address: { "@type": "PostalAddress", addressLocality: "Sopot", addressCountry: "PL" },
-  sameAs: ["https://www.instagram.com/agentwkapeluszu"],
+  address: { "@type": "PostalAddress", streetAddress: "ul. Władysława Cieszyńskiego 12 lok. 73", postalCode: "81-881", addressLocality: "Sopot", addressCountry: "PL" },
+  legalName: adam.company,
+  taxID: adam.nip,
+  hasMap: adam.maps,
+  sameAs: [adam.instagram, adam.otodom, adam.maps],
 };
 const ssr = await readFile(join(hero, "ssr.html"), "utf8");
 const heroHtml = (await readFile(join(hero, "index.html"), "utf8"))

@@ -2,6 +2,17 @@
 
 export const PHONE = { label: '660 480 415', href: '#kontakt' }
 
+/** Dane firmy (te same co `sites/adam/src/config.mjs` → adam) — stopka strony głównej. */
+export const COMPANY = {
+  name: 'AD PRO Adam Dąbrówka',
+  nip: '5851500797',
+  regon: '525017528',
+  address: 'ul. Władysława Cieszyńskiego 12 lok. 73, 81-881 Sopot',
+  maps: 'https://share.google/35wJXyTaKH1TW3aJz',
+  otodom: 'https://www.otodom.pl/pl/profil/agenci-nieruchomosci/adam-dabrowka-ID413',
+  instagram: 'https://www.instagram.com/agentwkapeluszu'
+}
+
 /** Prawdziwe opinie (te same co na stronie głównej, sites/adam/src/config.mjs). **pogrubienie** = korzyść klienta.
  *  saved = ile raty zaoszczędził klient (dane od Adama). */
 export const REVIEWS = [
