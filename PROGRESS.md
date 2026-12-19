@@ -4,6 +4,9 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-19 · OWO Ads usługi: rozdziały bez przewijania
+- Na telefonach (i niskich laptopach) marka/crm/reklama były wyższe niż ekran i przewijały się. Teraz .f ma overflow:hidden wszędzie, a fitAll() zmniejsza .in przez CSS zoom do wysokości ekranu (przelicza po fontach i resize). Sprawdzone 1440×900, 1280×680, iPhone 13, iPhone SE.
+
 ### 2026-12-19 · OWO Ads: tłum bez końca, celownik na twarzy, menu ze strzałkami, nazwy kropek w usługach
 - Ludzie odradzali się poza ekranem i od razu znikali (warunek wyjścia z obu stron) — teraz wracają z przeciwnej krawędzi, tłum jest stały.
 - Warstwa .crowd nie miała top:0, więc ludzie byli niżej niż liczony punkt głowy — celownik był nad twarzą. Poprawione + punkt głowy 19% wysokości.
