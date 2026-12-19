@@ -20,6 +20,7 @@ writeFileSync(`${OUT}/index.html`, fix(readFileSync(`${SRC}/home.html`, "utf8"))
 writeFileSync(`${OUT}/uslugi/index.html`, fix(readFileSync(`${SRC}/uslugi.html`, "utf8")));
 writeFileSync(`${OUT}/base.css`, readFileSync(`${SRC}/base.css`, "utf8").replace(/\.\.\/public\/fonts\//g, "/ads/fonts/"));
 mkdirSync(`${OUT}/img`, { recursive: true });
-for (const f of ["hand.webp", "film-still.jpg", "film-loop.mp4"]) cpSync(`${SRC}/img/${f}`, `${OUT}/img/${f}`);
+for (const f of ["film-still.jpg", "film-loop.mp4"]) cpSync(`${SRC}/img/${f}`, `${OUT}/img/${f}`);
+cpSync(`${SRC}/img/peeps`,`${OUT}/img/peeps`,{recursive:true});
 cpSync("sites/owoads/public/fonts", `${OUT}/fonts`, { recursive: true });
 console.log("OWO Ads → public/ads");

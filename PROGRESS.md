@@ -4,6 +4,13 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-19 · OWO Ads: nowa strona główna „tłum reaguje na reklamę”
+- sites/owoads/mock/home.html przepisana: port komponentu cold-email-crowd-hero na czysty JS (Web Animations + canvas, bez React/motion). Strona nie przewija się (scena skalowana do 100dvh).
+- Nagłówek „Tworzymy dla was [słowo]” z karuzelą pisanych słów; pod spodem znaczek-maskotka wystrzeliwuje „kartę reklamy” do ludzi z tłumu, oni odpowiadają w stylu „shut up and take my money”.
+- Ludzie: Open Peeps (CC0) lokalnie w img/peeps (20 SVG). Stara sekcja zespołu, ręka z telefonem i img/hand.webp z public/ads usunięte.
+- Popup z formularzem zostawiony (makieta, nic nie wysyła). Reduced-motion / webdriver: statyczna klatka (`?anim` wymusza animację).
+- Sprawdzone Playwright 1440×900, 1280×680, iPhone 13: brak przewijania, brak błędów, brak 404 w zbudowanym /ads.
+
 ### 2026-12-19 · OWO Ads opublikowane pod owocrm.com/ads
 - `npm run build:ads` kopiuje makiety (home, usługi, fonty, obrazki, wideo) z sites/owoads/mock do public/ads/; /ads i /ads/uslugi — rewrites w next.config.ts, /ads w PUBLIC_PREFIXES (bez logowania).
 - Po zmianie makiet trzeba ponownie uruchomić `npm run build:ads` i zacommitować public/ads.
