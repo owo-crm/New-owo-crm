@@ -4,6 +4,11 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-19 · OWO Ads: logo z kameleonem — warianty (sites/owoads/mock/logo.html)
+- A: źrenice w literach O (każde oko patrzy w inną stronę). B: w znaku głowa z okiem + zwinięty ogon. C: oba razem.
+- Wersja animowana: oczy ruszają się niezależnie, znak zmienia kolor jak kameleon. Ikona aplikacji / favicon 58 i 32 px.
+- Czeka na wybór wariantu; potem podmiana logo w home.html i uslugi.html i eksport SVG do public/img.
+
 ### 2026-12-19 · OWO Ads makieta usług v2 (sites/owoads/mock/uslugi.html)
 - Strona się nie przewija: rozdziały przełączają się (kółko, swipe, strzałki, klawisze, kropki), animacje odpalają się przy każdym wejściu. Na telefonie dłuższy rozdział najpierw dokręca się w środku.
 - Animacje ~40% szybsze. Stały przycisk „← Wróć” z maskotką i strzałki ↑/↓ przy kropkach.
