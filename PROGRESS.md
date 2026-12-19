@@ -4,6 +4,12 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-19 · OWO Ads: główna v2 — tłum chodzi, celowanie, nowe menu i logo
+- Ludzie chodzą w obie strony na różnych głębokościach (dalsi rozmyci), jak we wzorze. Przerywana linia celuje w człowieka, pierścień zaciska się na głowie, potem leci karta reklamy — człowiek zatrzymuje się i reaguje uniwersalnie („Wow!”, „Biorę!”, „Shut up and take my money!”). Bez etykiet typu Google/Szuka i bez wymyślonych branż.
+- Tekst przesunięty bliżej środka ekranu. Logo: pełne „OWO ADS” (symbol z owo_logo_white.svg).
+- Menu: przycisk „Menu/Zamknij” z plusem obracającym się w krzyżyk, panel wysuwa się z prawej (trzy warstwy: niebieska, cyjan, granat), linki wjeżdżają od dołu (wzór sterling-gate, bez GSAP i bez kształtów w tle). Tylko 3 linki + „Zostaw zgłoszenie”.
+- Sprawdzone 1440×900 i iPhone 13: brak przewijania, brak błędów.
+
 ### 2026-12-19 · OWO Ads: nowa strona główna „tłum reaguje na reklamę”
 - sites/owoads/mock/home.html przepisana: port komponentu cold-email-crowd-hero na czysty JS (Web Animations + canvas, bez React/motion). Strona nie przewija się (scena skalowana do 100dvh).
 - Nagłówek „Tworzymy dla was [słowo]” z karuzelą pisanych słów; pod spodem znaczek-maskotka wystrzeliwuje „kartę reklamy” do ludzi z tłumu, oni odpowiadają w stylu „shut up and take my money”.
