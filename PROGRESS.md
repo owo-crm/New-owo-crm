@@ -4,6 +4,13 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-19 · OWO Ads makieta usług v2 (sites/owoads/mock/uslugi.html)
+- Strona się nie przewija: rozdziały przełączają się (kółko, swipe, strzałki, klawisze, kropki), animacje odpalają się przy każdym wejściu. Na telefonie dłuższy rozdział najpierw dokręca się w środku.
+- Animacje ~40% szybsze. Stały przycisk „← Wróć” z maskotką i strzałki ↑/↓ przy kropkach.
+- Film: tło to wideo `img/film-loop.mp4` — TYMCZASOWE, zrobione ffmpeg z kadru; podmienić na prawdziwe ujęcia.
+- Formularz od nowa: zdanie do uzupełnienia na niebieskim tle, wybór usług chipami, walidacja, ekran „Dzięki”. Nic nie jest wysyłane (makieta).
+- Strona + SEO: ekran ładowania jak u Adama (kontur „TWOJA FIRMA.PL” → zalanie → koło otwiera rozdział), przy pierwszym wejściu.
+
 ### 2026-12-18 · OWO Ads makieta: animacje usług (sites/owoads/mock/uslugi.html)
 - Każdy rozdział animuje się przy wejściu na ekran (IntersectionObserver), bez prefers-reduced-motion i w trybie webdriver (`?anim` wymusza).
 - Film: kinowe paski, Ken Burns, słowa z rozmycia, REC miga, timecode leci. Marka: kształty wpadają, żółte podkreślenie, kręcące się koła, paleta rośnie. Strona: adres się pisze, zielone podświetlenie. CRM: pętla — nowe zgłoszenie, przesuwanie kart między kolumnami, liczniki. Reklama: naklejki spadają, „telefony” uderza. Formularz: pola po kolei.
