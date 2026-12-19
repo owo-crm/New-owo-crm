@@ -4,6 +4,11 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-19 · OWO Ads opublikowane pod owocrm.com/ads
+- `npm run build:ads` kopiuje makiety (home, usługi, fonty, obrazki, wideo) z sites/owoads/mock do public/ads/; /ads i /ads/uslugi — rewrites w next.config.ts, /ads w PUBLIC_PREFIXES (bez logowania).
+- Po zmianie makiet trzeba ponownie uruchomić `npm run build:ads` i zacommitować public/ads.
+- noindex: formularze to makieta, nic nie wysyłają; zespół to zaślepki. Docelowo osobna domena owoads.pl.
+
 ### 2026-12-19 · OWO Ads: nowa maskotka-kameleon (szkic) — sites/owoads/mock/maskotka.html, img/kameleon.svg
 - Własny rysunek (nie kopia referencji): hełm, oko-wieżyczka, kolce pod brodą, grzebień, łapy na gałęzi, zygzak na boku, spiralny ogon; tułów mniejszy.
 - Zostały 2 zwierciadlane cięcia: od pyska w kształcie „<” (pysk + linia nad okiem).

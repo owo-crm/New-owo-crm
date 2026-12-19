@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:ads": "node scripts/build-ads.mjs",
     "start": "npm run db:migrate && next start -H 0.0.0.0 -p ${PORT:-3000}",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",

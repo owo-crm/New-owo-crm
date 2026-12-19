@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
     return [
       { source: "/adam", destination: "/adam/index.html" },
       { source: "/adam/:path((?!.*\\.).*)", destination: "/adam/:path/index.html" },
+      // Сайт OWO Ads (npm run build:ads → public/ads/).
+      { source: "/ads", destination: "/ads/index.html" },
+      { source: "/ads/:path((?!.*\\.).*)", destination: "/ads/:path/index.html" },
     ];
   },
   async headers() {
@@ -28,6 +31,10 @@ const nextConfig: NextConfig = {
       {
         // Сайт Адама: HTML и скрипты/стили всегда перепроверяются (ссылки на ассеты версионируются ?v=хеш при сборке).
         source: "/adam/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
+      },
+      {
+        source: "/ads/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
       },
       {
