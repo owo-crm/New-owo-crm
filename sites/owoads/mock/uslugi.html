@@ -210,6 +210,10 @@ body.booting{--ui:#fff}
 .dots button{width:9px;height:9px;padding:0;border-radius:50%;border:1.5px solid currentColor;background:transparent;opacity:.5;cursor:pointer;transition:transform .3s,opacity .3s,background .3s}
 .dots button:hover{opacity:1}
 .dots button.on{background:currentColor;opacity:1;transform:scale(1.35)}
+.dots button{position:relative}
+.dots button::after{content:attr(data-l);position:absolute;right:calc(100% + 14px);top:50%;translate:0 -50%;white-space:nowrap;font:600 12.5px/1 Satoshi,sans-serif;letter-spacing:.02em;color:currentColor;padding:6px 10px;border-radius:20px;background:color-mix(in srgb,currentColor 12%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);clip-path:inset(0 0 0 100% round 20px);opacity:0;transition:clip-path .45s cubic-bezier(.65,.01,.05,.99),opacity .3s;pointer-events:none}
+.dots button.on::after{scale:.74;transform-origin:right center;right:calc(100% + 10px)}
+.dots button:hover::after,.dots button:focus-visible::after,.dots button.on::after,.dots.say button.on::after{clip-path:inset(0 0 0 0 round 20px);opacity:1}
 
 /* ── 06 FORMULARZ: zdanie do uzupełnienia ── */
 .form{background:radial-gradient(70vmax 70vmax at 100% 115%,rgba(46,230,214,.34),rgba(46,230,214,0) 62%),#4152f0;color:#fff;font-family:"General Sans",sans-serif}
@@ -270,6 +274,8 @@ body.booting{--ui:#fff}
   .exit .ms{width:13px;height:19px}
   .nav{right:6px;gap:9px}.nav>button{width:28px;height:28px}.nav>button svg{width:15px;height:15px}
   .dots{gap:9px}.dots button{width:8px;height:8px}
+  .dots button.on::after{clip-path:inset(0 0 0 100% round 20px);opacity:0}
+  .dots.say button.on::after{clip-path:inset(0 0 0 0 round 20px);opacity:1}
   .form .in{padding:80px 46px 40px var(--pad)}
   .say{font-size:7.2vw;line-height:1.5}
   .chips button{font-size:.62em}
@@ -283,7 +289,7 @@ body.booting{--ui:#fff}
 <a class="exit" href="home.html" aria-label="Wróć na stronę główną"><svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><svg class="ms" aria-hidden="true"><use href="#mascot"/></svg><span>Wróć</span></a>
 <nav class="nav" aria-label="Rozdziały">
   <button class="up" type="button" aria-label="Poprzedni rozdział"><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg></button>
-  <div class="dots"><button type="button" aria-label="Film"></button><button type="button" aria-label="Marka"></button><button type="button" aria-label="Strona i SEO"></button><button type="button" aria-label="CRM"></button><button type="button" aria-label="Reklama"></button><button type="button" aria-label="Formularz"></button></div>
+  <div class="dots"><button type="button" aria-label="Filmiki" data-l="Filmiki"></button><button type="button" aria-label="Tworzenie marki" data-l="Tworzenie marki"></button><button type="button" aria-label="Strona i SEO" data-l="Strona i SEO"></button><button type="button" aria-label="System CRM" data-l="System CRM"></button><button type="button" aria-label="Reklama" data-l="Reklama"></button><button type="button" aria-label="Zgłoszenie" data-l="Zgłoszenie"></button></div>
   <button class="dn" type="button" aria-label="Następny rozdział"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
 </nav>
 <section class="f film" id="film">
@@ -512,6 +518,7 @@ function go(i){
   if(prev){prev.classList.remove('cur');leave(prev)}
   s.classList.add('cur');s.scrollTop=0;
   document.body.dataset.s=s.id;
+  const dw=dots[0].parentNode;dw.classList.add('say');clearTimeout(dw._t);dw._t=setTimeout(()=>dw.classList.remove('say'),1800);
   dots.forEach((d,k)=>{d.classList.toggle('on',k===i);d.setAttribute('aria-current',k===i?'true':'false')});
   up.disabled=i===0;dn.disabled=i===secs.length-1;
   history.replaceState(null,'',location.search+'#'+s.id);

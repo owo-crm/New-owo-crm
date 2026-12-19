@@ -4,6 +4,12 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-19 · OWO Ads: tłum bez końca, celownik na twarzy, menu ze strzałkami, nazwy kropek w usługach
+- Ludzie odradzali się poza ekranem i od razu znikali (warunek wyjścia z obu stron) — teraz wracają z przeciwnej krawędzi, tłum jest stały.
+- Warstwa .crowd nie miała top:0, więc ludzie byli niżej niż liczony punkt głowy — celownik był nad twarzą. Poprawione + punkt głowy 19% wysokości.
+- Menu: linki od góry panelu, każdy w wierszu z kreską i okrągłą strzałką (hover: niebieskie kółko, strzałka ↗).
+- usługi: kropki mają nazwy (Filmiki, Tworzenie marki, Strona i SEO, System CRM, Reklama, Zgłoszenie) wysuwane w lewo; na komputerze aktywna zawsze + hover, na telefonie aktywna przez 1,8 s po zmianie.
+
 ### 2026-12-19 · OWO Ads: główna v2 — tłum chodzi, celowanie, nowe menu i logo
 - Ludzie chodzą w obie strony na różnych głębokościach (dalsi rozmyci), jak we wzorze. Przerywana linia celuje w człowieka, pierścień zaciska się na głowie, potem leci karta reklamy — człowiek zatrzymuje się i reaguje uniwersalnie („Wow!”, „Biorę!”, „Shut up and take my money!”). Bez etykiet typu Google/Szuka i bez wymyślonych branż.
 - Tekst przesunięty bliżej środka ekranu. Logo: pełne „OWO ADS” (symbol z owo_logo_white.svg).
