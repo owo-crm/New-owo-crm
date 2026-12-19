@@ -4,6 +4,11 @@
 
 ## ⚠️ Незакончено
 
+### 2026-12-19 · OWO Ads: nowa maskotka-kameleon (szkic) — sites/owoads/mock/maskotka.html, img/kameleon.svg
+- Własny rysunek (nie kopia referencji): hełm, oko-wieżyczka, kolce pod brodą, grzebień, łapy na gałęzi, zygzak na boku, spiralny ogon; tułów mniejszy.
+- Zostały 2 zwierciadlane cięcia: od pyska w kształcie „<” (pysk + linia nad okiem).
+- Generator: geometria shapely (skrypt w scratchpad, nie w repo). Czeka na opinię; ikona 32 px za drobna — potrzebna uproszczona wersja.
+
 ### 2026-12-19 · OWO Ads: logo z kameleonem — warianty (sites/owoads/mock/logo.html)
 - A: źrenice w literach O (każde oko patrzy w inną stronę). B: w znaku głowa z okiem + zwinięty ogon. C: oba razem.
 - Wersja animowana: oczy ruszają się niezależnie, znak zmienia kolor jak kameleon. Ikona aplikacji / favicon 58 i 32 px.
