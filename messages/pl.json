@@ -337,7 +337,15 @@
       "listopad",
       "grudzień"
     ],
-    "weekdays": ["pon", "wt", "śr", "czw", "pt", "sob", "ndz"],
+    "weekdays": [
+      "pon",
+      "wt",
+      "śr",
+      "czw",
+      "pt",
+      "sob",
+      "ndz"
+    ],
     "showPast": "Pokaż minione",
     "onlyAhead": "Tylko nadchodzące",
     "monthCount": "{days} dni · {events} wydarzeń",
@@ -1844,5 +1852,31 @@
       "commission": "Prowizja / wartość",
       "closedReason": "Powód"
     }
+  },
+  "splash": {
+    "title": "Animacja startowa OWO Ads",
+    "variant": "Wersja",
+    "short": "Krótka (1,1 s)",
+    "extended": "Rozszerzona (2,5 s)",
+    "speed": "Tempo",
+    "motion": "Ruch",
+    "motionAuto": "Jak w systemie",
+    "motionReduce": "Ograniczony",
+    "motionFull": "Pełny",
+    "steps": "Etapy",
+    "replay": "Odtwórz ponownie",
+    "theme": "Motyw",
+    "light": "Jasny",
+    "dark": "Ciemny",
+    "stepBackdrop": "Tło",
+    "stepTop": "Górny klin",
+    "stepBottom": "Dolny klin",
+    "stepTrace": "Linia ruchu",
+    "stepDraw": "Rysowanie S",
+    "stepSettle": "Sprężyna",
+    "stepWordmark": "Napis OWO ADS",
+    "stepExit": "Wyjście",
+    "appPlaceholder": "Interfejs aplikacji",
+    "preview": "Podgląd"
   }
 }

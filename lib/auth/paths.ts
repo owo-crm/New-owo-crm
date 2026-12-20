@@ -12,6 +12,7 @@ const PUBLIC_PREFIXES = [
   "/sw.js",
   "/embed/",
   "/ads", // сайт OWO Ads (статичные файлы public/ads/)
+  "/intro", // предпросмотр заставки OWO Ads (components/brand/owo-splash.tsx)
   "/adam", // макет лендинга клиента (статичный файл public/adam/index.html)
 ];
 /** Страницы входа: вошедшего пользователя с них уводим в приложение. */
