@@ -75,7 +75,7 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;backgrou
 .rch .tg.plain{color:#4b4a57;background:#eeeef3}
 /* wąski ekran */
 .rch.narrow .brand,.rch.narrow .brand svg{height:32px}
-.rch.narrow h1{font-size:40px;letter-spacing:-1px;margin-top:12px}
+.rch.narrow h1{font-size:36px;letter-spacing:-.8px;margin-top:12px}
 .rch.narrow .hero{top:76px}
 .rch.narrow .kick{font-size:11px}
 .rch.narrow h1 .mb{display:block}
@@ -108,7 +108,7 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;backgrou
 .mnav ul{list-style:none;margin:0;padding:0}
 .mnav li{overflow:hidden;border-bottom:1px solid rgba(255,255,255,.14)}
 .mnav li:first-child{border-top:1px solid rgba(255,255,255,.14)}
-.mnav li a{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0;color:#fff;text-decoration:none;font:700 52px/1.08 Zodiak,serif;letter-spacing:-.03em;white-space:nowrap;transform:translateY(140%) rotate(10deg);transform-origin:0 0;transition:transform .7s cubic-bezier(.65,.01,.05,.99),color .25s}
+.mnav li a{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0;color:#fff;text-decoration:none;font:600 54px/1.05 "Clash Display",sans-serif;letter-spacing:-.02em;white-space:nowrap;transform:translateY(140%) rotate(10deg);transform-origin:0 0;transition:transform .7s cubic-bezier(.65,.01,.05,.99),color .25s}
 .mnav li a .ar{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);transition:background .25s,border-color .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
 .mnav li a .ar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s}
 .mnav li a:hover{color:#b9c0ff}
@@ -221,7 +221,7 @@ function place(p,anywhere){
   p.x=anywhere?-.04*W+rnd()*1.08*W:(p.dir>0?-p.w*.6:W+p.w*.6);
   p.v=1;p.state='walk';p.reached=false;p.ph=rnd()*6.28;p.f=1.4+p.speed*.018;p.bob=0;
   p.el.className='pw';p.el.style.cssText='width:'+p.w.toFixed(1)+'px;height:'+p.h.toFixed(1)+'px;z-index:'+(10+Math.round(p.t*80));
-  p.img.src=BASE+'img/peeps/p'+(1+((rnd()*20)|0))+'.svg';p.img.style.filter=fade(p);p.face=p.dir;p.img.style.transform='scaleX('+p.dir+')';
+  p.k=(rnd()*20)|0;p.img.src=BASE+'img/peeps/p'+(p.k+1)+'.svg';p.img.style.filter=fade(p);p.face=p.dir;p.img.style.transform='scaleX('+p.dir+')';
 }
 function build(){
   crowd.innerHTML='';P=[];act.forEach(function(a){a.tip.remove()});act=[];
@@ -233,7 +233,8 @@ function build(){
     var p={el:e,pe:pe,hp:hp,img:im,t:ROWS[i%ROWS.length]};place(p,true);P.push(p);
   }
 }
-function head(p){return{x:p.x,y:p.cy-p.h/2+p.h*.19+p.bob}}
+var FACE=[0.315,0.290,0.284,0.287,0.278,0.281,0.278,0.272,0.299,0.278,0.278,0.287,0.299,0.284,0.296,0.315,0.284,0.290,0.290,0.293];
+function head(p){return{x:p.x,y:p.cy-p.h/2+p.h*FACE[p.k]+p.bob}}
 function pick(){
   var cx=W/2,ok=P.filter(function(p){
     if(p.state!=='walk'||p.reached||p.t<.35)return false;
@@ -293,7 +294,7 @@ function tick(now,dt,draw){
       var cx=W/2;p.face=p.x<cx?1:-1;p.img.style.transform='scaleX('+p.face+')'}
     if(a.st<3&&e>=4.2){a.st=3;pop(a.box,false);p.state='walk';(function(e){setTimeout(function(){e.classList.remove('done')},1200)})(p.el);p.img.style.transform='scaleX('+p.dir+')';p.el.style.zIndex=10+Math.round(p.t*80)}
     if(e>=4.5){a.tip.remove();act.splice(k,1);continue}
-    if(draw){var h=head(p);a.hx=h.x;a.ty=h.y-p.w*.36-10;var lift=0;
+    if(draw){var h=head(p);a.hx=h.x;a.ty=h.y-p.w*.48-10;var lift=0;
       for(var m=0;m<act.length;m++){var o=act[m];if(o!==a&&o.t0<a.t0&&Math.abs(o.hx-h.x)<(narrow?200:300)&&Math.abs(o.ty-a.ty)<44)lift=-46}
       a.ly+=(lift-a.ly)*Math.min(1,dt*8||1);
       var bw=a.box.offsetWidth||0,cxp=Math.max(12+bw/2,Math.min(W-12-bw/2,h.x));a.box.style.setProperty('--ax',(h.x-cxp)+'px');

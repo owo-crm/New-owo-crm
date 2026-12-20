@@ -3,6 +3,7 @@
 Новые записи — **сверху**. Каждая запись: дата, агент, что сделано, коммиты, проверки, следующий шаг.
 
 ## ⚠️ Незакончено
+- 2026-12-20 OWO Ads: прицел таргета теперь по центру лица (таблица лиц peeps), шрифт меню Clash Display, вкладка «Filmiki» в услугах переделана под видоискатель проф. камеры (REC, таймкод, параметры, рамки, AF, VU-метры). Не в main, ждёт OK.
 
 ### 2026-12-19 · OWO Ads usługi: rozdziały bez przewijania
 - Na telefonach (i niskich laptopach) marka/crm/reklama były wyższe niż ekran i przewijały się. Teraz .f ma overflow:hidden wszędzie, a fitAll() zmniejsza .in przez CSS zoom do wysokości ekranu (przelicza po fontach i resize). Sprawdzone 1440×900, 1280×680, iPhone 13, iPhone SE.
