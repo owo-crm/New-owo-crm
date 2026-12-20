@@ -3,6 +3,7 @@
 Новые записи — **сверху**. Каждая запись: дата, агент, что сделано, коммиты, проверки, следующий шаг.
 
 ## ⚠️ Незакончено
+- 2026-12-20 OWO Ads сайт: заставка OWO splash (короткая) на /ads и /ads/uslugi, инлайн в начале <body> (sites/owoads/mock/splash.snippet.html), держится до window.load (макс. 4 с), раз за сессию, reduced-motion. Не в main, ждёт OK.
 - 2026-12-20 Заставка OWO Ads (Geometric Shape Reveal): components/brand/owo-splash.tsx + точные части знака lib/brand/owo-mark.ts (из owo_logo_black.svg), таймлайн lib/brand/splash-timeline.ts (short 1,1 с / extended 2,5 с, скорость, отключение шагов, reduced-motion, показ раз за сессию) + тест. Предпросмотр: /intro. SplashGate готов, но в app/(app)/layout.tsx НЕ подключён — ждёт OK.
 - 2026-12-20 OWO Ads: в центре главной вместо значка лого теперь жёлтый рекламный баннер (Reklama / Twoja firma / Sprawdź), летящая карточка тоже жёлтая. Не в main, ждёт OK.
 - 2026-12-20 OWO Ads: прицел таргета теперь по центру лица (таблица лиц peeps), шрифт меню Clash Display, вкладка «Filmiki» в услугах переделана под видоискатель проф. камеры (REC, таймкод, параметры, рамки, AF, VU-метры). Не в main, ждёт OK.
