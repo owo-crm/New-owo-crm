@@ -47,9 +47,12 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;backgrou
 .rch .lead{max-width:560px;text-wrap:balance;margin:20px auto 0;font-size:18px;line-height:1.55;color:var(--muted)}
 .rch .ctas{display:flex;justify-content:center;gap:10px;margin-top:24px}
 .rch .ctas .btn{height:50px;padding:0 24px;font-size:15.5px}
-.rch .beacon{position:absolute;z-index:5;left:50%;width:60px;height:60px;margin-left:-30px}
-.rch .btile{width:100%;height:100%;border-radius:18px;background:var(--route);display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 6px rgba(255,255,255,.6),0 0 0 7px rgba(var(--ac),.16),0 18px 34px -12px rgba(var(--ac),.75)}
-.rch .btile svg{width:22px;height:32px;fill:#fff}
+.rch .beacon{position:absolute;z-index:5;left:50%;width:164px;height:86px;margin-left:-82px}
+.rch .btile{position:relative;width:100%;height:100%;border-radius:14px;background:#ffd23f;color:#0b0b24;padding:9px 12px 0;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 0 5px rgba(255,255,255,.7),0 0 0 6px rgba(var(--ac),.14),0 18px 34px -12px rgba(160,110,0,.6)}
+.rch .btile .adtag{display:inline-block;height:16px;padding:0 6px;border-radius:4px;background:#0b0b24;color:#ffd23f;font:700 9.5px/16px Satoshi,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.rch .btile .adx{position:absolute;right:9px;top:8px;width:16px;height:16px;border-radius:50%;background:rgba(11,11,36,.12);font:700 10px/16px Satoshi,sans-serif;text-align:center}
+.rch .btile b{display:block;margin-top:4px;font:600 17px/1 "Clash Display",sans-serif;letter-spacing:-.01em}
+.rch .btile .adcta{display:inline-block;margin-top:7px;height:20px;padding:0 9px;border-radius:999px;background:var(--route);color:#fff;font:700 10.5px/20px Satoshi,sans-serif}
 .rch .compose{position:absolute;z-index:5;left:50%;pointer-events:none}
 .rch .cen{position:absolute;left:0;top:0;transform:translateX(-50%);width:max-content}
 .rch .cbox{display:flex;align-items:center;gap:8px;height:32px;padding:0 13px 0 5px;border-radius:999px;background:rgba(255,255,255,.94);border:1px solid rgba(11,11,36,.08);box-shadow:0 14px 30px -14px rgba(20,24,60,.4);font-size:13.5px;font-weight:500;white-space:nowrap;transform:scale(0);transform-origin:50% 0}
@@ -168,7 +171,7 @@ body.popup .pop{display:grid}
   </main>
   <div class="crowd" aria-hidden="true"></div>
   <canvas class="fx" aria-hidden="true"></canvas>
-  <div class="beacon" aria-hidden="true"><div class="btile"><svg><use href="#mascot"/></svg></div></div>
+  <div class="beacon" aria-hidden="true"><div class="btile"><span class="adtag">Reklama</span><span class="adx">×</span><b>Twoja firma</b><span class="adcta">Sprawdź →</span></div></div>
 </div></div>
 <div class="pop" role="dialog" aria-label="Zostaw zgłoszenie">
   <div class="form">
@@ -208,7 +211,7 @@ function layout(){
   var hh=hero.offsetHeight,top=Math.max(narrow?84:104,H*(narrow?.38:.40)-hh/2);
   hero.style.top=top+'px';
   BY=top+hh+(narrow?22:30);beacon.style.top=BY+'px';
-  Y0=BY+60+(narrow?14:22);R=Math.max(150,H-Y0);
+  Y0=BY+86+(narrow?14:22);R=Math.max(150,H-Y0);
   var d=Math.min(devicePixelRatio||1,2)*S;cv.width=Math.round(W*d);cv.height=Math.round(H*d);
   cv.style.width=W+'px';cv.style.height=H+'px';g.setTransform(d,0,0,d,0,0);
   build();
@@ -257,14 +260,12 @@ function startReach(now){
 function ease(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2}
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function card(x,y,a,s){g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);
-  g.shadowColor='rgba(75,91,255,.55)';g.shadowBlur=16;g.fillStyle='#fff';rr(-26,-17,52,34,7);g.fill();
-  g.shadowBlur=0;g.strokeStyle='#4b5bff';g.lineWidth=2;g.stroke();
-  g.fillStyle='#4b5bff';rr(-20,-11,17,22,4);g.fill();
-  g.fillStyle='#fff';g.beginPath();g.moveTo(-14,-4.5);g.lineTo(-14,4.5);g.lineTo(-7,0);g.closePath();g.fill();
-  g.fillStyle='#c9d0ff';rr(1,-9,18,4,2);g.fill();rr(1,-2,13,4,2);g.fill();
-  g.fillStyle='#0b0b24';rr(1,5,15,6,3);g.fill();g.restore()}
+  g.shadowColor='rgba(255,180,0,.6)';g.shadowBlur=16;g.fillStyle='#ffd23f';rr(-28,-17,56,34,7);g.fill();
+  g.shadowBlur=0;g.strokeStyle='#fff';g.lineWidth=2;g.stroke();
+  g.fillStyle='#0b0b24';rr(-22,-11,17,6,2);g.fill();rr(-22,-2,30,5,2.5);g.fill();
+  g.fillStyle='#4b5bff';rr(4,4,19,8,4);g.fill();g.restore()}
 function drawReach(a,e,now,hx,hy){
-  var P0={x:W/2,y:BY+60},P1={x:(P0.x+hx)/2,y:Math.min(P0.y,hy)-(24+Math.abs(hx-P0.x)*.08)};
+  var P0={x:W/2,y:BY+80},P1={x:(P0.x+hx)/2,y:Math.min(P0.y,hy)-(24+Math.abs(hx-P0.x)*.08)};
   function B(u){var v=1-u;return{x:v*v*P0.x+2*v*u*P1.x+u*u*hx,y:v*v*P0.y+2*v*u*P1.y+u*u*hy}}
   function seg(u0,u1,n){g.beginPath();for(var i=0;i<=n;i++){var q=B(u0+(u1-u0)*i/n);i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y)}g.stroke()}
   g.strokeStyle='#4b5bff';g.lineCap='round';var w=a.p.w;
