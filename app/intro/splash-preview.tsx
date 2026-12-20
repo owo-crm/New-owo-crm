@@ -22,7 +22,7 @@ type Motion = "auto" | "reduce" | "full";
 function AppSkeleton({ phone }: { phone?: boolean }) {
   return (
     <div className="bg-bg absolute inset-0 flex gap-3 p-3" aria-label={t("splash.appPlaceholder")}>
-      {!phone && <div className="bg-surface w-1/5 rounded-xl" />}
+      {!phone && <div className="bg-surface hidden w-1/5 rounded-xl sm:block" />}
       <div className="flex flex-1 flex-col gap-3">
         <div className="bg-surface h-9 rounded-xl" />
         <div className={`grid gap-3 ${phone ? "grid-cols-2" : "grid-cols-4"}`}>
@@ -49,7 +49,7 @@ function Frame({ phone, run, ...props }: { phone?: boolean; run: number } & Reac
   );
 }
 
-export function SplashPreview() {
+export function SplashPreview({ solo }: { solo?: SplashVariant }) {
   const [variant, setVariant] = useState<SplashVariant>("short");
   const [speed, setSpeed] = useState(1);
   const [motion, setMotion] = useState<Motion>("auto");
@@ -62,6 +62,21 @@ export function SplashPreview() {
   }, [theme]);
   const replay = () => setRun((r) => r + 1);
   const common = { variant, speed, motion, disabled, run };
+  const [soloRun, setSoloRun] = useState(0);
+  useEffect(() => {
+    if (!solo) return;
+    // Запуск по команде: window.owoPlay() — чтобы запись видео начиналась точно с первого кадра.
+    (window as unknown as { owoPlay: () => void }).owoPlay = () => setSoloRun((r) => r + 1);
+  }, [solo]);
+
+  if (solo) {
+    return (
+      <div className="fixed inset-0">
+        <AppSkeleton phone={false} />
+        {soloRun > 0 ? <OwoSplash key={soloRun} variant={solo} motion="full" contained /> : <div className="bg-bg absolute inset-0" />}
+      </div>
+    );
+  }
 
   return (
     <main className="bg-bg text-ink min-h-dvh px-4 py-6 lg:px-10">
