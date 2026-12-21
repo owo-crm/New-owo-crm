@@ -3,6 +3,7 @@
 Новые записи — **сверху**. Каждая запись: дата, агент, что сделано, коммиты, проверки, следующий шаг.
 
 ## ⚠️ Незакончено
+- 2026-12-21 OWO Ads Brand Reveal v2: центральная iskra убрана, рисуют 2 искры от одной точки справа по центру (вверх и вниз, встречаются слева). Ветка, ждёт OK на слив.
 - 2026-12-21 OWO Ads Animated Brand Reveal (~3,8 с): исходник sites/owoads/reveal/ → npm run build:ads → public/ads/reveal, показывается на /intro (старый превью заставки: /intro?old=1) (iskra → лазер по контуру монолита → заливка → 2 диагональных среза маской (реальные негативные пространства) → знак влево, OWO/ADS справа → волна света). Регулировка скорости сцен, replay, demo-петля, 16:9/9:16, экспорт MP4 60fps кадр-за-кадром (reveal/export.mjs). Слито в main по OK пользователя; в сайт/CRM-заставку не встроен.
 - 2026-12-20 OWO Ads сайт: заставка OWO splash (короткая) на /ads и /ads/uslugi, инлайн в начале <body> (sites/owoads/mock/splash.snippet.html), держится до window.load (макс. 4 с), раз за сессию, reduced-motion. Не в main, ждёт OK.
 - 2026-12-20 Заставка OWO Ads (Geometric Shape Reveal): components/brand/owo-splash.tsx + точные части знака lib/brand/owo-mark.ts (из owo_logo_black.svg), таймлайн lib/brand/splash-timeline.ts (short 1,1 с / extended 2,5 с, скорость, отключение шагов, reduced-motion, показ раз за сессию) + тест. Предпросмотр: /intro. SplashGate готов, но в app/(app)/layout.tsx НЕ подключён — ждёт OK.

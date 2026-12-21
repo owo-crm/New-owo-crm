@@ -69,19 +69,20 @@ body.clean .stage{width:100vw;height:100vh;border-radius:0;box-shadow:none;aspec
   <rect id="bg" fill="#05051A"/>
   <ellipse id="bgg" fill="url(#bgGlow)" opacity="0"/>
   <g id="mk">
-    <path id="beam" stroke="#2EE0D4" stroke-width="1" stroke-linecap="round" fill="none" opacity="0"/>
-    <path id="beamGlow" stroke="#4B5BFF" stroke-width="4" fill="none" filter="url(#soft)" opacity="0"/>
     <g id="monoG" mask="url(#cutMask)">
       <path id="monoFill" clip-path="url(#fillClip)" fill="#4B5BFF"/>
     </g>
     <g id="finalG" opacity="0">
       <path id="fTop" fill="#fff"/><path id="fS" fill="#fff"/><path id="fBot" fill="#fff"/>
     </g>
-    <path id="traceGlow" fill="none" stroke="#4B5BFF" stroke-width="6" pathLength="1" stroke-dasharray="1 1" filter="url(#bloom)" opacity="0"/>
-    <path id="trace" fill="none" stroke="#2EE0D4" stroke-width="1.6" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" filter="url(#glow)" opacity="0"/>
+    <path id="traceGlow" fill="none" stroke="#4B5BFF" stroke-width="6" pathLength="1" filter="url(#bloom)" opacity="0"/>
+    <path id="traceGlow2" fill="none" stroke="#4B5BFF" stroke-width="6" pathLength="1" filter="url(#bloom)" opacity="0"/>
+    <path id="trace" fill="none" stroke="#2EE0D4" stroke-width="1.6" stroke-linejoin="round" pathLength="1" filter="url(#glow)" opacity="0"/>
+    <path id="trace2" fill="none" stroke="#2EE0D4" stroke-width="1.6" stroke-linejoin="round" pathLength="1" filter="url(#glow)" opacity="0"/>
     <g id="bands"></g>
     <circle id="head" r="9" fill="url(#sparkG)" opacity="0"/>
-    <circle id="spark" cx="227" cy="498.5" r="0" fill="url(#sparkG)"/>
+    <circle id="head2" r="9" fill="url(#sparkG)" opacity="0"/>
+    <circle id="spark" r="0" fill="url(#sparkG)"/>
     <circle id="flash" r="0" fill="url(#sparkG)" opacity="0"/>
     <g id="parts"></g>
   </g>
@@ -149,7 +150,7 @@ function mix(c1, c2, x){
 /* ---------- geometria ---------- */
 $('monoFill').setAttribute('d', G.mono);
 $('trace').setAttribute('d', G.mono);
-$('traceGlow').setAttribute('d', G.mono);
+['trace2','traceGlow','traceGlow2'].forEach(id => $(id).setAttribute('d', G.mono));
 $('gapTop').setAttribute('d', G.gapTop);
 $('gapBot').setAttribute('d', G.gapBottom);
 $('fTop').setAttribute('d', G.MARK_TOP);
@@ -165,7 +166,21 @@ const ALL = [G.MARK_TOP, G.MARK_S, G.MARK_BOTTOM, G.owo, G.ads, G.reg];
 const MC = {x:227, y:498.5};           // środek znaku
 const LC = {x:500, y:499.75};          // środek całego logo
 const monoPath = $('trace'), monoLen = monoPath.getTotalLength();
-// Punkt startu lasera: najbliższy punkt konturu na lewo od środka -> obrys zaczyna się od czubka klina.
+// Start lasera: punkt konturu po prawej stronie na wysokości środka (y=498.5). Stamtąd dwie iskry
+// rysują maskotkę w przeciwne strony (górą i dołem) i spotykają się po lewej (znak jest symetryczny).
+const START = (() => {
+  let best = 0, bx = -1e9;
+  for (let i = 0; i < 2000; i++){
+    const l = i / 2000 * monoLen, q = monoPath.getPointAtLength(l);
+    if (Math.abs(q.y - MC.y) < 1.2 && q.x > bx){ bx = q.x; best = l; }
+  }
+  return best / monoLen;
+})();
+const SP = monoPath.getPointAtLength(START * monoLen);
+$('spark').setAttribute('cx', SP.x); $('spark').setAttribute('cy', SP.y);
+$('fillCirc').setAttribute('cx', SP.x); $('fillCirc').setAttribute('cy', SP.y);
+const wrap = u => ((u % 1) + 1) % 1;
+const headAt = (u) => monoPath.getPointAtLength(wrap(u) * monoLen);
 // Cięcia: kierunek wzdłuż osi górnego zazębienia (zmierzony z wektora logo), dół = lustro względem y=498.5.
 const CUT = [
   {o:{x:330, y:339}, d:{x:-0.861, y:0.509}, len:235, rect:$('cutTopR'), n:{x:-0.509, y:-0.861}},
@@ -196,7 +211,7 @@ function buildParticles(){
   const tc = T.create, traceEnd = 0.72;
   for (let i = 0; i < 110; i++){
     const q = i / 110, t = tc.a + tc.d * traceEnd * q;
-    const pt = monoPath.getPointAtLength(q * monoLen);
+    const pt = headAt(START + (i % 2 ? -1 : 1) * eInOut3(q) * 0.5);
     const a = R() * Math.PI * 2, s = 0.03 + R() * 0.09;
     add(t, pt.x, pt.y, Math.cos(a)*s, Math.sin(a)*s, 220 + R()*320, 0.6 + R()*1.3, R() < .6 ? '#2EE0D4' : '#4B5BFF');
   }
@@ -247,28 +262,29 @@ function render(t){
   const flashA = [0,1].reduce((acc, i) => { const e = sub(pCut, CUTWIN[i][1] - .02, CUTWIN[i][1] + .16); return Math.max(acc, e > 0 && e < 1 ? Math.sin(Math.PI*e) : 0); }, 0);
   $('bgg').setAttribute('opacity', (0.25*pSpark + 0.35*Math.sin(Math.PI*pCr) + 0.4*flashA) * (1 - pId*0.8));
 
-  // iskra
-  const sparkR = pSpark < 1 ? eOutExpo(pSpark) * 14 : 14 * (1 - sub(pCr, 0.55, 0.8));
+  // iskra startowa po prawej, dzieli się na dwie
+  const sparkR = pSpark < 1 ? eOutExpo(pSpark) * 12 : 12 * (1 - sub(pCr, 0, 0.18));
   const pulse = 1 + 0.12*Math.sin(t / 45);
-  attr($('spark'), {r: Math.max(0, sparkR * pulse), opacity: pCr >= 0.8 ? 0 : 1});
+  attr($('spark'), {r: Math.max(0, sparkR * pulse), opacity: pCr >= 0.2 ? 0 : 1});
 
   // laser: obrys rzeczywistego konturu monolitu
   const traceP = eInOut3(sub(pCr, 0, 0.72));
   const traceOn = t >= T.create.a && pCut < 1;
   const traceFade = 1 - sub(pCut, 0.1, 0.6);
-  [$('trace'), $('traceGlow')].forEach((el, i) => attr(el, {'stroke-dashoffset': 1 - traceP, opacity: traceOn ? (i ? 0.75 : 1) * traceFade : 0}));
+  // dwie połówki: [START, START+h] i [START-h, START]; wzorzec kreski o okresie 1 sam się zawija
+  const h = traceP * 0.5, dash = `${h} ${1 - h}`;
+  [['trace', -START], ['traceGlow', -START], ['trace2', h - START], ['traceGlow2', h - START]].forEach(([id, off]) =>
+    attr($(id), {'stroke-dasharray': dash, 'stroke-dashoffset': off, opacity: traceOn ? (id.includes('Glow') ? 0.75 : 1) * traceFade : 0}));
   const headOn = pCr > 0 && pCr < 0.74;
-  if (headOn){
-    const pt = monoPath.getPointAtLength(traceP * monoLen);
-    attr($('head'), {cx: pt.x, cy: pt.y, opacity: 1, r: 8 + 2*Math.sin(t/30)});
-    const beamA = Math.sin(Math.PI * sub(pCr, 0, 0.74)) * 0.85;
-    const d = `M${MC.x} ${MC.y}L${pt.x} ${pt.y}`;
-    attr($('beam'), {d, opacity: beamA}); attr($('beamGlow'), {d, opacity: beamA*0.7});
-  } else { $('head').setAttribute('opacity', 0); $('beam').setAttribute('opacity', 0); $('beamGlow').setAttribute('opacity', 0); }
+  [['head', 1], ['head2', -1]].forEach(([id, dir]) => {
+    if (!headOn) return $(id).setAttribute('opacity', 0);
+    const pt = headAt(START + dir * h);
+    attr($(id), {cx: pt.x, cy: pt.y, opacity: 1, r: 8 + 2*Math.sin(t/30 + dir)});
+  });
 
   // wypełnienie monolitu (rozlewa się od iskry), kolor Electric Blue -> biel w trakcie cięcia
   const fillP = eOut3(sub(pCr, 0.62, 1));
-  $('fillCirc').setAttribute('r', fillP * 210);
+  $('fillCirc').setAttribute('r', fillP * 290);
   const whiteX = eInOut3(sub(pCut, 0.15, 0.95));
   $('monoFill').setAttribute('fill', mix('#4B5BFF', '#FFFFFF', whiteX));
 
