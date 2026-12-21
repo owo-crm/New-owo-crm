@@ -35,7 +35,7 @@ export const App = () => (
         headline: ['Zmniejsz', 'swoją ratę'],
         description: 'Masz kredyt hipoteczny?\nSprawdźmy, czy może być tańszy.' }}
       portrait={{ src: '/nowa/adam-hero.webp', width: 1200, height: 1463, alt: 'Adam Dąbrówka w kapeluszu' }}
-      rate={{ label: 'Oprocentowanie', from: '8%', to: '6,5%', cta: { label: 'Sprawdź, jak płacić mniej', href: '#kontakt' } }}
+      rate={{ label: 'Oprocentowanie', from: '8%', to: '5,3%', cta: { label: 'Sprawdź, jak płacić mniej', href: '#kontakt' } }}
       books={BOOKS}
       bookCard={{ href: '/poradnik', open: 'Otwórz', close: 'Zamknij i pokaż następny', folio: '1' }}
       letter={{ eyebrow: 'Halo, Adam?', greeting: 'Klient', stamp: 'OK!', postmark: 'Do zrobienia', seal: 'AD',
