@@ -462,9 +462,9 @@
 .sp-h .ea-letter-mask { clip-path: inset(-0.3em -0.1em -0.3em -0.1em); }
 .sp-rate { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 20px; padding: 6px 6px 6px 18px; border-radius: 999px; background: var(--color-ea-paper); font-family: var(--font-ea-display); font-weight: 800; font-size: 20px; letter-spacing: -0.02em; line-height: 1; }
 .sp-rate small { font-family: var(--font-ea-sans); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; color: var(--color-ea-muted); text-transform: uppercase; }
-.sp-rate s { color: var(--color-ea-muted); text-decoration-color: var(--color-ea-accent); text-decoration-thickness: 2px; font-weight: 700; }
+.sp-rate s { color: var(--color-ea-accent); text-decoration-color: var(--color-ea-accent); text-decoration-thickness: 2px; font-weight: 700; }
 .sp-rate > span { color: var(--color-ea-muted); font-family: var(--font-ea-sans); font-weight: 400; }
-.sp-rate em { font-style: normal; color: #fff; background: var(--color-ea-accent); border-radius: 999px; padding: 9px 16px; font-size: 1.25em; }
+.sp-rate em { font-style: normal; color: #fff; background: #1f9d55; border-radius: 999px; padding: 9px 16px; font-size: 1.25em; }
 .sp-text { color: var(--color-ea-muted); font-size: 16.5px; line-height: 1.55; max-width: 480px; margin-bottom: 24px; }
 .sp-ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 22px; }
 .sp-btn { position: static; max-width: none; margin: 0; white-space: nowrap; font-size: 15px; min-height: 48px; padding: 5px 5px 5px 20px; gap: 12px; }
