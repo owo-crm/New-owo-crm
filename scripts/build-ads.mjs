@@ -23,4 +23,8 @@ mkdirSync(`${OUT}/img`, { recursive: true });
 for (const f of ["film-still.jpg", "film-loop.mp4"]) cpSync(`${SRC}/img/${f}`, `${OUT}/img/${f}`);
 cpSync(`${SRC}/img/peeps`,`${OUT}/img/peeps`,{recursive:true});
 cpSync("sites/owoads/public/fonts", `${OUT}/fonts`, { recursive: true });
+// Animowany brand reveal (sites/owoads/reveal) → /ads/reveal, pokazywany na /intro.
+mkdirSync(`${OUT}/reveal`, { recursive: true });
+writeFileSync(`${OUT}/reveal/index.html`, readFileSync("sites/owoads/reveal/index.html", "utf8").replace(/\.\.\/public\/fonts\//g, "/ads/fonts/").replace('src="geometry.js"', 'src="/ads/reveal/geometry.js"'));
+cpSync("sites/owoads/reveal/geometry.js", `${OUT}/reveal/geometry.js`);
 console.log("OWO Ads → public/ads");
