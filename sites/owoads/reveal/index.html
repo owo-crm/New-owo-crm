@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>OWO Ads - brand reveal (podgląd)</title>
+<style>
+@font-face{font-family:Satoshi;src:url(../public/fonts/satoshi-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Satoshi;src:url(../public/fonts/satoshi-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--midnight:#05051A;--deep:#0B08B8;--blue:#4B5BFF;--cyan:#2EE0D4;--ink:#E9ECFF;--mute:#8A90C2;--line:rgba(140,150,255,.18)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#020210;color:var(--ink);font:500 13px/1.4 Satoshi,system-ui,sans-serif}
+body{display:grid;grid-template-rows:1fr auto;min-height:100dvh}
+.wrap{display:grid;place-items:center;padding:16px;min-height:0}
+.stage{position:relative;background:var(--midnight);overflow:hidden;border-radius:14px;box-shadow:0 0 0 1px var(--line);
+  aspect-ratio:16/9;width:min(100%,calc((100dvh - 230px)*16/9))}
+.stage.p{aspect-ratio:9/16;width:min(100%,calc((100dvh - 230px)*9/16))}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{border-top:1px solid var(--line);padding:12px 16px 16px;display:grid;gap:12px;background:#04041a}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;color:var(--ink);background:#0d0d33;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+button:active{transform:translateY(1px)}
+button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.scrub{flex:1;min-width:160px;accent-color:var(--cyan)}
+.time{font-variant-numeric:tabular-nums;color:var(--mute);min-width:92px;text-align:right}
+.speeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px}
+.speeds label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;color:var(--mute);font-size:12px}
+.speeds input{grid-column:1/-1;accent-color:var(--blue)}
+.speeds b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.speeds label.cur{color:var(--cyan)}
+.note{color:var(--mute);font-size:12px}
+body.clean{display:block;background:var(--midnight)}
+body.clean .panel{display:none}
+body.clean .wrap{padding:0;height:100dvh}
+body.clean .stage{width:100vw;height:100vh;border-radius:0;box-shadow:none;aspect-ratio:auto}
+</style>
+</head>
+<body>
+<div class="wrap"><div class="stage" id="stage">
+<svg id="svg" xmlns="http://www.w3.org/2000/svg" aria-label="OWO Ads" role="img">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#0B08B8" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#0B08B8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="2.2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="bloom" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
+    <radialGradient id="sparkG"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#2EE0D4"/><stop offset="1" stop-color="#2EE0D4" stop-opacity="0"/></radialGradient>
+    <clipPath id="fillClip"><circle id="fillCirc" cx="227" cy="498.5" r="0"/></clipPath>
+    <clipPath id="cutTopClip"><rect id="cutTopR" x="-30" y="-260" width="0" height="520" transform=""/></clipPath>
+    <clipPath id="cutBotClip"><rect id="cutBotR" x="-30" y="-260" width="0" height="520" transform=""/></clipPath>
+    <mask id="cutMask" maskUnits="userSpaceOnUse" x="100" y="330" width="260" height="340">
+      <rect x="100" y="330" width="260" height="340" fill="#fff"/>
+      <path id="gapTop" fill="#000" stroke="#000" stroke-width="1.6" stroke-linejoin="round" clip-path="url(#cutTopClip)"/>
+      <path id="gapBot" fill="#000" stroke="#000" stroke-width="1.6" stroke-linejoin="round" clip-path="url(#cutBotClip)"/>
+    </mask>
+    <linearGradient id="wave" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="160" y2="0">
+      <stop offset="0" stop-color="#4B5BFF" stop-opacity="0"/>
+      <stop offset=".45" stop-color="#4B5BFF" stop-opacity=".95"/>
+      <stop offset=".55" stop-color="#2EE0D4" stop-opacity="1"/>
+      <stop offset="1" stop-color="#2EE0D4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect id="bg" fill="#05051A"/>
+  <ellipse id="bgg" fill="url(#bgGlow)" opacity="0"/>
+  <g id="mk">
+    <path id="beam" stroke="#2EE0D4" stroke-width="1" stroke-linecap="round" fill="none" opacity="0"/>
+    <path id="beamGlow" stroke="#4B5BFF" stroke-width="4" fill="none" filter="url(#soft)" opacity="0"/>
+    <g id="monoG" mask="url(#cutMask)">
+      <path id="monoFill" clip-path="url(#fillClip)" fill="#4B5BFF"/>
+    </g>
+    <g id="finalG" opacity="0">
+      <path id="fTop" fill="#fff"/><path id="fS" fill="#fff"/><path id="fBot" fill="#fff"/>
+    </g>
+    <path id="traceGlow" fill="none" stroke="#4B5BFF" stroke-width="6" pathLength="1" stroke-dasharray="1 1" filter="url(#bloom)" opacity="0"/>
+    <path id="trace" fill="none" stroke="#2EE0D4" stroke-width="1.6" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" filter="url(#glow)" opacity="0"/>
+    <g id="bands"></g>
+    <circle id="head" r="9" fill="url(#sparkG)" opacity="0"/>
+    <circle id="spark" cx="227" cy="498.5" r="0" fill="url(#sparkG)"/>
+    <circle id="flash" r="0" fill="url(#sparkG)" opacity="0"/>
+    <g id="parts"></g>
+  </g>
+  <g id="word">
+    <path id="owo" fill="#fff" fill-rule="evenodd" opacity="0"/>
+    <path id="ads" fill="#fff" fill-rule="evenodd" opacity="0"/>
+    <path id="reg" fill="#fff" fill-rule="evenodd" opacity="0"/>
+  </g>
+  <g id="glowG" opacity="0">
+    <g id="glowBlur" filter="url(#bloom)" fill="#4B5BFF" opacity=".0"></g>
+    <g id="glowWave" fill="url(#wave)"></g>
+  </g>
+</svg>
+</div></div>
+
+<div class="panel" id="panel">
+  <div class="row">
+    <button id="bPlay">Odtwórz ponownie</button>
+    <button id="bDemo">Demo (pętla)</button>
+    <button id="bL" class="on">16:9</button>
+    <button id="bP">9:16</button>
+    <input id="scrub" class="scrub" type="range" min="0" max="1000" value="0" aria-label="Oś czasu">
+    <span class="time" id="time">0 / 0 ms</span>
+  </div>
+  <div class="speeds" id="speeds"></div>
+  <p class="note" id="note">Izolowany podgląd. Nie jest podpięty do strony ani aplikacji.</p>
+</div>
+
+<script src="geometry.js"></script>
+<script>
+(() => {
+const G = window.OWO_GEO, NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+if (qs.has('clean')) document.body.classList.add('clean');
+
+/* ---------- sceny (ms) i prędkości ---------- */
+const SCENES = [
+  {k:'spark',    n:'Iskra',      d:300},
+  {k:'create',   n:'Kreacja',    d:1200},
+  {k:'cut',      n:'Cięcie',     d:800},
+  {k:'identity', n:'Tożsamość',  d:1000},
+  {k:'glow',     n:'Blask',      d:500},
+];
+const HOLD = 700; // pauza na końcu (demo / eksport)
+const speed = {}; SCENES.forEach(s => speed[s.k] = 1);
+let T = {}, TOTAL = 0;
+function buildTimes(){
+  let t = 0;
+  SCENES.forEach(s => { const d = s.d / speed[s.k]; T[s.k] = {a:t, d}; t += d; });
+  TOTAL = t;
+}
+const ph = (k, t) => Math.min(1, Math.max(0, (t - T[k].a) / T[k].d)); // 0..1 postęp sceny
+const sub = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+const eOut3 = x => 1 - Math.pow(1 - x, 3);
+const eInOut3 = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3)/2;
+const eOutExpo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10*x);
+const lerp = (a, b, x) => a + (b - a) * x;
+function mix(c1, c2, x){
+  const p = c => [1,3,5].map(i => parseInt(c.slice(i, i+2), 16));
+  const a = p(c1), b = p(c2);
+  return '#' + a.map((v, i) => Math.round(lerp(v, b[i], x)).toString(16).padStart(2,'0')).join('');
+}
+
+/* ---------- geometria ---------- */
+$('monoFill').setAttribute('d', G.mono);
+$('trace').setAttribute('d', G.mono);
+$('traceGlow').setAttribute('d', G.mono);
+$('gapTop').setAttribute('d', G.gapTop);
+$('gapBot').setAttribute('d', G.gapBottom);
+$('fTop').setAttribute('d', G.MARK_TOP);
+$('fS').setAttribute('d', G.MARK_S);
+$('fBot').setAttribute('d', G.MARK_BOTTOM);
+['owo','ads','reg'].forEach(k => $(k).setAttribute('d', G[k]));
+// kopie całego logo dla fali światła
+const ALL = [G.MARK_TOP, G.MARK_S, G.MARK_BOTTOM, G.owo, G.ads, G.reg];
+['glowBlur','glowWave'].forEach(id => ALL.forEach(d => {
+  const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill-rule','evenodd'); $(id).appendChild(p);
+}));
+
+const MC = {x:227, y:498.5};           // środek znaku
+const LC = {x:500, y:499.75};          // środek całego logo
+const monoPath = $('trace'), monoLen = monoPath.getTotalLength();
+// Punkt startu lasera: najbliższy punkt konturu na lewo od środka -> obrys zaczyna się od czubka klina.
+// Cięcia: kierunek wzdłuż osi górnego zazębienia (zmierzony z wektora logo), dół = lustro względem y=498.5.
+const CUT = [
+  {o:{x:330, y:339}, d:{x:-0.861, y:0.509}, len:235, rect:$('cutTopR'), n:{x:-0.509, y:-0.861}},
+  {o:{x:330, y:658}, d:{x:-0.861, y:-0.509}, len:235, rect:$('cutBotR'), n:{x:-0.509, y:0.861}},
+];
+CUT.forEach(c => {
+  const ang = Math.atan2(c.d.y, c.d.x) * 180 / Math.PI;
+  c.rect.setAttribute('transform', `translate(${c.o.x} ${c.o.y}) rotate(${ang})`);
+  // pasma energii
+  c.glow = document.createElementNS(NS, 'path'); c.glow.setAttribute('stroke', '#2EE0D4'); c.glow.setAttribute('stroke-width', '7');
+  c.glow.setAttribute('filter', 'url(#bloom)'); c.glow.setAttribute('stroke-linecap','round');
+  c.core = document.createElementNS(NS, 'path'); c.core.setAttribute('stroke', '#fff'); c.core.setAttribute('stroke-width', '1.4');
+  c.core.setAttribute('stroke-linecap','round');
+  $('bands').append(c.glow, c.core);
+});
+// okna czasowe cięć w scenie "cut"
+const CUTWIN = [[0.04, 0.40], [0.46, 0.82]];
+
+/* ---------- cząstki (deterministyczne) ---------- */
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const POOL = 200, pEls = [];
+for (let i = 0; i < POOL; i++){ const c = document.createElementNS(NS, 'circle'); c.setAttribute('r', '0'); $('parts').appendChild(c); pEls.push(c); }
+let P = [];
+function buildParticles(){
+  const R = rng(7); P = [];
+  const add = (t, x, y, vx, vy, life, r, col) => P.push({t, x, y, vx, vy, life, r, col});
+  // kreacja: iskry w punkcie styku lasera
+  const tc = T.create, traceEnd = 0.72;
+  for (let i = 0; i < 110; i++){
+    const q = i / 110, t = tc.a + tc.d * traceEnd * q;
+    const pt = monoPath.getPointAtLength(q * monoLen);
+    const a = R() * Math.PI * 2, s = 0.03 + R() * 0.09;
+    add(t, pt.x, pt.y, Math.cos(a)*s, Math.sin(a)*s, 220 + R()*320, 0.6 + R()*1.3, R() < .6 ? '#2EE0D4' : '#4B5BFF');
+  }
+  // cięcia: iskry na czole cięcia + wybuch na końcu
+  CUT.forEach((c, ci) => {
+    const [w0, w1] = CUTWIN[ci], tcut = T.cut;
+    for (let i = 0; i < 26; i++){
+      const q = i / 26, t = tcut.a + tcut.d * lerp(w0, w1, q), s = q * c.len;
+      const x = c.o.x + c.d.x*s, y = c.o.y + c.d.y*s;
+      const side = R() < .5 ? 1 : -1, sp = 0.05 + R()*0.12;
+      add(t, x, y, (c.n.x*side + c.d.x*0.6)*sp, (c.n.y*side + c.d.y*0.6)*sp, 180 + R()*260, 0.6 + R()*1.1, '#2EE0D4');
+    }
+    const te = tcut.a + tcut.d * w1, ex = c.o.x + c.d.x*c.len*0.78, ey = c.o.y + c.d.y*c.len*0.78;
+    for (let i = 0; i < 16; i++){
+      const a = R()*Math.PI*2, sp = 0.06 + R()*0.16;
+      add(te, ex, ey, Math.cos(a)*sp, Math.sin(a)*sp, 260 + R()*260, 0.7 + R()*1.2, R() < .5 ? '#fff' : '#2EE0D4');
+    }
+  });
+}
+
+/* ---------- kadr ---------- */
+let portrait = qs.get('aspect') === '9x16';
+let VB, S0;
+function layout(){
+  const W = portrait ? 736*1.15 : 736*1.3;
+  const H = portrait ? W * 16/9 : W * 9/16;
+  VB = {x: LC.x - W/2, y: LC.y - H/2, w: W, h: H};
+  $('svg').setAttribute('viewBox', `${VB.x} ${VB.y} ${W} ${H}`);
+  $('svg').setAttribute('preserveAspectRatio', 'xMidYMid slice');
+  const bg = $('bg'); bg.setAttribute('x', VB.x - 50); bg.setAttribute('y', VB.y - 50); bg.setAttribute('width', W + 100); bg.setAttribute('height', H + 100);
+  const g = $('bgg'); g.setAttribute('cx', LC.x); g.setAttribute('cy', LC.y); g.setAttribute('rx', W*0.55); g.setAttribute('ry', H*0.55);
+  S0 = Math.min(H * (portrait ? 0.5 : 0.62) / 273, W * 0.55 / 190);
+  $('stage').classList.toggle('p', portrait);
+  $('bL').classList.toggle('on', !portrait); $('bP').classList.toggle('on', portrait);
+}
+
+/* ---------- render(t): w pełni deterministyczny ---------- */
+const attr = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); };
+function render(t){
+  const pSpark = ph('spark', t), pCr = ph('create', t), pCut = ph('cut', t), pId = ph('identity', t), pGl = ph('glow', t);
+
+  // transformacja znaku: środek ekranu i skala S0 -> pozycja w logo
+  const m = eInOut3(sub(pId, 0, 0.6));
+  const cx = lerp(LC.x, MC.x, m), cy = lerp(LC.y, MC.y, m), s = lerp(S0, 1, m);
+  $('mk').setAttribute('transform', `translate(${cx} ${cy}) scale(${s}) translate(${-MC.x} ${-MC.y})`);
+
+  // tło: lekka poświata Deep Glow
+  const flashA = [0,1].reduce((acc, i) => { const e = sub(pCut, CUTWIN[i][1] - .02, CUTWIN[i][1] + .16); return Math.max(acc, e > 0 && e < 1 ? Math.sin(Math.PI*e) : 0); }, 0);
+  $('bgg').setAttribute('opacity', (0.25*pSpark + 0.35*Math.sin(Math.PI*pCr) + 0.4*flashA) * (1 - pId*0.8));
+
+  // iskra
+  const sparkR = pSpark < 1 ? eOutExpo(pSpark) * 14 : 14 * (1 - sub(pCr, 0.55, 0.8));
+  const pulse = 1 + 0.12*Math.sin(t / 45);
+  attr($('spark'), {r: Math.max(0, sparkR * pulse), opacity: pCr >= 0.8 ? 0 : 1});
+
+  // laser: obrys rzeczywistego konturu monolitu
+  const traceP = eInOut3(sub(pCr, 0, 0.72));
+  const traceOn = t >= T.create.a && pCut < 1;
+  const traceFade = 1 - sub(pCut, 0.1, 0.6);
+  [$('trace'), $('traceGlow')].forEach((el, i) => attr(el, {'stroke-dashoffset': 1 - traceP, opacity: traceOn ? (i ? 0.75 : 1) * traceFade : 0}));
+  const headOn = pCr > 0 && pCr < 0.74;
+  if (headOn){
+    const pt = monoPath.getPointAtLength(traceP * monoLen);
+    attr($('head'), {cx: pt.x, cy: pt.y, opacity: 1, r: 8 + 2*Math.sin(t/30)});
+    const beamA = Math.sin(Math.PI * sub(pCr, 0, 0.74)) * 0.85;
+    const d = `M${MC.x} ${MC.y}L${pt.x} ${pt.y}`;
+    attr($('beam'), {d, opacity: beamA}); attr($('beamGlow'), {d, opacity: beamA*0.7});
+  } else { $('head').setAttribute('opacity', 0); $('beam').setAttribute('opacity', 0); $('beamGlow').setAttribute('opacity', 0); }
+
+  // wypełnienie monolitu (rozlewa się od iskry), kolor Electric Blue -> biel w trakcie cięcia
+  const fillP = eOut3(sub(pCr, 0.62, 1));
+  $('fillCirc').setAttribute('r', fillP * 210);
+  const whiteX = eInOut3(sub(pCut, 0.15, 0.95));
+  $('monoFill').setAttribute('fill', mix('#4B5BFF', '#FFFFFF', whiteX));
+
+  // cięcia: maska wycina prawdziwe przestrzenie negatywowe
+  CUT.forEach((c, i) => {
+    const k = sub(pCut, CUTWIN[i][0], CUTWIN[i][1]), e = eInOut3(k), len = e * c.len;
+    c.rect.setAttribute('width', Math.max(0, len + 30));
+    const bandA = k > 0 ? (k < 1 ? 1 : 1 - sub(pCut, CUTWIN[i][1], CUTWIN[i][1] + 0.14)) : 0;
+    const d = `M${c.o.x} ${c.o.y}L${c.o.x + c.d.x*len} ${c.o.y + c.d.y*len}`;
+    attr(c.core, {d, opacity: bandA}); attr(c.glow, {d, opacity: bandA*0.9});
+  });
+  // błysk na końcu każdego cięcia
+  let fl = 0, fx = 0, fy = 0;
+  CUT.forEach((c, i) => {
+    const e = sub(pCut, CUTWIN[i][1] - 0.02, CUTWIN[i][1] + 0.16);
+    if (e > 0 && e < 1){ fl = Math.sin(Math.PI*e); fx = c.o.x + c.d.x*c.len*0.78; fy = c.o.y + c.d.y*c.len*0.78; }
+  });
+  attr($('flash'), {cx: fx, cy: fy, r: 10 + 34*fl, opacity: fl});
+
+  // po drugim cięciu: podmiana na oryginalne wektory + impuls części
+  const swapped = pCut >= CUTWIN[1][1];
+  $('monoG').setAttribute('opacity', swapped ? 0 : (t >= T.create.a ? 1 : 0));
+  $('finalG').setAttribute('opacity', swapped ? 1 : 0);
+  const imp = swapped ? Math.sin(Math.PI * sub(pCut, CUTWIN[1][1], 1)) * 5 : 0;
+  $('fTop').setAttribute('transform', `translate(${CUT[0].n.x*imp} ${CUT[0].n.y*imp})`);
+  $('fBot').setAttribute('transform', `translate(${CUT[1].n.x*imp} ${CUT[1].n.y*imp})`);
+
+  // tożsamość: OWO i ADS wjeżdżają z prawej
+  const w1 = eOutExpo(sub(pId, 0.28, 0.85)), w2 = eOutExpo(sub(pId, 0.38, 0.95)), w3 = eOut3(sub(pId, 0.78, 1));
+  attr($('owo'), {opacity: sub(pId, 0.28, 0.6), transform: `translate(${(1 - w1)*170} 0)`});
+  attr($('ads'), {opacity: sub(pId, 0.38, 0.7), transform: `translate(${(1 - w2)*170} 0)`});
+  attr($('reg'), {opacity: w3, transform: `translate(${848} ${614}) scale(${lerp(0.4, 1, w3)}) translate(-848 -614)`});
+
+  // finał: cienka fala światła + gasnąca poświata
+  const gx = lerp(70, 950, eInOut3(pGl));
+  const wv = $('wave'); wv.setAttribute('x1', gx - 60); wv.setAttribute('x2', gx + 60);
+  $('glowG').setAttribute('opacity', pGl > 0 && pGl < 1 ? 1 : 0);
+  $('glowWave').setAttribute('opacity', Math.sin(Math.PI * pGl));
+  $('glowBlur').setAttribute('opacity', 0.3 * Math.sin(Math.PI * pGl));
+
+  // cząstki
+  let n = 0;
+  for (const q of P){
+    const age = t - q.t;
+    if (age < 0 || age > q.life || n >= POOL) continue;
+    const k = age / q.life, el = pEls[n++];
+    attr(el, {cx: q.x + q.vx*age, cy: q.y + q.vy*age + 0.00003*age*age, r: q.r*(1 - k*0.6), fill: q.col, opacity: (1 - k)*(1 - k)});
+  }
+  for (let i = n; i < POOL; i++) if (pEls[i].getAttribute('r') !== '0') pEls[i].setAttribute('r', '0');
+
+  // UI
+  const ui = $('time'); if (ui){ ui.textContent = `${Math.round(Math.min(t, TOTAL))} / ${Math.round(TOTAL)} ms`; }
+  const sc = $('scrub'); if (sc && !scrubbing) sc.value = Math.round(Math.min(1, t / (TOTAL + HOLD)) * 1000);
+  document.querySelectorAll('.speeds label').forEach((l, i) => { const k = SCENES[i].k; l.classList.toggle('cur', t >= T[k].a && t < T[k].a + T[k].d); });
+}
+
+/* ---------- odtwarzanie ---------- */
+let t0 = 0, playing = false, demo = qs.has('demo'), cur = 0, scrubbing = false;
+function frame(now){
+  if (!playing) return;
+  cur = now - t0;
+  if (cur >= TOTAL + HOLD){
+    if (demo){ t0 = now; cur = 0; } else { cur = TOTAL; render(cur); playing = false; return; }
+  }
+  render(cur); requestAnimationFrame(frame);
+}
+function play(from = 0){ playing = true; t0 = performance.now() - from; requestAnimationFrame(frame); }
+function seek(ms){ playing = false; cur = ms; render(ms); }
+function rebuild(){ const ratio = TOTAL ? cur / TOTAL : 0; buildTimes(); buildParticles(); cur = ratio * TOTAL; }
+
+/* ---------- panel ---------- */
+const sp = $('speeds');
+SCENES.forEach(s => {
+  const l = document.createElement('label');
+  l.innerHTML = `<span>${s.n} <small>(${s.d} ms)</small></span><b>1.00×</b><input type="range" min="0.25" max="2" step="0.05" value="1">`;
+  const inp = l.querySelector('input'), b = l.querySelector('b');
+  inp.addEventListener('input', () => { speed[s.k] = +inp.value; b.textContent = (+inp.value).toFixed(2) + '×'; rebuild(); if (!playing) render(cur); });
+  sp.appendChild(l);
+});
+$('bPlay').onclick = () => play(0);
+$('bDemo').onclick = () => { demo = !demo; $('bDemo').classList.toggle('on', demo); if (demo && !playing) play(0); };
+$('bL').onclick = () => { portrait = false; layout(); render(cur); };
+$('bP').onclick = () => { portrait = true; layout(); render(cur); };
+const sc = $('scrub');
+sc.addEventListener('input', () => { scrubbing = true; seek(sc.value / 1000 * (TOTAL + HOLD)); scrubbing = false; });
+
+/* ---------- start ---------- */
+buildTimes(); buildParticles(); layout();
+window.reveal = { seek, play, get duration(){ return TOTAL + HOLD; }, render };
+$('bDemo').classList.toggle('on', demo);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (qs.has('t')) seek(+qs.get('t'));
+else if (qs.has('clean') && !qs.has('autoplay')) seek(0);
+else if (reduce){ seek(TOTAL); $('note').textContent = 'Ograniczony ruch: pokazano statyczne logo. Przycisk „Odtwórz ponownie” uruchomi animację.'; }
+else play(0);
+})();
+</script>
+</body>
+</html>
