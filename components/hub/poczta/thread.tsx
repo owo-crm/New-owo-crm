@@ -190,7 +190,7 @@ function Composer({ thread, saved, fresh }: { thread: Thread; saved?: MailMessag
       </div>
       <LetterEditor open={full} onClose={() => setFull(false)} draft={draft} reply={!fresh} onSend={send} onDiscard={discard} />
       <TemplatePicker
-        open={picker === "template"} onClose={() => setPicker(null)} warn={!draft.empty}
+        open={picker === "template"} onClose={() => setPicker(null)} warn={!draft.empty} values={draft.values}
         onPick={(x) => {
           draft.applyTemplate(x, !fresh);
           setPicker(null);

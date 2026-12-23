@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type Reac
 import Link from "next/link";
 import { Clock, FileText, ImageIcon, LayoutTemplate, Lock, Monitor, Send, Smartphone, Trash2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { fillText, type FieldValues } from "@/lib/hub/poczta/fields";
 import { letterHtml } from "@/lib/hub/poczta/letter";
 import { schedulePresets } from "@/lib/hub/poczta/time";
 import { formatRecipients, TEMPLATE_CATEGORIES, type MailFile, type MailTemplate } from "@/lib/hub/poczta/types";
@@ -22,7 +23,8 @@ export function LetterPreview({ html, profile, device }: { html: string; profile
   const frame = useRef<HTMLIFrameElement>(null);
   const [space, setSpace] = useState(0);
   const [height, setHeight] = useState(640);
-  const width = device === "desktop" ? 640 : 375;
+  // На телефоне места под «компьютер» нет: показываем письмо в ширину телефона.
+  const width = device === "desktop" && (!space || space > 480) ? 640 : 375;
   const letter = useMemo(() => letterHtml({ bodyHtml: html, profile, labels: signature, assets: "/hub" }), [html, profile, signature]);
   const [first] = useState(letter);
 
@@ -116,8 +118,8 @@ export function Attachments({ draft }: { draft: DraftApi }) {
   );
 }
 
-export function TemplatePicker({ open, onClose, onPick, warn }: {
-  open: boolean; onClose: () => void; onPick: (t: MailTemplate) => void; warn: boolean;
+export function TemplatePicker({ open, onClose, onPick, warn, values }: {
+  open: boolean; onClose: () => void; onPick: (t: MailTemplate) => void; warn: boolean; values: FieldValues;
 }) {
   const { copy, templates, ui } = useMail();
   return (
@@ -136,7 +138,7 @@ export function TemplatePicker({ open, onClose, onPick, warn }: {
                 <li key={x.id}>
                   <button type="button" onClick={() => onPick(x)} className="hub-row block w-full cursor-pointer rounded-[13px] px-3 py-2.5 text-left">
                     <span className="block font-semibold">{x.name}</span>
-                    <span className="block truncate text-ink-faint">{x.subject}</span>
+                    <span className="block truncate text-ink-faint">{fillText(x.subject, values)}</span>
                   </button>
                 </li>
               ))}
@@ -335,7 +337,7 @@ export function LetterEditor({ open, onClose, draft, reply, onSend, onDiscard }:
         />
       </Modal>
       <TemplatePicker
-        open={picker === "template"} onClose={() => setPicker(null)} warn={!draft.empty}
+        open={picker === "template"} onClose={() => setPicker(null)} warn={!draft.empty} values={draft.values}
         onPick={(x) => (draft.applyTemplate(x, reply), setPicker(null))}
       />
       <SchedulePicker open={picker === "time"} onClose={() => setPicker(null)} busy={busy} onPick={(at) => (setPicker(null), onSend(at))} />
