@@ -39,7 +39,8 @@ export function LetterPreview({ html, profile, device }: { html: string; profile
       const doc = frame.current?.contentDocument;
       if (!doc?.body) return;
       doc.body.innerHTML = letter.slice(letter.indexOf(">", letter.indexOf("<body")) + 1, letter.lastIndexOf("</body>"));
-      const measure = () => setHeight(doc.body.scrollHeight);
+      // Закрытое окно не имеет размеров: высоту узнаем, когда оно откроется (space изменится).
+      const measure = () => doc.body.scrollHeight && setHeight(doc.body.scrollHeight);
       measure();
       for (const img of doc.images) if (!img.complete) img.addEventListener("load", measure, { once: true });
     };
@@ -47,7 +48,7 @@ export function LetterPreview({ html, profile, device }: { html: string; profile
     const el = frame.current;
     el?.addEventListener("load", paint);
     return () => el?.removeEventListener("load", paint);
-  }, [letter, width]);
+  }, [letter, width, space]);
 
   const scale = space ? Math.min(1, space / width) : 1;
   return (

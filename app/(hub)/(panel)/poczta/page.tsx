@@ -58,7 +58,7 @@ export default async function MailPage({ searchParams }: PageProps<"/poczta">) {
         <FolderStrip active={active} counts={counts} />
       </div>
       <div className="hub-card min-h-0 overflow-hidden lg:grid lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[336px_minmax(0,1fr)_288px]">
-        <div className={`min-h-0 min-w-0 lg:grid lg:border-r lg:border-line ${state.threadId ? "hidden" : "grid"}`}>
+        <div className={`min-h-0 min-w-0 lg:grid lg:grid-cols-1 lg:border-r lg:border-line ${state.threadId ? "hidden" : "grid"}`}>
           <ThreadList rows={rows} state={state} />
         </div>
         {thread ? (

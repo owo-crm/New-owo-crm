@@ -2136,7 +2136,7 @@
         "opened": "Otwarte",
         "openedTimes": "Otwarte {n}×",
         "delivered": "Dostarczone",
-        "noReply": "Bez odpowiedzi {n} d",
+        "noReply": "Cisza {n} d",
         "bounced": "Odbite",
         "leaves": "Wyjdzie {when}",
         "draft": "Szkic",

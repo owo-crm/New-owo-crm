@@ -141,7 +141,7 @@ export function ThreadList({ rows, state }: { rows: ThreadRow[]; state: ListStat
     : state.folder === "zaplanowane" ? [e.zaplanowane, e.zaplanowaneText]
     : [e.folder, undefined];
   return (
-    <div className="flex min-h-0 flex-col">
+    <div className="flex min-h-0 min-w-0 flex-col">
       <div className="flex flex-none flex-col gap-2.5 border-b border-line p-3">
         <SearchBox key={`${state.folder}${state.boxId ?? ""}`} state={state} />
         <Segmented

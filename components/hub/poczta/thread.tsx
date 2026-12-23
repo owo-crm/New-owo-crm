@@ -217,6 +217,15 @@ export function ThreadView({ thread, backHref, unread, panel }: { thread: Thread
   const client = clients.find((x) => x.id === thread.clientId);
   const lastId = shown.at(-1)?.id;
 
+  // Отменили отложенную отправку: письмо снова черновик, поле ответа собирается заново уже с ним.
+  const scheduled = shown.filter((m) => m.status === "scheduled").map((m) => m.id).join();
+  const [seenScheduled, setSeenScheduled] = useState(scheduled);
+  const [composerKey, setComposerKey] = useState(0);
+  if (scheduled !== seenScheduled) {
+    setSeenScheduled(scheduled);
+    if (saved && seenScheduled.includes(saved.id)) setComposerKey((k) => k + 1);
+  }
+
   // Открыли ветку: она прочитана. Новое письмо в открытой ветке тоже.
   const marked = useRef("");
   useEffect(() => {
@@ -237,11 +246,11 @@ export function ThreadView({ thread, backHref, unread, panel }: { thread: Thread
 
   return (
     <article aria-labelledby="thread-title" className="flex min-h-0 min-w-0 flex-col">
-      <header className="flex flex-none items-start gap-2 border-b border-line px-4 py-3.5 lg:px-5">
+      <header className="flex flex-none items-start gap-2 max-lg:flex-wrap border-b border-line px-4 py-3.5 lg:px-5">
         <Link href={backHref} aria-label={c.back} className="hub-btn hub-btn-ghost hub-btn-icon -ml-2 lg:hidden">
           <ArrowLeft size={18} strokeWidth={1.75} />
         </Link>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 max-lg:order-last max-lg:basis-full">
           <h1 id="thread-title" className="hub-h text-[18px] leading-snug text-balance">{thread.subject || copy.row.noSubject}</h1>
           <p className="mt-0.5 truncate text-ink-faint">
             {[client?.name, shown.length > 0 && (shown.length === 1 ? c.one : fill(c.many, { n: shown.length })), box && fill(c.box, { box: shortAddress(box.address) })]
@@ -262,7 +271,7 @@ export function ThreadView({ thread, backHref, unread, panel }: { thread: Thread
           )}
         </div>
         {shown.length > 0 && (
-          <div className="flex flex-none gap-0.5">
+          <div className="ml-auto flex flex-none gap-0.5">
             {(thread.waiting || thread.closed) && (
               <button
                 type="button" disabled={busy} onClick={() => setClosed(!thread.closed)} aria-pressed={thread.closed}
@@ -299,7 +308,7 @@ export function ThreadView({ thread, backHref, unread, panel }: { thread: Thread
         </div>
       )}
       <div className={`p-4 lg:px-5 ${shown.length ? "flex-none border-t border-line" : "hub-scroll min-h-0 flex-1 overflow-y-auto"}`}>
-        <Composer thread={thread} saved={saved} fresh={shown.length === 0} />
+        <Composer key={composerKey} thread={thread} saved={saved} fresh={shown.length === 0} />
       </div>
       <Modal open={details} onClose={() => setDetails(false)} title={c.details} closeLabel={copy.thread.back} side width={380}>
         <ClientPanel thread={thread} data={panel} />

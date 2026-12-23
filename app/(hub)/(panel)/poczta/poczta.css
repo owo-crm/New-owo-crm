@@ -27,6 +27,10 @@
   max-width: min(100%, 420px);
   border-radius: 10px;
 }
+/* Рамку фокуса рисует всё поле целиком (components/hub/poczta/rich-text.tsx). */
+.hub-letter[contenteditable]:focus-visible {
+  outline: none;
+}
 .hub-letter[contenteditable] span[data-field] {
   padding: 1px 5px;
   border-radius: 6px;
