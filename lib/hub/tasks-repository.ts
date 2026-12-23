@@ -32,17 +32,20 @@ async function readTask(tx: Queryable, organizationId: string, id: string) {
 
 /**
  * Всё для страницы «Zadania»: открытые задачи и закрытые за последние 30 дней, вместе с подзадачами
- * (подзадача идёт за своей задачей, даже если сама закрыта давно).
+ * (подзадача идёт за своей задачей, даже если сама закрыта давно). openId: задача из ссылки попадает
+ * в список целиком, даже если закрыта давно.
  */
-export function listBoardTasks(db: Database, userId: string, organizationId: string) {
+export function listBoardTasks(db: Database, userId: string, organizationId: string, openId: string | null = null) {
   return asUser(db, userId, async (tx) => {
     const { rows } = await tx.query<HubTask>(
       `${SELECT}
         left join hub.tasks p on p.organization_id = t.organization_id and p.id = t.parent_id
         where t.organization_id = $1
-          and (coalesce(p.status, t.status) <> 'done' or coalesce(p.done_at, t.done_at) > now() - interval '30 days')
+          and (coalesce(p.status, t.status) <> 'done' or coalesce(p.done_at, t.done_at) > now() - interval '30 days'
+            or coalesce(p.id, t.id) = (select coalesce(o.parent_id, o.id) from hub.tasks o
+                                        where o.organization_id = $1 and o.id = $2::uuid))
         order by t.position, t.created_at, t.id`,
-      [organizationId],
+      [organizationId, openId],
     );
     return rows;
   });
@@ -76,8 +79,8 @@ export function createTask(db: Database, userId: string, organizationId: string,
   return asUser(db, userId, async (tx) => {
     const { rows } = await tx.query<{ id: string }>(
       `insert into hub.tasks (organization_id, client_id, parent_id, title, description, status, priority,
-                              due_on, assignee_id, source_thread_id, position)
-       values ($1, $2, $3::uuid, $4, $5, $6, $7, $8, $9, $10,
+                              due_on, assignee_id, source_thread_id, id, position)
+       values ($1, $2, $3::uuid, $4, $5, $6, $7, $8, $9, $10, coalesce($11::uuid, gen_random_uuid()),
                (select coalesce(max(position), 0) + 1 from hub.tasks
                  where organization_id = $1 and parent_id is not distinct from $3::uuid))
        returning id`,
@@ -92,6 +95,7 @@ export function createTask(db: Database, userId: string, organizationId: string,
         v.dueOn,
         v.assigneeId,
         v.sourceThreadId,
+        v.id ?? null,
       ],
     );
     return (await readTask(tx, organizationId, rows[0].id))!;
@@ -210,5 +214,23 @@ export function createOnboarding(
       ],
     );
     return (await readTask(tx, organizationId, parentId))!;
+  });
+}
+
+export type ClientOption = { id: string; name: string };
+
+/** Клиенты для выбора и фильтра: без архивных, но с теми, у кого ещё есть открытые задачи. */
+export function listTaskClients(db: Database, userId: string, organizationId: string) {
+  return asUser(db, userId, async (tx) => {
+    const { rows } = await tx.query<ClientOption>(
+      `select c.id, c.name from hub.clients c
+        where c.organization_id = $1
+          and (c.archived_at is null or exists (
+            select 1 from hub.tasks t
+             where t.organization_id = c.organization_id and t.client_id = c.id and t.status <> 'done'))
+        order by lower(c.name)`,
+      [organizationId],
+    );
+    return rows;
   });
 }

@@ -46,6 +46,8 @@ const title = z.string().trim().min(1, "required").max(200, "tooLong");
 const description = z.string().trim().max(5000, "tooLong");
 
 export const newTaskSchema = z.object({
+  /** id может задать браузер: строка на экране и запись в базе сразу одна и та же задача. */
+  id: z.uuid().optional(),
   title,
   description: description.default(""),
   clientId: z.uuid().nullable().default(null),
@@ -86,6 +88,10 @@ export const addDays = (day: string, n: number) => new Date(utc(day) + n * 86_40
 export const daysBetween = (from: string, to: string) => Math.round((utc(to) - utc(from)) / 86_400_000);
 /** 1 = понедельник … 7 = воскресенье. */
 export const weekday = (day: string) => new Date(utc(day)).getUTCDay() || 7;
+
+/** «4 sty» */
+export const shortDay = (day: string) =>
+  new Intl.DateTimeFormat("pl-PL", { day: "numeric", month: "short", timeZone: "UTC" }).format(utc(day));
 
 export const BUCKETS = ["overdue", "today", "tomorrow", "week", "later", "none"] as const;
 export type Bucket = (typeof BUCKETS)[number];
@@ -178,6 +184,12 @@ export function matchesFilter(t: TaskNode, f: TaskFilter, me: string) {
   return !f.assignee || isMine(t, f.assignee);
 }
 
+/** На доске все четыре статуса сразу, поэтому закрытые задачи проходят по тем же клиенту и человеку. */
+export function matchesBoard(t: TaskNode, f: TaskFilter, me: string) {
+  const view = f.view === "done" || f.view === "review" ? "all" : f.view;
+  return matchesFilter(t.status === "done" ? { ...t, status: "todo" } : t, { ...f, view }, me);
+}
+
 /** Открытые задачи по группам срока, пустые группы пропускаются. */
 export function groupByDue(tasks: TaskNode[], today: string) {
   const groups = new Map<Bucket, TaskNode[]>(BUCKETS.map((b) => [b, []]));
@@ -185,4 +197,35 @@ export function groupByDue(tasks: TaskNode[], today: string) {
   return BUCKETS.map((bucket) => ({ bucket, tasks: groups.get(bucket)!.sort(compareTasks) })).filter(
     (g) => g.tasks.length > 0,
   );
+}
+
+// ───────────── Адрес страницы: /zadania?widok=all&klient=…&osoba=…&uklad=board&z=<id> ─────────────
+
+export type TaskLayout = "list" | "board";
+export type TaskQuery = TaskFilter & { layout: TaskLayout; open: string | null };
+const VIEWS: TaskView[] = ["mine", "all", "review", "unassigned", "done"];
+
+export function parseTaskQuery(q: Record<string, string | string[] | undefined>): TaskQuery {
+  const get = (key: string) => (typeof q[key] === "string" ? q[key] : null);
+  const id = (value: string | null) => (value && z.uuid().safeParse(value).success ? value : null);
+  const client = get("klient");
+  return {
+    // Ссылка на клиента без вида показывает все его задачи, а не только мои.
+    view: VIEWS.find((v) => v === get("widok")) ?? (client ? "all" : "mine"),
+    client: client === "internal" ? "internal" : id(client),
+    assignee: id(get("osoba")),
+    layout: get("uklad") === "board" ? "board" : "list",
+    open: id(get("z")),
+  };
+}
+
+export function taskQueryString(q: TaskQuery) {
+  const p = new URLSearchParams();
+  if (q.view !== (q.client ? "all" : "mine")) p.set("widok", q.view);
+  if (q.client) p.set("klient", q.client);
+  if (q.assignee) p.set("osoba", q.assignee);
+  if (q.layout === "board") p.set("uklad", "board");
+  if (q.open) p.set("z", q.open);
+  const s = p.toString();
+  return s ? `?${s}` : "";
 }
