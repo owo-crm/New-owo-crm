@@ -386,20 +386,13 @@ html:root:has(.hub) body {
     padding: 10px 14px;
     resize: vertical;
   }
-  select.hub-input {
-    cursor: pointer;
-  }
-  select.hub-input option {
-    background: var(--surface);
-    color: var(--ink);
-  }
   .hub-input::placeholder {
     color: var(--ink-faint);
   }
   .hub-input[aria-invalid="true"] {
     border-color: var(--urgent);
   }
-  .hub-input:read-only:not(select) {
+  input.hub-input:read-only {
     color: var(--ink-faint);
     background: transparent;
   }
@@ -609,6 +602,81 @@ html:root:has(.hub) body {
     }
     .hub-modal[open]::backdrop {
       opacity: 0;
+    }
+  }
+  /* Выпадающий список (components/hub/dropdown.tsx): у кнопки, на телефоне листом снизу */
+  .hub-menu {
+    position: fixed;
+    inset: var(--top, auto) auto var(--bottom, auto) var(--x, 0);
+    margin: 0;
+    padding: 6px;
+    border: 0;
+    width: max-content;
+    min-width: var(--w, 200px);
+    max-width: min(360px, calc(100vw - 24px));
+    max-height: min(420px, var(--max, 420px));
+    border-radius: 16px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 400;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(var(--from, -6px));
+    transition:
+      opacity 0.12s ease-out,
+      transform 0.12s ease-out,
+      overlay 0.12s allow-discrete,
+      display 0.12s allow-discrete;
+  }
+  .hub-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: none;
+    transition-duration: 0.18s;
+  }
+  @starting-style {
+    .hub-menu:popover-open {
+      opacity: 0;
+      transform: translateY(var(--from, -6px));
+    }
+  }
+  @media (max-width: 767.98px) {
+    .hub-menu {
+      inset: auto 0 0;
+      width: 100vw;
+      max-width: none;
+      max-height: 75dvh;
+      padding: 10px 10px max(14px, env(safe-area-inset-bottom));
+      border-radius: 24px 24px 0 0;
+      opacity: 1;
+      transform: translateY(100%);
+      transition-duration: 0.2s;
+    }
+    .hub-menu:popover-open {
+      transform: none;
+      transition-duration: 0.32s;
+      transition-timing-function: var(--hub-out);
+    }
+    .hub-menu::backdrop {
+      background: rgb(10 8 7 / 0.5);
+      opacity: 0;
+      transition:
+        opacity 0.2s,
+        overlay 0.2s allow-discrete,
+        display 0.2s allow-discrete;
+    }
+    .hub-menu:popover-open::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      .hub-menu:popover-open {
+        opacity: 1;
+        transform: translateY(100%);
+      }
+      .hub-menu:popover-open::backdrop {
+        opacity: 0;
+      }
     }
   }
   @media (max-width: 767.98px) {
