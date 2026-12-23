@@ -135,7 +135,8 @@ export function TasksPage({
     const onKey = (e: KeyboardEvent) => {
       // В открытом списке буквы ищут по названиям, а не запускают команды.
       const typing = (e.target as HTMLElement).closest("input, textarea, [contenteditable], [popover]");
-      if (e.key === "Escape" && !document.querySelector("dialog[open]")) close();
+      // Сначала Esc закрывает открытый список, даже если фокус ещё на его кнопке.
+      if (e.key === "Escape" && !document.querySelector("dialog[open], :popover-open")) close();
       if (e.key.toLowerCase() === "n" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector("dialog[open]")) {
         e.preventDefault();
         composer.current?.focus();
