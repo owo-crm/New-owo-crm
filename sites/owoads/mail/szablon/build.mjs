@@ -55,7 +55,6 @@ ${glow(-120, 240, 840, 260, "#3B2FB8", 80, 0.75)}${glow(60, 300, 480, 160, "#6C5
     shot(300, 300, "#04040C", grain(300, 300, 0.6), "smuga-ziarno.jpg"),
     // Smuga na jasnym tle (papier): ta sama pionowa smuga Electric, wygaszona w Bone. Ziarno tylko w świetle, żeby dół był czystym Bone.
     shot(600, 440, "#EDEDE8", `<div style="position:absolute;left:0;top:0;width:600px;height:440px;filter:blur(10px);-webkit-mask-image:radial-gradient(440px 320px at 560px 0px,#000 40%,transparent 100%),linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);-webkit-mask-composite:source-in">
-<div style="position:absolute;left:120px;top:-80px;width:560px;height:520px;background:#14143A"></div>
 <img src="${svg("owo_mascot_white.svg", "#2B2BFF")}" style="position:absolute;left:236px;top:-150px;height:620px;transform:rotate(-6deg)"></div>
 <div style="position:absolute;left:0;top:0;width:600px;height:440px;-webkit-mask-image:radial-gradient(400px 290px at 560px 0px,#000 35%,transparent 100%),linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);-webkit-mask-composite:source-in">${grain(600, 440, 0.45)}</div>`, "papier-smuga-tlo.jpg"),
     shot(300, 300, "#07070A", grain(300, 300, 0.5), "void-ziarno.jpg"),
