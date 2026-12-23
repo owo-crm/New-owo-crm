@@ -3,6 +3,8 @@
 Новые записи — **сверху**. Каждая запись: дата, агент, что сделано, коммиты, проверки, следующий шаг.
 
 ## ⚠️ Незакончено
+- 2026-12-23 OWO Ads: шаблон обычного письма (шапка, текст, подпись) для ящиков owoads.com: sites/owoads/mail/build.mjs → gotowe/list-*.html и podpis-*.html, картинки едут в /ads/mail через build:ads. В письмах картинки заработают после слива. Нужны телефоны, фамилии, должности. Ждёт OK.
+- 2026-12-23 OWO Ads шрифты: предложены Monument + Panchang + General Sans вместо Satoshi, ждёт выбора. Баг: sites/owoads/public/fonts/general-sans-400/500/700 и clash-display-500 по содержимому = Satoshi. PP Monument Extended платный для бизнеса, файлов в проекте нет.
 - 2026-12-21 OWO Ads Brand Reveal v2: центральная iskra убрана, рисуют 2 искры от одной точки справа по центру (вверх и вниз, встречаются слева). Ветка, ждёт OK на слив.
 - 2026-12-21 OWO Ads Animated Brand Reveal (~3,8 с): исходник sites/owoads/reveal/ → npm run build:ads → public/ads/reveal, показывается на /intro (старый превью заставки: /intro?old=1) (iskra → лазер по контуру монолита → заливка → 2 диагональных среза маской (реальные негативные пространства) → знак влево, OWO/ADS справа → волна света). Регулировка скорости сцен, replay, demo-петля, 16:9/9:16, экспорт MP4 60fps кадр-за-кадром (reveal/export.mjs). Слито в main по OK пользователя; в сайт/CRM-заставку не встроен.
 - 2026-12-20 OWO Ads сайт: заставка OWO splash (короткая) на /ads и /ads/uslugi, инлайн в начале <body> (sites/owoads/mock/splash.snippet.html), держится до window.load (макс. 4 с), раз за сессию, reduced-motion. Не в main, ждёт OK.

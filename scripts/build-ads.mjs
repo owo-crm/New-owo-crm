@@ -27,4 +27,6 @@ cpSync("sites/owoads/public/fonts", `${OUT}/fonts`, { recursive: true });
 mkdirSync(`${OUT}/reveal`, { recursive: true });
 writeFileSync(`${OUT}/reveal/index.html`, readFileSync("sites/owoads/reveal/index.html", "utf8").replace(/\.\.\/public\/fonts\//g, "/ads/fonts/").replace('src="geometry.js"', 'src="/ads/reveal/geometry.js"'));
 cpSync("sites/owoads/reveal/geometry.js", `${OUT}/reveal/geometry.js`);
+// Obrazki do szablonu listu (sites/owoads/mail) → /ads/mail; adres jest na stałe w wysłanych mailach, nie zmieniać.
+cpSync("sites/owoads/mail/img", `${OUT}/mail`, { recursive: true });
 console.log("OWO Ads → public/ads");
