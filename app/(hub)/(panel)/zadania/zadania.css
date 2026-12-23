@@ -16,10 +16,6 @@
     flex-wrap: wrap;
     gap: 8px;
   }
-  .zd-filters > :last-child {
-    flex: 1 1 280px;
-    max-width: 420px;
-  }
   .zd-side {
     display: none;
   }
@@ -89,55 +85,17 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 14px;
-    padding: 2px 14px 12px;
+    gap: 8px;
+    padding: 2px 12px 12px;
     animation: zd-open 0.22s var(--hub-out) both;
   }
-  .zd-select {
-    width: auto;
-    height: 32px;
-    padding: 0 10px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 550;
-  }
-  .zd-select[type="date"] {
-    width: 128px;
-    padding-inline: 10px 8px;
-  }
-  .zd-pick {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-width: 32px;
-    height: 32px;
-    padding: 0 10px;
-    border-radius: 999px;
-    color: var(--ink-soft);
-    font-size: 13px;
-    font-weight: 550;
-    cursor: pointer;
-    transition:
-      background-color 0.12s,
-      color 0.12s;
-  }
-  .zd-pick:has(.hub-av) {
-    padding-left: 6px;
-  }
-  .zd-pick:hover {
-    background: var(--surface-2);
-    color: var(--ink);
-  }
-  .zd-pick[aria-pressed="true"] {
-    background: var(--accent-soft);
-    color: var(--accent-text);
-  }
-  .zd-pick[data-tone="urgent"][aria-pressed="true"] {
+  .zd-flag[aria-pressed="true"] {
     background: var(--urgent-soft);
+    box-shadow: none;
     color: var(--urgent);
   }
   .zd-link {
+    padding-inline: 10px;
     color: var(--accent-text);
   }
 
@@ -357,11 +315,14 @@
   .zd-fields {
     display: grid;
     grid-template-columns: 62px minmax(0, 1fr);
-    align-items: start;
-    gap: 6px 10px;
+    align-items: center;
+    gap: 2px 4px;
+  }
+  .zd-fields dd {
+    display: flex;
+    min-width: 0;
   }
   .zd-fields dt {
-    padding-top: 6px;
     font-size: 13px;
     color: var(--ink-faint);
   }
@@ -401,16 +362,23 @@
   @media (max-width: 767.98px) {
     /* 16 px: iPhone не приближает страницу при вводе. */
     .zd-bare,
-    .zd-auto:not(.hub-h),
-    .zd-select {
+    .zd-auto:not(.hub-h) {
       font-size: 16px;
     }
-    .zd-pick,
-    .zd-select {
-      height: 40px;
+    /* Фильтры и поля новой задачи: ровная сетка в два столбца. */
+    .zd-filters,
+    .zd-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .zd-select[type="date"] {
-      width: 164px;
+    .zd-filters > .w-full,
+    .zd-options > .zd-link {
+      grid-column: 1 / -1;
+    }
+    .zd-filters > .zd-value > .truncate,
+    .zd-options > .zd-value > .truncate {
+      flex: 1;
+      text-align: left;
     }
     /* Телефон: название целиком (до двух строк), срок уходит вниз к клиенту. */
     .zd-title {
@@ -437,9 +405,6 @@
       height: 1px;
       overflow: hidden;
       clip-path: inset(50%);
-    }
-    .zd-fields dt {
-      padding-top: 10px;
     }
     .zd-childopen {
       min-height: 44px;

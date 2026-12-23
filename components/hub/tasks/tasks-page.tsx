@@ -15,6 +15,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Building2, CircleCheck, CircleDashed, Columns3, Eye, Inbox, List, Plus, UserRound, X } from "lucide-react";
 import { fill } from "@/lib/hub/fill";
 import { Avatar } from "@/components/hub/avatar";
+import { Select } from "@/components/hub/dropdown";
 import { EASE_OUT, Empty, Modal, PageTitle, Segmented, useToast } from "@/components/hub/ui";
 import type { HubProfile } from "@/lib/hub/profile";
 import {
@@ -100,7 +101,7 @@ export function TasksPage({
   const [tasks, optimistic] = useOptimistic(saved, apply);
   const [settling, setSettling] = useState<ReadonlySet<string>>(new Set());
   const composer = useRef<HTMLInputElement>(null);
-  const lookups: Lookups = { team, clients, me, today, copy };
+  const lookups: Lookups = { team, clients, me, today, copy, date: ui.date };
 
   const nodes = useMemo(() => nestTasks(tasks), [tasks]);
   const { layout, open } = query;
@@ -132,8 +133,10 @@ export function TasksPage({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const typing = (e.target as HTMLElement).closest("input, textarea, select, [contenteditable]");
-      if (e.key === "Escape" && !document.querySelector("dialog[open]")) close();
+      // В открытом списке буквы ищут по названиям, а не запускают команды.
+      const typing = (e.target as HTMLElement).closest("input, textarea, [contenteditable], [popover]");
+      // Сначала Esc закрывает открытый список, даже если фокус ещё на его кнопке.
+      if (e.key === "Escape" && !document.querySelector("dialog[open], :popover-open")) close();
       if (e.key.toLowerCase() === "n" && !typing && !e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector("dialog[open]")) {
         e.preventDefault();
         composer.current?.focus();
@@ -230,6 +233,8 @@ export function TasksPage({
     { id: "internal", name: copy.filters.internal, n: count({ client: "internal", assignee: filter.assignee }) },
   ].filter((c) => c.n > 0 || c.id === filter.client);
 
+  const views = VIEWS.map(({ id }) => ({ id, label: copy.views[id], count: id === "done" ? undefined : count({ view: id }) }));
+
   const hasOnboarding = (id: string) => nodes.some((n) => n.clientId === id && n.children.some((c) => c.stepKey));
 
   const detail = current && (
@@ -260,38 +265,45 @@ export function TasksPage({
       <div className="zd-filters">
         <Segmented
           label={copy.views.label}
+          className="max-md:hidden"
           value={narrowed ? "all" : filter.view}
           onChange={pickView}
-          items={VIEWS.map((v) => ({ id: v.id, label: copy.views[v.id], count: v.id === "done" ? undefined : count({ view: v.id }) }))}
+          items={views}
         />
-        <div className="flex min-w-0 gap-2">
-          <select
-            aria-label={copy.filters.clients}
-            className="hub-input zd-select min-w-0 flex-1"
-            value={filter.client ?? ""}
-            onChange={(e) => pickClient(e.target.value || null)}
-          >
-            <option value="">{copy.filters.allClients}</option>
-            {clientFilters.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.n})
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label={copy.filters.team}
-            className="hub-input zd-select min-w-0 flex-1"
-            value={filter.assignee ?? ""}
-            onChange={(e) => pickPerson(e.target.value || null)}
-          >
-            <option value="">{copy.filters.allPeople}</option>
-            {team.map((p) => (
-              <option key={p.userId} value={p.userId}>
-                {personName(p)}
-              </option>
-            ))}
-          </select>
-        </div>
+        {/* На телефоне пять видов в ряд не помещаются: выбор из списка. */}
+        <Select
+          label={copy.views.label}
+          variant="pill"
+          className="zd-value w-full md:!hidden"
+          value={narrowed ? "all" : filter.view}
+          onChange={pickView}
+          options={views.map(({ id, label, count }) => ({ id, label, hint: count }))}
+        />
+        <Select
+          label={copy.filters.clients}
+          variant="pill"
+          className="zd-value"
+          search={copy.filters.findClient}
+          value={filter.client ?? ""}
+          onChange={(id) => pickClient(id || null)}
+          options={[{ id: "", label: copy.filters.allClients }, ...clientFilters.map((c) => ({ id: c.id, label: c.name, hint: c.n }))]}
+        />
+        <Select
+          label={copy.filters.team}
+          variant="pill"
+          className="zd-value"
+          value={filter.assignee ?? ""}
+          onChange={(id) => pickPerson(id || null)}
+          options={[
+            { id: "", label: copy.filters.allPeople },
+            ...team.map((p) => ({
+              id: p.userId,
+              label: personName(p)!,
+              icon: <Avatar profile={p} size={20} />,
+              hint: count({ assignee: p.userId, client: filter.client }),
+            })),
+          ]}
+        />
       </div>
 
       <div className="zd-body" data-detail={(wide && current !== null) || undefined}>

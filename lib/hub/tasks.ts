@@ -81,7 +81,6 @@ export function warsawToday(now: Date = new Date()) {
 }
 
 const utc = (day: string) => Date.parse(`${day}T00:00:00Z`);
-export const addDays = (day: string, n: number) => new Date(utc(day) + n * 86_400_000).toISOString().slice(0, 10);
 export const daysBetween = (from: string, to: string) => Math.round((utc(to) - utc(from)) / 86_400_000);
 /** 1 = понедельник … 7 = воскресенье. */
 export const weekday = (day: string) => new Date(utc(day)).getUTCDay() || 7;

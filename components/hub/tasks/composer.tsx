@@ -1,63 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { Flag, ListChecks, Plus, X } from "lucide-react";
-import { addDays, weekday, type NewTask } from "@/lib/hub/tasks";
-import { ClientPicker, PersonPicker, type Lookups } from "./shared";
-
-/** Быстрые сроки. «Poniedziałek» не показываем, если это и есть завтра. */
-export function DuePicker({
-  value,
-  today,
-  copy,
-  onChange,
-}: {
-  value: string | null;
-  today: string;
-  copy: Lookups["copy"];
-  onChange: (day: string | null) => void;
-}) {
-  // Воскресенье: понедельник это завтра.
-  const monday = addDays(today, 8 - weekday(today));
-  const options = [
-    { day: today, label: copy.due.today },
-    { day: addDays(today, 1), label: copy.due.tomorrow },
-    ...(monday === addDays(today, 1) ? [] : [{ day: monday, label: copy.composer.monday }]),
-  ];
-  return (
-    <div role="group" aria-label={copy.composer.due} className="flex flex-wrap items-center gap-1">
-      {options.map((o) => (
-        <button
-          key={o.day}
-          type="button"
-          aria-pressed={value === o.day}
-          onClick={() => onChange(value === o.day ? null : o.day)}
-          className="zd-pick"
-        >
-          {o.label}
-        </button>
-      ))}
-      <input
-        type="date"
-        aria-label={copy.composer.due}
-        className="hub-input zd-select"
-        value={value ?? ""}
-        onChange={(e) => onChange(e.target.value || null)}
-      />
-      {value && (
-        <button
-          type="button"
-          aria-label={copy.detail.clearDate}
-          title={copy.detail.clearDate}
-          onClick={() => onChange(null)}
-          className="zd-pick -ml-1"
-        >
-          <X size={15} strokeWidth={2} />
-        </button>
-      )}
-    </div>
-  );
-}
+import { Flag, ListChecks, Plus } from "lucide-react";
+import type { NewTask } from "@/lib/hub/tasks";
+import { ClientPicker, DuePicker, PersonPicker, type Lookups } from "./shared";
 
 /**
  * Новая задача одной строкой: Enter добавляет и оставляет курсор, можно вписать несколько подряд.
@@ -79,7 +25,7 @@ export function Composer({
   canOnboard: (clientId: string) => boolean;
   onOnboarding: (clientId: string, assigneeId: string | null) => void;
 }) {
-  const { copy, clients, team, today } = lookups;
+  const { copy } = lookups;
   const [title, setTitle] = useState("");
   const [open, setOpen] = useState(false);
   const [clientId, setClient] = useState(defaults.clientId);
@@ -158,22 +104,16 @@ export function Composer({
       </div>
       {open && (
         <div className="zd-options">
-          <ClientPicker
-            value={clientId}
-            clients={clients}
-            label={copy.composer.client}
-            internal={copy.filters.internal}
-            onChange={setClient}
-          />
-          <PersonPicker value={assigneeId} team={team} label={copy.composer.person} onChange={setAssignee} />
-          <DuePicker value={dueOn} today={today} copy={copy} onChange={setDue} />
-          <button type="button" aria-pressed={high} onClick={() => setHigh(!high)} className="zd-pick">
-            <Flag size={14} strokeWidth={2} aria-hidden />
+          <ClientPicker value={clientId} lookups={lookups} variant="pill" onChange={setClient} />
+          <PersonPicker value={assigneeId} lookups={lookups} variant="pill" onChange={setAssignee} />
+          <DuePicker value={dueOn} lookups={lookups} variant="pill" onChange={setDue} />
+          <button type="button" aria-pressed={high} onClick={() => setHigh(!high)} className="hub-btn zd-flag">
+            <Flag size={16} strokeWidth={2} aria-hidden />
             {copy.composer.high}
           </button>
           {clientId && canOnboard(clientId) && (
-            <button type="button" onClick={() => onOnboarding(clientId, assigneeId)} className="zd-pick zd-link">
-              <ListChecks size={15} strokeWidth={1.75} aria-hidden />
+            <button type="button" onClick={() => onOnboarding(clientId, assigneeId)} className="hub-btn hub-btn-ghost zd-link">
+              <ListChecks size={16} strokeWidth={1.75} className="flex-none" aria-hidden />
               {copy.composer.onboarding}
             </button>
           )}

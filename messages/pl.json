@@ -2203,7 +2203,8 @@
         "team": "Zespół",
         "internal": "Wewnętrzne",
         "allClients": "Wszyscy klienci",
-        "allPeople": "Cały zespół"
+        "allPeople": "Cały zespół",
+        "findClient": "Szukaj klienta"
       },
       "status": {
         "label": "Status",
@@ -2257,8 +2258,7 @@
         "commentPlaceholder": "Napisz komentarz",
         "send": "Wyślij",
         "loading": "Wczytuję historię…",
-        "source": "Otwórz mail, z którego powstało zadanie",
-        "clearDate": "Usuń termin"
+        "source": "Otwórz mail, z którego powstało zadanie"
       },
       "events": {
         "created": "{who}: nowe zadanie",
