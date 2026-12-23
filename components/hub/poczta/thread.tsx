@@ -29,7 +29,7 @@ function PlainBody({ text }: { text: string }) {
   );
 }
 
-function Message({ message, index, last }: { message: MailMessage; index: number; last: boolean }) {
+function Message({ message, index, last, system }: { message: MailMessage; index: number; last: boolean; system: boolean }) {
   const { copy, now, boxes, ui } = useMail();
   const toast = useToast();
   const [busy, start] = useTransition();
@@ -52,8 +52,18 @@ function Message({ message, index, last }: { message: MailMessage; index: number
           <BoxAvatar box={box} size={26} />
         )}
         <span className="min-w-0 flex-1 truncate">
-          <span className="font-semibold">{name}</span>
-          <span className="text-ink-faint" title={formatRecipients(message.recipients)}> {copy.row.to} {to}</span>
+          {system ? (
+            // Рапорт или уведомление: важнее, кому ушло, чем от кого.
+            <>
+              <span className="font-semibold">{message.recipients.map((r) => r.email).join(", ")}</span>
+              <span className="text-ink-faint"> {copy.row.from} {message.fromEmail}</span>
+            </>
+          ) : (
+            <>
+              <span className="font-semibold">{name}</span>
+              <span className="text-ink-faint" title={formatRecipients(message.recipients)}> {copy.row.to} {to}</span>
+            </>
+          )}
         </span>
         {message.sentAt && (
           <time dateTime={message.sentAt} className="flex-none text-[12.5px] text-ink-faint tabular-nums">{messageTime(message.sentAt, new Date(now))}</time>
@@ -305,7 +315,7 @@ export function ThreadView({ thread, backHref, unread, panel }: { thread: Thread
       {shown.length > 0 && (
         <div ref={scroller} className="hub-scroll min-h-0 flex-1 overflow-y-auto p-4 lg:p-5">
           <ul className="grid gap-3">
-            {shown.map((m, i) => <Message key={m.id} message={m} index={i} last={i === shown.length - 1} />)}
+            {shown.map((m, i) => <Message key={m.id} message={m} index={i} last={i === shown.length - 1} system={box?.kind === "system"} />)}
           </ul>
         </div>
       )}

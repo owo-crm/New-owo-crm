@@ -2239,6 +2239,7 @@
       "row": {
         "you": "Ty",
         "to": "do",
+        "from": "z",
         "waitingDays": "Czeka {n} d",
         "waiting": "Do odpowiedzi",
         "opened": "Otwarte",
