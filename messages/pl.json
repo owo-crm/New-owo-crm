@@ -2086,6 +2086,108 @@
       "phone": "Telefon",
       "title": "Stanowisko",
       "cities": "Gdańsk / Gdynia / Sopot"
+    },
+    "tasks": {
+      "title": "Zadania",
+      "views": {
+        "label": "Widok",
+        "mine": "Moje",
+        "all": "Wszystkie",
+        "review": "Do sprawdzenia",
+        "unassigned": "Bez osoby",
+        "done": "Zrobione"
+      },
+      "layout": {
+        "label": "Układ",
+        "list": "Lista",
+        "board": "Tablica"
+      },
+      "filters": {
+        "clients": "Klienci",
+        "team": "Zespół",
+        "internal": "Wewnętrzne",
+        "allClients": "Wszyscy klienci",
+        "allPeople": "Cały zespół",
+        "findClient": "Szukaj klienta"
+      },
+      "status": {
+        "label": "Status",
+        "todo": "Do zrobienia",
+        "doing": "W trakcie",
+        "review": "Do sprawdzenia",
+        "done": "Zrobione"
+      },
+      "groups": {
+        "overdue": "Spóźnione",
+        "today": "Dziś",
+        "tomorrow": "Jutro",
+        "week": "Ten tydzień",
+        "later": "Później",
+        "none": "Bez terminu",
+        "done": "Zrobione w ostatnich 30 dniach"
+      },
+      "due": {
+        "overdue": "Spóźnione {n} d",
+        "today": "Dziś",
+        "tomorrow": "Jutro"
+      },
+      "composer": {
+        "placeholder": "Co jest do zrobienia?",
+        "open": "Nowe zadanie",
+        "add": "Dodaj",
+        "client": "Klient",
+        "person": "Osoba",
+        "due": "Termin",
+        "monday": "Pon.",
+        "high": "Pilne",
+        "onboarding": "Dodaj onboarding: 7 kroków do startu reklamy"
+      },
+      "row": {
+        "complete": "Oznacz jako zrobione: {title}",
+        "reopen": "Otwórz ponownie: {title}",
+        "subtasks": "Podzadania: {done} z {all}",
+        "comments": "Komentarze: {n}",
+        "nobody": "Bez osoby"
+      },
+      "detail": {
+        "label": "Szczegóły zadania",
+        "delete": "Usuń zadanie",
+        "deleteConfirm": "Usunąć zadanie „{title}” razem z podzadaniami i komentarzami? Tego nie da się cofnąć.",
+        "titleField": "Nazwa zadania",
+        "description": "Opis",
+        "descriptionPlaceholder": "Szczegóły, linki, ustalenia",
+        "subtasks": "Podzadania",
+        "addSubtask": "Dodaj podzadanie",
+        "comments": "Komentarze i historia",
+        "commentPlaceholder": "Napisz komentarz",
+        "send": "Wyślij",
+        "loading": "Wczytuję historię…",
+        "source": "Otwórz mail, z którego powstało zadanie"
+      },
+      "events": {
+        "created": "{who}: nowe zadanie",
+        "status": "{who}: status {value}",
+        "assignee": "{who}: osoba {value}",
+        "due": "{who}: termin {value}",
+        "client": "{who}: klient {value}",
+        "none": "brak",
+        "someone": "Ktoś"
+      },
+      "empty": {
+        "mine": "Nie masz otwartych zadań.",
+        "all": "Brak otwartych zadań.",
+        "review": "Nic nie czeka na sprawdzenie.",
+        "unassigned": "Każde zadanie ma swoją osobę.",
+        "done": "W ostatnich 30 dniach nic nie zamknięto.",
+        "filtered": "Brak zadań dla tych filtrów.",
+        "column": "Pusto"
+      },
+      "toast": {
+        "done": "Zrobione: {title}"
+      },
+      "onboarding": {
+        "title": "Onboarding"
+      }
     }
   }
 }
