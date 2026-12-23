@@ -2,6 +2,7 @@
 
 import { CircleDashed } from "lucide-react";
 import { Avatar } from "@/components/hub/avatar";
+import { fill } from "@/lib/hub/fill";
 import type { HubProfile } from "@/lib/hub/profile";
 import { dueTag, shortDay, type HubTask } from "@/lib/hub/tasks";
 import type { ClientOption } from "@/lib/hub/tasks-repository";
@@ -9,10 +10,6 @@ import type pl from "@/messages/pl.json";
 
 export type TasksCopy = (typeof pl)["hub"]["tasks"];
 export type Lookups = { team: HubProfile[]; clients: ClientOption[]; me: string; today: string; copy: TasksCopy };
-
-/** Подстановка {name} в тексты, пришедшие с сервера. */
-export const fill = (text: string, vars: Record<string, string | number>) =>
-  text.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 
 export const personName = (p: HubProfile | undefined) => (p ? p.firstName || p.email : null);
 

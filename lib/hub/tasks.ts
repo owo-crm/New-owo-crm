@@ -1,13 +1,10 @@
 import { z } from "zod";
+import type { Step } from "./clients.ts";
 
 /** Задачи Hub: типы и чистая логика (можно и в браузере, без базы). Решение 073. */
 export const TASK_STATUSES = ["todo", "doing", "review", "done"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 export type TaskPriority = "normal" | "high";
-
-/** Путь клиента до запуска рекламы: семь шагов шаблона онбординга, по порядку. */
-export const STEP_KEYS = ["spotkanie", "oferta", "akceptacja", "dostepy", "materialy", "kampania", "start"] as const;
-export type StepKey = (typeof STEP_KEYS)[number];
 
 export type HubTask = {
   id: string;
@@ -21,7 +18,7 @@ export type HubTask = {
   /** «2026-12-24» или null (без срока). */
   dueOn: string | null;
   assigneeId: string | null;
-  stepKey: StepKey | null;
+  stepKey: Step | null;
   sourceThreadId: string | null;
   position: number;
   createdAt: string;

@@ -13,9 +13,9 @@ create table hub.tasks (
   priority         text not null default 'normal' check (priority in ('normal', 'high')),
   due_on           date,
   assignee_id      uuid,
-  -- Шаг пути клиента до запуска рекламы (задачи из шаблона онбординга).
+  -- Шаг пути клиента до запуска рекламы (шаблон онбординга). Коды те же, что STEPS в lib/hub/clients.ts.
   step_key         text check (step_key in
-                     ('spotkanie', 'oferta', 'akceptacja', 'dostepy', 'materialy', 'kampania', 'start')),
+                     ('meeting', 'offer', 'approval', 'access', 'materials', 'campaign', 'launch')),
   -- Письмо, из которого сделана задача (ветка почты). Без внешнего ключа: почта живёт отдельно.
   source_thread_id uuid,
   position         integer not null default 0,

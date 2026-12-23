@@ -4,15 +4,14 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { STEPS, type Step } from "./clients";
 import { requireHub } from "./session";
 import {
-  STEP_KEYS,
   commentSchema,
   newTaskSchema,
   taskPatchSchema,
   type HubTask,
   type NewTask,
-  type StepKey,
   type TaskComment,
   type TaskEvent,
   type TaskPatch,
@@ -56,7 +55,7 @@ export async function removeTask(id: string): Promise<Result<true>> {
 }
 
 export async function addOnboarding(clientId: string, assigneeId: string | null): Promise<Result<HubTask>> {
-  const steps = Object.fromEntries(STEP_KEYS.map((k) => [k, t(`hub.tasks.onboarding.steps.${k}`)])) as Record<StepKey, string>;
+  const steps = Object.fromEntries(STEPS.map((k) => [k, t(`hub.clients.next.${k}`)])) as Record<Step, string>;
   const result = await run("addOnboarding", (c) =>
     createOnboarding(getDb(), c.userId, c.organizationId, {
       clientId: z.uuid().parse(clientId),

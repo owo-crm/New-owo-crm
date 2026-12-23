@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Flag, Mail, Plus, SendHorizontal, Trash2 } from "lucide-react";
+import { fill } from "@/lib/hub/fill";
 import { Avatar } from "@/components/hub/avatar";
 import { TASK_STATUSES, shortDay, type HubTask, type TaskComment, type TaskEvent, type TaskNode, type TaskPatch } from "@/lib/hub/tasks";
 import { commentTask, loadTaskFeed } from "@/lib/hub/tasks-actions";
 import { DuePicker } from "./composer";
-import { Assignee, CheckButton, ClientPicker, DueTag, PersonPicker, doneCount, fill, personName, type Lookups } from "./shared";
+import { Assignee, CheckButton, ClientPicker, DueTag, PersonPicker, doneCount, personName, type Lookups } from "./shared";
 
 export type DetailHandlers = {
   onPatch: (task: HubTask, patch: TaskPatch) => void;

@@ -23,7 +23,7 @@ export type NavLabels = {
 // В меню видны только готовые разделы: сделал страницу → ready: true.
 const ITEMS = [
   { key: "today", href: "/", icon: House, ready: true },
-  { key: "clients", href: "/klienci", icon: Building2, ready: false },
+  { key: "clients", href: "/klienci", icon: Building2, ready: true },
   { key: "tasks", href: "/zadania", icon: SquareCheckBig, ready: true },
   { key: "mail", href: "/poczta", icon: Mail, ready: false },
 ] as const;

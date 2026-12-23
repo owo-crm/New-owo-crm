@@ -3,7 +3,8 @@ import type { PGlite } from "@electric-sql/pglite";
 import { asUser as pgAsUser, createTestDb, createUser } from "./harness";
 import { TYPE_PARSERS, asUser, type Database } from "@/lib/db/core";
 import { hubOrganizationId } from "@/lib/hub/codes";
-import { STEP_KEYS, nestTasks, type StepKey } from "@/lib/hub/tasks";
+import { STEPS, type Step } from "@/lib/hub/clients";
+import { nestTasks } from "@/lib/hub/tasks";
 import {
   addTaskComment,
   createOnboarding,
@@ -114,14 +115,17 @@ describe("задачи Hub", () => {
   });
 
   it("онбординг: семь шагов по порядку, повторный запуск ничего не дублирует", async () => {
-    const steps = Object.fromEntries(STEP_KEYS.map((k) => [k, `Krok ${k}`])) as Record<StepKey, string>;
+    const steps = Object.fromEntries(STEPS.map((k) => [k, `Krok ${k}`])) as Record<Step, string>;
+    await pg.query("update hub.clients set stage = 2 where id = $1", [client]);
     const input = { clientId: client, title: "Onboarding", steps };
     const first = await createOnboarding(db, NIKON, org, input);
     await updateTask(db, NIKON, org, first.id, { title: "Onboarding zmieniony" });
     const again = await createOnboarding(db, IVAN, org, input);
     expect(again).toMatchObject({ id: first.id, title: "Onboarding zmieniony" });
     const node = nestTasks(await listBoardTasks(db, NIKON, org)).find((n) => n.id === first.id);
-    expect(node?.children.map((c) => c.stepKey)).toEqual([...STEP_KEYS]);
+    expect(node?.children.map((c) => c.stepKey)).toEqual([...STEPS]);
+    // Два этапа клиент уже прошёл: эти шаги сразу закрыты.
+    expect(node?.children.map((c) => c.status)).toEqual(["done", "done", "todo", "todo", "todo", "todo", "todo"]);
   });
 });
 

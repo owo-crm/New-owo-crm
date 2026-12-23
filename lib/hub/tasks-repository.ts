@@ -1,12 +1,11 @@
+import { STEPS, type Step } from "./clients.ts";
 import { asUser, type Database, type Queryable } from "../db/core.ts";
 import {
-  STEP_KEYS,
   commentSchema,
   newTaskSchema,
   taskPatchSchema,
   type HubTask,
   type NewTask,
-  type StepKey,
   type TaskComment,
   type TaskEvent,
   type TaskPatch,
@@ -177,13 +176,14 @@ export function addTaskComment(
 
 /**
  * Онбординг клиента: одна задача с семью подзадачами-шагами пути до запуска рекламы. Повторный запуск
- * не создаёт второй онбординг, а добавляет недостающие шаги. Названия приходят снаружи (messages/pl.json).
+ * не создаёт второй онбординг, а добавляет недостающие шаги. Этапы,
+ * которые клиент уже прошёл (clients.stage), создаются закрытыми. Названия приходят снаружи (messages/pl.json).
  */
 export function createOnboarding(
   db: Database,
   userId: string,
   organizationId: string,
-  input: { clientId: string; assigneeId?: string | null; title: string; steps: Record<StepKey, string> },
+  input: { clientId: string; assigneeId?: string | null; title: string; steps: Record<Step, string> },
 ) {
   return asUser(db, userId, async (tx) => {
     const existing = await tx.query<{ parentId: string | null }>(
@@ -200,17 +200,19 @@ export function createOnboarding(
         )
       ).rows[0].id;
     await tx.query(
-      `insert into hub.tasks (organization_id, client_id, parent_id, assignee_id, step_key, title, position)
-       select $1::uuid, $2::uuid, $3::uuid, $4::uuid, s.key, s.title, s.n::int
+      `insert into hub.tasks (organization_id, client_id, parent_id, assignee_id, step_key, title, position, status)
+       select $1::uuid, $2::uuid, $3::uuid, $4::uuid, s.key, s.title, s.n::int,
+              case when s.n <= c.stage then 'done' else 'todo' end
          from unnest($5::text[], $6::text[]) with ordinality as s (key, title, n)
+         join hub.clients c on c.organization_id = $1::uuid and c.id = $2::uuid
        on conflict (organization_id, client_id, step_key) where step_key is not null do nothing`,
       [
         organizationId,
         input.clientId,
         parentId,
         input.assigneeId ?? null,
-        [...STEP_KEYS],
-        STEP_KEYS.map((k) => input.steps[k]),
+        [...STEPS],
+        STEPS.map((k) => input.steps[k]),
       ],
     );
     return (await readTask(tx, organizationId, parentId))!;

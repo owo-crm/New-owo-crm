@@ -13,6 +13,7 @@ import {
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Building2, CircleCheck, CircleDashed, Columns3, Eye, Inbox, List, Plus, UserRound, X } from "lucide-react";
+import { fill } from "@/lib/hub/fill";
 import { Avatar } from "@/components/hub/avatar";
 import { EASE_OUT, Empty, Modal, PageTitle, Segmented, useToast } from "@/components/hub/ui";
 import type { HubProfile } from "@/lib/hub/profile";
@@ -38,7 +39,7 @@ import type pl from "@/messages/pl.json";
 import { Board } from "./board";
 import { Composer } from "./composer";
 import { TaskDetail, type DetailHandlers } from "./detail";
-import { fill, personName, type Lookups, type TasksCopy } from "./shared";
+import { personName, type Lookups, type TasksCopy } from "./shared";
 import { TaskRow } from "./task-row";
 
 type Change = { type: "add"; task: HubTask } | { type: "patch"; id: string; patch: TaskPatch } | { type: "remove"; id: string };

@@ -1,8 +1,9 @@
 "use client";
 
 import { Flag, MessageSquare } from "lucide-react";
+import { fill } from "@/lib/hub/fill";
 import { nextDue, type TaskNode } from "@/lib/hub/tasks";
-import { Assignee, CheckButton, DueTag, doneCount, fill, type Lookups } from "./shared";
+import { Assignee, CheckButton, DueTag, doneCount, type Lookups } from "./shared";
 
 export function Subtasks({ task, copy }: { task: TaskNode; copy: Lookups["copy"] }) {
   const all = task.children.length;

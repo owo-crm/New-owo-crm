@@ -51,7 +51,53 @@ test("Hub: вход по коду, профиль с подписью, выхо�
   await expect(page.getByText("Uzupełnij profil")).toHaveCount(0);
   await expect(page.getByText(`Account Manager ${firstName}`)).toBeVisible();
 
+  // Клиент: добавить, закрыть этап, вернуть, ссылка и контакт, найти в списке.
+  const client = `Żółta Łódź ${firstName}`;
+  await page.getByRole("link", { name: "Klienci" }).filter({ visible: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Klienci");
+  await page.getByRole("button", { name: "Dodaj klienta" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Dodaj" }).click();
+  await expect(dialog.getByText("Uzupełnij to pole.")).toBeVisible();
+  await dialog.getByLabel("Nazwa").fill(client);
+  await dialog.getByRole("button", { name: "Dodaj" }).click();
+  await expect(page).toHaveURL(/\/klienci\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(client);
+
+  await page.getByRole("button", { name: "Zrobione: Umówić pierwsze spotkanie" }).click();
+  await expect(page.getByRole("button", { name: "Zrobione: Wysłać ofertę" })).toBeVisible();
+  await page.getByRole("button", { name: "Cofnij" }).click();
+  await expect(page.getByRole("button", { name: "Zrobione: Umówić pierwsze spotkanie" })).toBeVisible();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByText("Reklama działa od dziś")).toBeVisible();
+
+  await page.getByRole("button", { name: "Dodaj linki" }).click();
+  await dialog.getByLabel("Strona").fill("nie link");
+  await dialog.getByRole("button", { name: "Zapisz" }).click();
+  await expect(dialog.getByText("To nie wygląda na link.")).toBeVisible();
+  await dialog.getByLabel("Strona").fill("example.com/start");
+  await dialog.getByRole("button", { name: "Zapisz" }).click();
+  await expect(page.getByRole("link", { name: "Strona example.com" })).toHaveAttribute("href", "https://example.com/start");
+  await page.getByRole("button", { name: "Dodaj kontakt" }).click();
+  await dialog.getByLabel("Imię i nazwisko").fill("Ola Mach");
+  await dialog.getByLabel("Telefon").fill("500100200");
+  await dialog.getByRole("button", { name: "Zapisz" }).click();
+  await expect(page.getByRole("link", { name: "Zadzwoń: Ola Mach" })).toHaveAttribute("href", "tel:+48500100200");
+  await noOverflow();
+
+  await page.goto("/klienci");
+  await page.getByRole("searchbox").fill("zolta lodz " + firstName);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
+  await expect(page.getByRole("link", { name: client, exact: true })).toBeVisible();
+  await noOverflow();
+
+  // Тема: переключается сразу и остаётся после перезагрузки.
   await page.goto("/profil");
+  await page.getByRole("button", { name: "Jasny" }).click();
+  await page.getByRole("button", { name: "Sage" }).click();
+  await page.reload();
+  await expect(page.locator(".hub")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator(".hub")).toHaveAttribute("data-palette", "sage");
   await page.getByRole("button", { name: "Wyloguj się" }).click();
   await expect(page).toHaveURL(/\/logowanie$/);
   await page.goto("/");
