@@ -2468,8 +2468,8 @@
         "noPeriod": "Bez podanego okresu",
         "sentAt": "Wysłano: {when}",
         "kinds": {
-          "week": "tygodniowy",
-          "month": "miesięczny"
+          "week": "Raport tygodniowy",
+          "month": "Raport miesięczny"
         },
         "states": {
           "sent": "Wysłany",

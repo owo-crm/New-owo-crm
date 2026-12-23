@@ -63,8 +63,6 @@ export function ReportPeople({ people, state, current }: { people: ReportClient[
   );
 }
 
-const title = (x: Report | Missing, other: string) => x.channel ?? (x.type === "report" ? x.subject : other);
-
 function ReportItem({ item, href, thread }: { item: Report; href: string; thread: Thread | null }) {
   const { copy, now } = useMail();
   const c = copy.reports;
@@ -80,7 +78,7 @@ function ReportItem({ item, href, thread }: { item: Report; href: string; thread
           <span className="block min-w-0 xl:flex-1">
             <span className="block font-semibold first-letter:uppercase">{item.period ? periodLabel(item.period) : c.noPeriod}</span>
             <span className="block truncate text-[13px] text-ink-soft">
-              {[title(item, ""), item.kind !== "other" && c.kinds[item.kind]].filter(Boolean).join(", ")}
+              {item.kind === "other" ? item.subject : c.kinds[item.kind]}
             </span>
           </span>
           <time dateTime={item.sentAt} className="block flex-none text-[12.5px] text-ink-faint tabular-nums">{fill(c.sentAt, { when: shortTime(item.sentAt, new Date(now)) })}</time>
@@ -139,7 +137,7 @@ export function ReportTimeline({ person, state, thread }: { person: ReportClient
             <ol className="relative grid gap-2.5 pl-7 before:absolute before:top-0 before:bottom-0 before:left-[5px] before:w-px before:bg-line-strong">
               {items.map((x, i) => (
                 <motion.li
-                  key={x.type === "report" ? x.threadId : `${x.channel}${x.period.from}`} className="relative"
+                  key={x.type === "report" ? x.threadId : `${x.kind}${x.period.from}`} className="relative"
                   initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.35, ease: EASE_OUT, delay: Math.min(m * 2 + i, 8) * 0.04 }}
                 >
@@ -156,7 +154,7 @@ export function ReportTimeline({ person, state, thread }: { person: ReportClient
                     <div className="flex items-center gap-3 rounded-[16px] border border-dashed border-line-strong px-4 py-3">
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold first-letter:uppercase">{periodLabel(x.period)}</span>
-                        <span className="block text-[13px] text-ink-soft">{x.channel}, {x.kind !== "other" && c.kinds[x.kind]}</span>
+                        <span className="block text-[13px] text-ink-soft">{x.kind !== "other" && c.kinds[x.kind]}</span>
                       </span>
                       <span className="hub-chip" data-tone="hold"><TriangleAlert size={13} strokeWidth={2} /> {x.late ? c.late : c.missing}</span>
                     </div>

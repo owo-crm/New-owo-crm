@@ -40,10 +40,12 @@ describe("Таймлайн", () => {
     expect(missing(weekly, "2026-12-24")).toEqual([["2026-12-14", true], ["2026-11-30", false]]);
     expect(missing(weekly, "2027-02-01")).toEqual([["2026-11-30", false]]);
   });
-  it("по одному рапорту, по разной рекламе и неровным неделям выводов нет", () => {
+  it("по одному рапорту и неровным неделям выводов нет", () => {
     expect(missing([weekly[0]], "2026-12-10")).toEqual([]);
-    expect(missing([weekly[0], row("Raport Meta Ads 7-13 grudnia", "2026-12-14")], "2026-12-15")).toEqual([]);
     expect(missing([weekly[0], row("Raport Google Ads 8-14 grudnia", "2026-12-15")], "2026-12-16")).toEqual([]);
+  });
+  it("источник рекламы ряд не делит, недели и месяцы не мешают друг другу", () => {
+    expect(missing([weekly[0], row("Raport Meta Ads 30 listopada - 6 grudnia", "2026-12-07"), weekly[1], row("Raport miesięczny, listopad", "2026-12-01")], "2026-12-15")).toEqual([]);
   });
   it("месяц тот, за который рапорт; без клиента у каждого адреса своя строка", () => {
     const [a, b] = groupReports([

@@ -104,7 +104,8 @@ test("Poczta: ответ, план, новое письмо, шаблон", asyn
   await page.getByRole("list", { name: "Klienci z raportami" }).getByRole("link", { name: /^Agent w Kapeluszu/ }).click();
   const timeline = page.getByRole("article", { name: "Agent w Kapeluszu" });
   await expect(timeline.getByText("Nie wysłano")).toHaveCount(1);
-  await timeline.getByRole("link", { name: /Google Ads, tygodniowy/ }).first().click();
-  await expect(timeline.getByText(/w załączniku: raport tygodniowy/)).toBeVisible();
+  await timeline.getByRole("link", { name: /Raport tygodniowy/ }).first().click();
+  await expect(timeline.getByText(/Wydatki łącznie/)).toBeVisible();
+  await expect(timeline.getByRole("link", { name: /google-ads\.pdf/ })).toBeVisible();
   await noOverflow(page);
 });

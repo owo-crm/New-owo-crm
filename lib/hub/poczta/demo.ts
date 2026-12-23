@@ -15,7 +15,7 @@ type Msg = {
   text: string;
   bounced?: boolean;
   scheduledIn?: number;
-  file?: string;
+  files?: string[];
   events?: Array<[type: string, ago: number, at: string, detail?: string]>;
 };
 type DemoThread = {
@@ -45,7 +45,7 @@ const THREADS: DemoThread[] = [
     box: "ivan@owoads.com", client: "Barowo", person: who("Barowo"), subject: "Oferta na styczeń, pytanie o budżet",
     messages: [
       {
-        from: "us", ago: 2, at: "09:02", file: "oferta-styczen.pdf",
+        from: "us", ago: 2, at: "09:02", files: ["oferta-styczen.pdf"],
         text: "Dzień dobry Pani Marto,\n\nw załączniku propozycja na styczeń: kampania na wesela i eventy firmowe.\n\nPozdrawiam,",
         events: [["sent", 2, "09:02"], ["delivered", 2, "09:02"], ["opened", 2, "09:15"], ["opened", 2, "13:40"], ["clicked", 2, "13:41", "oferta-styczen.pdf"]],
       },
@@ -85,16 +85,19 @@ const THREADS: DemoThread[] = [
   },
 ];
 
-/** Рапорты за последние недели и месяцы, считая от сегодня. Одна неделя пропущена, последний месяц не дошёл. */
+/** Рапорты за последние недели и месяцы, считая от сегодня: итоги в письме, источники отдельными PDF. Одна неделя пропущена, последний месяц не дошёл. */
 function reportThreads(now: Date): DemoThread[] {
   const today = now.toISOString().slice(0, 10);
   const daysAgo = (day: string) => (Date.parse(today) - Date.parse(day)) / 86_400_000;
   const report = (client: string, person: DemoThread["person"], subject: string, sent: string, end: "opened" | "delivered" | "bounced"): DemoThread => {
     const ago = daysAgo(sent);
+    const leads = 30 + (ago % 17);
+    const price = 34 + (ago % 9);
     return {
       box: "raporty@owoads.com", client, person, subject, category: "report", read: true,
       messages: [{
-        from: "us", ago, at: "07:00", bounced: end === "bounced", text: `Dzień dobry,\n\nw załączniku: ${subject[0].toLowerCase()}${subject.slice(1)}.`,
+        from: "us", ago, at: "07:00", bounced: end === "bounced", files: ["google-ads.pdf", "meta-ads.pdf", "organika.pdf", "google-search.pdf"],
+        text: `Dzień dobry,\n\npodsumowanie ze wszystkich źródeł:\nWydatki łącznie: ${leads * price} zł\nCena leada: ${price} zł\nNowi klienci: ${Math.round(leads / 6)}\nZasięg organiczny: ${leads * 95} osób\nGoogle Search: ${leads * 4} kliknięć\n\nSzczegóły z każdego źródła są w plikach PDF.`,
         events: [
           ["sent", ago, "07:00"],
           ...(end === "bounced" ? [["bounced", ago, "07:01", "Adres nie istnieje"] as [string, number, string, string]] : [["delivered", ago, "07:01"] as [string, number, string]]),
@@ -106,16 +109,16 @@ function reportThreads(now: Date): DemoThread[] {
   const monday = addDays(today, -((now.getUTCDay() + 6) % 7));
   const weeks = [0, 1, 2, 4, 5, 6].map((n) => {
     const sent = addDays(monday, -7 * n);
-    return report("Agent w Kapeluszu", who("Agent w Kapeluszu"), `Raport tygodniowy Google Ads, ${periodLabel({ from: addDays(sent, -7), to: addDays(sent, -1) })}`, sent, n % 2 ? "delivered" : "opened");
+    return report("Agent w Kapeluszu", who("Agent w Kapeluszu"), `Raport tygodniowy, ${periodLabel({ from: addDays(sent, -7), to: addDays(sent, -1) })}`, sent, n % 2 ? "delivered" : "opened");
   });
   const month = (n: number) => addMonths(`${today.slice(0, 7)}-01`, -n);
-  const months = (client: string, person: DemoThread["person"], channel: string, last: "opened" | "bounced", count: number) =>
+  const months = (client: string, person: DemoThread["person"], last: "opened" | "bounced", count: number) =>
     Array.from({ length: count }, (_, n) =>
-      report(client, person, `Raport miesięczny ${channel}, ${monthLabel(month(n + 1).slice(0, 7))}`, month(n), n ? "opened" : last));
+      report(client, person, `Raport miesięczny, ${monthLabel(month(n + 1).slice(0, 7))}`, month(n), n ? "opened" : last));
   return [
     ...weeks,
-    ...months("Studio Fala", { name: "Biuro Fala", email: "biuro@studiofala.example" }, "Meta Ads", "bounced", 3),
-    ...months("Barowo", who("Barowo"), "SEO", "opened", 2),
+    ...months("Studio Fala", { name: "Biuro Fala", email: "biuro@studiofala.example" }, "bounced", 3),
+    ...months("Barowo", who("Barowo"), "opened", 2),
   ];
 }
 
@@ -180,12 +183,12 @@ export async function seedMailDemo(tx: Queryable, now = new Date()) {
           [org, id, type, detail ?? "", time(ago, at, now)],
         );
       }
-      if (m.file) {
+      for (const name of m.files ?? []) {
         const content = Buffer.from("%PDF-1.4\n% plik przykładowy\n");
         await tx.query(
           `insert into hub.mail_files (organization_id, message_id, name, mime, size, content)
            values ($1, $2, $3, 'application/pdf', $4, $5)`,
-          [org, id, m.file, content.byteLength, content],
+          [org, id, name, content.byteLength, content],
         );
       }
     }

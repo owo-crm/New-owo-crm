@@ -13,11 +13,11 @@ export type ReportRow = {
 export type Period = { from: string; to: string };
 export type Kind = "week" | "month" | "other";
 export type Report = {
-  type: "report"; threadId: string; subject: string; channel: string | null; kind: Kind; period: Period | null; sentAt: string;
+  type: "report"; threadId: string; subject: string; kind: Kind; period: Period | null; sentAt: string;
   state: "sent" | "delivered" | "opened" | "bounced";
 };
 /** late: последний ожидаемый рапорт, срок которого уже прошёл. Иначе пропуск между двумя отправленными. */
-export type Missing = { type: "missing"; channel: string; kind: Kind; period: Period; late: boolean };
+export type Missing = { type: "missing"; kind: Kind; period: Period; late: boolean };
 export type ReportClient = {
   /** id клиента, а без клиента адрес */
   key: string; name: string; clientId: string | null; emails: string[]; count: number; missing: number;
@@ -89,27 +89,20 @@ export function parsePeriod(subject: string, sentDay: string): Period | null {
 
 const isWholeMonth = (p: Period) => p.from.endsWith("-01") && p.to === addDays(addMonths(p.from, 1), -1);
 export const kindOf = (p: Period | null): Kind => (!p ? "other" : isWholeMonth(p) ? "month" : length(p) === 7 ? "week" : "other");
-const channelOf = (subject: string) =>
-  /google/i.test(subject) && !/search console/i.test(subject) ? "Google Ads"
-  : /meta|facebook|instagram/i.test(subject) ? "Meta Ads"
-  : /(^|\P{L})seo(\P{L}|$)|search console/iu.test(subject) ? "SEO"
-  : null;
-
 const next = (p: Period, kind: Kind): Period => {
   if (kind === "week") return { from: addDays(p.from, 7), to: addDays(p.to, 7) };
   const from = addMonths(p.from, 1);
   return { from, to: addDays(addMonths(from, 1), -1) };
 };
 
-/** Пропуски ищем только в рядах, которые точно повторяются: одна реклама, один шаг, не меньше двух рапортов. */
+/** Пропуски ищем только в рядах, которые точно повторяются: один шаг (неделя или месяц), не меньше двух рапортов. Рапорт общий на все источники (реклама, органика, Google Search), по ним его не делим. */
 function findMissing(reports: Report[], today: string): Missing[] {
-  const series = new Map<string, Report[]>();
+  const series = new Map<Kind, Report[]>();
   for (const r of reports) {
-    if (r.channel && r.period && r.kind !== "other") series.set(`${r.channel}|${r.kind}`, [...(series.get(`${r.channel}|${r.kind}`) ?? []), r]);
+    if (r.period && r.kind !== "other") series.set(r.kind, [...(series.get(r.kind) ?? []), r]);
   }
   return [...series.values()].flatMap((list) => {
     const { kind } = list[0];
-    const channel = list[0].channel!;
     const have = new Set(list.map((r) => r.period!.from));
     const sorted = list.toSorted((a, b) => a.period!.from.localeCompare(b.period!.from));
     const last = sorted.at(-1)!.period!;
@@ -117,7 +110,7 @@ function findMissing(reports: Report[], today: string): Missing[] {
     const found: Missing[] = [];
     let p = sorted[0].period!;
     for (let i = 0; i < 120 && p.from < last.from; i++) {
-      if (!have.has(p.from)) found.push({ type: "missing", channel, kind, period: p, late: false });
+      if (!have.has(p.from)) found.push({ type: "missing", kind, period: p, late: false });
       p = next(p, kind);
     }
     // Недели то с понедельника, то с воскресенья: ряд не ровный, выводов не делаем.
@@ -126,7 +119,7 @@ function findMissing(reports: Report[], today: string): Missing[] {
     const expected = next(last, kind);
     const deadline = addDays(expected.to, lag + 2);
     // Долго нет рапортов: скорее всего, их больше не заказывают. Напоминаем один период, не вечно.
-    if (today > deadline && today <= addDays(deadline, kind === "week" ? 7 : 31)) found.push({ type: "missing", channel, kind, period: expected, late: true });
+    if (today > deadline && today <= addDays(deadline, kind === "week" ? 7 : 31)) found.push({ type: "missing", kind, period: expected, late: true });
     return found;
   });
 }
@@ -145,7 +138,7 @@ export function groupReports(rows: ReportRow[], today: string): ReportClient[] {
     const reports = own.map((r): Report => {
       const period = parsePeriod(r.subject, warsawDay(new Date(r.sentAt)));
       return {
-        type: "report", threadId: r.threadId, subject: r.subject, channel: channelOf(r.subject), kind: kindOf(period), period, sentAt: r.sentAt,
+        type: "report", threadId: r.threadId, subject: r.subject, kind: kindOf(period), period, sentAt: r.sentAt,
         state: r.status === "bounced" ? "bounced" : r.opened ? "opened" : r.delivered ? "delivered" : "sent",
       };
     });
