@@ -99,6 +99,12 @@ test("Poczta: ответ, план, новое письмо, шаблон", asyn
     await page.getByRole("button", { name: /^Foldery/ }).click();
     await page.getByRole("option", { name: "Raporty" }).click();
     await expect(page).toHaveURL(/f=raporty$/);
-    await expect(page.getByRole("link", { name: /Raport tygodniowy/ })).toBeVisible();
-  }
+  } else await page.goto("/poczta?f=raporty");
+  // Рапорты: слева люди, справа таймлайн по месяцам с пропуском.
+  await page.getByRole("link", { name: /Adam Zieliński/ }).click();
+  const timeline = page.getByRole("article", { name: "Adam Zieliński" });
+  await expect(timeline.getByText("Nie wysłano")).toHaveCount(1);
+  await timeline.getByRole("link", { name: /Google Ads, tygodniowy/ }).first().click();
+  await expect(timeline.getByText(/w załączniku: raport tygodniowy/)).toBeVisible();
+  await noOverflow(page);
 });

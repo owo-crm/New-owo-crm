@@ -5,9 +5,11 @@ import { asUser as pgAsUser, createTestDb, createUser } from "./harness";
 import { TYPE_PARSERS, type Database } from "@/lib/db/core";
 import { createLoginCode, hubOrganizationId, verifyLoginCode } from "@/lib/hub/codes";
 import { seedMailDemo } from "@/lib/hub/poczta/demo";
+import { groupReports } from "@/lib/hub/poczta/reports";
+import { warsawDay } from "@/lib/hub/poczta/time";
 import type { DraftInput } from "@/lib/hub/poczta/types";
 import {
-  cancelScheduled, deleteDraft, getFile, getThread, listMailClients, listTemplates, listThreads, mailOverview, markRead,
+  cancelScheduled, deleteDraft, getFile, getThread, listMailClients, listReports, listTemplates, listThreads, mailOverview, markRead,
   saveDraft, saveFile, saveTemplate, sendDraft, updateThread,
 } from "@/lib/hub/poczta/repository";
 
@@ -50,7 +52,7 @@ afterAll(() => pg.close());
 describe("Poczta Hub", () => {
   it("папки, счётчики, фильтры и поиск", async () => {
     const all = await listThreads(db, ivan, org, { folder: "wszystkie" });
-    expect(all).toHaveLength(6);
+    expect(all).toHaveLength(15);
     const barowo = all.find((t) => t.clientName === "Barowo")!;
     expect(barowo).toMatchObject({ direction: "in", waiting: true, unread: true, fromName: "Marta Wiśniewska" });
     expect(all.find((t) => t.clientName === "Kwiaciarnia Lila")).toMatchObject({ opened: 3, delivered: true, unread: false });
@@ -60,13 +62,20 @@ describe("Poczta Hub", () => {
     expect(counts).toEqual({ wszystkie: 3, odpowiedz: 3, odbite: 1, zaplanowane: 1, szkice: 0 });
     expect(templates).toBe(5);
 
-    expect(await listThreads(db, ivan, org, { folder: "raporty" })).toHaveLength(2);
+    expect(await listThreads(db, ivan, org, { folder: "raporty" })).toHaveLength(11);
     expect(await listThreads(db, ivan, org, { folder: "odbite" })).toHaveLength(1);
     expect(await listThreads(db, ivan, org, { folder: "wyslane" })).toHaveLength(2);
-    expect(await listThreads(db, ivan, org, { folder: "wszystkie", filter: "klienci" })).toHaveLength(5);
+    expect(await listThreads(db, ivan, org, { folder: "wszystkie", filter: "klienci" })).toHaveLength(14);
     expect(await listThreads(db, ivan, org, { folder: "wszystkie", q: "rolki" })).toHaveLength(1);
     expect(await listThreads(db, ivan, org, { folder: "wszystkie", q: "%" })).toHaveLength(0);
     expect(await listThreads(db, ivan, org, { folder: "wszystkie", boxId: await boxId("kontakt@owoads.com") })).toHaveLength(1);
+  });
+
+  it("рапорты: получатели, статусы и пропущенная неделя", async () => {
+    const people = groupReports(await listReports(db, ivan, org), warsawDay(new Date()));
+    const adam = people.find((p) => p.email === "adam@agent.example")!;
+    expect(adam).toMatchObject({ clientName: "Agent w Kapeluszu", count: 6, missing: 1 });
+    expect(people.find((p) => p.email === "biuro@studiofala.example")).toMatchObject({ count: 3, missing: 0, last: { state: "bounced", kind: "month" } });
   });
 
   it("прочитано у каждого своё; «не требует ответа» снимается новым письмом", async () => {

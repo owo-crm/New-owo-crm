@@ -2460,6 +2460,33 @@
           "error": "Nie udało się połączyć z Zoho. Spróbuj jeszcze raz.",
           "notconfigured": "Zoho nie jest jeszcze skonfigurowane na serwerze."
         }
+      },
+      "reports": {
+        "people": "Odbiorcy raportów",
+        "empty": "Nie ma jeszcze raportów",
+        "emptyText": "Pojawią się tutaj, gdy Hub zacznie czytać wysłane wiadomości z owocrm.com.",
+        "noPeriod": "Bez podanego okresu",
+        "sentAt": "Wysłano: {when}",
+        "kinds": {
+          "week": "tygodniowy",
+          "month": "miesięczny"
+        },
+        "states": {
+          "sent": "Wysłany",
+          "delivered": "Dostarczony",
+          "opened": "Otwarty",
+          "bounced": "Nie dotarł"
+        },
+        "last": {
+          "sent": "Ostatni wysłany",
+          "delivered": "Ostatni dostarczony",
+          "opened": "Ostatni otwarty",
+          "bounced": "Ostatni nie dotarł"
+        },
+        "missing": "Nie wysłano",
+        "late": "Spóźniony",
+        "missingCount": "Brakuje: {n}",
+        "openMail": "Otwórz wiadomość"
       }
     }
   }

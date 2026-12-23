@@ -94,7 +94,7 @@ function Row({ row, href, on }: { row: ThreadRow; href: string; on: boolean }) {
   );
 }
 
-function SearchBox({ state }: { state: ListState }) {
+export function SearchBox({ state }: { state: ListState }) {
   const { copy } = useMail();
   const router = useRouter();
   const [value, setValue] = useState(state.q);

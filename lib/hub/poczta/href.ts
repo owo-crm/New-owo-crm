@@ -1,7 +1,7 @@
 import type { Filter, Folder } from "./types.ts";
 
 /** Состояние страницы «Poczta» целиком живёт в адресе: ссылку можно открыть или послать. */
-export type ListState = { folder: Folder; boxId?: string; filter: Filter; q: string; limit: number; threadId?: string };
+export type ListState = { folder: Folder; boxId?: string; filter: Filter; q: string; limit: number; threadId?: string; /** Рапорты: чей таймлайн открыт (адрес). */ person?: string };
 
 export function listHref(state: ListState, patch: Partial<ListState>) {
   const s = { ...state, ...patch };
@@ -11,6 +11,7 @@ export function listHref(state: ListState, patch: Partial<ListState>) {
   if (s.filter !== "wszystkie") p.set("filtr", s.filter);
   if (s.q) p.set("q", s.q);
   if (s.limit > 60) p.set("n", String(s.limit));
+  if (s.person) p.set("o", s.person);
   if (s.threadId) p.set("w", s.threadId);
   const query = p.toString();
   return query ? `/poczta?${query}` : "/poczta";
