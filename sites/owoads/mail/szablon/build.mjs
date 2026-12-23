@@ -46,8 +46,8 @@ ${glow(-200, -210, 560, 400, "#BBA9EC", 90, 0.95)}${glow(-60, 40, 640, 380, "#51
 ${glow(-120, 240, 840, 260, "#3B2FB8", 80, 0.75)}${glow(60, 300, 480, 160, "#6C5CFF", 70, 0.55)}${grain(600, 320, 0.55)}`, "list-dol.jpg"),
     shot(300, 300, DEEP, grain(300, 300, 0.55), "list-ziarno.jpg"),
     shot(120, 45, "transparent", `<img src="${svg("owo_logo_white.svg", C.bone)}" style="position:absolute;left:0;top:0;width:120px">`, "list-logo.png"),
-    shot(120, 45, "transparent", `<img src="${svg("owo_logo_white.svg", "#07070A")}" style="position:absolute;left:0;top:0;width:120px">`, "list-logo-void.png"),
-    shot(14, 20, "transparent", `<img src="${svg("owo_mascot_white.svg", "#07070A")}" style="position:absolute;left:0;top:0;height:20px">`, "list-sygnet-void.png"),
+    shot(120, 45, "#EDEDE8", `<img src="${svg("owo_logo_white.svg", "#07070A")}" style="position:absolute;left:0;top:0;width:120px">`, "list-logo-void.png"),
+    shot(14, 20, "#EDEDE8", `<img src="${svg("owo_mascot_white.svg", "#07070A")}" style="position:absolute;left:0;top:0;height:20px">`, "list-sygnet-void.png"),
     // s. 17/19: pionowa smuga światła #5A6CFF na #04040C, wygaszona w dół.
     shot(600, 440, "#04040C", `${glow(380, -100, 70, 640, "#5A6CFF", 30)}${glow(310, -100, 220, 640, "#2430C8", 60, 0.5)}${glow(508, -100, 34, 640, "#8FA0D8", 26, 0.4)}
 <div style="position:absolute;left:0;top:110px;width:600px;height:250px;background:linear-gradient(180deg,${ease.replaceAll(DEEP, "#04040C")})"></div>
@@ -81,18 +81,16 @@ const para = (v, t, m = 22) => `<p style="margin:0 0 ${m}px;font-size:17px;line-
 
 // Podpis jak wizytówka: duże imię, podkreślony mail, dane w dwóch kolumnach z małymi etykietami.
 const field = (v, label, value) => `<td valign="top" width="50%" style="width:50%;padding-right:12px"><div style="${cap(v.mut)}">${label}</div><div style="padding-top:4px;font-size:15px;line-height:22px;color:${v.ink}">${value}</div></td>`;
-const sign = (p, v) => `<div style="font-size:34px;line-height:38px;letter-spacing:-.02em;color:${v.ink}">${p.name}</div>
+const sign = (p, v) => `<div style="font-size:28px;line-height:34px;letter-spacing:-.02em;color:${v.ink}">${p.name}</div>
 <div style="padding-top:10px;font-size:17px;line-height:24px"><a href="mailto:${p.id}@owoads.com" style="color:${v.ink};text-decoration:underline">${p.id}@owoads.com</a></div>
-<table ${T} width="100%" style="width:100%;margin-top:26px"><tr>${field(v, "TELEFON", "+48 [000 000 000]")}${field(v, "STANOWISKO", `${p.role}, OWO Ads`)}</tr></table>`;
+<table ${T} width="100%" style="width:100%;margin-top:26px"><tr>${field(v, "TELEFON", `<a href="tel:+48000000000" style="color:${v.ink};text-decoration:none">+48 [000 000 000]</a>`)}${field(v, "STANOWISKO", `${p.role}, OWO Ads`)}</tr></table>`;
 const logo = (v) => `<img src="${IMG}/${v.logo}" width="120" height="45" alt="OWO ADS" style="display:block;border:0;width:120px;height:45px;color:${v.ink};font-size:20px;font-weight:bold">`;
 const name = (v) => (v.under ? `<span style="text-decoration:underline">[Imię]</span>` : `<span style="color:${v.acc}">[Imię]</span>`);
 
 const letter = (p, v) => `<table ${T} width="100%" bgcolor="${v.bg}"${v.tile ? ` background="${IMG}/${v.tile}"` : ""} style="width:100%;background-color:${v.bg};${v.tile ? `background-image:url(${IMG}/${v.tile});` : ""}${F}"><tr><td align="center">
 <table ${T} width="600" style="width:100%;max-width:600px;text-align:left">
 <tr><td ${bgAttr(v.top, "center top")}padding:36px 40px 0">
-<table ${T} width="100%" style="width:100%"><tr>
-<td valign="top">${logo(v)}</td>
-<td valign="top" align="right" style="${cap(v.ink)};padding-top:6px">[ LIST ]</td></tr></table>
+${logo(v)}
 ${gap(v.gapTop)}
 <div style="font-size:40px;line-height:46px;letter-spacing:-.025em;color:${v.ink}">Cześć ${name(v)},</div>
 ${gap(26)}
@@ -118,7 +116,7 @@ const signature = (p, v) => `<table ${T} width="100%" bgcolor="${v.bg}" style="w
 ${logo(v)}${gap(28)}${sign(p, v)}</td></tr></table>`;
 
 const page = (title, body, bg) => `<!DOCTYPE html>
-<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title></head>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${title}</title></head>
 <body style="margin:0;background:${bg}">
 ${body}
 </body></html>
