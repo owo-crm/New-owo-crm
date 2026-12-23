@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { ArrowUpRight, Check, ChevronLeft, Mail, Pencil, Phone, Plus } from "lucide-react";
 import { deleteContactAction, saveContactAction, saveLinksAction } from "@/lib/hub/client-actions";
@@ -27,6 +27,7 @@ export function ClientPage({
   now,
   copy,
   ui,
+  children,
 }: {
   client: HubClientDetail;
   team: Partner[];
@@ -34,6 +35,8 @@ export function ClientPage({
   now: string;
   copy: ClientsCopy;
   ui: UiCopy;
+  /** Другие блоки клиента, под ссылками и контактами. */
+  children?: ReactNode;
 }) {
   const d = copy.detail;
   const [client, patch] = useOptimistic(fromServer, (c, { next }: ClientPatch) => ({ ...c, ...next }));
@@ -255,6 +258,8 @@ export function ClientPage({
           )}
         </section>
       </div>
+
+      {children}
 
       <ClientForm key={`c${formKey}`} open={dialog === "client"} onClose={close} client={client} team={team} me={me} copy={copy} ui={ui} />
       <LinksForm key={`l${formKey}`} open={dialog === "links"} onClose={close} client={client} copy={copy} ui={ui} />

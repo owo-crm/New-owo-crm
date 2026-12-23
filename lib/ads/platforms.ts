@@ -3,7 +3,7 @@
  * Ключи — переменные Railway; пока их нет, синхронизация просто не запускается.
  *
  * Meta:   META_ACCESS_TOKEN (System User агентского Business Manager с доступом ads_read
- *         к рекламным аккаунтам клиентов), META_API_VERSION (по умолчанию v21.0).
+ *         к рекламным аккаунтам клиентов), META_API_VERSION (не ниже v25.0).
  * Google: GOOGLE_ADS_DEVELOPER_TOKEN, GOOGLE_ADS_CLIENT_ID, GOOGLE_ADS_CLIENT_SECRET,
  *         GOOGLE_ADS_REFRESH_TOKEN, GOOGLE_ADS_LOGIN_CUSTOMER_ID (MCC агентства),
  *         GOOGLE_ADS_API_VERSION (по умолчанию v18).
@@ -37,6 +37,13 @@ export function googleConfigured(env: Env) {
 /** Деньги платформы (строка «12.34» или микро-единицы) → гроши. */
 const toGrosze = (major: number) => Math.round(major * 100);
 
+/** Версия из переменной действует, только если она новее нашей: старые Meta закрывает, и запросы начинают падать. */
+const META_VERSION = "v25.0";
+export function metaVersion(env: Env) {
+  const own = env.META_API_VERSION ?? "";
+  return parseFloat(own.slice(1)) > parseFloat(META_VERSION.slice(1)) ? own : META_VERSION;
+}
+
 const LEAD_ACTIONS = new Set([
   "lead",
   "onsite_conversion.lead_grouped",
@@ -51,7 +58,7 @@ export async function fetchMetaSpend(
   env: Env,
   fetchImpl: Fetch = fetch,
 ): Promise<SpendRow[]> {
-  const version = env.META_API_VERSION || "v21.0";
+  const version = metaVersion(env);
   const act = accountId.startsWith("act_") ? accountId : `act_${accountId}`;
   const params = new URLSearchParams({
     level: "campaign",
@@ -94,6 +101,29 @@ export async function fetchMetaSpend(
     url = json.paging?.next ?? null;
   }
   return rows;
+}
+
+/** Рекламные аккаунты, которые видит ключ агентства. */
+export async function fetchMetaAccounts(env: Env, fetchImpl: Fetch = fetch) {
+  const params = new URLSearchParams({
+    fields: "account_id,name,currency",
+    limit: "200",
+    access_token: env.META_ACCESS_TOKEN ?? "",
+  });
+  let url: string | null = `https://graph.facebook.com/${metaVersion(env)}/me/adaccounts?${params}`;
+  const accounts: { id: string; name: string; currency: string }[] = [];
+  while (url) {
+    const res: Response = await fetchImpl(url);
+    const json = (await res.json()) as {
+      data?: { account_id: string; name?: string; currency?: string }[];
+      paging?: { next?: string };
+      error?: { message?: string };
+    };
+    if (!res.ok) throw new Error(`Meta: ${json.error?.message ?? res.status}`);
+    for (const a of json.data ?? []) accounts.push({ id: a.account_id, name: a.name || a.account_id, currency: a.currency ?? "PLN" });
+    url = json.paging?.next ?? null;
+  }
+  return accounts;
 }
 
 /** Google Ads API: GAQL по кампаниям по дням (через MCC агентства). */
@@ -183,7 +213,7 @@ export async function fetchMetaBalance(
   env: Env,
   fetchImpl: Fetch = fetch,
 ): Promise<AdBalance> {
-  const version = env.META_API_VERSION || "v21.0";
+  const version = metaVersion(env);
   const act = accountId.startsWith("act_") ? accountId : `act_${accountId}`;
   const params = new URLSearchParams({
     fields: "currency,balance,amount_spent,spend_cap,is_prepay_account,funding_source_details",

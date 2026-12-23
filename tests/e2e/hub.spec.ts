@@ -106,6 +106,13 @@ test("Hub: вход по коду, профиль с подписью, выхо�
   await expect(page.getByRole("link", { name: "Zadzwoń: Ola Mach" })).toHaveAttribute("href", "tel:+48500100200");
   await noOverflow();
 
+  // Реклама клиента: без ключей на сервере видно, чего не хватает, и куда идти.
+  await page.getByRole("button", { name: "Przypisz konto" }).click();
+  await dialog.getByRole("link", { name: "Otwórz Połączenia" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Połączenia");
+  await expect(page.getByText("Niepołączone")).toHaveCount(2);
+  await noOverflow();
+
   await page.goto("/klienci");
   await page.getByRole("searchbox").fill("zolta lodz " + firstName);
   await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);

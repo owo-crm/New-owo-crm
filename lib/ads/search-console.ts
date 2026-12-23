@@ -71,6 +71,14 @@ async function scError(res: Response) {
   );
 }
 
+/** Strony, do których konto Google ma dostęp (bez niezweryfikowanych: z nich danych nie ma). */
+export async function fetchSites(token: string, fetchImpl: Fetch = fetch): Promise<string[]> {
+  const res = await fetchImpl("https://www.googleapis.com/webmasters/v3/sites", { headers: { authorization: `Bearer ${token}` } });
+  if (!res.ok) throw await scError(res);
+  const json = (await res.json()) as { siteEntry?: { siteUrl: string; permissionLevel: string }[] };
+  return (json.siteEntry ?? []).filter((s) => s.permissionLevel !== "siteUnverifiedUser").map((s) => s.siteUrl);
+}
+
 /** Dzienne kliknięcia / wyświetlenia / pozycja za okres [from, to] (daty YYYY-MM-DD, włącznie). */
 export async function fetchSeoDaily(
   site: string,
