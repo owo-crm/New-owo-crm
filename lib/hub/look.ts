@@ -23,3 +23,7 @@ export const PALETTE_SWATCHES: Record<HubPalette, [string, string, string, strin
   ocean: ["#173f5f", "#9fcbef", "#9fdce0", "#8fc6d6"],
   sage: ["#234a3a", "#bfe0c4", "#ece2a8", "#e9c9a7"],
 };
+
+/** «Klienci»: карточки или список. */
+export type ClientsLayout = "cards" | "list";
+export const CLIENTS_VIEW_COOKIE = "hub-clients-view";

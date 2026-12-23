@@ -152,7 +152,7 @@ export function Segmented<T extends string>({
         {box && (
           <motion.span
             aria-hidden
-            className="absolute inset-y-[3px] left-0 rounded-full bg-[var(--glass-3)] shadow-[0_1px_4px_rgb(0_0_0/.14),inset_0_0_0_1px_var(--line)]"
+            className="absolute inset-y-[3px] left-0 rounded-full bg-[var(--thumb)] shadow-[0_1px_4px_rgb(0_0_0/.14)]"
             initial={false}
             animate={{ x: box.x, width: box.w }}
             transition={{ duration: 0.34, ease: EASE_MOVE }}

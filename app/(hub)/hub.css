@@ -209,9 +209,14 @@ html:root:has(.hub[data-palette="adam"][data-theme="dark"]) {
 html:root:has(.hub) {
   --brand: #2b2bff;
   --info: var(--focus);
+  /* Подложка выбранного варианта в Segmented */
+  --thumb: var(--glass-3);
   --hub-out: cubic-bezier(0.16, 1, 0.3, 1);
   --hub-move: cubic-bezier(0.65, 0.01, 0.05, 0.99);
   background: var(--bg);
+}
+html:root:has(.hub[data-theme="dark"]) {
+  --thumb: rgba(255, 255, 255, 0.15);
 }
 html:root:has(.hub) body {
   font-size: 14px;
@@ -463,6 +468,27 @@ html:root:has(.hub) body {
     color: hsl(var(--h) calc(80% * var(--sat)) 88%);
   }
 
+  /* Клиент, у которого реклама работает: по рамке бежит зелёный блик (концепция Hub, 2.1) */
+  .hub-client-live::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--hub-angle),
+      color-mix(in srgb, var(--ok) 30%, transparent) 0 55%,
+      var(--ok) 78%,
+      color-mix(in srgb, var(--ok) 35%, white) 88%,
+      color-mix(in srgb, var(--ok) 30%, transparent) 100%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    animation: hub-spin 6s linear infinite;
+  }
+
   /* Строка списка */
   .hub-row {
     transition: background-color 0.12s;
@@ -600,7 +626,7 @@ html:root:has(.hub) body {
     .hub-modal,
     .hub-modal[data-side="true"] {
       width: 100vw;
-      height: auto;
+      height: fit-content;
       max-height: calc(100dvh - 28px);
       margin: auto 0 0;
       border-radius: 24px 24px 0 0;
@@ -633,6 +659,16 @@ html:root:has(.hub) body {
   border-radius: 999px;
 }
 
+@property --hub-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes hub-spin {
+  to {
+    --hub-angle: 360deg;
+  }
+}
 @keyframes hub-drift-a {
   to {
     transform: translate3d(8vmax, 6vmax, 0) scale(1.08);
@@ -649,7 +685,8 @@ html:root:has(.hub) body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hub-mesh i {
+  .hub-mesh i,
+  .hub-client-live::before {
     animation: none;
   }
 }
