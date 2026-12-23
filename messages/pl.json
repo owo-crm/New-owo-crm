@@ -1884,7 +1884,27 @@
     "nav": {
       "main": "Nawigacja",
       "today": "Dziś",
-      "profile": "Profil"
+      "clients": "Klienci",
+      "tasks": "Zadania",
+      "mail": "Poczta",
+      "profile": "Profil",
+      "theme": "Zmień motyw"
+    },
+    "ui": {
+      "undo": "Cofnij",
+      "close": "Zamknij",
+      "cancel": "Anuluj",
+      "save": "Zapisz",
+      "saving": "Zapisuję…",
+      "failed": "Nie udało się zapisać. Spróbuj ponownie."
+    },
+    "look": {
+      "title": "Wygląd",
+      "lead": "Zapisuje się tylko w tej przeglądarce.",
+      "theme": "Motyw",
+      "light": "Jasny",
+      "dark": "Ciemny",
+      "palette": "Kolory"
     },
     "login": {
       "title": "Zaloguj się",
