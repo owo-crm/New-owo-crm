@@ -25,7 +25,7 @@ const ITEMS = [
   { key: "today", href: "/", icon: House, ready: true },
   { key: "clients", href: "/klienci", icon: Building2, ready: true },
   { key: "tasks", href: "/zadania", icon: SquareCheckBig, ready: true },
-  { key: "mail", href: "/poczta", icon: Mail, ready: false },
+  { key: "mail", href: "/poczta", icon: Mail, ready: true },
 ] as const;
 
 const isActive = (pathname: string, href: string) =>

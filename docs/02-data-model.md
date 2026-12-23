@@ -136,6 +136,15 @@ create policy "members update" on leads for update using (is_member(organization
 | `hub.tasks` (0071) | client_id → `hub.clients` (null = внутренняя; клиента с задачами удалить нельзя, только в архив), parent_id (подзадача, один уровень; клиент всегда как у задачи), title, description, status `todo/doing/review/done`, priority `normal/high`, due_on (date), assignee_id → memberships, step_key (шаг онбординга, один на клиента), source_thread_id (письмо, без внешнего ключа), position, created_by, done_at (ставит триггер) — видят и меняют все участники Hub |
 | `hub.task_comments` (0071) | task_id, author_id (только от своего имени), body — удалить можно только свой |
 | `hub.task_events` (0071) | task_id, actor_id, kind `created/status/assignee/due/client`, old_value, new_value — пишет только триггер, у пользователей только чтение |
+| `hub.mail_boxes` (0072) | address, kind (personal, shared, system), provider (`none` = не подключён, `demo` = только локальная примерная база), position. Пользователи только читают |
+| `hub.mail_threads` (0072) | box_id, client_id (удалили клиента → null), subject, category (mail, report, notification), assignee_id (кто взял письмо), closed_at («не требует ответа» до следующего письма), last_at (ставит триггер) |
+| `hub.mail_messages` (0072) | thread_id, direction, status (received, draft, scheduled, sent, bounced), from, recipients (jsonb), subject, body_html (очищен `sanitizeHtml`), body_text, author_id, track, sent_at, scheduled_at |
+| `hub.mail_reads` (0072) | (thread_id, user_id), read_at. Прочитано у каждого своё |
+| `hub.mail_events` (0072) | message_id, type (sent, delivered, opened, clicked, bounced), detail, at |
+| `hub.mail_files` (0072) | message_id (null до сохранения черновика), name, mime, size (до 10 МБ), inline, content (bytea) |
+| `hub.mail_connections` (0073) | вход в Zoho: account_id, login, region, refresh_token_enc и access_token_enc (AES-256-GCM), inbox_id, sent_id, import_since, backfilled, next_sync_at, failures, connected_by. **Пользователям закрыта**, пишет сервер |
+| дополнения 0073 | `mail_boxes`: provider ещё `zoho` и `resend`, connection_id, connected_by, synced_at, next_sync_at, problem. `mail_messages`: external_id (уникален в фирме), external_thread, sending_at, send_attempts, send_error. `mail_events`: approx (точное время неизвестно) |
+| `hub.mail_templates` (0072) | name, category, subject, body_html с полями `{imię}`, `{firma}` |
 
 ## Правила
 

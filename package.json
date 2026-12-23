@@ -17,6 +17,7 @@
     "check": "npm run lint && npm run typecheck && npm run test",
     "test:e2e": "playwright test",
     "db:migrate": "node --experimental-strip-types --env-file-if-exists=.env.local scripts/migrate.ts",
+    "hub:mail-demo": "node --experimental-strip-types --env-file-if-exists=.env.local scripts/hub-mail-demo.ts",
     "user:create": "node --experimental-strip-types --env-file-if-exists=.env.local scripts/create-user.ts"
   },
   "dependencies": {
