@@ -54,12 +54,10 @@ ${glow(-120, 240, 840, 260, "#3B2FB8", 80, 0.75)}${glow(60, 300, 480, 160, "#6C5
 <div style="position:absolute;left:0;top:360px;width:600px;height:80px;background:#04040C"></div>${grain(600, 440, 0.6)}`, "smuga-tlo.jpg"),
     shot(300, 300, "#04040C", grain(300, 300, 0.6), "smuga-ziarno.jpg"),
     // Smuga na jasnym tle (papier): ta sama pionowa smuga Electric, wygaszona w Bone. Ziarno tylko w świetle, żeby dół był czystym Bone.
-    shot(600, 440, "#EDEDE8", `<div style="position:absolute;left:0;top:0;width:600px;height:440px;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%)">${glow(-80, -160, 760, 300, "#6B6BFF", 70, 0.55)}${glow(-40, -120, 680, 200, "#2B2BFF", 50, 0.75)}
-${glow(60, -100, 40, 440, "#2B2BFF", 22, 0.5)}${glow(250, -100, 56, 460, "#2B2BFF", 26, 0.6)}${glow(430, -100, 36, 420, "#2B2BFF", 22, 0.5)}${glow(540, -100, 24, 380, "#A9A9FF", 18, 0.6)}
-</div>
-<div style="position:absolute;left:0;top:90px;width:600px;height:270px;background:linear-gradient(180deg,${ease.replaceAll(DEEP, "#EDEDE8")})"></div>
-<div style="position:absolute;left:0;top:360px;width:600px;height:80px;background:#EDEDE8"></div>
-<div style="position:absolute;left:0;top:0;width:600px;height:440px;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 25%,transparent 65%),linear-gradient(90deg,transparent 0%,#000 14%,#000 86%,transparent 100%);-webkit-mask-composite:source-in">${grain(600, 440, 0.35)}</div>`, "papier-smuga-tlo.jpg"),
+    shot(600, 440, "#EDEDE8", `<div style="position:absolute;left:0;top:0;width:600px;height:440px;filter:blur(10px);-webkit-mask-image:radial-gradient(440px 320px at 560px 0px,#000 40%,transparent 100%),linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);-webkit-mask-composite:source-in">
+<div style="position:absolute;left:120px;top:-80px;width:560px;height:520px;background:#14143A"></div>
+<img src="${svg("owo_mascot_white.svg", "#2B2BFF")}" style="position:absolute;left:236px;top:-150px;height:620px;transform:rotate(-6deg)"></div>
+<div style="position:absolute;left:0;top:0;width:600px;height:440px;-webkit-mask-image:radial-gradient(400px 290px at 560px 0px,#000 35%,transparent 100%),linear-gradient(90deg,#000 0%,#000 88%,transparent 100%);-webkit-mask-composite:source-in">${grain(600, 440, 0.45)}</div>`, "papier-smuga-tlo.jpg"),
     shot(300, 300, "#07070A", grain(300, 300, 0.5), "void-ziarno.jpg"),
     shot(14, 20, "transparent", `<img src="${svg("owo_mascot_white.svg", C.bone)}" style="position:absolute;left:0;top:0;height:20px">`, "list-sygnet.png"),
   ]);
