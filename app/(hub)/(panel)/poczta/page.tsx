@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { ClientPanel } from "@/components/hub/poczta/client-panel";
 import { ComposeButton } from "@/components/hub/poczta/compose";
-import { ThreadList, listHref, type ListState } from "@/components/hub/poczta/list";
+import { ThreadList } from "@/components/hub/poczta/list";
 import { FolderStrip, Sidebar } from "@/components/hub/poczta/sidebar";
 import { ThreadView } from "@/components/hub/poczta/thread";
 import { Empty } from "@/components/hub/ui";
 import { getDb } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { listHref, type ListState } from "@/lib/hub/poczta/href";
 import { loadOverview } from "@/lib/hub/poczta/load";
 import { getClientCard, getThread, listThreads } from "@/lib/hub/poczta/repository";
 import { FILTERS, FOLDERS, type Filter, type Folder } from "@/lib/hub/poczta/types";
@@ -57,7 +58,7 @@ export default async function MailPage({ searchParams }: PageProps<"/poczta">) {
         <FolderStrip active={active} counts={counts} />
       </div>
       <div className="hub-card min-h-0 overflow-hidden lg:grid lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[336px_minmax(0,1fr)_288px]">
-        <div className={`min-h-0 lg:grid lg:border-r lg:border-line ${state.threadId ? "hidden" : "grid"}`}>
+        <div className={`min-h-0 min-w-0 lg:grid lg:border-r lg:border-line ${state.threadId ? "hidden" : "grid"}`}>
           <ThreadList rows={rows} state={state} />
         </div>
         {thread ? (

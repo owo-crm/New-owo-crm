@@ -3,7 +3,7 @@
 import { useId, useState, useTransition } from "react";
 import Link from "next/link";
 import {
-  ChartColumn, Check, FolderOpen, Globe, LayoutDashboard, Link2, Megaphone, PenTool, Search, Server, SquarePlus, type LucideIcon,
+  ChartColumn, Check, FolderOpen, Globe, LayoutDashboard, Link2, Megaphone, Pencil, PenTool, Search, Server, SquarePlus, type LucideIcon,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { createTaskAction, setTaskStatusAction, updateThreadAction } from "@/lib/hub/poczta/actions";
@@ -176,11 +176,11 @@ export function ClientPanel({ thread, data }: { thread: Thread; data: PanelData 
         <div className="flex items-center gap-3">
           <ClientMark name={client.name} />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold">{client.name}</p>
+            <Link href={`/klienci/${client.id}`} className="block truncate font-semibold hover:underline">{client.name}</Link>
             <p className="truncate text-[13px] text-ink-faint">{owner ? fill(copy.client.owner, { name: personName(owner) }) : client.about}</p>
           </div>
           <button type="button" onClick={() => setModal("client")} aria-label={copy.client.change} title={copy.client.change} className="hub-btn hub-btn-ghost hub-btn-icon">
-            <PenTool size={15} strokeWidth={1.75} />
+            <Pencil size={15} strokeWidth={1.75} />
           </button>
         </div>
       ) : (
