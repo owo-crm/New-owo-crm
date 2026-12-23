@@ -1,35 +1,225 @@
 /*
- * OWO Hub: тёмная тема из одобренных макетов (docs/hub/makiety, решение 071).
- * Действует только на страницах Hub (html:root:has(.hub), сильнее правил темы в globals.css):
- * переопределяет те же токены, что и
- * app/globals.css, поэтому утилиты bg-surface, text-ink-soft, border-line работают и здесь.
- * Сами токены globals.css не меняются.
+ * OWO Hub: палитры и стекло из CRM Адама (решение 072).
+ * Значения скопированы из components/crm/style.ts: пять палитр (adam, mono, pastel, ocean, sage),
+ * у каждой светлая и тёмная тема. Тему и палитру задают data-theme и data-palette на .hub.
+ * Действует только на страницах Hub (html:root:has(.hub)): переопределяет токены app/globals.css,
+ * поэтому bg-surface, text-ink-soft, border-line работают и здесь. Сам globals.css не меняется.
+ *
+ * Слои: фон с тремя мягкими пятнами (.hub-mesh) → стекло (.hub-card) → плавающее (.hub-float).
  */
 html:root:has(.hub) {
+  color-scheme: light;
+  --bg: #e6ecef;
+  --surface: #fbfcfd;
+  --surface-2: rgba(20,32,42,.06);
+  --line: rgba(20,32,42,.09);
+  --line-strong: rgba(20,32,42,.16);
+  --ink: #14202a;
+  --ink-soft: #4c5a65;
+  --ink-faint: #5f6d78;
+  --accent: #14202a;
+  --accent-ink: #f3f7f8;
+  --focus: #2a6f9a;
+  --accent-text: #1d5578;
+  --accent-soft: #d6e8f5;
+  --ok: #22735c;
+  --ok-soft: #d5eee4;
+  --hold: #85580a;
+  --hold-soft: #f5ead2;
+  --urgent: #b1412a;
+  --urgent-soft: #f8e1da;
+  --glass: rgba(255,255,255,.5);
+  --glass-2: rgba(255,255,255,.66);
+  --glass-3: rgba(255,255,255,.86);
+  --rim: rgba(255,255,255,.82);
+  --mesh-a: #bcd9f2;
+  --mesh-b: #bfe6d6;
+  --mesh-c: #f6cfc7;
+  --dock: #14202a;
+  --on-dock: #f3f7f8;
+  --shadow-glass: 0 1px 0 rgba(255,255,255,.7) inset,0 24px 48px -30px rgba(28,60,82,.3);
+  --shadow-pop: 0 24px 60px -18px rgba(20,40,56,.34),0 2px 6px rgba(20,40,56,.08);
+  --sat: 1;
+}
+html:root:has(.hub[data-theme="dark"]) {
   color-scheme: dark;
-  --bg: #09090c;
-  --surface: #111116;
-  --surface-2: #18181e;
-  --line: #24242c;
-  --line-strong: #2e2e38;
-  --ink: #edede8;
-  --ink-soft: #b4b4be;
-  --ink-faint: #7c7c88;
-  --ok: #3dd68c;
-  --hold: #f5b544;
-  --urgent: #ff6b6b;
-  --brand: #2b2bff;
-  --accent: #2b2bff;
+  --bg: #0c1216;
+  --surface: #1a242b;
+  --surface-2: rgba(255,255,255,.065);
+  --line: rgba(255,255,255,.085);
+  --line-strong: rgba(255,255,255,.16);
+  --ink: #e8eef1;
+  --ink-soft: #a7b3bb;
+  --ink-faint: #8d9aa3;
+  --accent: #e8eef1;
+  --accent-ink: #0f171c;
+  --focus: #79b6e3;
+  --accent-text: #a9d2f1;
+  --accent-soft: rgba(121,182,227,.15);
+  --ok: #6fd3b0;
+  --ok-soft: rgba(111,211,176,.13);
+  --hold: #e8bd62;
+  --hold-soft: rgba(232,189,98,.13);
+  --urgent: #f2937c;
+  --urgent-soft: rgba(242,147,124,.13);
+  --glass: rgba(255,255,255,.05);
+  --glass-2: rgba(255,255,255,.085);
+  --glass-3: #1d272e;
+  --rim: rgba(255,255,255,.075);
+  --mesh-a: rgba(70,140,200,.32);
+  --mesh-b: rgba(46,160,128,.24);
+  --mesh-c: rgba(230,120,95,.15);
+  --dock: rgba(255,255,255,.08);
+  --on-dock: #e8eef1;
+  --shadow-glass: 0 1px 0 rgba(255,255,255,.05) inset,0 24px 48px -30px rgba(0,0,0,.7);
+  --shadow-pop: 0 24px 60px -18px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.08);
+}
+html:root:has(.hub[data-palette="mono"]) {
+  --bg: #efefed;
+  --surface: #fcfcfb;
+  --surface-2: rgba(17,17,17,.06);
+  --line: rgba(17,17,17,.09);
+  --line-strong: rgba(17,17,17,.17);
+  --ink: #121212;
+  --ink-soft: #4f4f4c;
+  --ink-faint: #636360;
+  --accent: #121212;
+  --accent-ink: #f6f6f4;
+  --focus: #121212;
+  --accent-text: #121212;
+  --accent-soft: #e4e4e1;
+  --glass: rgba(255,255,255,.64);
+  --glass-2: rgba(255,255,255,.78);
+  --glass-3: rgba(255,255,255,.94);
+  --rim: rgba(255,255,255,.92);
+  --mesh-a: #e1e1de;
+  --mesh-b: #f9f9f7;
+  --mesh-c: #e6e6e3;
+  --dock: #121212;
+  --on-dock: #f6f6f4;
+  --shadow-glass: 0 1px 0 rgba(255,255,255,.8) inset,0 22px 44px -30px rgba(0,0,0,.22);
+  --sat: 0;
+}
+html:root:has(.hub[data-palette="mono"][data-theme="dark"]) {
+  --bg: #0b0b0b;
+  --surface: #1a1a1a;
+  --surface-2: rgba(255,255,255,.065);
+  --line: rgba(255,255,255,.085);
+  --line-strong: rgba(255,255,255,.16);
+  --ink: #ededeb;
+  --ink-soft: #a9a9a5;
+  --ink-faint: #8e8e8a;
+  --accent: #ededeb;
+  --accent-ink: #111111;
+  --focus: #ededeb;
+  --accent-text: #ffffff;
+  --accent-soft: rgba(255,255,255,.1);
+  --glass: rgba(255,255,255,.045);
+  --glass-2: rgba(255,255,255,.08);
+  --glass-3: #202020;
+  --rim: rgba(255,255,255,.075);
+  --mesh-a: rgba(255,255,255,.05);
+  --mesh-b: rgba(255,255,255,.025);
+  --mesh-c: rgba(255,255,255,.035);
+  --dock: rgba(255,255,255,.08);
+  --on-dock: #ededeb;
+  --shadow-glass: 0 1px 0 rgba(255,255,255,.05) inset,0 24px 48px -30px rgba(0,0,0,.8);
+}
+html:root:has(.hub[data-palette="ocean"]) {
+  --bg: #e4ebf0;
+  --mesh-a: #b4d3ef;
+  --mesh-b: #b6e2e6;
+  --mesh-c: #cfe0f3;
+}
+html:root:has(.hub[data-palette="ocean"][data-theme="dark"]) {
+  --bg: #0a1118;
+  --mesh-a: rgba(60,130,200,.34);
+  --mesh-b: rgba(40,160,170,.24);
+  --mesh-c: rgba(90,140,210,.16);
+}
+html:root:has(.hub[data-palette="sage"]) {
+  --bg: #e9ebe4;
+  --focus: #2f6b4f;
+  --accent-text: #245640;
+  --accent-soft: #dcede3;
+  --mesh-a: #cfe3c8;
+  --mesh-b: #e6e2c6;
+  --mesh-c: #c9e2d6;
+}
+html:root:has(.hub[data-palette="sage"][data-theme="dark"]) {
+  --bg: #0c120f;
+  --focus: #8fd1ad;
+  --accent-text: #b9e3c8;
+  --accent-soft: rgba(143,209,173,.15);
+  --mesh-a: rgba(80,160,110,.28);
+  --mesh-b: rgba(200,180,90,.14);
+  --mesh-c: rgba(60,150,130,.2);
+}
+html:root:has(.hub[data-palette="adam"]) {
+  --bg: #f6f4f0;
+  --surface: #fdfcfa;
+  --surface-2: rgba(23,20,18,.06);
+  --line: rgba(23,20,18,.1);
+  --line-strong: rgba(23,20,18,.18);
+  --ink: #171412;
+  --ink-soft: #5f5955;
+  --ink-faint: #77716e;
+  --accent: #bd4f35;
   --accent-ink: #ffffff;
-  --focus: #7b7bff;
-  --info: #7b7bff;
-  --hub-hover: #1e1e25;
-  --hub-el-soft: rgba(43, 43, 255, 0.14);
-  --hub-el-ink: #9d9dff;
+  --focus: #bd4f35;
+  --accent-text: #9c3d27;
+  --accent-soft: #f6e1da;
+  --glass: rgba(255,255,255,.62);
+  --glass-2: rgba(255,255,255,.78);
+  --glass-3: rgba(255,255,255,.95);
+  --rim: rgba(255,255,255,.92);
+  --mesh-a: #efe2d6;
+  --mesh-b: #f9f7f3;
+  --mesh-c: #f1d9cf;
+  --dock: #171412;
+  --on-dock: #f6f4f0;
+  --shadow-glass: 0 1px 0 rgba(255,255,255,.8) inset,0 22px 44px -30px rgba(60,30,10,.22);
+}
+html:root:has(.hub[data-palette="adam"][data-theme="dark"]) {
+  /* В CRM Адама тут остаётся белая грань светлой темы; в Hub берём тёмную. */
+  --shadow-glass: 0 1px 0 rgba(255,255,255,.05) inset,0 24px 48px -30px rgba(0,0,0,.7);
+  --bg: #12100f;
+  --surface: #1c1917;
+  --surface-2: rgba(255,255,255,.065);
+  --line: rgba(255,255,255,.085);
+  --line-strong: rgba(255,255,255,.16);
+  --ink: #f1ede7;
+  --ink-soft: #b3aca5;
+  --ink-faint: #958d86;
+  --accent: #d65f43;
+  --accent-ink: #ffffff;
+  --focus: #e0745a;
+  --accent-text: #f0a68f;
+  --accent-soft: rgba(224,116,90,.15);
+  --glass: rgba(255,255,255,.045);
+  --glass-2: rgba(255,255,255,.08);
+  --glass-3: #24201d;
+  --rim: rgba(255,255,255,.075);
+  --mesh-a: rgba(189,79,53,.2);
+  --mesh-b: rgba(255,255,255,.03);
+  --mesh-c: rgba(189,79,53,.12);
+  --dock: rgba(255,255,255,.08);
+  --on-dock: #f1ede7;
+}
+html:root:has(.hub) {
+  --brand: #2b2bff;
+  --info: var(--focus);
+  /* Подложка выбранного варианта в Segmented */
+  --thumb: var(--glass-3);
+  --hub-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --hub-move: cubic-bezier(0.65, 0.01, 0.05, 0.99);
   background: var(--bg);
 }
+html:root:has(.hub[data-theme="dark"]) {
+  --thumb: rgba(255, 255, 255, 0.15);
+}
 html:root:has(.hub) body {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
@@ -37,106 +227,491 @@ html:root:has(.hub) body {
   .hub-h {
     font-family: var(--font-gs), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
+
+  /* Фон */
+  .hub-mesh {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .hub-mesh i {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.95;
+  }
+  .hub-mesh i:nth-child(1) {
+    width: 62vmax;
+    height: 62vmax;
+    left: -18vmax;
+    top: -24vmax;
+    background: radial-gradient(closest-side, var(--mesh-a), transparent);
+    animation: hub-drift-a 26s ease-in-out infinite alternate;
+  }
+  .hub-mesh i:nth-child(2) {
+    width: 70vmax;
+    height: 70vmax;
+    right: -24vmax;
+    bottom: -30vmax;
+    background: radial-gradient(closest-side, var(--mesh-b), transparent);
+    animation: hub-drift-b 32s ease-in-out infinite alternate;
+  }
+  .hub-mesh i:nth-child(3) {
+    width: 46vmax;
+    height: 46vmax;
+    right: 8vmax;
+    top: -16vmax;
+    background: radial-gradient(closest-side, var(--mesh-c), transparent);
+    animation: hub-drift-c 22s ease-in-out infinite alternate;
+  }
+
+  /* Поверхности */
+  .hub-card {
+    position: relative;
+    min-width: 0;
+    border-radius: 18px;
+    background: var(--glass);
+    box-shadow:
+      inset 0 0 0 1px var(--rim),
+      var(--shadow-glass);
+  }
+  .hub-float {
+    background: var(--surface);
+    box-shadow:
+      var(--shadow-pop),
+      inset 0 0 0 1px var(--line);
+  }
+  .hub-dock {
+    background: var(--dock);
+    color: var(--on-dock);
+    box-shadow:
+      inset 0 0 0 1px var(--rim-dock, transparent),
+      0 20px 40px -18px rgb(10 20 30 / 0.5);
+  }
+  .hub[data-theme="dark"] .hub-dock {
+    /* Плотнее, чем в CRM Адама: на телефоне под доком проезжают светлые блоки, подписи должны читаться. */
+    background: color-mix(in srgb, var(--surface) 80%, transparent);
+    --rim-dock: var(--line-strong);
+    backdrop-filter: blur(18px);
+  }
+
+  /* Кнопки */
   .hub-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    height: 38px;
+    height: 36px;
     padding: 0 15px;
-    border-radius: 9px;
-    border: 1px solid var(--line-strong);
-    background: var(--surface-2);
+    border-radius: 999px;
+    background: var(--glass-2);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
     color: var(--ink);
-    font-weight: 550;
+    font-weight: 600;
+    font-size: 13.5px;
     white-space: nowrap;
+    cursor: pointer;
     transition:
       background-color 0.15s,
-      border-color 0.15s,
-      transform 0.1s;
+      color 0.15s,
+      transform 0.15s ease-out;
   }
   .hub-btn:hover {
-    background: var(--hub-hover);
+    background: var(--glass-3);
   }
-  .hub-btn:active {
-    transform: translateY(1px);
+  .hub-btn:active:not(:disabled) {
+    transform: scale(0.96);
   }
   .hub-btn:disabled {
-    opacity: 0.6;
-    cursor: progress;
+    opacity: 0.5;
+    cursor: default;
   }
   .hub-btn-pri {
     background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
+    box-shadow: none;
+    color: var(--accent-ink);
   }
   .hub-btn-pri:hover {
-    background: #4040ff;
-    border-color: #4040ff;
+    background: color-mix(in srgb, var(--accent) 86%, var(--ink));
   }
   .hub-btn-ghost {
-    background: none;
-    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
     color: var(--ink-soft);
   }
   .hub-btn-ghost:hover {
     background: var(--surface-2);
     color: var(--ink);
   }
+  .hub-btn-danger {
+    color: var(--urgent);
+  }
+  .hub-btn-danger:hover {
+    background: var(--urgent-soft);
+  }
+  /* Квадратная кнопка с одной иконкой: всегда с aria-label. */
+  .hub-btn-icon {
+    width: 36px;
+    padding: 0;
+  }
+
+  /* Поля */
   .hub-label {
     display: block;
-    font-size: 12.5px;
-    font-weight: 550;
+    font-size: 13px;
+    font-weight: 600;
     color: var(--ink-soft);
     margin-bottom: 6px;
   }
   .hub-input {
     width: 100%;
     height: 40px;
-    padding: 0 12px;
-    border-radius: 9px;
+    padding: 0 14px;
     border: 1px solid var(--line-strong);
-    background: var(--surface);
+    border-radius: 13px;
+    background: var(--glass-2);
     color: var(--ink);
     font-size: 14px;
-    transition: border-color 0.15s;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+  textarea.hub-input {
+    height: auto;
+    min-height: 84px;
+    padding: 10px 14px;
+    resize: vertical;
   }
   .hub-input::placeholder {
     color: var(--ink-faint);
   }
-  .hub-input:hover {
-    border-color: #3a3a46;
-  }
   .hub-input[aria-invalid="true"] {
     border-color: var(--urgent);
   }
-  .hub-input:read-only {
+  input.hub-input:read-only {
     color: var(--ink-faint);
-    background: var(--bg);
+    background: transparent;
   }
   .hub-hint {
-    font-size: 12px;
+    font-size: 12.5px;
     color: var(--ink-faint);
     margin-top: 6px;
   }
   .hub-error {
-    font-size: 12.5px;
+    font-size: 13px;
+    font-weight: 550;
     color: var(--urgent);
     margin-top: 6px;
   }
-  .hub-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-  }
+
+  /* Подзаголовок раздела внутри страницы */
   .hub-sec {
-    font-size: 11px;
+    font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--ink-faint);
+    color: var(--ink-soft);
+  }
+
+  /* Метка состояния: data-tone="ok | hold | urgent | accent", без него нейтральная */
+  .hub-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .hub-chip[data-tone="ok"] {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .hub-chip[data-tone="hold"] {
+    background: var(--hold-soft);
+    color: var(--hold);
+  }
+  .hub-chip[data-tone="urgent"] {
+    background: var(--urgent-soft);
+    color: var(--urgent);
+  }
+  .hub-chip[data-tone="accent"] {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  /* Аватар: тон из имени, насыщенность из палитры (в mono серый) */
+  .hub-av {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    border-radius: 50%;
+    font-weight: 700;
+    background: hsl(var(--h) calc(62% * var(--sat)) 88%);
+    color: hsl(var(--h) calc(45% * var(--sat)) 24%);
+  }
+  .hub[data-theme="dark"] .hub-av {
+    background: hsl(var(--h) calc(32% * var(--sat)) 28%);
+    color: hsl(var(--h) calc(80% * var(--sat)) 88%);
+  }
+
+  /* Клиент, у которого реклама работает: по рамке бежит зелёный блик (концепция Hub, 2.1) */
+  .hub-client-live::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--hub-angle),
+      color-mix(in srgb, var(--ok) 30%, transparent) 0 55%,
+      var(--ok) 78%,
+      color-mix(in srgb, var(--ok) 35%, white) 88%,
+      color-mix(in srgb, var(--ok) 30%, transparent) 100%
+    );
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    animation: hub-spin 6s linear infinite;
+  }
+
+  /* Строка списка */
+  .hub-row {
+    transition: background-color 0.12s;
+  }
+  .hub-row:hover {
+    background: var(--surface-2);
+  }
+  .hub-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .hub-noscroll {
+    scrollbar-width: none;
+  }
+
+  /* Галочка: рисуется линией */
+  .hub-check {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1.5px var(--ink-faint);
+    color: var(--accent-ink);
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s,
+      transform 0.15s ease-out;
+  }
+  .hub-check::before {
+    content: "";
+    position: absolute;
+    inset: -11px;
+  }
+  .hub-check:hover {
+    box-shadow: inset 0 0 0 1.5px var(--focus);
+  }
+  .hub-check:active {
+    transform: scale(0.88);
+  }
+  .hub-check svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 3;
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    transition: stroke-dashoffset 0.28s var(--hub-out);
+  }
+  .hub-check[aria-checked="true"],
+  .hub-check[data-on="true"] {
+    background: var(--accent);
+    box-shadow: none;
+  }
+  .hub-check[aria-checked="true"] svg,
+  .hub-check[data-on="true"] svg {
+    stroke-dashoffset: 0;
+  }
+
+  /* Окно: в центре, сбоку (data-side) или листом снизу на телефоне. Открывает components/hub/ui.tsx. */
+  .hub-modal {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    width: min(var(--w, 520px), calc(100vw - 24px));
+    max-width: none;
+    max-height: calc(100dvh - 40px);
+    border-radius: 24px;
+    color: var(--ink);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+    transition:
+      opacity 0.15s ease-out,
+      transform 0.15s ease-out,
+      overlay 0.15s allow-discrete,
+      display 0.15s allow-discrete;
+  }
+  .hub-modal[open] {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: none;
+    transition-duration: 0.32s;
+    transition-timing-function: var(--hub-out);
+  }
+  .hub-modal[data-side="true"] {
+    margin: 12px 12px 12px auto;
+    height: calc(100dvh - 24px);
+    max-height: none;
+    transform: translateX(105%);
+  }
+  .hub-modal[data-side="true"][open] {
+    transform: none;
+    transition-duration: 0.45s;
+  }
+  .hub-modal::backdrop {
+    background: rgb(10 8 7 / 0.5);
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    transition:
+      opacity 0.2s,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  .hub-modal[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .hub-modal[open] {
+      opacity: 0;
+      transform: translateY(16px) scale(0.97);
+    }
+    .hub-modal[data-side="true"][open] {
+      transform: translateX(105%);
+    }
+    .hub-modal[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  /* Выпадающий список (components/hub/dropdown.tsx): у кнопки, на телефоне листом снизу */
+  .hub-menu {
+    position: fixed;
+    inset: var(--top, auto) auto var(--bottom, auto) var(--x, 0);
+    margin: 0;
+    padding: 6px;
+    border: 0;
+    width: max-content;
+    min-width: var(--w, 200px);
+    max-width: min(360px, calc(100vw - 24px));
+    max-height: min(420px, var(--max, 420px));
+    border-radius: 16px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 400;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(var(--from, -6px));
+    transition:
+      opacity 0.12s ease-out,
+      transform 0.12s ease-out,
+      overlay 0.12s allow-discrete,
+      display 0.12s allow-discrete;
+  }
+  .hub-menu:popover-open {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: none;
+    transition-duration: 0.18s;
+  }
+  @starting-style {
+    .hub-menu:popover-open {
+      opacity: 0;
+      transform: translateY(var(--from, -6px));
+    }
+  }
+  @media (max-width: 767.98px) {
+    .hub-menu {
+      inset: auto 0 0;
+      width: 100vw;
+      max-width: none;
+      max-height: 75dvh;
+      padding: 10px 10px max(14px, env(safe-area-inset-bottom));
+      border-radius: 24px 24px 0 0;
+      opacity: 1;
+      transform: translateY(100%);
+      transition-duration: 0.2s;
+    }
+    .hub-menu:popover-open {
+      transform: none;
+      transition-duration: 0.32s;
+      transition-timing-function: var(--hub-out);
+    }
+    .hub-menu::backdrop {
+      background: rgb(10 8 7 / 0.5);
+      opacity: 0;
+      transition:
+        opacity 0.2s,
+        overlay 0.2s allow-discrete,
+        display 0.2s allow-discrete;
+    }
+    .hub-menu:popover-open::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      .hub-menu:popover-open {
+        opacity: 1;
+        transform: translateY(100%);
+      }
+      .hub-menu:popover-open::backdrop {
+        opacity: 0;
+      }
+    }
+  }
+  @media (max-width: 767.98px) {
+    .hub-btn {
+      height: 42px;
+    }
+    .hub-btn-icon {
+      width: 42px;
+    }
+    /* 16 px: iPhone не приближает страницу при вводе. */
+    .hub-input {
+      height: 44px;
+      font-size: 16px;
+    }
+    .hub-modal,
+    .hub-modal[data-side="true"] {
+      width: 100vw;
+      height: fit-content;
+      max-height: calc(100dvh - 28px);
+      margin: auto 0 0;
+      border-radius: 24px 24px 0 0;
+      transform: translateY(100%);
+      opacity: 1;
+    }
+    .hub-modal[open],
+    .hub-modal[data-side="true"][open] {
+      transform: none;
+    }
+    @starting-style {
+      .hub-modal[open],
+      .hub-modal[data-side="true"][open] {
+        opacity: 1;
+        transform: translateY(100%);
+      }
+    }
   }
 }
 
@@ -144,5 +719,49 @@ html:root:has(.hub) body {
 .hub-input:focus-visible {
   outline: none;
   border-color: var(--focus);
-  box-shadow: 0 0 0 3px rgba(123, 123, 255, 0.22);
+  box-shadow: 0 0 0 1px var(--focus);
+  border-radius: 13px;
+}
+.hub-btn:focus-visible,
+.hub-chip:focus-visible {
+  border-radius: 999px;
+}
+
+@property --hub-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes hub-spin {
+  to {
+    --hub-angle: 360deg;
+  }
+}
+@keyframes hub-drift-a {
+  to {
+    transform: translate3d(8vmax, 6vmax, 0) scale(1.08);
+  }
+}
+@keyframes hub-drift-b {
+  to {
+    transform: translate3d(-7vmax, -5vmax, 0) scale(1.1);
+  }
+}
+@keyframes hub-drift-c {
+  to {
+    transform: translate3d(-6vmax, 7vmax, 0) scale(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hub-mesh i,
+  .hub-client-live::before {
+    animation: none;
+  }
+}
+
+/* Смена темы кругом от кнопки (components/hub/look.ts) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }

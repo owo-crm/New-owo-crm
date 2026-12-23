@@ -10,9 +10,9 @@ export default async function HubLoginPage() {
   if (await getHubContext()) redirect("/");
   return (
     <div className="grid min-h-dvh md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <aside className="hidden flex-col justify-between border-r border-line bg-surface p-10 md:flex">
+      <aside className="hidden flex-col justify-between border-r border-line bg-[var(--glass)] p-10 md:flex">
         <div className="flex items-center gap-3">
-          <span className="grid size-[38px] place-items-center rounded-[10px] bg-accent">
+          <span className="grid size-[38px] place-items-center rounded-[10px] bg-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hub/owo-mascot.svg" alt="" width={15} height={22} />
           </span>
@@ -23,7 +23,7 @@ export default async function HubLoginPage() {
 
       <main className="flex flex-col px-6 py-8 md:justify-center md:px-16">
         <div className="mb-14 flex items-center gap-3 md:hidden">
-          <span className="grid size-[34px] place-items-center rounded-[9px] bg-accent">
+          <span className="grid size-[34px] place-items-center rounded-[9px] bg-brand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hub/owo-mascot.svg" alt="" width={14} height={20} />
           </span>

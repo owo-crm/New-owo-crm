@@ -1884,7 +1884,142 @@
     "nav": {
       "main": "Nawigacja",
       "today": "Dziś",
-      "profile": "Profil"
+      "clients": "Klienci",
+      "tasks": "Zadania",
+      "mail": "Poczta",
+      "profile": "Profil",
+      "theme": "Zmień motyw"
+    },
+    "ui": {
+      "undo": "Cofnij",
+      "close": "Zamknij",
+      "cancel": "Anuluj",
+      "save": "Zapisz",
+      "saving": "Zapisuję…",
+      "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+      "date": {
+        "none": "Bez terminu",
+        "clear": "Usuń termin",
+        "previous": "Poprzedni miesiąc",
+        "next": "Następny miesiąc"
+      }
+    },
+    "clients": {
+      "title": "Klienci",
+      "add": "Dodaj klienta",
+      "search": "Szukaj klienta",
+      "mine": "Moi",
+      "view": "Widok",
+      "cards": "Karty",
+      "list": "Lista",
+      "filter": "Etap",
+      "all": "Wszyscy",
+      "archive": "Archiwum",
+      "back": "Klienci",
+      "live": "Reklama działa",
+      "owner": "Prowadzi {name}",
+      "noOwner": "Bez opiekuna",
+      "done": "Zrobione: {step}",
+      "doneToast": "{name}: zamknięty etap „{step}”",
+      "liveToast": "{name}: reklama wystartowała",
+      "backToast": "{name}: wrócił etap „{step}”",
+      "progress": "{done} z 7 etapów",
+      "today": "od dziś",
+      "yesterday": "od wczoraj",
+      "days": "od {n} dni",
+      "steps": {
+        "meeting": "Spotkanie",
+        "offer": "Oferta",
+        "approval": "Akceptacja",
+        "access": "Dostępy",
+        "materials": "Materiały",
+        "campaign": "Kampania",
+        "launch": "Start"
+      },
+      "next": {
+        "meeting": "Umówić pierwsze spotkanie",
+        "offer": "Wysłać ofertę",
+        "approval": "Dostać akceptację oferty",
+        "access": "Zebrać dostępy",
+        "materials": "Zebrać zdjęcia i logo",
+        "campaign": "Przygotować kampanię",
+        "launch": "Uruchomić reklamę"
+      },
+      "links": {
+        "site": "Strona",
+        "crm": "CRM",
+        "meta_ads": "Meta Ads",
+        "google_ads": "Google Ads",
+        "analytics": "Analytics",
+        "search_console": "Search Console",
+        "drive": "Dysk",
+        "figma": "Figma",
+        "hosting": "Hosting",
+        "other": "Inny link"
+      },
+      "empty": {
+        "title": "Nie ma jeszcze klientów",
+        "text": "Dodaj pierwszego klienta: zobaczysz tu, na jakim jest etapie i co trzeba teraz zrobić.",
+        "none": "Nikogo tu nie ma",
+        "noneText": "Zmień etap albo wyszukiwane słowo.",
+        "reset": "Pokaż wszystkich"
+      },
+      "form": {
+        "new": "Nowy klient",
+        "edit": "Edytuj klienta",
+        "name": "Nazwa",
+        "about": "Czym się zajmuje i gdzie",
+        "aboutHint": "Np. Mobilny bar, Gdynia",
+        "owner": "Kto prowadzi",
+        "nobody": "Nikt",
+        "stage": "Co teraz robimy",
+        "create": "Dodaj",
+        "archive": "Do archiwum",
+        "restore": "Przywróć z archiwum",
+        "archivedToast": "{name}: przeniesiono do archiwum",
+        "restoredToast": "{name}: przywrócono",
+        "saved": "Zapisano"
+      },
+      "detail": {
+        "path": "Droga do startu reklamy",
+        "links": "Szybkie linki",
+        "linksEdit": "Edytuj linki",
+        "linksEmpty": "Dodaj stronę, konto reklamowe albo folder, a otworzysz je stąd jednym kliknięciem.",
+        "linksAdd": "Dodaj linki",
+        "linkLabel": "Nazwa linku",
+        "contacts": "Kontakty",
+        "contactsEmpty": "Dodaj osobę, z którą rozmawiamy. Po adresie poczta rozpozna, od kogo jest mail.",
+        "contactAdd": "Dodaj kontakt",
+        "contactEdit": "Edytuj kontakt",
+        "contactName": "Imię i nazwisko",
+        "contactRole": "Rola",
+        "contactRoleHint": "Np. właścicielka",
+        "contactEmail": "E-mail",
+        "contactPhone": "Telefon",
+        "contactDelete": "Usuń kontakt",
+        "contactDeleted": "Usunięto: {name}",
+        "call": "Zadzwoń: {name}",
+        "write": "Napisz: {name}",
+        "edit": "Edytuj",
+        "archived": "W archiwum"
+      },
+      "errors": {
+        "required": "Uzupełnij to pole.",
+        "tooLong": "Za długi tekst.",
+        "email": "Wpisz poprawny adres e-mail.",
+        "phone": "Wpisz poprawny numer telefonu.",
+        "url": "To nie wygląda na link.",
+        "gone": "Tego wpisu już nie ma. Odśwież stronę.",
+        "stale": "Ktoś przed chwilą zmienił ten etap. Pokazujemy aktualny stan."
+      }
+    },
+    "look": {
+      "title": "Wygląd",
+      "lead": "Zapisuje się tylko w tej przeglądarce.",
+      "theme": "Motyw",
+      "light": "Jasny",
+      "dark": "Ciemny",
+      "palette": "Kolory"
     },
     "login": {
       "title": "Zaloguj się",
@@ -1917,7 +2052,7 @@
       "team": "Zespół",
       "you": "Ty",
       "waiting": "Czeka na pierwsze logowanie",
-      "soon": "Klienci i zadania pojawią się tutaj w kolejnych krokach."
+      "soon": "Zadania i wiadomości pojawią się tutaj w kolejnych krokach."
     },
     "profile": {
       "title": "Profil",
