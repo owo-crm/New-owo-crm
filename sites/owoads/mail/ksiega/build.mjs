@@ -34,7 +34,7 @@ const open = async (w, h, bg, html) => {
 };
 const shot = async (w, h, bg, html, file) => {
   const pg = await open(w, h, bg, html);
-  await pg.screenshot({ path: `${DIR}img/${file}`, ...(file.endsWith("jpg") ? { type: "jpeg", quality: 82 } : {}) });
+  await pg.screenshot({ path: `${DIR}img/${file}`, omitBackground: bg === "transparent", ...(file.endsWith("jpg") ? { type: "jpeg", quality: 82 } : {}) });
   await pg.close();
 };
 const gif = async (pg, frames, fps, draw, file, colors) => {
@@ -54,13 +54,13 @@ const big = (x, y, h, c, blur) => `<img src="${sygnet(c)}" style="left:${x}px;to
 const fade = (top, h, w = 600) => `<div style="left:0;top:${top}px;width:${w}px;height:${h}px;background:linear-gradient(180deg,${DEEP}00 0%,${DEEP}1a 18%,${DEEP}4d 36%,${DEEP}99 55%,${DEEP}d9 72%,${DEEP}f5 86%,${DEEP} 100%)"></div>`;
 const jobs = {
   async sygnet() {
-    // Bez hasła w nagłówku: niski nagłówek, list zaczyna się zaraz pod logo.
-    await shot(600, 330, DEEP, `
+    // Tło nagłówka (bez logo i tekstu): „Cześć [Imię]” jest żywym tekstem na nim. Dół przechodzi w kolor listu.
+    await shot(600, 440, DEEP, `
 ${glow(-200, -220, 560, 420, "#B7A9E6", 90, 0.95)}${glow(-60, 40, 620, 420, "#4A3BD6", 90, 0.85)}${glow(330, -120, 420, 760, "#1A1450", 70, 0.9)}
 ${big(318, -150, 900, "#C8C8D0", 10)}
-${fade(90, 220)}<div style="left:0;top:310px;width:600px;height:20px;background:${DEEP}"></div>
-${grain(600, 330, 0.55)}
-<img src="${logo(C.bone)}" style="left:32px;top:34px;width:144px">`, "sygnet.jpg");
+${fade(150, 260)}<div style="left:0;top:410px;width:600px;height:30px;background:${DEEP}"></div>
+${grain(600, 440, 0.55)}`, "sygnet-tlo.jpg");
+    await shot(144, 54, "transparent", `<img src="${logo(C.bone)}" style="left:0;top:0;width:144px">`, "sygnet-logo.png");
     // Ziarno pod tekstem: kafel bez szwów, ciemny, bez jasnych plam, więc tekst zawsze czytelny.
     await shot(300, 300, DEEP, grain(300, 300, 0.55), "sygnet-ziarno.jpg");
     await shot(170, 260, DEEP, `${glow(-40, 90, 260, 240, "#4A3BD6", 60, 0.7)}${big(34, -20, 420, "#C8C8D0", 7)}
@@ -152,8 +152,11 @@ ${pic("papier-dziekujemy.jpg", "DZIĘKUJEMY.", "#05050A")}
 const deepBg = `background-color:${DEEP};background-image:url(${IMG}/sygnet-ziarno.jpg);background-repeat:repeat`;
 html.sygnet = `<table ${T} width="100%" bgcolor="${DEEP}" background="${IMG}/sygnet-ziarno.jpg" style="width:100%;${deepBg};${F}"><tr><td align="center">
 <table ${T} width="600" style="width:100%;max-width:600px;text-align:left">
-${pic("sygnet.jpg", "OWO ADS", DEEP)}
-<tr><td style="padding:0 28px 0">${hello(C.bone, "#B9AEFF")}${text(C.bone)}</td></tr>
+<tr><td background="${IMG}/sygnet-tlo.jpg" style="background-image:url(${IMG}/sygnet-tlo.jpg);background-repeat:no-repeat;background-position:center top;background-size:100% auto;padding:34px 28px 0">
+<img src="${IMG}/sygnet-logo.png" width="144" height="54" alt="OWO ADS" style="display:block;border:0;width:144px;height:54px;color:${C.bone};font-size:24px;font-weight:bold">
+<div style="height:186px;line-height:186px;font-size:0">&nbsp;</div>
+${hello(C.bone, "#B9AEFF")}</td></tr>
+<tr><td style="padding:0 28px 0">${text(C.bone)}</td></tr>
 <tr><td style="padding:12px 28px 8px;font-size:24px;line-height:32px;font-weight:bold;letter-spacing:-.02em;color:${C.bone}">Masz pytanie? Odpisz albo zadzwoń.</td></tr>
 <tr><td><table ${T} width="100%" style="width:100%"><tr>
 <td valign="top" style="padding:30px 0 34px 28px">${who(C.bone, "#B9AEFF", C.bone)}
