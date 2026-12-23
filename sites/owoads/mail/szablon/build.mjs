@@ -1,7 +1,7 @@
 // Szablon zwykłego listu OWO Ads. Tło ze s. 5 Księgi marki V8 (poświata + rozmyty sygnet) jako tło całego listu,
 // żywy tekst na nim. Układ wzorowany na spokojnych listach z Pinteresta: dużo powietrza, duży tekst o zwykłej grubości,
 // drobne podpisy kapitalikami, podpis jak wizytówka (duże imię, podkreślony mail, dane w dwóch kolumnach).
-// Warianty: poswiata (tło s. 5), papier (Bone), void (czerń), electric (Electric), smuga (s. 17/19).
+// Warianty: poswiata (tło s. 5), papier (Bone), papier-smuga (Bone + smuga), void (czerń), electric (Electric), smuga (s. 17/19).
 // node sites/owoads/mail/szablon/build.mjs [--img]   → gotowe/<wariant>-list-*.html i <wariant>-podpis-*.html (+ img/ z Playwrightem)
 // Gdzie poczta nie pokazuje obrazków w tle (stary Outlook), zostaje ciemny fiolet: tekst nadal czytelny.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -53,6 +53,11 @@ ${glow(-120, 240, 840, 260, "#3B2FB8", 80, 0.75)}${glow(60, 300, 480, 160, "#6C5
 <div style="position:absolute;left:0;top:110px;width:600px;height:250px;background:linear-gradient(180deg,${ease.replaceAll(DEEP, "#04040C")})"></div>
 <div style="position:absolute;left:0;top:360px;width:600px;height:80px;background:#04040C"></div>${grain(600, 440, 0.6)}`, "smuga-tlo.jpg"),
     shot(300, 300, "#04040C", grain(300, 300, 0.6), "smuga-ziarno.jpg"),
+    // Smuga na jasnym tle (papier): ta sama pionowa smuga Electric, wygaszona w Bone. Ziarno tylko w świetle, żeby dół był czystym Bone.
+    shot(600, 440, "#EDEDE8", `${glow(384, -100, 64, 600, "#2B2BFF", 26, 0.95)}${glow(318, -100, 200, 600, "#6B6BFF", 56, 0.4)}${glow(500, -100, 28, 600, "#A9A9FF", 22, 0.55)}
+<div style="position:absolute;left:0;top:90px;width:600px;height:270px;background:linear-gradient(180deg,${ease.replaceAll(DEEP, "#EDEDE8")})"></div>
+<div style="position:absolute;left:0;top:360px;width:600px;height:80px;background:#EDEDE8"></div>
+<div style="position:absolute;left:0;top:0;width:600px;height:440px;-webkit-mask-image:radial-gradient(160px 300px at 420px 40px,#000 30%,transparent 100%)">${grain(600, 440, 0.35)}</div>`, "papier-smuga-tlo.jpg"),
     shot(300, 300, "#07070A", grain(300, 300, 0.5), "void-ziarno.jpg"),
     shot(14, 20, "transparent", `<img src="${svg("owo_mascot_white.svg", C.bone)}" style="position:absolute;left:0;top:0;height:20px">`, "list-sygnet.png"),
   ]);
@@ -63,6 +68,7 @@ ${glow(-120, 240, 840, 260, "#3B2FB8", 80, 0.75)}${glow(60, 300, 480, 160, "#6C5
 const V = {
   poswiata: { bg: DEEP, tile: "list-ziarno.jpg", top: "list-tlo.jpg", bottom: "list-dol.jpg", logo: "list-logo.png", syg: "list-sygnet.png", ink: "#EDEDE8", text: "#DCDCE4", mut: "#8F8CA8", acc: "#B9AEFF", line: "#2C2950", gapTop: 176 },
   papier: { bg: "#EDEDE8", logo: "list-logo-void.png", syg: "list-sygnet-void.png", ink: "#07070A", text: "#1C1C22", mut: "#4A4A55", acc: "#2B2BFF", line: "#C4C4CC", gapTop: 96 },
+  "papier-smuga": { bg: "#EDEDE8", top: "papier-smuga-tlo.jpg", logo: "list-logo-void.png", syg: "list-sygnet-void.png", ink: "#07070A", text: "#1C1C22", mut: "#4A4A55", acc: "#2B2BFF", line: "#C4C4CC", gapTop: 176 },
   void: { bg: "#07070A", tile: "void-ziarno.jpg", logo: "list-logo.png", syg: "list-sygnet.png", ink: "#EDEDE8", text: "#C4C4CC", mut: "#8C8C96", acc: "#6B6BFF", line: "#2A2A33", gapTop: 96 },
   electric: { bg: "#2B2BFF", logo: "list-logo.png", syg: "list-sygnet.png", ink: "#EDEDE8", text: "#EDEDE8", mut: "#CFCFFF", acc: "#EDEDE8", line: "#6B6BFF", gapTop: 96, under: true },
   smuga: { bg: "#04040C", tile: "smuga-ziarno.jpg", top: "smuga-tlo.jpg", logo: "list-logo.png", syg: "list-sygnet.png", ink: "#EDEDE8", text: "#C4C4CC", mut: "#8C8C96", acc: "#8FA0FF", line: "#1F2040", gapTop: 176 },
