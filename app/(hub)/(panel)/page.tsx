@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Mail, Phone, UserRound } from "lucide-react";
 import { Avatar } from "@/components/hub/avatar";
+import { PageTitle } from "@/components/hub/ui";
 import { getDb } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { hubEmails } from "@/lib/hub/access";
@@ -29,13 +30,13 @@ export default async function TodayPage() {
   return (
     <div className="mx-auto w-full max-w-[880px] px-5 py-7 md:px-10 md:py-10">
       <p className="text-ink-faint first-letter:uppercase">{today()}</p>
-      <h1 className="hub-h mt-1 text-[26px] leading-tight md:text-[30px]">
-        {t("hub.today.greeting", { name: profile.firstName || profile.email })}
-      </h1>
+      <div className="mt-1">
+        <PageTitle text={t("hub.today.greeting", { name: profile.firstName || profile.email })} />
+      </div>
 
       {missing.length > 0 && (
         <section className="hub-card mt-7 grid grid-cols-[36px_minmax(0,1fr)] items-start gap-x-4 gap-y-3 p-4 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:items-center sm:p-5">
-          <span className="grid size-9 flex-none place-items-center rounded-[9px] bg-[var(--hub-el-soft)] text-[var(--hub-el-ink)]">
+          <span className="grid size-9 flex-none place-items-center rounded-[9px] bg-[var(--accent-soft)] text-[var(--accent-text)]">
             <UserRound size={18} strokeWidth={1.75} />
           </span>
           <div>
@@ -66,7 +67,7 @@ export default async function TodayPage() {
                   <p className="flex items-center gap-2 font-medium">
                     <span className="truncate">{fullName(p) || p.email}</span>
                     {p.userId === userId && (
-                      <span className="rounded-md bg-surface-2 px-1.5 py-0.5 text-[11px] font-medium text-ink-soft">
+                      <span className="hub-chip">
                         {t("hub.today.you")}
                       </span>
                     )}

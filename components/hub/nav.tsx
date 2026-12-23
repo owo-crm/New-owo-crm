@@ -2,20 +2,37 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Sun } from "lucide-react";
+import { Building2, House, Mail, Moon, SquareCheckBig, Sun } from "lucide-react";
+import { motion } from "motion/react";
 import type { HubProfile } from "@/lib/hub/profile";
 import { Avatar } from "./avatar";
+import { currentTheme, setHubTheme } from "./look";
+import { EASE_MOVE } from "./ui";
 
-export type NavLabels = { main: string; today: string; profile: string; name: string };
+export type NavLabels = {
+  main: string;
+  today: string;
+  clients: string;
+  tasks: string;
+  mail: string;
+  profile: string;
+  name: string;
+  theme: string;
+};
 
-// Только готовые разделы: Klienci, Zadania, Poczta появятся здесь, когда будут сделаны.
-const items = (l: NavLabels) => [{ href: "/", icon: Sun, label: l.today }];
+// В меню видны только готовые разделы: сделал страницу → ready: true.
+const ITEMS = [
+  { key: "today", href: "/", icon: House, ready: true },
+  { key: "clients", href: "/klienci", icon: Building2, ready: false },
+  { key: "tasks", href: "/zadania", icon: SquareCheckBig, ready: false },
+  { key: "mail", href: "/poczta", icon: Mail, ready: false },
+] as const;
 
 const isActive = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 
 /**
- * Компьютер: узкая колонка слева (как в макетах). Телефон: панель снизу.
+ * Док из CRM Адама. Компьютер: пилюля слева. Телефон: панель снизу с подписями.
  * Тексты приходят с сервера: так в браузер не уходит весь messages/pl.json.
  */
 export function HubNav({
@@ -26,82 +43,92 @@ export function HubNav({
   labels: NavLabels;
 }) {
   const pathname = usePathname();
-  const ITEMS = items(labels);
+  const items = ITEMS.filter((i) => i.ready);
   const profileActive = isActive(pathname, "/profil");
+  const tip =
+    "pointer-events-none absolute left-[calc(100%+12px)] top-1/2 z-10 -translate-y-1/2 rounded-[10px] px-2.5 py-1.5 text-[13px] font-semibold whitespace-nowrap text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-hover:delay-300 group-focus-visible:opacity-100";
+  const spot = "absolute inset-0 rounded-full bg-white/[.14]";
+  const slide = { duration: 0.42, ease: EASE_MOVE };
   return (
     <>
       <nav
         aria-label={labels.main}
-        className="sticky top-0 hidden h-dvh w-16 flex-none flex-col items-center gap-1 border-r border-line py-3.5 md:flex"
+        className="hub-dock fixed top-1/2 left-3.5 z-30 hidden -translate-y-1/2 flex-col items-center gap-1 rounded-full p-2 md:flex"
       >
-        <Link
-          href="/"
-          aria-label={labels.name}
-          className="mb-3.5 grid size-[34px] place-items-center rounded-[9px] bg-accent"
-        >
+        <Link href="/" aria-label={labels.name} className="mb-1.5 grid size-11 place-items-center rounded-full bg-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/hub/owo-mascot.svg" alt="" width={14} height={20} />
+          <img src="/hub/owo-mascot.svg" alt="" width={16} height={23} />
         </Link>
-        {ITEMS.map(({ href, icon: Icon, label }) => {
+        {items.map(({ key, href, icon: Icon }) => {
           const on = isActive(pathname, href);
           return (
             <Link
-              key={href}
+              key={key}
               href={href}
-              title={label}
-              aria-label={label}
+              aria-label={labels[key]}
               aria-current={on ? "page" : undefined}
-              className={`relative grid size-10 place-items-center rounded-[10px] transition-colors ${
-                on ? "bg-surface-2 text-ink" : "text-ink-faint hover:bg-surface-2 hover:text-ink"
-              }`}
+              className={`group relative grid size-11 place-items-center rounded-full transition-opacity duration-150 ${on ? "" : "opacity-65 hover:opacity-100"}`}
             >
-              {on && <span aria-hidden className="absolute -left-3 top-2.5 h-5 w-[3px] rounded-sm bg-accent" />}
-              <Icon size={20} strokeWidth={1.75} />
+              {on && <motion.span layoutId="hub-dock" aria-hidden className={spot} transition={slide} />}
+              <Icon size={19} strokeWidth={1.75} className="relative" />
+              <span aria-hidden className={`hub-float ${tip}`}>
+                {labels[key]}
+              </span>
             </Link>
           );
         })}
-        <div className="flex-1" />
+        <span aria-hidden className="my-1 h-px w-6 bg-white/15" />
+        <button
+          type="button"
+          aria-label={labels.theme}
+          onClick={(e) => setHubTheme(currentTheme() === "dark" ? "light" : "dark", e.currentTarget)}
+          className="group relative grid size-11 cursor-pointer place-items-center rounded-full opacity-65 transition-opacity duration-150 hover:opacity-100"
+        >
+          <Moon size={19} strokeWidth={1.75} className="[.hub[data-theme=dark]_&]:hidden" />
+          <Sun size={19} strokeWidth={1.75} className="hidden [.hub[data-theme=dark]_&]:block" />
+          <span aria-hidden className={`hub-float ${tip}`}>
+            {labels.theme}
+          </span>
+        </button>
         <Link
           href="/profil"
-          title={labels.profile}
           aria-label={labels.profile}
           aria-current={profileActive ? "page" : undefined}
-          className={`grid size-10 place-items-center rounded-full ${profileActive ? "ring-2 ring-accent" : ""}`}
+          className="group relative grid size-11 place-items-center rounded-full"
         >
-          <Avatar profile={me} size={30} />
+          {profileActive && <motion.span layoutId="hub-dock" aria-hidden className={spot} transition={slide} />}
+          <span className="relative">
+            <Avatar profile={me} size={32} />
+          </span>
+          <span aria-hidden className={`hub-float ${tip}`}>
+            {labels.profile}
+          </span>
         </Link>
       </nav>
 
       <nav
         aria-label={labels.main}
-        className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bg-bg/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+        className="hub-dock fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[440px] rounded-[26px] p-1.5 md:hidden"
       >
-        {ITEMS.map(({ href, icon: Icon, label }) => {
-          const on = isActive(pathname, href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={on ? "page" : undefined}
-              className={`flex h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium ${
-                on ? "text-ink" : "text-ink-faint"
-              }`}
-            >
-              <Icon size={20} strokeWidth={1.75} />
-              {label}
-            </Link>
-          );
-        })}
-        <Link
-          href="/profil"
-          aria-current={profileActive ? "page" : undefined}
-          className={`flex h-14 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium ${
-            profileActive ? "text-ink" : "text-ink-faint"
-          }`}
-        >
-          <Avatar profile={me} size={22} />
-          {labels.profile}
-        </Link>
+        {[...items.map((i) => ({ ...i, label: labels[i.key] })), { key: "profile", href: "/profil", icon: null, label: labels.profile }].map(
+          ({ key, href, icon: Icon, label }) => {
+            const on = isActive(pathname, href);
+            return (
+              <Link
+                key={key}
+                href={href}
+                aria-current={on ? "page" : undefined}
+                className={`relative flex h-[52px] flex-1 flex-col items-center justify-center gap-1 text-[12px] leading-none font-semibold ${on ? "" : "opacity-65"}`}
+              >
+                {on && (
+                  <motion.span layoutId="hub-bar" aria-hidden className="absolute inset-0 rounded-[20px] bg-white/[.14]" transition={slide} />
+                )}
+                {Icon ? <Icon size={20} strokeWidth={1.75} className="relative" /> : <Avatar profile={me} size={20} />}
+                <span className="relative">{label}</span>
+              </Link>
+            );
+          },
+        )}
       </nav>
     </>
   );
