@@ -54,11 +54,16 @@ export async function sendDraftAction(
   const outcome = queued === "queued" ? await deliver(db, process.env, draft.id) : queued;
   refresh();
   if (outcome === "gone") return error(t("hub.mail.errors.gone"));
+  if (outcome === "own_box_needed") return error(t("hub.mail.errors.ownBox"));
   if (outcome === "not_connected") {
     const { rows } = await db.query<{ address: string }>(
       "select address from hub.mail_boxes where organization_id = $1 and id = $2", [organizationId, draft.boxId],
     );
     return error(t("hub.mail.errors.notConnected", { box: rows[0]?.address ?? "" }));
+  }
+  if (outcome === "rejected") {
+    const { rows } = await db.query("select 1 from hub.mail_boxes where organization_id = $1 and id = $2 and provider = 'group'", [organizationId, draft.boxId]);
+    if (rows.length) return error(t("hub.mail.errors.groupRejected"));
   }
   if (outcome !== "sent" && outcome !== "scheduled") return error(t(`hub.mail.errors.send.${outcome}`));
   return { ok: true, outcome };

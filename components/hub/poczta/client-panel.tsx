@@ -63,7 +63,7 @@ function ClientMark({ name, size = 40 }: { name: string; size?: number }) {
 }
 
 /** Что стало с последним нашим письмом. */
-function Tracking({ thread }: { thread: Thread }) {
+export function Tracking({ thread }: { thread: Thread }) {
   const { copy, now } = useMail();
   const t = copy.track;
   const index = thread.messages.findLastIndex((m) => m.direction === "out" && m.sentAt);

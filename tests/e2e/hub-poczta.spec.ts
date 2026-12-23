@@ -99,6 +99,13 @@ test("Poczta: ответ, план, новое письмо, шаблон", asyn
     await page.getByRole("button", { name: /^Foldery/ }).click();
     await page.getByRole("option", { name: "Raporty" }).click();
     await expect(page).toHaveURL(/f=raporty$/);
-    await expect(page.getByRole("link", { name: /Raport tygodniowy/ })).toBeVisible();
-  }
+  } else await page.goto("/poczta?f=raporty");
+  // Рапорты: слева клиенты, справа таймлайн по месяцам с пропуском.
+  await page.getByRole("list", { name: "Klienci z raportami" }).getByRole("link", { name: /^Agent w Kapeluszu/ }).click();
+  const timeline = page.getByRole("article", { name: "Agent w Kapeluszu" });
+  await expect(timeline.getByText("Nie wysłano")).toHaveCount(1);
+  await timeline.getByRole("link", { name: /Raport tygodniowy/ }).first().click();
+  await expect(timeline.getByText(/Wydatki łącznie/)).toBeVisible();
+  await expect(timeline.getByRole("link", { name: /google-ads\.pdf/ })).toBeVisible();
+  await noOverflow(page);
 });

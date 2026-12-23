@@ -16,9 +16,9 @@ const PARALLEL = 4;
 /** Картинка меньше этого размера внутри письма: значок или логотип из подписи. */
 const SMALL_INLINE = 20_000;
 
-type Box = { id: string; address: string; kind: string; connectionId: string | null };
+type Box = { id: string; address: string; kind: string; provider: string; connectionId: string | null };
 type Found = {
-  entry: ZohoEntry; folder: string; direction: "in" | "out"; box: Box; at: string;
+  entry: ZohoEntry; folder: string; direction: "in" | "out"; box: Box; at: string; writtenAt: string | null;
   from: Person; recipients: Person[]; subject: string; read: boolean;
 };
 type NewFile = { name: string; mime: string; content: Uint8Array };
@@ -27,7 +27,8 @@ const externalId = (account: string, id: string) => `${account}:${id}`;
 
 /** Чьё это письмо. null: копия письма на общий ящик, который загружает другое подключение. */
 function sort(entry: ZohoEntry, folder: string, direction: "in" | "out", connectionId: string, boxes: Box[]): Found | null {
-  const own = boxes.filter((b) => b.connectionId === connectionId);
+  // Письма группы приходят в ящик каждого участника, поэтому группа своя для любого подключения.
+  const own = boxes.filter((b) => b.connectionId === connectionId || b.provider === "group");
   const from: Person = { name: "", email: parseAddresses(entry.fromAddress)[0]?.email ?? "" };
   const sender = cleanLine(entry.sender, 200);
   if (sender && !sender.includes("@")) from.name = sender.replace(/"/g, "");
@@ -35,11 +36,13 @@ function sort(entry: ZohoEntry, folder: string, direction: "in" | "out", connect
   const has = (b: Box) => (direction === "out" ? from.email === b.address : recipients.some((r) => r.email === b.address));
   const match = own.filter(has).sort((a, b) => Number(b.kind === "shared") - Number(a.kind === "shared"))[0];
   if (!match && direction === "in" && boxes.some((b) => b.connectionId && b.connectionId !== connectionId && has(b))) return null;
-  const box = match ?? own.find((b) => b.kind === "personal") ?? own[0];
+  const box = match ?? own.find((b) => b.kind === "personal") ?? own.find((b) => b.provider !== "group");
   const time = Number(entry.receivedTime) || Number(entry.sentDateInGMT);
   if (!box || !time) return null;
+  const written = Number(entry.sentDateInGMT);
   return {
     entry, folder, direction, box, from, recipients, at: new Date(Math.min(time, Date.now())).toISOString(),
+    writtenAt: written > 0 && written < 4e12 ? new Date(written).toISOString() : null,
     subject: cleanLine(entry.subject, 500), read: entry.status === "1",
   };
 }
@@ -51,7 +54,8 @@ async function findNew(db: Database, api: ZohoApi, c: Connection, boxes: Box[], 
   for (let page = 0; page < 25; page++) {
     const entries = await api.list(c.accountId, folder, page * PAGE + 1, PAGE);
     const { rows } = await db.query<{ id: string }>(
-      "select external_id as id from hub.mail_messages where organization_id = $1 and external_id = any($2::text[])",
+      `select external_id as id from hub.mail_messages where organization_id = $1 and external_id = any($2::text[])
+       union all select external_id from hub.mail_copies where organization_id = $1 and external_id = any($2::text[])`,
       [c.organizationId, entries.map((e) => externalId(c.accountId, e.messageId))],
     );
     const known = new Set(rows.map((r) => r.id));
@@ -63,7 +67,7 @@ async function findNew(db: Database, api: ZohoApi, c: Connection, boxes: Box[], 
         continue;
       }
       const item = sort(entry, folder, direction, c.id, boxes);
-      if (item) found.push(item);
+      if (item && !(await asService(db, (tx) => linkCopy(tx, c, item)))) found.push(item);
     }
     if (entries.length < PAGE || old || (c.backfilled && known.size)) break;
   }
@@ -73,7 +77,7 @@ async function findNew(db: Database, api: ZohoApi, c: Connection, boxes: Box[], 
 export async function syncConnection(db: Database, env: Env, c: Connection, request: Fetch = fetch) {
   const api = apiFor(db, env, c, request);
   const { rows: boxes } = await db.query<Box>(
-    `select id, address, kind, connection_id as "connectionId" from hub.mail_boxes where organization_id = $1 and kind <> 'system'`,
+    `select id, address, kind, provider, connection_id as "connectionId" from hub.mail_boxes where organization_id = $1 and kind <> 'system'`,
     [c.organizationId],
   );
   const found = [
@@ -95,7 +99,7 @@ export async function syncConnection(db: Database, env: Env, c: Connection, requ
   await db.query("update hub.mail_connections set backfilled = backfilled or $2, failures = 0, next_sync_at = $3 where id = $1", [
     c.id, complete, new Date(Date.now() + (complete ? 55_000 : 5_000)).toISOString(),
   ]);
-  await db.query("update hub.mail_boxes set synced_at = now(), problem = '' where organization_id = $1 and connection_id = $2", [
+  await db.query("update hub.mail_boxes set synced_at = now(), problem = '' where organization_id = $1 and (connection_id = $2 or provider = 'group')", [
     c.organizationId, c.id,
   ]);
   return stored;
@@ -130,17 +134,18 @@ async function store(tx: Queryable, c: Connection, m: Found, text: string, files
   const id = externalId(c.accountId, m.entry.messageId);
   const thread = m.entry.threadId ? externalId(c.accountId, m.entry.threadId) : null;
   if (m.direction === "out" && (await linkOwn(tx, c.organizationId, m, id, thread))) return false;
+  if (await linkCopy(tx, c, m)) return false;
   const others = m.direction === "in" ? [m.from] : m.recipients;
   const threadId = (await findThread(tx, c.organizationId, m, thread, others)) ?? (await createThread(tx, c, m, others));
   const row = await one<{ id: string }>(
     tx,
     `insert into hub.mail_messages (organization_id, thread_id, direction, status, from_name, from_email, recipients, subject,
-                                    body_text, track, sent_at, external_id, external_thread)
-     values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, false, $10, $11, $12)
+                                    body_text, track, sent_at, external_id, external_thread, written_at)
+     values ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, false, $10, $11, $12, $13)
      on conflict (organization_id, external_id) where external_id is not null do nothing returning id`,
     [
       c.organizationId, threadId, m.direction, m.direction === "in" ? "received" : "sent", m.from.name, m.from.email,
-      JSON.stringify(m.recipients), m.subject, text, m.at, id, thread,
+      JSON.stringify(m.recipients), m.subject, text, m.at, id, thread, m.writtenAt,
     ],
   );
   if (!row) return false;
@@ -150,16 +155,48 @@ async function store(tx: Queryable, c: Connection, m: Found, text: string, files
       [c.organizationId, row.id, f.name, f.mime, f.content.byteLength, f.content],
     );
   }
-  if (m.direction === "in" && m.read) {
-    // Прочитано в Zoho: в Hub это письмо уже не новое ни для кого.
-    await tx.query(
-      `insert into hub.mail_reads (organization_id, thread_id, user_id, read_at)
-       select $1, $2, user_id, $3 from hub.profiles where organization_id = $1
-       on conflict (organization_id, thread_id, user_id) do update set read_at = greatest(hub.mail_reads.read_at, excluded.read_at)`,
-      [c.organizationId, threadId, m.at],
-    );
-  }
+  await markRead(tx, c, m, threadId);
   return true;
+}
+
+/** Прочитано в Zoho: в Hub письмо уже не новое ни для кого. Копию письма группы прочитал только владелец ящика. */
+async function markRead(tx: Queryable, c: Connection, m: Found, threadId: string) {
+  if (m.direction !== "in" || !m.read) return;
+  await tx.query(
+    `insert into hub.mail_reads (organization_id, thread_id, user_id, read_at)
+     select $1, $2, user_id, $3 from hub.profiles where organization_id = $1 and (not $4::boolean or user_id = $5)
+     on conflict (organization_id, thread_id, user_id) do update set read_at = greatest(hub.mail_reads.read_at, excluded.read_at)`,
+    [c.organizationId, threadId, m.at, m.box.provider === "group", c.userId],
+  );
+}
+
+/**
+ * Письмо группы уже загружено из ящика другого участника: запоминаем номер копии и второй раз не показываем.
+ * Сверяем дату из самого письма, она у копий одна. Лучше показать письмо дважды, чем потерять чужое похожее,
+ * поэтому время получения годится только для писем, загруженных до появления этой даты.
+ */
+async function linkCopy(tx: Queryable, c: Connection, m: Found) {
+  if (m.box.provider !== "group" || m.direction !== "in") return false;
+  // Два ящика могут загружаться одновременно, например во время выкладки.
+  await tx.query("select pg_advisory_xact_lock(hashtext($1))", [`hub-mail-group:${m.box.id}`]);
+  const row = await one<{ threadId: string }>(
+    tx,
+    `with same as (
+       select x.id, x.thread_id from hub.mail_messages x
+         join hub.mail_threads t on t.organization_id = x.organization_id and t.id = x.thread_id
+        where x.organization_id = $1 and t.box_id = $2 and x.direction = 'in' and x.from_email = $3 and x.subject = $4
+          and x.external_id not like $5
+          and (x.written_at = $6 or (x.written_at is null and x.sent_at between $7::timestamptz - interval '2 minutes' and $7::timestamptz + interval '2 minutes'))
+          and not exists (select 1 from hub.mail_copies k where k.organization_id = $1 and k.message_id = x.id and k.external_id like $5)
+        order by abs(extract(epoch from x.sent_at - $7::timestamptz)) limit 1),
+     copy as (
+       insert into hub.mail_copies (organization_id, external_id, message_id) select $1, $8, id from same
+       on conflict do nothing)
+     select thread_id as "threadId" from same`,
+    [c.organizationId, m.box.id, m.from.email, m.subject, `${c.accountId}:%`, m.writtenAt, m.at, externalId(c.accountId, m.entry.messageId)],
+  );
+  if (row) await markRead(tx, c, m, row.threadId);
+  return Boolean(row);
 }
 
 /** Письмо, отправленное из Hub, приходит в «Sent»: дописываем ему номер, а не создаём копию. */

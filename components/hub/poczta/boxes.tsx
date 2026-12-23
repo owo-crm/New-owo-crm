@@ -12,17 +12,20 @@ import { BoxAvatar, fill, personName, senderProfile, useMail } from "./context";
 export type ConnectResult = keyof ReturnType<typeof useMail>["copy"]["boxes"]["results"];
 
 function BoxRow({ box, ready, index, onDisconnect }: { box: MailBox; ready: boolean; index: number; onDisconnect: () => void }) {
-  const { copy, me, team, now } = useMail();
+  const { copy, me, team, now, boxes } = useMail();
   const c = copy.boxes;
   const zoho = box.provider === "zoho";
+  const group = box.provider === "group";
   const mine = box.kind === "shared" || box.address === me.email;
   const [state, tone] =
     box.provider === "demo" ? ([c.demo, undefined] as const)
+    : group ? ([c.group, "ok"] as const)
     : !zoho ? ([c.off, undefined] as const)
     : box.problem ? ([c[box.problem], box.problem === "auth" ? "urgent" : "hold"] as const)
     : ([c.on, "ok"] as const);
   const note =
     zoho ? (box.syncedAt ? fill(c.synced, { when: messageTime(box.syncedAt, new Date(now)) }) : c.waiting)
+    : group ? fill(c.groupNote, { boxes: boxes.filter((b) => b.kind === "personal" && b.provider === "zoho").map((b) => b.address).join(", ") })
     : box.kind === "shared" ? c.sharedNote
     : mine ? "" : fill(c.ownerOnly, { name: personName(senderProfile(box, team, me)) });
   return (
@@ -37,11 +40,12 @@ function BoxRow({ box, ready, index, onDisconnect }: { box: MailBox; ready: bool
           <span className="hub-chip" data-tone={tone}>{state}</span>
         </p>
         {note && <p className="mt-0.5 text-[13px] text-ink-faint first-letter:uppercase">{note}</p>}
+        {group && <p className="mt-1 max-w-[60ch] text-[13px] text-ink-faint">{fill(c.groupSend, { box: box.address })}</p>}
       </div>
       {ready && mine && (!zoho || box.problem === "auth") && (
         // Обычная ссылка, не Link: дальше открывается сайт Zoho.
-        <a href={`/poczta/zoho/start?box=${box.id}`} className="hub-btn hub-btn-pri">
-          <Plug size={16} strokeWidth={1.75} /> {zoho ? c.reconnect : c.connect}
+        <a href={`/poczta/zoho/start?box=${box.id}`} className={`hub-btn ${group ? "hub-btn-ghost" : "hub-btn-pri"}`}>
+          <Plug size={16} strokeWidth={1.75} /> {group ? c.groupLogin : zoho ? c.reconnect : c.connect}
         </a>
       )}
       {zoho && box.connectedBy === me.userId && (

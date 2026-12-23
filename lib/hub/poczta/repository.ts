@@ -1,4 +1,6 @@
 import { asUser, one, type Database, type Queryable } from "../../db/core.ts";
+import { OWN_ZOHO_BOX } from "./connection.ts";
+import type { ReportRow } from "./reports.ts";
 import { htmlToText, inlineFileIds, sanitizeHtml } from "./html.ts";
 import type {
   Counts, DraftInput, Filter, Folder, MailBox, MailEvent, MailFile, MailMessage, MailTemplate, TemplateInput, Thread, ThreadRow,
@@ -65,6 +67,24 @@ export function listThreads(db: Database, userId: string, organizationId: string
         order by th.at ${query.folder === "zaplanowane" ? "asc" : "desc"}, th.id
         limit $6`,
       [organizationId, userId, query.boxId ?? null, query.filter ?? "wszystkie", q, query.limit ?? 60],
+    );
+    return rows;
+  });
+}
+
+/** Рапорты за год с небольшим: из них собираются таймлайны. Поиск и группировка дальше, в reports.ts. */
+export function listReports(db: Database, userId: string, organizationId: string) {
+  return asUser(db, userId, async (tx) => {
+    const { rows } = await tx.query<ReportRow>(
+      `select t.id as "threadId", m.subject, m.recipients, m.status, m.sent_at as "sentAt", t.client_id as "clientId", c.name as "clientName",
+              (select count(*)::int from hub.mail_events e where e.organization_id = $1 and e.message_id = m.id and e.type = 'opened') as opened,
+              exists (select 1 from hub.mail_events e where e.organization_id = $1 and e.message_id = m.id and e.type = 'delivered') as delivered
+         from hub.mail_threads t
+         join hub.mail_messages m on m.organization_id = t.organization_id and m.thread_id = t.id and m.direction = 'out' and m.sent_at is not null
+         left join hub.clients c on c.organization_id = t.organization_id and c.id = t.client_id
+        where t.organization_id = $1 and t.category = 'report' and m.sent_at > now() - interval '400 days'
+        order by m.sent_at desc limit 3000`,
+      [organizationId],
     );
     return rows;
   });
@@ -231,7 +251,7 @@ export function saveDraft(db: Database, userId: string, organizationId: string, 
 }
 
 /** queued: письмо взято в отправку, дальше его отправляет delivery.ts. */
-export type SendOutcome = "sent" | "scheduled" | "queued" | "not_connected" | "gone";
+export type SendOutcome = "sent" | "scheduled" | "queued" | "not_connected" | "own_box_needed" | "gone";
 
 /**
  * Отправка. Ящик не подключён: письмо остаётся черновиком («not_connected»). Zoho: письмо становится
@@ -246,8 +266,13 @@ export function sendDraft(
     const box = await one<{ provider: string }>(
       tx, "select provider from hub.mail_boxes where organization_id = $1 and id = $2", [organizationId, input.boxId],
     );
-    if (box?.provider !== "demo" && box?.provider !== "zoho") return "not_connected";
-    if (scheduledAt || box.provider === "zoho") {
+    const real = box?.provider === "zoho" || box?.provider === "group";
+    if (!real && box?.provider !== "demo") return "not_connected";
+    if (box?.provider === "group") {
+      const own = await one(tx, `select 1 from hub.mail_boxes o where o.organization_id = $1 and ${OWN_ZOHO_BOX("$2")}`, [organizationId, userId]);
+      if (!own) return "own_box_needed";
+    }
+    if (scheduledAt || real) {
       await tx.query(
         `update hub.mail_messages set status = 'scheduled', scheduled_at = coalesce($3, now()), send_error = '', send_attempts = 0,
                 sending_at = case when $3::timestamptz is null then now() end
