@@ -1,4 +1,4 @@
--- 0071 · OWO Hub: задачи команды (решение 073, docs/hub/00-koncepcja.md, раздел 2.2).
+-- 0071 · OWO Hub: задачи команды (решение 074, docs/hub/00-koncepcja.md, раздел 2.2).
 -- Задача может принадлежать клиенту (hub.clients, миграция 0070) или быть внутренней (client_id is null).
 -- Подзадачи: один уровень, та же таблица (parent_id). Все участники Hub видят и меняют всё.
 
@@ -13,9 +13,9 @@ create table hub.tasks (
   priority         text not null default 'normal' check (priority in ('normal', 'high')),
   due_on           date,
   assignee_id      uuid,
-  -- Шаг пути клиента до запуска рекламы (задачи из шаблона онбординга).
+  -- Шаг пути клиента до запуска рекламы (шаблон онбординга). Коды те же, что STEPS в lib/hub/clients.ts.
   step_key         text check (step_key in
-                     ('spotkanie', 'oferta', 'akceptacja', 'dostepy', 'materialy', 'kampania', 'start')),
+                     ('meeting', 'offer', 'approval', 'access', 'materials', 'campaign', 'launch')),
   -- Письмо, из которого сделана задача (ветка почты). Без внешнего ключа: почта живёт отдельно.
   source_thread_id uuid,
   position         integer not null default 0,
@@ -155,7 +155,7 @@ create policy "members read hub task events" on hub.task_events
 
 revoke all on hub.tasks, hub.task_comments, hub.task_events from anon, authenticated;
 grant select, delete on hub.tasks to authenticated;
-grant insert (organization_id, client_id, parent_id, title, description, status, priority, due_on,
+grant insert (id, organization_id, client_id, parent_id, title, description, status, priority, due_on,
               assignee_id, step_key, source_thread_id, position) on hub.tasks to authenticated;
 grant update (client_id, title, description, status, priority, due_on, assignee_id, position)
   on hub.tasks to authenticated;

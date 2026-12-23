@@ -133,6 +133,16 @@ create policy "members update" on leads for update using (is_member(organization
 | `hub.clients` | (organization_id, id) unique, name, about (одна строка), owner_id → hub.profiles (ушёл → null), stage 0–7 (закрытые шаги до запуска рекламы), stage_since (ставит триггер), archived_at — миграция `20261224000070`, все участники Hub читают и меняют |
 | `hub.client_contacts` | client_id → hub.clients, name, role, email (нижний регистр), phone (E.164 или пусто) |
 | `hub.client_links` | client_id → hub.clients, kind (site, crm, meta_ads, google_ads, analytics, search_console, drive, figma, hosting, other), url (http/https), label; один вид на клиента |
+| `hub.tasks` (0071) | client_id → `hub.clients` (null = внутренняя; клиента с задачами удалить нельзя, только в архив), parent_id (подзадача, один уровень; клиент всегда как у задачи), title, description, status `todo/doing/review/done`, priority `normal/high`, due_on (date), assignee_id → memberships, step_key (шаг онбординга, один на клиента), source_thread_id (письмо, без внешнего ключа), position, created_by, done_at (ставит триггер) — видят и меняют все участники Hub |
+| `hub.task_comments` (0071) | task_id, author_id (только от своего имени), body — удалить можно только свой |
+| `hub.task_events` (0071) | task_id, actor_id, kind `created/status/assignee/due/client`, old_value, new_value — пишет только триггер, у пользователей только чтение |
+| `hub.mail_boxes` (0072) | address, kind (personal, shared, system), provider (`none` = не подключён, `demo` = только локальная примерная база), position. Пользователи только читают |
+| `hub.mail_threads` (0072) | box_id, client_id (удалили клиента → null), subject, category (mail, report, notification), assignee_id (кто взял письмо), closed_at («не требует ответа» до следующего письма), last_at (ставит триггер) |
+| `hub.mail_messages` (0072) | thread_id, direction, status (received, draft, scheduled, sent, bounced), from, recipients (jsonb), subject, body_html (очищен `sanitizeHtml`), body_text, author_id, track, sent_at, scheduled_at |
+| `hub.mail_reads` (0072) | (thread_id, user_id), read_at. Прочитано у каждого своё |
+| `hub.mail_events` (0072) | message_id, type (sent, delivered, opened, clicked, bounced), detail, at |
+| `hub.mail_files` (0072) | message_id (null до сохранения черновика), name, mime, size (до 10 МБ), inline, content (bytea) |
+| `hub.mail_templates` (0072) | name, category, subject, body_html с полями `{imię}`, `{firma}` |
 
 ## Правила
 
