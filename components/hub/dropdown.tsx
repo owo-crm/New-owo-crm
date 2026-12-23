@@ -5,7 +5,7 @@
  * На компьютере открываются у кнопки, на телефоне листом снизу. Основа — атрибут popover:
  * работает и внутри Modal, клик мимо и Esc закрывают только список.
  */
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject, type ToggleEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject, type ToggleEvent } from "react";
 import { flushSync } from "react-dom";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { addDays, addMonths, monthGrid } from "@/lib/hub/calendar";
@@ -51,6 +51,29 @@ export function Dropdown({
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  // Нажатие мимо закрывает только список: браузер сам пропускает его к странице под затемнением.
+  // На компьютере затемнения нет, там гасим лишь клик по фону окна, иначе закрылось бы и окно.
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Element;
+      if (menu.current?.contains(target) || button.current?.contains(target)) return;
+      if (!matchMedia("(max-width: 767.98px)").matches && target.tagName !== "DIALOG") return;
+      // Живёт дольше эффекта: список закрывается раньше, чем приходит click.
+      const stop = new AbortController();
+      const { signal } = stop;
+      const swallow = (click: Event) => {
+        click.preventDefault();
+        click.stopPropagation();
+        stop.abort();
+      };
+      window.addEventListener("click", swallow, { capture: true, signal });
+      for (const next of ["pointerdown", "pointercancel", "keydown"])
+        window.addEventListener(next, () => stop.abort(), { capture: true, signal });
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    return () => document.removeEventListener("pointerdown", onDown, true);
+  }, [open, menu]);
   const place = (e: ToggleEvent<HTMLDivElement>) => {
     if (e.newState !== "open" || !button.current) return;
     const r = button.current.getBoundingClientRect();
