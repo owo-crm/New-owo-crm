@@ -63,8 +63,6 @@ ${grain(600, 440, 0.55)}`, "sygnet-tlo.jpg");
     await shot(144, 54, "transparent", `<img src="${logo(C.bone)}" style="left:0;top:0;width:144px">`, "sygnet-logo.png");
     // Ziarno pod tekstem: kafel bez szwów, ciemny, bez jasnych plam, więc tekst zawsze czytelny.
     await shot(300, 300, DEEP, grain(300, 300, 0.55), "sygnet-ziarno.jpg");
-    await shot(170, 260, DEEP, `${glow(-40, 90, 260, 240, "#4A3BD6", 60, 0.7)}${big(34, -20, 420, "#C8C8D0", 7)}
-<div style="left:0;top:0;width:170px;height:260px;background:linear-gradient(90deg,${DEEP} 0,${DEEP}00 90px),linear-gradient(180deg,${DEEP} 0,${DEEP}00 110px)"></div>${grain(170, 260)}`, "sygnet-podpis.jpg");
   },
   async smuga() {
     await shot(600, 520, "#04040C", `
@@ -157,12 +155,10 @@ html.sygnet = `<table ${T} width="100%" bgcolor="${DEEP}" background="${IMG}/syg
 <div style="height:186px;line-height:186px;font-size:0">&nbsp;</div>
 ${hello(C.bone, "#B9AEFF")}</td></tr>
 <tr><td style="padding:0 28px 0">${text(C.bone)}</td></tr>
-<tr><td style="padding:12px 28px 8px;font-size:24px;line-height:32px;font-weight:bold;letter-spacing:-.02em;color:${C.bone}">Masz pytanie? Odpisz albo zadzwoń.</td></tr>
-<tr><td><table ${T} width="100%" style="width:100%"><tr>
-<td valign="top" style="padding:30px 0 34px 28px">${who(C.bone, "#B9AEFF", C.bone)}
-<div style="padding-top:22px;font-size:11px;line-height:14px;font-weight:bold;letter-spacing:.065em;color:${C.ash}">GŁOŚNIEJ NIŻ RESZTA.</div></td>
-<td width="170" valign="bottom" align="right" style="width:170px;font-size:0;line-height:0"><img src="${IMG}/sygnet-podpis.jpg" width="170" height="260" alt="" style="display:block;border:0;width:170px;height:260px"></td>
-</tr></table></td></tr>
+<tr><td style="padding:12px 28px 48px;font-size:24px;line-height:32px;font-weight:bold;letter-spacing:-.02em;color:${C.bone}">Masz pytanie? Odpisz albo zadzwoń.</td></tr>
+<!-- Stopka: własna czarna (Void) plansza z linią Electric, bez drugiego tła ze s. 5. -->
+<tr><td bgcolor="${C.void}" style="background:${C.void};border-top:3px solid ${C.el};padding:32px 28px 36px">${who(C.bone, "#B9AEFF", C.bone)}
+<div style="padding-top:22px;font-size:11px;line-height:14px;font-weight:bold;letter-spacing:.065em;color:${C.ash}">GŁOŚNIEJ NIŻ RESZTA.</div></td></tr>
 </table></td></tr></table>`;
 for (const k of Object.keys(html)) writeFileSync(`${DIR}${k}.html`, `<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>List OWO Ads: ${k}</title></head><body style="margin:0">
