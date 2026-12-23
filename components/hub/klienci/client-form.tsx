@@ -7,6 +7,8 @@ import { createClientAction, setArchivedAction, updateClientAction } from "@/lib
 import { STEPS, type HubClient } from "@/lib/hub/clients";
 import { fill } from "@/lib/hub/fill";
 import { fullName } from "@/lib/hub/profile";
+import { Avatar } from "../avatar";
+import { Select } from "../dropdown";
 import { Modal, useToast } from "../ui";
 import { Field } from "./field";
 import type { ClientsCopy, Partner, UiCopy } from "./shared";
@@ -33,6 +35,8 @@ export function ClientForm({
   const router = useRouter();
   const toast = useToast();
   const [pending, start] = useTransition();
+  const [ownerId, setOwnerId] = useState(client ? (client.ownerId ?? "") : me);
+  const [stage, setStage] = useState("0");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const submit = (data: FormData) =>
@@ -71,29 +75,30 @@ export function ClientForm({
         <Field name="name" label={f.name} error={errors.name} defaultValue={client?.name} maxLength={120} autoComplete="off" autoFocus />
         <Field name="about" label={f.about} hint={f.aboutHint} error={errors.about} defaultValue={client?.about} maxLength={160} autoComplete="off" />
         <div className={`grid gap-4 ${client ? "" : "sm:grid-cols-2"}`}>
-          <label>
+          <div>
             <span className="hub-label">{f.owner}</span>
-            <select name="ownerId" className="hub-input" defaultValue={client ? (client.ownerId ?? "") : me}>
-              {team.map((p) => (
-                <option key={p.userId} value={p.userId}>
-                  {fullName(p) || p.email}
-                </option>
-              ))}
-              <option value="">{f.nobody}</option>
-            </select>
-          </label>
+            <Select
+              name="ownerId"
+              label={f.owner}
+              value={ownerId}
+              onChange={setOwnerId}
+              options={[
+                ...team.map((p) => ({ id: p.userId, label: fullName(p) || p.email, icon: <Avatar profile={p} size={22} /> })),
+                { id: "", label: f.nobody },
+              ]}
+            />
+          </div>
           {!client && (
-            <label>
+            <div>
               <span className="hub-label">{f.stage}</span>
-              <select name="stage" className="hub-input" defaultValue={0}>
-                {STEPS.map((s, i) => (
-                  <option key={s} value={i}>
-                    {copy.steps[s]}
-                  </option>
-                ))}
-                <option value={STEPS.length}>{copy.live}</option>
-              </select>
-            </label>
+              <Select
+                name="stage"
+                label={f.stage}
+                value={stage}
+                onChange={setStage}
+                options={[...STEPS.map((step, i) => ({ id: String(i), label: copy.steps[step] })), { id: String(STEPS.length), label: copy.live }]}
+              />
+            </div>
           )}
         </div>
         <div className="mt-2 flex items-center gap-2">
