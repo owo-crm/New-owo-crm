@@ -1,7 +1,8 @@
 // Szablon zwykłego listu OWO Ads. Tło ze s. 5 Księgi marki V8 (poświata + rozmyty sygnet) jako tło całego listu,
 // żywy tekst na nim. Układ wzorowany na spokojnych listach z Pinteresta: dużo powietrza, duży tekst o zwykłej grubości,
 // drobne podpisy kapitalikami, podpis jak wizytówka (duże imię, podkreślony mail, dane w dwóch kolumnach).
-// node sites/owoads/mail/szablon/build.mjs [--img]   → gotowe/list-*.html i podpis-*.html (+ img/ z Playwrightem)
+// Warianty: poswiata (tło s. 5), papier (Bone), void (czerń), electric (Electric), smuga (s. 17/19).
+// node sites/owoads/mail/szablon/build.mjs [--img]   → gotowe/<wariant>-list-*.html i <wariant>-podpis-*.html (+ img/ z Playwrightem)
 // Gdzie poczta nie pokazuje obrazków w tle (stary Outlook), zostaje ciemny fiolet: tekst nadal czytelny.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -10,7 +11,7 @@ const DIR = fileURLToPath(new URL(".", import.meta.url));
 const ROOT = fileURLToPath(new URL("../../../../", import.meta.url));
 const IMG = process.env.MAIL_IMG ?? "https://owocrm.com/ads/mail";
 const DEEP = "#0C0A22";
-const C = { bone: "#EDEDE8", text: "#DCDCE4", mut: "#8F8CA8", lilac: "#B9AEFF", line: "#2C2950" };
+const C = { bone: "#EDEDE8" };
 const PEOPLE = [
   { id: "nikon", name: "Nikon [Nazwisko]", role: "[Stanowisko]" },
   { id: "ivan", name: "Ivan Tarasiuk", role: "Founder &amp; CEO" },
@@ -45,64 +46,81 @@ ${glow(-200, -210, 560, 400, "#BBA9EC", 90, 0.95)}${glow(-60, 40, 640, 380, "#51
 ${glow(-120, 240, 840, 260, "#3B2FB8", 80, 0.75)}${glow(60, 300, 480, 160, "#6C5CFF", 70, 0.55)}${grain(600, 320, 0.55)}`, "list-dol.jpg"),
     shot(300, 300, DEEP, grain(300, 300, 0.55), "list-ziarno.jpg"),
     shot(120, 45, "transparent", `<img src="${svg("owo_logo_white.svg", C.bone)}" style="position:absolute;left:0;top:0;width:120px">`, "list-logo.png"),
+    shot(120, 45, "transparent", `<img src="${svg("owo_logo_white.svg", "#07070A")}" style="position:absolute;left:0;top:0;width:120px">`, "list-logo-void.png"),
+    shot(14, 20, "transparent", `<img src="${svg("owo_mascot_white.svg", "#07070A")}" style="position:absolute;left:0;top:0;height:20px">`, "list-sygnet-void.png"),
+    // s. 17/19: pionowa smuga światła #5A6CFF na #04040C, wygaszona w dół.
+    shot(600, 440, "#04040C", `${glow(380, -100, 70, 640, "#5A6CFF", 30)}${glow(310, -100, 220, 640, "#2430C8", 60, 0.5)}${glow(508, -100, 34, 640, "#8FA0D8", 26, 0.4)}
+<div style="position:absolute;left:0;top:110px;width:600px;height:250px;background:linear-gradient(180deg,${ease.replaceAll(DEEP, "#04040C")})"></div>
+<div style="position:absolute;left:0;top:360px;width:600px;height:80px;background:#04040C"></div>${grain(600, 440, 0.6)}`, "smuga-tlo.jpg"),
+    shot(300, 300, "#04040C", grain(300, 300, 0.6), "smuga-ziarno.jpg"),
+    shot(300, 300, "#07070A", grain(300, 300, 0.5), "void-ziarno.jpg"),
     shot(14, 20, "transparent", `<img src="${svg("owo_mascot_white.svg", C.bone)}" style="position:absolute;left:0;top:0;height:20px">`, "list-sygnet.png"),
   ]);
   await browser.close();
 }
 
+// Warianty: każdy to tylko kolory i (opcjonalnie) tło górnej części. Układ wspólny.
+const V = {
+  poswiata: { bg: DEEP, tile: "list-ziarno.jpg", top: "list-tlo.jpg", bottom: "list-dol.jpg", logo: "list-logo.png", syg: "list-sygnet.png", ink: "#EDEDE8", text: "#DCDCE4", mut: "#8F8CA8", acc: "#B9AEFF", line: "#2C2950", gapTop: 176 },
+  papier: { bg: "#EDEDE8", logo: "list-logo-void.png", syg: "list-sygnet-void.png", ink: "#07070A", text: "#1C1C22", mut: "#4A4A55", acc: "#2B2BFF", line: "#C4C4CC", gapTop: 96 },
+  void: { bg: "#07070A", tile: "void-ziarno.jpg", logo: "list-logo.png", syg: "list-sygnet.png", ink: "#EDEDE8", text: "#C4C4CC", mut: "#8C8C96", acc: "#6B6BFF", line: "#2A2A33", gapTop: 96 },
+  electric: { bg: "#2B2BFF", logo: "list-logo.png", syg: "list-sygnet.png", ink: "#EDEDE8", text: "#EDEDE8", mut: "#CFCFFF", acc: "#EDEDE8", line: "#6B6BFF", gapTop: 96, under: true },
+  smuga: { bg: "#04040C", tile: "smuga-ziarno.jpg", top: "smuga-tlo.jpg", logo: "list-logo.png", syg: "list-sygnet.png", ink: "#EDEDE8", text: "#C4C4CC", mut: "#8C8C96", acc: "#8FA0FF", line: "#1F2040", gapTop: 176 },
+};
 const T = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
 const F = "font-family:'Helvetica Neue',Helvetica,Arial,sans-serif";
 const cap = (c) => `font-size:11px;line-height:16px;letter-spacing:.1em;color:${c}`;
 const gap = (h) => `<div style="height:${h}px;line-height:${h}px;font-size:0">&nbsp;</div>`;
-const bg = (f, pos) => `background="${IMG}/${f}" style="background-image:url(${IMG}/${f});background-repeat:no-repeat;background-position:${pos};background-size:100% auto`;
-const para = (t, m = 22) => `<p style="margin:0 0 ${m}px;font-size:17px;line-height:29px;color:${C.text}">${t}</p>`;
+const bgAttr = (f, pos) => (f ? `background="${IMG}/${f}" style="background-image:url(${IMG}/${f});background-repeat:no-repeat;background-position:${pos};background-size:100% auto;` : `style="`);
+const para = (v, t, m = 22) => `<p style="margin:0 0 ${m}px;font-size:17px;line-height:29px;color:${v.text}">${t}</p>`;
 
-// Podpis jak wizytówka z Pinteresta: duże imię, podkreślony mail, dane w dwóch kolumnach z małymi etykietami.
-const field = (label, value) => `<td valign="top" width="50%" style="width:50%;padding-right:12px"><div style="${cap(C.mut)}">${label}</div><div style="padding-top:4px;font-size:15px;line-height:22px;color:${C.bone}">${value}</div></td>`;
-const sign = (p) => `<div style="font-size:34px;line-height:38px;letter-spacing:-.02em;color:${C.bone}">${p.name}</div>
-<div style="padding-top:10px;font-size:17px;line-height:24px"><a href="mailto:${p.id}@owoads.com" style="color:${C.bone};text-decoration:underline">${p.id}@owoads.com</a></div>
-<table ${T} width="100%" style="width:100%;margin-top:26px"><tr>${field("TELEFON", "+48 [000 000 000]")}${field("STANOWISKO", `${p.role}, OWO Ads`)}</tr></table>`;
+// Podpis jak wizytówka: duże imię, podkreślony mail, dane w dwóch kolumnach z małymi etykietami.
+const field = (v, label, value) => `<td valign="top" width="50%" style="width:50%;padding-right:12px"><div style="${cap(v.mut)}">${label}</div><div style="padding-top:4px;font-size:15px;line-height:22px;color:${v.ink}">${value}</div></td>`;
+const sign = (p, v) => `<div style="font-size:34px;line-height:38px;letter-spacing:-.02em;color:${v.ink}">${p.name}</div>
+<div style="padding-top:10px;font-size:17px;line-height:24px"><a href="mailto:${p.id}@owoads.com" style="color:${v.ink};text-decoration:underline">${p.id}@owoads.com</a></div>
+<table ${T} width="100%" style="width:100%;margin-top:26px"><tr>${field(v, "TELEFON", "+48 [000 000 000]")}${field(v, "STANOWISKO", `${p.role}, OWO Ads`)}</tr></table>`;
+const logo = (v) => `<img src="${IMG}/${v.logo}" width="120" height="45" alt="OWO ADS" style="display:block;border:0;width:120px;height:45px;color:${v.ink};font-size:20px;font-weight:bold">`;
+const name = (v) => (v.under ? `<span style="text-decoration:underline">[Imię]</span>` : `<span style="color:${v.acc}">[Imię]</span>`);
 
-const letter = (p) => `<table ${T} width="100%" bgcolor="${DEEP}" background="${IMG}/list-ziarno.jpg" style="width:100%;background-color:${DEEP};background-image:url(${IMG}/list-ziarno.jpg);${F}"><tr><td align="center">
+const letter = (p, v) => `<table ${T} width="100%" bgcolor="${v.bg}"${v.tile ? ` background="${IMG}/${v.tile}"` : ""} style="width:100%;background-color:${v.bg};${v.tile ? `background-image:url(${IMG}/${v.tile});` : ""}${F}"><tr><td align="center">
 <table ${T} width="600" style="width:100%;max-width:600px;text-align:left">
-<tr><td ${bg("list-tlo.jpg", "center top")};padding:36px 40px 0">
+<tr><td ${bgAttr(v.top, "center top")}padding:36px 40px 0">
 <table ${T} width="100%" style="width:100%"><tr>
-<td valign="top"><img src="${IMG}/list-logo.png" width="120" height="45" alt="OWO ADS" style="display:block;border:0;width:120px;height:45px;color:${C.bone};font-size:20px;font-weight:bold"></td>
-<td valign="top" align="right" style="${cap(C.bone)};padding-top:6px">[ LIST ]</td></tr></table>
-${gap(176)}
-<div style="font-size:40px;line-height:46px;letter-spacing:-.025em;color:${C.bone}">Cześć <span style="color:${C.lilac}">[Imię]</span>,</div>
+<td valign="top">${logo(v)}</td>
+<td valign="top" align="right" style="${cap(v.ink)};padding-top:6px">[ LIST ]</td></tr></table>
+${gap(v.gapTop)}
+<div style="font-size:40px;line-height:46px;letter-spacing:-.025em;color:${v.ink}">Cześć ${name(v)},</div>
 ${gap(26)}
-${para("dziękuję za rozmowę. Zapisuję najważniejsze rzeczy, żeby nic nam nie uciekło.")}
-${para("[Tu piszesz normalnie, ile potrzebujesz.]")}
-${para("Jeśli coś jest niejasne, po prostu odpisz albo zadzwoń.")}
-${para("Pozdrawiam,", 0)}
+${para(v, "dziękuję za rozmowę. Zapisuję najważniejsze rzeczy, żeby nic nam nie uciekło.")}
+${para(v, "[Tu piszesz normalnie, ile potrzebujesz.]")}
+${para(v, "Jeśli coś jest niejasne, po prostu odpisz albo zadzwoń.")}
+${para(v, "Pozdrawiam,", 0)}
 ${gap(64)}
 </td></tr>
-<tr><td ${bg("list-dol.jpg", "center bottom")};padding:0 40px 36px">
-<div style="border-top:1px solid ${C.line};font-size:0;line-height:0">&nbsp;</div>
+<tr><td ${bgAttr(v.bottom, "center bottom")}padding:0 40px 36px">
+<div style="border-top:1px solid ${v.line};font-size:0;line-height:0">&nbsp;</div>
 ${gap(34)}
-${sign(p)}
+${sign(p, v)}
 ${gap(64)}
 <table ${T} width="100%" style="width:100%"><tr>
-<td valign="middle" style="${cap(C.bone)}">GDAŃSK / GDYNIA / SOPOT</td>
-<td valign="middle" align="right" width="14" style="width:14px;font-size:0;line-height:0"><img src="${IMG}/list-sygnet.png" width="14" height="20" alt="" style="display:block;border:0"></td></tr></table>
+<td valign="middle" style="${cap(v.ink)}">GDAŃSK / GDYNIA / SOPOT</td>
+<td valign="middle" align="right" width="14" style="width:14px;font-size:0;line-height:0"><img src="${IMG}/${v.syg}" width="14" height="20" alt="" style="display:block;border:0"></td></tr></table>
 </td></tr>
 </table></td></tr></table>`;
 
-// Osobny podpis do odpowiedzi: ten sam blok na ciemnym tle.
-const signature = (p) => `<table ${T} width="100%" bgcolor="${DEEP}" style="width:100%;max-width:520px;background:${DEEP};${F}"><tr><td style="padding:30px 32px 32px">
-<img src="${IMG}/list-logo.png" width="120" height="45" alt="OWO ADS" style="display:block;border:0;width:120px;height:45px;color:${C.bone};font-weight:bold">
-${gap(28)}${sign(p)}</td></tr></table>`;
+// Osobny podpis do odpowiedzi: ten sam blok w kolorach wariantu.
+const signature = (p, v) => `<table ${T} width="100%" bgcolor="${v.bg}" style="width:100%;max-width:520px;background:${v.bg};${F}"><tr><td style="padding:30px 32px 32px">
+${logo(v)}${gap(28)}${sign(p, v)}</td></tr></table>`;
 
-const page = (title, body) => `<!DOCTYPE html>
+const page = (title, body, bg) => `<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title}</title></head>
-<body style="margin:0;background:${DEEP}">
+<body style="margin:0;background:${bg}">
 ${body}
 </body></html>
 `;
 mkdirSync(`${DIR}gotowe`, { recursive: true });
-for (const p of PEOPLE) {
-  writeFileSync(`${DIR}gotowe/list-${p.id}.html`, page("List OWO Ads", letter(p)));
-  writeFileSync(`${DIR}gotowe/podpis-${p.id}.html`, page("Podpis OWO Ads", signature(p)));
+for (const [k, v] of Object.entries(V)) for (const p of PEOPLE) {
+  writeFileSync(`${DIR}gotowe/${k}-list-${p.id}.html`, page("List OWO Ads", letter(p, v), v.bg));
+  writeFileSync(`${DIR}gotowe/${k}-podpis-${p.id}.html`, page("Podpis OWO Ads", signature(p, v), v.bg));
 }
 console.log("Szablony → sites/owoads/mail/szablon/gotowe");
