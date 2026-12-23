@@ -5,10 +5,11 @@ import Link from "next/link";
 import { ChevronRight, Flag, Mail, Plus, SendHorizontal, Trash2 } from "lucide-react";
 import { fill } from "@/lib/hub/fill";
 import { Avatar } from "@/components/hub/avatar";
-import { TASK_STATUSES, shortDay, type HubTask, type TaskComment, type TaskEvent, type TaskNode, type TaskPatch } from "@/lib/hub/tasks";
+import { shortDay, type HubTask, type TaskComment, type TaskEvent, type TaskNode, type TaskPatch } from "@/lib/hub/tasks";
 import { commentTask, loadTaskFeed } from "@/lib/hub/tasks-actions";
-import { DuePicker } from "./composer";
-import { Assignee, CheckButton, ClientPicker, DueTag, PersonPicker, doneCount, personName, type Lookups } from "./shared";
+import {
+  Assignee, CheckButton, ClientPicker, DuePicker, DueTag, PersonPicker, StatusPicker, doneCount, personName, type Lookups,
+} from "./shared";
 
 export type DetailHandlers = {
   onPatch: (task: HubTask, patch: TaskPatch) => void;
@@ -255,7 +256,7 @@ export function TaskDetail({
   on: DetailHandlers;
   cancelLabel: string;
 }) {
-  const { copy, team, clients, today } = lookups;
+  const { copy } = lookups;
   const [confirming, setConfirming] = useState(false);
   const cancel = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -301,33 +302,26 @@ export function TaskDetail({
       <dl className="zd-fields">
         <dt>{copy.status.label}</dt>
         <dd>
-          <div role="group" aria-label={copy.status.label} className="flex flex-wrap gap-1">
-            {TASK_STATUSES.map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={task.status === s}
-                onClick={() => task.status !== s && on.onPatch(task, { status: s })}
-                className="zd-pick"
-              >
-                <span aria-hidden className="zd-dot" data-status={s} />
-                {copy.status[s]}
-              </button>
-            ))}
-          </div>
+          <StatusPicker value={task.status} copy={copy} onChange={(status) => on.onPatch(task, { status })} />
         </dd>
         <dt>{copy.composer.person}</dt>
         <dd>
           <PersonPicker
             value={task.assigneeId}
-            team={team}
-            label={copy.composer.person}
+            lookups={lookups}
+            variant="bare"
             onChange={(assigneeId) => on.onPatch(task, { assigneeId })}
           />
         </dd>
         <dt>{copy.composer.due}</dt>
         <dd>
-          <DuePicker value={task.dueOn} today={today} copy={copy} onChange={(dueOn) => on.onPatch(task, { dueOn })} />
+          <DuePicker
+            value={task.dueOn}
+            lookups={lookups}
+            variant="bare"
+            done={task.status === "done"}
+            onChange={(dueOn) => on.onPatch(task, { dueOn })}
+          />
         </dd>
         {!parent && (
           <>
@@ -335,9 +329,8 @@ export function TaskDetail({
             <dd>
               <ClientPicker
                 value={task.clientId}
-                clients={clients}
-                label={copy.composer.client}
-                internal={copy.filters.internal}
+                lookups={lookups}
+                variant="bare"
                 // Шаги онбординга принадлежат пути этого клиента: переносить их к другому нельзя.
                 disabled={task.children.some((c) => c.stepKey)}
                 onChange={(clientId) => on.onPatch(task, { clientId })}
@@ -352,10 +345,9 @@ export function TaskDetail({
             aria-pressed={task.priority === "high"}
             aria-label={copy.composer.high}
             onClick={() => on.onPatch(task, { priority: task.priority === "high" ? "normal" : "high" })}
-            className="zd-pick"
-            data-tone="urgent"
+            className="hub-btn hub-btn-ghost zd-flag !px-3"
           >
-            <Flag size={15} strokeWidth={2} />
+            <Flag size={16} strokeWidth={2} />
           </button>
         </dd>
       </dl>

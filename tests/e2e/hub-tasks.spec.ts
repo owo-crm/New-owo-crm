@@ -27,6 +27,12 @@ test("Hub: zadania od dodania do zamknięcia", async ({ page }, testInfo) => {
   const noOverflow = async () =>
     expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
   const row = (name: string) => page.locator(".zd-row").filter({ hasText: name });
+  // Своё меню вместо системного: кнопка «Поле: значение», внутри варианты.
+  const choose = async (field: string, option: string) => {
+    await page.getByRole("button", { name: new RegExp(`^${field}: `) }).filter({ visible: true }).last().click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+    await expect(page.locator(":popover-open")).toHaveCount(0);
+  };
   const closeDetail = () => page.getByRole("button", { name: "Zamknij" }).click();
 
   await page.goto("/zadania");
@@ -34,16 +40,22 @@ test("Hub: zadania od dodania do zamknięcia", async ({ page }, testInfo) => {
 
   // Новая задача: клиент, сегодня, я.
   await page.getByRole("textbox", { name: "Nowe zadanie" }).fill(title);
-  await page.locator(".zd-composer").getByLabel("Klient").selectOption({ label: client });
-  await page.locator(".zd-composer").getByRole("button", { name: "Dziś", exact: true }).click();
-  await page.keyboard.press("Tab");
+  await choose("Klient", client);
+  await page.getByRole("button", { name: "Termin: Bez terminu" }).click();
+  await page.locator(":popover-open").getByRole("button", { name: "Dziś", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Termin: Dziś" })).toBeVisible();
   await page.getByRole("button", { name: "Dodaj", exact: true }).click();
   await expect(row(title)).toContainText("Dziś");
   await expect(row(title)).toContainText(client);
 
   // Карточка: статус, подзадача, комментарий.
   await row(title).locator(".zd-open").click();
-  await page.getByRole("group", { name: "Status" }).getByRole("button", { name: "W trakcie" }).click();
+  await choose("Status", "W trakcie");
+  // Esc закрывает только список, карточка остаётся.
+  await page.getByRole("button", { name: /^Osoba: / }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(":popover-open")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Status: W trakcie" })).toBeVisible();
   await page.getByLabel("Dodaj podzadanie").fill("Zebrać dane");
   await page.keyboard.press("Enter");
   await expect(page.locator(".zd-child")).toHaveText([/Zebrać dane/]);
@@ -70,7 +82,7 @@ test("Hub: zadania od dodania do zamknięcia", async ({ page }, testInfo) => {
 
   // Онбординг клиента: семь шагов, второй раз кнопки нет.
   await page.getByRole("textbox", { name: "Nowe zadanie" }).focus();
-  await page.locator(".zd-composer").getByLabel("Klient").selectOption({ label: client });
+  await choose("Klient", client);
   await page.getByRole("button", { name: /Dodaj onboarding/ }).click();
   await expect(row("Onboarding")).toContainText("0/7");
   await expect(page.getByRole("button", { name: /Dodaj onboarding/ })).toHaveCount(0);
