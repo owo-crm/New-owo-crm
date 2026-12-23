@@ -1,10 +1,13 @@
 "use client";
 
+import { useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
-  Bell, Clock, FileChartColumn, FileText, Inbox, LayoutTemplate, Reply, Send, TriangleAlert, type LucideIcon,
+  Bell, Clock, FileChartColumn, FileText, Inbox, LayoutTemplate, Reply, Send, Settings2, TriangleAlert, type LucideIcon,
 } from "lucide-react";
 import type { Counts, Folder } from "@/lib/hub/poczta/types";
+import { Select } from "../dropdown";
 import { BoxAvatar, shortAddress, useMail } from "./context";
 import { ComposeButton } from "./compose";
 
@@ -17,10 +20,12 @@ const SYSTEM: Folder[] = ["raporty", "powiadomienia", "odbite"];
 
 export const folderHref = (folder: Folder) => (folder === "wszystkie" ? "/poczta" : `/poczta?f=${folder}`);
 
-type Active = { folder?: Folder; boxId?: string; templates?: boolean };
+const boxHref = (id: string) => `/poczta?s=${id}`;
 
-function Item({ href, on, icon, label, note, count, urgent }: {
-  href: string; on: boolean; icon: React.ReactNode; label: string; note?: string; count?: number; urgent?: boolean;
+type Active = { folder?: Folder; boxId?: string; page?: "templates" | "boxes" };
+
+function Item({ href, on, icon, label, note, count, urgent, alert }: {
+  href: string; on: boolean; icon: React.ReactNode; label: string; note?: string; count?: number; urgent?: boolean; alert?: string;
 }) {
   return (
     <Link
@@ -34,12 +39,13 @@ function Item({ href, on, icon, label, note, count, urgent }: {
         {label}
         {note && <span className="text-ink-faint"> {note}</span>}
       </span>
+      {alert && <TriangleAlert role="img" aria-label={alert} size={15} strokeWidth={2} className="flex-none text-urgent" />}
       {count ? <span className={`text-[12.5px] tabular-nums ${urgent ? "font-semibold text-urgent" : "text-ink-faint"}`}>{count}</span> : null}
     </Link>
   );
 }
 
-/** Колонка папок (от 1024 px). На узких экранах вместо неё FolderStrip. */
+/** Колонка папок (от 1024 px). На узких экранах вместо неё FolderPicker. */
 export function Sidebar({ active, counts, templates }: { active: Active; counts: Counts; templates: number }) {
   const { copy, boxes } = useMail();
   const folder = (f: Folder) => {
@@ -59,41 +65,44 @@ export function Sidebar({ active, counts, templates }: { active: Active; counts:
       <h2 className="hub-sec px-2.5 pt-4 pb-1">{copy.groups.boxes}</h2>
       {boxes.filter((b) => b.kind !== "system").map((b) => (
         <Item
-          key={b.id} href={`/poczta?s=${b.id}`} on={active.boxId === b.id} icon={<BoxAvatar box={b} />}
-          label={shortAddress(b.address)} note={b.kind === "shared" ? copy.sharedBox : undefined} count={b.unread}
+          key={b.id} href={boxHref(b.id)} on={active.boxId === b.id} icon={<BoxAvatar box={b} />}
+          label={shortAddress(b.address)} note={b.kind === "shared" ? copy.sharedBox : undefined} count={b.unread} alert={b.problem === "auth" ? copy.boxes.auth : undefined}
         />
       ))}
       <h2 className="hub-sec px-2.5 pt-4 pb-1">{copy.groups.system}</h2>
       {SYSTEM.map(folder)}
       <h2 className="hub-sec px-2.5 pt-4 pb-1">{copy.groups.tools}</h2>
       <Item
-        href="/poczta/szablony" on={Boolean(active.templates)} label={copy.templatesTitle} count={templates}
+        href="/poczta/szablony" on={active.page === "templates"} label={copy.templatesTitle} count={templates}
         icon={<LayoutTemplate size={17} strokeWidth={1.75} />}
       />
+      <Item href="/poczta/skrzynki" on={active.page === "boxes"} label={copy.boxes.title} icon={<Settings2 size={17} strokeWidth={1.75} />} />
     </nav>
   );
 }
 
-/** Телефон и планшет: те же папки одной прокручиваемой строкой. */
-export function FolderStrip({ active, counts }: { active: Active; counts: Counts }) {
+/** Телефон и планшет: та же навигация одним списком, чтобы папки не занимали несколько строк. */
+export function FolderPicker({ active, counts, templates }: { active: Active; counts: Counts; templates: number }) {
   const { copy, boxes } = useMail();
-  const chip = (key: string, href: string, on: boolean, label: string, count?: number) => (
-    <Link
-      key={key} href={href} prefetch={false} aria-current={on ? "page" : undefined}
-      className={`flex h-10 flex-none items-center gap-1.5 rounded-full px-3.5 font-semibold ${on ? "bg-accent text-accent-ink" : "bg-surface-2 text-ink-soft"}`}
-    >
-      {label}
-      {count ? <span className="text-[12.5px] tabular-nums opacity-75">{count}</span> : null}
-    </Link>
-  );
-  return (
-    <nav aria-label={copy.groups.main} className="hub-noscroll -mx-4 flex gap-1.5 overflow-x-auto px-4 lg:hidden">
-      {MAIN.map((f) => chip(f, folderHref(f), active.folder === f && !active.boxId, copy.folders[f], counts[f]))}
-      {boxes.filter((b) => b.kind !== "system").map((b) =>
-        chip(b.id, `/poczta?s=${b.id}`, active.boxId === b.id, shortAddress(b.address), b.unread),
-      )}
-      {SYSTEM.map((f) => chip(f, folderHref(f), active.folder === f && !active.boxId, copy.folders[f], counts[f]))}
-      {chip("templates", "/poczta/szablony", Boolean(active.templates), copy.templatesTitle)}
-    </nav>
-  );
+  const router = useRouter();
+  const [, start] = useTransition();
+  const folder = (f: Folder) => {
+    const Icon = ICONS[f];
+    return { id: folderHref(f), label: copy.folders[f], hint: counts[f] || undefined, icon: <Icon size={17} strokeWidth={1.75} /> };
+  };
+  const options = [
+    ...MAIN.map(folder),
+    ...boxes.filter((b) => b.kind !== "system").map((b) => ({
+      id: boxHref(b.id), label: shortAddress(b.address), hint: b.unread || undefined, icon: <BoxAvatar box={b} size={18} />,
+    })),
+    ...SYSTEM.map(folder),
+    { id: "/poczta/szablony", label: copy.templatesTitle, hint: templates || undefined, icon: <LayoutTemplate size={17} strokeWidth={1.75} /> },
+    { id: "/poczta/skrzynki", label: copy.boxes.title, icon: <Settings2 size={17} strokeWidth={1.75} /> },
+  ];
+  const value =
+    active.page === "templates" ? "/poczta/szablony"
+    : active.page === "boxes" ? "/poczta/skrzynki"
+    : active.boxId ? boxHref(active.boxId)
+    : folderHref(active.folder ?? "wszystkie");
+  return <Select label={copy.groups.main} variant="pill" options={options} value={value} onChange={(href) => start(() => router.push(href))} />;
 }

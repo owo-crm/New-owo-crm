@@ -11,7 +11,7 @@ import type {
 const THREADS = (focus: string) => `
   select t.id, t.organization_id, t.subject, t.category, t.box_id, t.client_id, t.last_at,
          m.id as message_id, m.direction, m.status, m.from_name, m.from_email, m.recipients, m.body_text, m.author_id,
-         coalesce(m.sent_at, m.scheduled_at, m.updated_at) as at,
+         m.send_error, coalesce(m.sent_at, m.scheduled_at, m.updated_at) as at,
          coalesce(m.direction = 'in' and (r.read_at is null or r.read_at < m.sent_at), false) as unread,
          coalesce(m.direction = 'in' and t.category = 'mail' and (t.closed_at is null or t.closed_at < m.sent_at), false) as waiting
     from hub.mail_threads t
@@ -47,7 +47,7 @@ export function listThreads(db: Database, userId: string, organizationId: string
        select th.id, th.subject, th.category, th.box_id as "boxId", th.client_id as "clientId", c.name as "clientName",
               th.unread, th.waiting, th.message_id as "messageId", th.direction, th.status,
               th.from_name as "fromName", th.from_email as "fromEmail", th.recipients,
-              left(regexp_replace(th.body_text, '\\s+', ' ', 'g'), 160) as snippet, th.at,
+              left(regexp_replace(th.body_text, '\\s+', ' ', 'g'), 160) as snippet, th.at, th.send_error as "sendError",
               (select count(*)::int from hub.mail_events e
                 where e.organization_id = $1 and e.message_id = th.message_id and e.type = 'opened') as opened,
               exists (select 1 from hub.mail_events e
@@ -75,7 +75,7 @@ export function mailOverview(db: Database, userId: string, organizationId: strin
   return asUser(db, userId, async (tx) => {
     const { rows: boxes } = await tx.query<MailBox>(
       `with th as (${THREADS(SENT)})
-       select b.id, b.address, b.kind, b.provider,
+       select b.id, b.address, b.kind, b.provider, b.problem, b.synced_at as "syncedAt", b.connected_by as "connectedBy",
               (select count(*)::int from th where th.box_id = b.id and th.unread) as unread
          from hub.mail_boxes b where b.organization_id = $1 and $2::uuid is not null order by b.position, b.address`,
       [organizationId, userId],
@@ -114,7 +114,7 @@ export function getThread(db: Database, userId: string, organizationId: string, 
     const { rows } = await tx.query<Omit<MailMessage, "files" | "events">>(
       `select id, direction, status, from_name as "fromName", from_email as "fromEmail", recipients, subject,
               body_html as "bodyHtml", body_text as "bodyText", author_id as "authorId", track,
-              sent_at as "sentAt", scheduled_at as "scheduledAt"
+              sent_at as "sentAt", scheduled_at as "scheduledAt", send_error as "sendError"
          from hub.mail_messages
         where organization_id = $1 and thread_id = $2 and (status <> 'draft' or author_id = $3)
         order by coalesce(sent_at, scheduled_at, updated_at), id`,
@@ -127,7 +127,7 @@ export function getThread(db: Database, userId: string, organizationId: string, 
       [organizationId, ids],
     );
     const { rows: events } = await tx.query<MailEvent & { messageId: string }>(
-      `select message_id as "messageId", type, detail, at from hub.mail_events
+      `select message_id as "messageId", type, detail, at, approx from hub.mail_events
         where organization_id = $1 and message_id = any($2::uuid[]) order by at, id`,
       [organizationId, ids],
     );
@@ -230,11 +230,13 @@ export function saveDraft(db: Database, userId: string, organizationId: string, 
   return asUser(db, userId, (tx) => writeDraft(tx, userId, organizationId, input));
 }
 
-export type SendOutcome = "sent" | "scheduled" | "not_connected" | "gone";
+/** queued: письмо взято в отправку, дальше его отправляет delivery.ts. */
+export type SendOutcome = "sent" | "scheduled" | "queued" | "not_connected" | "gone";
 
 /**
- * Отправка. Почтовый сервис не подключён: у обычного ящика письмо остаётся черновиком
- * («not_connected»). Ящик «demo» только меняет статус в локальной базе, наружу ничего не уходит.
+ * Отправка. Ящик не подключён: письмо остаётся черновиком («not_connected»). Zoho: письмо становится
+ * запланированным, а «сейчас» сразу помечается взятым в работу, чтобы очередь не отправила его второй раз.
+ * Ящик «demo» только меняет статус в локальной базе, наружу ничего не уходит.
  */
 export function sendDraft(
   db: Database, userId: string, organizationId: string, input: DraftInput, scheduledAt: string | null = null,
@@ -244,13 +246,15 @@ export function sendDraft(
     const box = await one<{ provider: string }>(
       tx, "select provider from hub.mail_boxes where organization_id = $1 and id = $2", [organizationId, input.boxId],
     );
-    if (box?.provider !== "demo") return "not_connected";
-    if (scheduledAt) {
+    if (box?.provider !== "demo" && box?.provider !== "zoho") return "not_connected";
+    if (scheduledAt || box.provider === "zoho") {
       await tx.query(
-        "update hub.mail_messages set status = 'scheduled', scheduled_at = $3 where organization_id = $1 and id = $2",
+        `update hub.mail_messages set status = 'scheduled', scheduled_at = coalesce($3, now()), send_error = '', send_attempts = 0,
+                sending_at = case when $3::timestamptz is null then now() end
+          where organization_id = $1 and id = $2`,
         [organizationId, input.id, scheduledAt],
       );
-      return "scheduled";
+      return scheduledAt ? "scheduled" : "queued";
     }
     await tx.query("update hub.mail_messages set status = 'sent', sent_at = now() where organization_id = $1 and id = $2", [
       organizationId, input.id,
@@ -262,14 +266,15 @@ export function sendDraft(
   });
 }
 
-/** Отменить отложенную отправку: письмо снова черновик того, кто отменил. */
+/** Отменить отложенную отправку: письмо снова черновик того, кто отменил. false: оно уже уходит. */
 export function cancelScheduled(db: Database, userId: string, organizationId: string, id: string) {
-  return asUser(db, userId, (tx) =>
-    tx.query(
+  return asUser(db, userId, async (tx) =>
+    Boolean(await one(
+      tx,
       `update hub.mail_messages set status = 'draft', scheduled_at = null, author_id = $3
-        where organization_id = $1 and id = $2 and status = 'scheduled'`,
+        where organization_id = $1 and id = $2 and status = 'scheduled' and sending_at is null returning id`,
       [organizationId, id, userId],
-    ),
+    )),
   );
 }
 

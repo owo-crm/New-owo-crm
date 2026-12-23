@@ -7,6 +7,8 @@ import { t } from "@/lib/i18n";
 import { requireHub } from "../session";
 import { createTask, updateTask } from "../tasks-repository";
 import { TASK_STATUSES, type TaskStatus } from "../tasks";
+import { disconnectBox } from "./connection";
+import { deliver } from "./delivery";
 import { missingTokens } from "./fields";
 import { isEmptyHtml, sanitizeHtml } from "./html";
 import {
@@ -48,7 +50,8 @@ export async function sendDraftAction(
   if (scheduleAt !== null && (!iso || Date.parse(iso) <= Date.now())) return error(t("hub.mail.errors.past"));
 
   const db = getDb();
-  const outcome = await sendDraft(db, userId, organizationId, draft, iso);
+  const queued = await sendDraft(db, userId, organizationId, draft, iso);
+  const outcome = queued === "queued" ? await deliver(db, process.env, draft.id) : queued;
   refresh();
   if (outcome === "gone") return error(t("hub.mail.errors.gone"));
   if (outcome === "not_connected") {
@@ -57,7 +60,16 @@ export async function sendDraftAction(
     );
     return error(t("hub.mail.errors.notConnected", { box: rows[0]?.address ?? "" }));
   }
+  if (outcome !== "sent" && outcome !== "scheduled") return error(t(`hub.mail.errors.send.${outcome}`));
   return { ok: true, outcome };
+}
+
+/** Отключить свой ящик от Zoho. Загруженные письма остаются в Hub. */
+export async function disconnectBoxAction(boxId: string): Promise<Result> {
+  const { userId, organizationId } = await requireHub();
+  const done = await disconnectBox(getDb(), { organizationId, userId, boxId: z.uuid().parse(boxId) });
+  refresh();
+  return done ? { ok: true } : failed();
 }
 
 export async function discardDraftAction(id: string): Promise<Result> {
@@ -69,9 +81,9 @@ export async function discardDraftAction(id: string): Promise<Result> {
 
 export async function cancelScheduledAction(id: string): Promise<Result> {
   const { userId, organizationId } = await requireHub();
-  await cancelScheduled(getDb(), userId, organizationId, z.uuid().parse(id));
+  const canceled = await cancelScheduled(getDb(), userId, organizationId, z.uuid().parse(id));
   refresh();
-  return { ok: true };
+  return canceled ? { ok: true } : { ok: false, error: t("hub.mail.errors.gone") };
 }
 
 export async function markReadAction(threadId: string, read: boolean) {

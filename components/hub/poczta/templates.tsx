@@ -6,7 +6,8 @@ import { motion } from "motion/react";
 import { deleteTemplateAction, saveTemplateAction } from "@/lib/hub/poczta/actions";
 import { fillHtml, fillText } from "@/lib/hub/poczta/fields";
 import { htmlToText } from "@/lib/hub/poczta/html";
-import { TEMPLATE_CATEGORIES, type MailTemplate, type TemplateCategory } from "@/lib/hub/poczta/types";
+import { TEMPLATE_CATEGORIES, type MailTemplate } from "@/lib/hub/poczta/types";
+import { Select } from "../dropdown";
 import { EASE_OUT, Empty, Modal, useToast } from "../ui";
 import { fill, personName, useMail } from "./context";
 import { EditorLayout, LockedRow } from "./editor";
@@ -74,10 +75,11 @@ function TemplateEditor({ initial, onDone }: { initial: Editing; onDone: () => v
                 <input id={`${id}-n`} value={value.name} maxLength={80} onChange={(e) => (setError(""), setValue({ ...value, name: e.target.value }))} className="hub-input" />
               </div>
               <div>
-                <label htmlFor={`${id}-c`} className="hub-label">{c.category}</label>
-                <select id={`${id}-c`} value={value.category} onChange={(e) => setValue({ ...value, category: e.target.value as TemplateCategory })} className="hub-input">
-                  {TEMPLATE_CATEGORIES.map((x) => <option key={x} value={x}>{c.categories[x]}</option>)}
-                </select>
+                <span className="hub-label">{c.category}</span>
+                <Select
+                  label={c.category} value={value.category} onChange={(category) => setValue({ ...value, category })}
+                  options={TEMPLATE_CATEGORIES.map((x) => ({ id: x, label: c.categories[x] }))}
+                />
               </div>
             </div>
             <div>

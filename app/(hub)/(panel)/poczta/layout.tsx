@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import pl from "@/messages/pl.json";
 import { MailProvider } from "@/components/hub/poczta/context";
+import { AutoRefresh } from "@/components/hub/poczta/auto-refresh";
 import { getDb } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { loadOverview } from "@/lib/hub/poczta/load";
@@ -22,7 +23,8 @@ export default async function MailLayout({ children }: LayoutProps<"/poczta">) {
     loadOverview(),
   ]);
   const demo = boxes.some((b) => b.provider === "demo");
-  const idle = boxes.every((b) => b.provider === "none");
+  const idle = boxes.every((b) => b.provider === "none" || b.provider === "resend");
+  const live = boxes.some((b) => b.provider === "zoho" || b.provider === "resend");
   return (
     <MailProvider
       value={{
@@ -32,6 +34,7 @@ export default async function MailLayout({ children }: LayoutProps<"/poczta">) {
     >
       <div className="flex flex-col gap-2 px-4 pt-4 lg:h-dvh lg:p-3 lg:pl-0">
         {children}
+        {live && <AutoRefresh />}
         {(demo || idle) && (
           <p className="flex-none text-center text-[12.5px] text-ink-faint">{demo ? t("hub.mail.demo") : t("hub.mail.notConnected")}</p>
         )}

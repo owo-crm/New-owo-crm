@@ -11,7 +11,8 @@ import type { ClientCard } from "@/lib/hub/poczta/repository";
 import { messageTime, warsawDay } from "@/lib/hub/poczta/time";
 import type { Thread } from "@/lib/hub/poczta/types";
 import { dueTag, type HubTask, type TaskStatus } from "@/lib/hub/tasks";
-import { hueOf } from "../avatar";
+import { Avatar, hueOf } from "../avatar";
+import { DateSelect, Select } from "../dropdown";
 import { EASE_OUT, Modal, useToast } from "../ui";
 import { fill, personName, useMail } from "./context";
 
@@ -71,10 +72,10 @@ function Tracking({ thread }: { thread: Thread }) {
   const reply = thread.messages.slice(index + 1).find((m) => m.direction === "in");
   let opened = 0;
   const steps = message.events.map((e) => ({
-    at: e.at, bad: e.type === "bounced",
+    at: e.at, approx: e.approx, bad: e.type === "bounced",
     text: e.type === "opened" ? (opened++ ? t.reopened : t.opened) : e.type === "clicked" || e.type === "bounced" ? `${t[e.type]}${e.detail && `: ${e.detail}`}` : t[e.type],
   }));
-  if (reply) steps.push({ at: reply.sentAt!, bad: false, text: t.replied });
+  if (reply) steps.push({ at: reply.sentAt!, approx: false, bad: false, text: t.replied });
   if (!steps.length) return null;
   const at = new Date(now);
   return (
@@ -88,7 +89,7 @@ function Tracking({ thread }: { thread: Thread }) {
           >
             <span aria-hidden className={`relative top-[-1px] size-2 flex-none self-center rounded-full ${s.bad ? "bg-urgent" : "bg-ok"}`} />
             <span className="min-w-0 flex-1 break-words">{s.text}</span>
-            <time dateTime={s.at} className="flex-none text-[12.5px] text-ink-faint tabular-nums">{messageTime(s.at, at)}</time>
+            {!s.approx && <time dateTime={s.at} className="flex-none text-[12.5px] text-ink-faint tabular-nums">{messageTime(s.at, at)}</time>}
           </motion.li>
         ))}
       </ol>
@@ -98,8 +99,10 @@ function Tracking({ thread }: { thread: Thread }) {
 }
 
 function NewTask({ thread, open, onClose }: { thread: Thread; open: boolean; onClose: () => void }) {
-  const { copy, team, me, ui } = useMail();
+  const { copy, team, me, ui, now } = useMail();
   const c = copy.tasks;
+  const [assignee, setAssignee] = useState(me.userId);
+  const [due, setDue] = useState<string | null>(null);
   const id = useId();
   const toast = useToast();
   const [busy, start] = useTransition();
@@ -113,8 +116,7 @@ function NewTask({ thread, open, onClose }: { thread: Thread; open: boolean; onC
           const form = new FormData(e.currentTarget);
           start(async () => {
             const result = await createTaskAction({
-              title: String(form.get("title")), clientId: thread.clientId, assigneeId: String(form.get("assignee")) || null,
-              dueOn: String(form.get("due")) || null, sourceThreadId: thread.id,
+              title: String(form.get("title")), clientId: thread.clientId, assigneeId: assignee || null, dueOn: due, sourceThreadId: thread.id,
             });
             if (!result.ok) return setError(result.error);
             setError("");
@@ -129,15 +131,15 @@ function NewTask({ thread, open, onClose }: { thread: Thread; open: boolean; onC
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor={`${id}-a`} className="hub-label">{c.assignee}</label>
-            <select id={`${id}-a`} name="assignee" defaultValue={me.userId} className="hub-input">
-              {team.map((p) => <option key={p.userId} value={p.userId}>{personName(p)}</option>)}
-              <option value="">{c.nobody}</option>
-            </select>
+            <span className="hub-label">{c.assignee}</span>
+            <Select
+              label={c.assignee} value={assignee} onChange={setAssignee}
+              options={[...team.map((p) => ({ id: p.userId, label: personName(p), icon: <Avatar profile={p} size={22} /> })), { id: "", label: c.nobody }]}
+            />
           </div>
           <div>
-            <label htmlFor={`${id}-d`} className="hub-label">{c.due}</label>
-            <input id={`${id}-d`} name="due" type="date" className="hub-input" />
+            <span className="hub-label">{c.due}</span>
+            <DateSelect label={c.due} value={due} onChange={setDue} today={warsawDay(new Date(now))} copy={ui.date} />
           </div>
         </div>
         {error && <p role="alert" className="hub-error mt-0">{error}</p>}

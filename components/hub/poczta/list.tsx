@@ -16,7 +16,8 @@ function useTags(row: ThreadRow) {
   const c = copy.row;
   const days = daysBetween(new Date(row.at), new Date(now));
   const tags: Array<{ text: string; tone?: "ok" | "hold" | "urgent" | "accent" }> = [];
-  if (row.status === "scheduled") tags.push({ text: fill(c.leaves, { when: whenText(row.at, now) }), tone: "accent" });
+  if (row.sendError) tags.push({ text: c.notSent, tone: "urgent" });
+  else if (row.status === "scheduled") tags.push({ text: fill(c.leaves, { when: whenText(row.at, now) }), tone: "accent" });
   else if (row.status === "bounced") tags.push({ text: c.bounced, tone: "urgent" });
   else if (row.waiting) tags.push({ text: days > 0 ? fill(c.waitingDays, { n: days }) : c.waiting, tone: days > 0 ? "hold" : undefined });
   else if (row.status === "sent") {
@@ -50,7 +51,7 @@ function Row({ row, href, on }: { row: ThreadRow; href: string; on: boolean }) {
   const to = row.recipients[0];
   const name =
     row.direction === "in" ? row.fromName || row.fromEmail
-    : row.category !== "mail" ? row.fromEmail
+    : row.category !== "mail" ? (to ? to.name || to.email : row.fromEmail)
     : `${c.you} ${c.to}: ${to ? to.name || to.email : c.noRecipient}`;
   return (
     <li className="border-b border-line last:border-0">

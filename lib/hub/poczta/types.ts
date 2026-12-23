@@ -8,7 +8,13 @@ export type Filter = (typeof FILTERS)[number];
 
 export type Person = { name: string; email: string };
 export type BoxKind = "personal" | "shared" | "system";
-export type MailBox = { id: string; address: string; kind: BoxKind; provider: "none" | "demo"; unread: number };
+export type MailBox = {
+  id: string; address: string; kind: BoxKind; provider: "none" | "demo" | "zoho" | "resend"; unread: number;
+  /** auth: нужно подключить заново. sync: сервис временно не отвечает. */
+  problem: "" | "auth" | "sync"; syncedAt: string | null; connectedBy: string | null;
+};
+/** Почему письмо не ушло. unknown: связь оборвалась посреди отправки, оно могло дойти. */
+export type SendError = "auth" | "rejected" | "failed" | "unknown";
 export type Counts = Partial<Record<Folder, number>>;
 export type MailFile = { id: string; name: string; mime: string; size: number };
 
@@ -32,9 +38,14 @@ export type ThreadRow = {
   at: string;
   opened: number;
   delivered: boolean;
+  sendError: SendError | "";
 };
 
-export type MailEvent = { type: "sent" | "delivered" | "opened" | "clicked" | "bounced"; detail: string; at: string };
+export type MailEvent = {
+  type: "sent" | "delivered" | "opened" | "clicked" | "bounced"; detail: string; at: string;
+  /** Время неизвестно: узнали о событии позже. */
+  approx: boolean;
+};
 
 export type MailMessage = {
   id: string;
@@ -50,6 +61,7 @@ export type MailMessage = {
   track: boolean;
   sentAt: string | null;
   scheduledAt: string | null;
+  sendError: SendError | "";
   files: MailFile[];
   events: MailEvent[];
 };

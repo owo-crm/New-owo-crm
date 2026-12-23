@@ -7,7 +7,7 @@ import { ArrowLeft, Check, Clock, Hand, LayoutTemplate, MailOpen, Maximize2, Pan
 import { motion } from "motion/react";
 import { cancelScheduledAction, markReadAction, updateThreadAction } from "@/lib/hub/poczta/actions";
 import { messageTime } from "@/lib/hub/poczta/time";
-import { formatRecipients, replySubject, type MailMessage, type Thread } from "@/lib/hub/poczta/types";
+import { formatRecipients, replySubject, type MailBox, type MailMessage, type Thread } from "@/lib/hub/poczta/types";
 import { EASE_OUT, Modal, useToast } from "../ui";
 import { hueOf } from "../avatar";
 import { ClientPanel, type PanelData } from "./client-panel";
@@ -61,7 +61,9 @@ function Message({ message, index, last }: { message: MailMessage; index: number
       </div>
       <div className={`mt-2.5 ${last ? "" : "text-ink-soft"}`}>
         {/* bodyHtml очищен sanitizeHtml перед записью в базу. */}
-        {message.bodyHtml ? <div className="hub-letter" dangerouslySetInnerHTML={{ __html: message.bodyHtml }} /> : <PlainBody text={message.bodyText} />}
+        {message.bodyHtml ? <div className="hub-letter" dangerouslySetInnerHTML={{ __html: message.bodyHtml }} />
+          : message.bodyText ? <PlainBody text={message.bodyText} />
+          : <p className="text-ink-faint">{copy.thread.noText}</p>}
       </div>
       {message.files.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-2">{message.files.map((f) => <FileChip key={f.id} file={f} />)}</div>
@@ -72,8 +74,8 @@ function Message({ message, index, last }: { message: MailMessage; index: number
           <button
             type="button" disabled={busy} className="hub-btn hub-btn-ghost" title={ui.cancel}
             onClick={() => start(async () => {
-              await cancelScheduledAction(message.id);
-              toast(copy.thread.canceled);
+              const result = await cancelScheduledAction(message.id);
+              toast(result.ok ? copy.thread.canceled : result.error);
             })}
           >
             {copy.thread.cancelSchedule}
@@ -85,7 +87,7 @@ function Message({ message, index, last }: { message: MailMessage; index: number
 }
 
 /** Черновик ветки: сохранённый или чистый ответ последнему, кто писал. */
-function seedFor(thread: Thread, boxes: ReturnType<typeof useMail>["boxes"], me: string, saved?: MailMessage): DraftSeed {
+function seedFor(thread: Thread, boxes: MailBox[], saved?: MailMessage): DraftSeed {
   if (saved) {
     return {
       id: saved.id, threadId: thread.id, boxId: boxes.find((b) => b.address === saved.fromEmail)?.id ?? thread.boxId, clientId: thread.clientId,
@@ -94,33 +96,33 @@ function seedFor(thread: Thread, boxes: ReturnType<typeof useMail>["boxes"], me:
   }
   const done = thread.messages.filter((m) => m.sentAt || m.status === "scheduled");
   const inbound = done.filter((m) => m.direction === "in").at(-1);
-  const box = boxes.find((b) => b.id === thread.boxId);
-  const reply = box?.kind === "system" ? (boxes.find((b) => b.address === me) ?? boxes[0]) : box;
   return {
-    threadId: thread.id, boxId: reply?.id ?? thread.boxId, clientId: thread.clientId,
+    threadId: thread.id, boxId: thread.boxId, clientId: thread.clientId,
     to: inbound ? formatRecipients([{ name: inbound.fromName, email: inbound.fromEmail }]) : formatRecipients(done.at(-1)?.recipients ?? []),
     subject: thread.subject ? replySubject(thread.subject) : "", html: "", track: true, files: [],
   };
 }
 
 function Composer({ thread, saved, fresh }: { thread: Thread; saved?: MailMessage; fresh: boolean }) {
-  const { copy, boxes, me } = useMail();
+  const { copy, boxes } = useMail();
   const c = copy.editor;
   const router = useRouter();
   const toast = useToast();
   const sentToast = useSentToast();
-  const draft = useDraft(seedFor(thread, boxes, me.email, saved));
+  const draft = useDraft(seedFor(thread, boxes, saved));
   const [full, setFull] = useState(false);
   const [active, setActive] = useState(Boolean(saved));
   const [picker, setPicker] = useState<"template" | "time" | null>(null);
   const attach = useRef<HTMLInputElement>(null);
   const busy = draft.sending || draft.uploading;
+  // Отложенное письмо не ушло само: причина видна в черновике, пока он тот же самый.
+  const failed = saved?.sendError && saved.id === draft.draft.id ? copy.errors.send[saved.sendError] : "";
 
   const clear = () => {
     setFull(false);
     setActive(false);
     if (fresh) return router.push("/poczta?f=szkice");
-    draft.reset(seedFor(thread, boxes, me.email));
+    draft.reset(seedFor(thread, boxes));
   };
   const send = async (at: string | null) => {
     const outcome = await draft.send(at);
@@ -128,7 +130,7 @@ function Composer({ thread, saved, fresh }: { thread: Thread; saved?: MailMessag
     sentToast(draft, outcome, at);
     setFull(false);
     setActive(false);
-    draft.reset(seedFor(thread, boxes, me.email));
+    draft.reset(seedFor(thread, boxes));
   };
   const discard = async () => {
     await draft.discard();
@@ -164,7 +166,7 @@ function Composer({ thread, saved, fresh }: { thread: Thread; saved?: MailMessag
         }}
       />
       <Attachments draft={draft} />
-      {draft.error && !full && <p role="alert" className="hub-error mt-0">{draft.error}</p>}
+      {!full && (draft.error || failed) && <p role="alert" className="hub-error mt-0">{draft.error || failed}</p>}
       <div className="flex flex-wrap items-center gap-1.5">
         <button type="button" onClick={() => setPicker("template")} className="hub-btn">
           <LayoutTemplate size={16} strokeWidth={1.75} /> {c.template}
@@ -253,7 +255,7 @@ export function ThreadView({ thread, backHref, unread, panel }: { thread: Thread
         <div className="min-w-0 flex-1 max-lg:order-last max-lg:basis-full">
           <h1 id="thread-title" className="hub-h text-[18px] leading-snug text-balance">{thread.subject || copy.row.noSubject}</h1>
           <p className="mt-0.5 truncate text-ink-faint">
-            {[client?.name, shown.length > 0 && (shown.length === 1 ? c.one : fill(c.many, { n: shown.length })), box && fill(c.box, { box: shortAddress(box.address) })]
+            {[client?.name, shown.length > 0 && (shown.length === 1 ? c.one : fill(c.many, { n: shown.length })), box && (box.kind === "system" ? c.system : fill(c.box, { box: shortAddress(box.address) }))]
               .filter(Boolean).join(", ")}
           </p>
           {box?.kind === "shared" && shown.length > 0 && (
@@ -307,9 +309,9 @@ export function ThreadView({ thread, backHref, unread, panel }: { thread: Thread
           </ul>
         </div>
       )}
-      <div className={`p-4 lg:px-5 ${shown.length ? "flex-none border-t border-line" : "hub-scroll min-h-0 flex-1 overflow-y-auto"}`}>
+      {box?.kind !== "system" && <div className={`p-4 lg:px-5 ${shown.length ? "flex-none border-t border-line" : "hub-scroll min-h-0 flex-1 overflow-y-auto"}`}>
         <Composer key={composerKey} thread={thread} saved={saved} fresh={shown.length === 0} />
-      </div>
+      </div>}
       <Modal open={details} onClose={() => setDetails(false)} title={c.details} closeLabel={copy.thread.back} side width={380}>
         <ClientPanel thread={thread} data={panel} />
       </Modal>

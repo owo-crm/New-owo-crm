@@ -2220,7 +2220,7 @@
       "searchClear": "Wyczyść wyszukiwanie",
       "more": "Pokaż starsze",
       "demo": "Dane przykładowe. Wiadomości nie wychodzą na zewnątrz.",
-      "notConnected": "Skrzynki nie są jeszcze podłączone. Możesz pisać szkice i szablony.",
+      "notConnected": "Skrzynki nie są jeszcze podłączone. Podłącz swoją w „Połączone skrzynki”, a na razie możesz pisać szkice i szablony.",
       "empty": {
         "wszystkie": "Nie ma jeszcze wiadomości",
         "wszystkieText": "Pojawią się tutaj po podłączeniu skrzynek @owoads.com.",
@@ -2250,7 +2250,8 @@
         "draft": "Szkic",
         "unread": "Nieprzeczytane",
         "noSubject": "(bez tematu)",
-        "noRecipient": "(bez adresata)"
+        "noRecipient": "(bez adresata)",
+        "notSent": "Nie wysłano"
       },
       "thread": {
         "back": "Wróć do listy",
@@ -2270,7 +2271,9 @@
         "scheduledFor": "Wyjdzie {when}",
         "cancelSchedule": "Cofnij do szkicu",
         "canceled": "Wiadomość wróciła do szkiców",
-        "notFound": "Nie ma już tej wiadomości"
+        "notFound": "Nie ma już tej wiadomości",
+        "noText": "Treść tej wiadomości nie jest zapisywana w Hub.",
+        "system": "wysłane automatycznie"
       },
       "client": {
         "none": "Bez klienta",
@@ -2375,7 +2378,9 @@
         "sent": "Wiadomość wysłana",
         "sentDemo": "Oznaczono jako wysłaną. To dane przykładowe, nic nie wyszło.",
         "scheduled": "Zaplanowano na {when}",
-        "keptDraft": "Zapisano w szkicach"
+        "keptDraft": "Zapisano w szkicach",
+        "day": "Dzień",
+        "time": "Godzina"
       },
       "errors": {
         "recipients": "Dodaj adresata.",
@@ -2386,7 +2391,13 @@
         "past": "Wybierz termin w przyszłości.",
         "notConnected": "Skrzynka {box} nie jest jeszcze podłączona. Wiadomość czeka w szkicach.",
         "gone": "Ta wiadomość została już wysłana albo usunięta.",
-        "failed": "Nie udało się. Spróbuj ponownie."
+        "failed": "Nie udało się. Spróbuj ponownie.",
+        "send": {
+          "auth": "Zoho nie przyjęło połączenia. Podłącz skrzynkę ponownie w „Połączone skrzynki”. Wiadomość czeka w szkicach.",
+          "rejected": "Zoho odrzuciło tę wiadomość. Sprawdź adresatów i załączniki. Wiadomość czeka w szkicach.",
+          "failed": "Zoho nie odpowiada, wiadomość nie wyszła. Spróbuj za chwilę, czeka w szkicach.",
+          "unknown": "Połączenie przerwało się w trakcie wysyłki i nie wiadomo, czy wiadomość wyszła. Zanim wyślesz ponownie, sprawdź folder Wysłane w Zoho."
+        }
       },
       "templates": {
         "title": "Szablony",
@@ -2411,6 +2422,43 @@
         "nameRequired": "Wpisz nazwę szablonu.",
         "sampleName": "Marto",
         "sampleCompany": "Barowo"
+      },
+      "bigFile": "[Załącznik {name} ma ponad 10 MB. Otwórz go w Zoho.]",
+      "unreadable": "[Zoho nie udostępniło treści tej wiadomości. Otwórz ją w Zoho.]",
+      "boxes": {
+        "title": "Połączone skrzynki",
+        "intro": "Logujesz się raz na stronie Zoho i dajesz Hub dostęp do czytania i wysyłania poczty. Hasła nie zapisujemy.",
+        "connect": "Połącz z Zoho",
+        "reconnect": "Połącz ponownie",
+        "disconnect": "Odłącz",
+        "on": "Połączona",
+        "off": "Niepodłączona",
+        "demo": "Dane przykładowe",
+        "auth": "Wymaga ponownego połączenia",
+        "sync": "Zoho chwilowo nie odpowiada",
+        "synced": "Ostatnie pobranie: {when}",
+        "waiting": "Pierwsze wiadomości pojawią się za chwilę",
+        "ownerOnly": "Połączy {name}",
+        "sharedNote": "wspólna, wystarczy że połączy ją jedna osoba",
+        "disconnectTitle": "Odłączyć {box}?",
+        "disconnectText": "Nowe wiadomości przestaną się pojawiać. Pobrane zostaną w Hub, a zaplanowane wrócą do szkiców.",
+        "disconnected": "Skrzynka odłączona",
+        "systemTitle": "Wiadomości systemowe",
+        "systemText": "Raporty i powiadomienia wysyłane automatycznie z owocrm.com. Hub czyta ich status z Resend. Kody logowania są tu pomijane.",
+        "systemOn": "Status aktualizuje się co 5 minut",
+        "systemOff": "Czeka na pierwsze sprawdzenie",
+        "systemAuth": "Klucz Resend nie pozwala czytać wysłanych wiadomości. Potrzebny jest klucz z pełnym dostępem (HUB_RESEND_API_KEY).",
+        "systemSync": "Resend chwilowo nie odpowiada",
+        "notReady": "Najpierw trzeba dodać Hub w Zoho API Console i wpisać dane aplikacji na serwerze.",
+        "results": {
+          "ok": "Skrzynka połączona. Pobieram wiadomości z ostatnich 30 dni.",
+          "cancelled": "Nie udzielono dostępu w Zoho. Nic się nie zmieniło.",
+          "mismatch": "To konto Zoho nie ma tego adresu. Zaloguj się w Zoho na właściwe konto i spróbuj jeszcze raz.",
+          "forbidden": "Tę skrzynkę może połączyć tylko jej właściciel.",
+          "state": "Logowanie trwało zbyt długo. Spróbuj jeszcze raz.",
+          "error": "Nie udało się połączyć z Zoho. Spróbuj jeszcze raz.",
+          "notconfigured": "Zoho nie jest jeszcze skonfigurowane na serwerze."
+        }
       }
     }
   }

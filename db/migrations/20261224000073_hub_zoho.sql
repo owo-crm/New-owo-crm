@@ -1,4 +1,4 @@
--- 0073 · OWO Hub: ящики через Zoho Mail API (решение 076).
+-- 0073 · OWO Hub: ящики через Zoho Mail API и письма системы из Resend (решение 076).
 -- Партнёр один раз входит в Zoho и даёт доступ; пароля у нас нет, токен обновления лежит
 -- зашифрованным (MAIL_SECRET_KEY) в таблице, которую читает только сервер.
 
@@ -28,10 +28,12 @@ revoke all on hub.mail_connections from anon, authenticated;
 
 alter table hub.mail_boxes drop constraint mail_boxes_provider_check;
 alter table hub.mail_boxes
-  add constraint mail_boxes_provider_check check (provider in ('none', 'demo', 'zoho')),
+  add constraint mail_boxes_provider_check check (provider in ('none', 'demo', 'zoho', 'resend')),
   add column connection_id uuid,
   add column connected_by uuid references auth.users (id) on delete set null,
   add column synced_at timestamptz,
+  -- Когда в следующий раз спросить Resend (ящик «system»). У Zoho расписание своё, в mail_connections.
+  add column next_sync_at timestamptz not null default now(),
   -- auth: Zoho больше не пускает, нужно подключить заново. sync: временная ошибка, попробуем ещё.
   add column problem text not null default '' check (problem in ('', 'auth', 'sync')),
   add foreign key (organization_id, connection_id) references hub.mail_connections (organization_id, id)
@@ -51,3 +53,6 @@ alter table hub.mail_messages
 create unique index mail_messages_external_idx on hub.mail_messages (organization_id, external_id) where external_id is not null;
 create index mail_messages_external_thread_idx on hub.mail_messages (organization_id, external_thread) where external_thread is not null;
 create index mail_messages_due_idx on hub.mail_messages (scheduled_at) where status = 'scheduled';
+
+-- Resend в списке отдаёт только последнее состояние письма. Если узнали о нём поздно, точного времени нет.
+alter table hub.mail_events add column approx boolean not null default false;
