@@ -122,6 +122,15 @@ create policy "members update" on leads for update using (is_member(organization
 | `organization_mail_settings` | organization_id (PK), transport (`none`/`smtp`/`resend`), from_name, from_email, reply_to, smtp_host, smtp_port, smtp_user, secret_ciphertext (AES-256-GCM, **нет select у пользователя**), daily_limit, last_test_* |
 | `mail_send_log` | organization_id, kind (`test`/`document`/`auto_offer`/`follow_up`/`review`/`mailing`/`notification`), recipients, ok, error, lead_id, sent_by — дневной лимит и история; пишет только сервер |
 
+### OWO Hub (схема `hub`, миграция `20261223000069_hub.sql`, решение 071)
+
+Фирма Hub — строка `public.organizations` (slug `owo-hub`, `industry_preset = 'hub'`); партнёры в ней — `memberships` с ролью owner (создаются при первом входе по коду). Админы платформы туда автоматически не добавляются.
+
+| Таблица | Ключевые поля |
+|---|---|
+| `hub.login_codes` | organization_id, email (нижний регистр), code_hash (sha256, сам код не хранится), attempts, created_at, expires_at (+10 мин), used_at — RLS включён, политик для пользователей нет: пишет и читает только сервер |
+| `hub.profiles` | (organization_id, user_id) PK → memberships, email (копия адреса входа), first_name, last_name, title, phone (E.164 или пусто), created_at, updated_at — читают участники фирмы Hub, меняет только владелец свои поля first_name/last_name/title/phone |
+
 ## Правила
 
 - Телефон храним в E.164 (`+48...`), e-mail в нижнем регистре — для дедупликации.

@@ -155,7 +155,7 @@ describe("админ платформы из переменных", () => {
     );
     await pg.query("select public.sync_platform_admin_memberships()");
     const agency = (
-      await pg.query<{ id: string }>("select id from public.organizations where name='OWO Ads'")
+      await pg.query<{ id: string }>("select id from public.organizations where name='OWO Ads' and industry_preset='agency'")
     ).rows[0].id;
     await pg.query(
       "insert into public.agency_services (organization_id, name, owner_id) values ($1,'Strony','d0000000-0000-4000-8000-0000000000aa')",

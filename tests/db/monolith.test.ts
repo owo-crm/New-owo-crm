@@ -179,7 +179,8 @@ describe("bootstrap pierwszego administratora", () => {
     expect(first?.org).toBeTruthy();
     expect(await bootstrapAdmin(clean, env, () => {})).toBeNull();
     const org = await clean.query<{ document_engine: string; slug: string }>(
-      "select document_engine, slug from public.organizations",
+      // Фирма OWO Hub создаётся миграцией в любой базе (решение 071), её здесь не считаем.
+      "select document_engine, slug from public.organizations where industry_preset <> 'hub'",
     );
     expect(org.rows).toEqual([{ document_engine: "barowo", slug: "barowo" }]);
     expect(await authenticate(clean, "ivan@barowo.com", "dlugie-haslo-1")).toBe(first?.userId);

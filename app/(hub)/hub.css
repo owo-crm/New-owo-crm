@@ -1,0 +1,148 @@
+/*
+ * OWO Hub: тёмная тема из одобренных макетов (docs/hub/makiety, решение 071).
+ * Действует только на страницах Hub (html:root:has(.hub), сильнее правил темы в globals.css):
+ * переопределяет те же токены, что и
+ * app/globals.css, поэтому утилиты bg-surface, text-ink-soft, border-line работают и здесь.
+ * Сами токены globals.css не меняются.
+ */
+html:root:has(.hub) {
+  color-scheme: dark;
+  --bg: #09090c;
+  --surface: #111116;
+  --surface-2: #18181e;
+  --line: #24242c;
+  --line-strong: #2e2e38;
+  --ink: #edede8;
+  --ink-soft: #b4b4be;
+  --ink-faint: #7c7c88;
+  --ok: #3dd68c;
+  --hold: #f5b544;
+  --urgent: #ff6b6b;
+  --brand: #2b2bff;
+  --accent: #2b2bff;
+  --accent-ink: #ffffff;
+  --focus: #7b7bff;
+  --info: #7b7bff;
+  --hub-hover: #1e1e25;
+  --hub-el-soft: rgba(43, 43, 255, 0.14);
+  --hub-el-ink: #9d9dff;
+  background: var(--bg);
+}
+html:root:has(.hub) body {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+@layer components {
+  .hub-h {
+    font-family: var(--font-gs), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .hub-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 15px;
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-weight: 550;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      transform 0.1s;
+  }
+  .hub-btn:hover {
+    background: var(--hub-hover);
+  }
+  .hub-btn:active {
+    transform: translateY(1px);
+  }
+  .hub-btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .hub-btn-pri {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .hub-btn-pri:hover {
+    background: #4040ff;
+    border-color: #4040ff;
+  }
+  .hub-btn-ghost {
+    background: none;
+    border-color: transparent;
+    color: var(--ink-soft);
+  }
+  .hub-btn-ghost:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .hub-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 550;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .hub-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    transition: border-color 0.15s;
+  }
+  .hub-input::placeholder {
+    color: var(--ink-faint);
+  }
+  .hub-input:hover {
+    border-color: #3a3a46;
+  }
+  .hub-input[aria-invalid="true"] {
+    border-color: var(--urgent);
+  }
+  .hub-input:read-only {
+    color: var(--ink-faint);
+    background: var(--bg);
+  }
+  .hub-hint {
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-top: 6px;
+  }
+  .hub-error {
+    font-size: 12.5px;
+    color: var(--urgent);
+    margin-top: 6px;
+  }
+  .hub-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .hub-sec {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+}
+
+/* Поле в фокусе: своя рамка вместо общего outline из globals.css (он вне слоёв, поэтому и это правило вне @layer). */
+.hub-input:focus-visible {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px rgba(123, 123, 255, 0.22);
+}

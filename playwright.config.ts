@@ -35,6 +35,11 @@ export default defineConfig({
       // Вход в CRM Адама в тестах: канал сайта из global-setup и тестовый пароль (не настоящий).
       CRM_INTAKE_KEY: "00000000-0000-4000-8000-000000000e2e",
       CRM_ADMIN_PASSWORD: "e2e-haslo-123",
+      // OWO Hub: тестовые адреса и заглушка Resend из global-setup (письма никуда не уходят).
+      HUB_EMAILS: "desktop.e2e@owoads.com,mobile.e2e@owoads.com",
+      RESEND_API_KEY: "e2e-stub",
+      RESEND_API_URL: "http://127.0.0.1:3998",
+      NOTIFICATION_EMAIL_FROM: "OWO Hub <hub@owocrm.test>",
     },
   },
 });
