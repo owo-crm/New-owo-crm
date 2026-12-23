@@ -142,6 +142,8 @@ create policy "members update" on leads for update using (is_member(organization
 | `hub.mail_reads` (0072) | (thread_id, user_id), read_at. Прочитано у каждого своё |
 | `hub.mail_events` (0072) | message_id, type (sent, delivered, opened, clicked, bounced), detail, at |
 | `hub.mail_files` (0072) | message_id (null до сохранения черновика), name, mime, size (до 10 МБ), inline, content (bytea) |
+| `hub.mail_connections` (0073) | вход в Zoho: account_id, login, region, refresh_token_enc и access_token_enc (AES-256-GCM), inbox_id, sent_id, import_since, backfilled, next_sync_at, failures, connected_by. **Пользователям закрыта**, пишет сервер |
+| дополнения 0073 | `mail_boxes`: provider ещё `zoho` и `resend`, connection_id, connected_by, synced_at, next_sync_at, problem. `mail_messages`: external_id (уникален в фирме), external_thread, sending_at, send_attempts, send_error. `mail_events`: approx (точное время неизвестно) |
 | `hub.mail_templates` (0072) | name, category, subject, body_html с полями `{imię}`, `{firma}` |
 
 ## Правила

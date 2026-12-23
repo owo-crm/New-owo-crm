@@ -84,4 +84,21 @@ test("Poczta: ответ, план, новое письмо, шаблон", asyn
   await page.getByLabel("Nazwa").fill(`Szablon ${testInfo.project.name}`);
   await page.getByRole("button", { name: "Zapisz" }).click();
   await expect(page.getByRole("button", { name: new RegExp(`Szablon ${testInfo.project.name}`) })).toBeVisible();
+
+  // Подключение ящиков: без настроек сервера честно сказано, что нужно, и на сайт Zoho никто не уходит.
+  await page.goto("/poczta/skrzynki");
+  await expect(page.getByRole("heading", { name: "Połączone skrzynki" })).toBeVisible();
+  await expect(page.getByText("ivan@owoads.com")).toBeVisible();
+  await noOverflow(page);
+  await page.goto("/poczta/zoho/start");
+  await expect(page).toHaveURL(/skrzynki\?zoho=notconfigured$/);
+  await page.goto("/poczta/zoho/callback?code=x&state=y");
+  await expect(page).toHaveURL(/skrzynki\?zoho=state$/);
+  await expect(page.locator("select, input[type=date], input[type=datetime-local]")).toHaveCount(0);
+  if (mobile) {
+    await page.getByRole("button", { name: /^Foldery/ }).click();
+    await page.getByRole("option", { name: "Raporty" }).click();
+    await expect(page).toHaveURL(/f=raporty$/);
+    await expect(page.getByRole("link", { name: /Raport tygodniowy/ })).toBeVisible();
+  }
 });
