@@ -58,7 +58,7 @@ const jobs = {
     await shot(600, 440, DEEP, `
 ${glow(-200, -220, 560, 420, "#B7A9E6", 90, 0.95)}${glow(-60, 40, 620, 420, "#4A3BD6", 90, 0.85)}${glow(330, -120, 420, 760, "#1A1450", 70, 0.9)}
 ${big(318, -150, 900, "#C8C8D0", 10)}
-${fade(150, 260)}<div style="left:0;top:410px;width:600px;height:30px;background:${DEEP}"></div>
+${fade(100, 260)}<div style="left:0;top:360px;width:600px;height:80px;background:${DEEP}"></div>
 ${grain(600, 440, 0.55)}`, "sygnet-tlo.jpg");
     await shot(144, 54, "transparent", `<img src="${logo(C.bone)}" style="left:0;top:0;width:144px">`, "sygnet-logo.png");
     // Ziarno pod tekstem: kafel bez szwów, ciemny, bez jasnych plam, więc tekst zawsze czytelny.
@@ -148,17 +148,37 @@ ${pic("papier-dziekujemy.jpg", "DZIĘKUJEMY.", "#05050A")}
 <tr><td bgcolor="${C.void}" style="background:${C.void};padding:30px 32px 42px">${who(C.bone, C.ash, C.bone)}</td></tr>`),
 };
 const deepBg = `background-color:${DEEP};background-image:url(${IMG}/sygnet-ziarno.jpg);background-repeat:repeat`;
+// Układ jak strony księgi: górny pasek (logo + podpis kapitalikami), tytuł, tekst, dolny pasek.
+// Stopka to rewers wizytówki z s. 23: czarna karta z krawędzią Electric, nazwisko, linia, kontakt w dwóch liniach.
+const capS = (c) => `font-size:11px;line-height:14px;font-weight:bold;letter-spacing:.065em;color:${c}`;
+const card = `<table ${T} width="100%" bgcolor="${C.void}" style="width:100%;border-collapse:separate;background:${C.void};border:1px solid ${C.el};border-radius:16px">
+<tr><td style="padding:26px 26px 0"><table ${T} width="100%" style="width:100%"><tr>
+<td style="${capS(C.ash)}">OWO ADS®</td><td align="right" style="${capS(C.ash)}">GDAŃSK / GDYNIA / SOPOT</td></tr></table></td></tr>
+<tr><td style="padding:34px 26px 0">
+<div style="font-size:30px;line-height:32px;font-weight:900;letter-spacing:-.01em;text-transform:uppercase;color:${C.bone}">Ivan<br>Tarasiuk</div>
+<div style="padding-top:8px;font-size:15px;line-height:22px;color:#B9AEFF">Founder &amp; CEO</div></td></tr>
+<tr><td style="padding:24px 26px 0"><div style="border-top:1px solid ${C.n600};font-size:0;line-height:0">&nbsp;</div></td></tr>
+<tr><td style="padding:16px 26px 26px"><table ${T} style="font-size:16px;line-height:28px;color:${C.bone}">
+<tr><td width="26" style="width:26px;${capS(C.ash)};line-height:28px">T</td><td style="font-weight:bold">+48 [000 000 000]</td></tr>
+<tr><td width="26" style="width:26px;${capS(C.ash)};line-height:28px">E</td><td style="font-weight:bold">${mail(C.bone)}</td></tr>
+</table></td></tr></table>`;
 html.sygnet = `<table ${T} width="100%" bgcolor="${DEEP}" background="${IMG}/sygnet-ziarno.jpg" style="width:100%;${deepBg};${F}"><tr><td align="center">
 <table ${T} width="600" style="width:100%;max-width:600px;text-align:left">
-<tr><td background="${IMG}/sygnet-tlo.jpg" style="background-image:url(${IMG}/sygnet-tlo.jpg);background-repeat:no-repeat;background-position:center top;background-size:100% auto;padding:34px 28px 0">
-<img src="${IMG}/sygnet-logo.png" width="144" height="54" alt="OWO ADS" style="display:block;border:0;width:144px;height:54px;color:${C.bone};font-size:24px;font-weight:bold">
-<div style="height:186px;line-height:186px;font-size:0">&nbsp;</div>
-${hello(C.bone, "#B9AEFF")}</td></tr>
-<tr><td style="padding:0 28px 0">${text(C.bone)}</td></tr>
-<tr><td style="padding:12px 28px 48px;font-size:24px;line-height:32px;font-weight:bold;letter-spacing:-.02em;color:${C.bone}">Masz pytanie? Odpisz albo zadzwoń.</td></tr>
-<!-- Stopka: własna czarna (Void) plansza z linią Electric, bez drugiego tła ze s. 5. -->
-<tr><td bgcolor="${C.void}" style="background:${C.void};border-top:3px solid ${C.el};padding:32px 28px 36px">${who(C.bone, "#B9AEFF", C.bone)}
-<div style="padding-top:22px;font-size:11px;line-height:14px;font-weight:bold;letter-spacing:.065em;color:${C.ash}">GŁOŚNIEJ NIŻ RESZTA.</div></td></tr>
+<tr><td background="${IMG}/sygnet-tlo.jpg" style="background-image:url(${IMG}/sygnet-tlo.jpg);background-repeat:no-repeat;background-position:center top;background-size:100% auto;padding:32px 32px 0">
+<table ${T} width="100%" style="width:100%"><tr>
+<td valign="top"><img src="${IMG}/sygnet-logo.png" width="128" height="48" alt="OWO ADS" style="display:block;border:0;width:128px;height:48px;color:${C.bone};font-size:22px;font-weight:bold"></td>
+<td valign="top" align="right" style="${capS(C.bone)};padding-top:4px">LIST</td></tr></table>
+<div style="height:178px;line-height:178px;font-size:0">&nbsp;</div>
+<div style="font-size:46px;line-height:50px;font-weight:bold;letter-spacing:-.04em;color:${C.bone}">Cześć <span style="color:#B9AEFF">[Imię]</span>,</div>
+<div style="height:22px;line-height:22px;font-size:0">&nbsp;</div>
+${p(C.bone, "dziękuję za rozmowę. Zapisuję najważniejsze rzeczy, żeby nic nam nie uciekło.")}
+${p(C.bone, "[Tu piszesz normalnie, ile potrzebujesz.]")}
+${p(C.bone, "Masz pytanie? Odpisz na tę wiadomość albo zadzwoń.")}
+<p style="margin:0;font-size:17px;line-height:28px;color:${C.bone}">Pozdrawiam,</p>
+<div style="height:12px;line-height:12px;font-size:0">&nbsp;</div>
+</td></tr>
+<tr><td style="padding:28px 20px 0">${card}</td></tr>
+<tr><td style="padding:22px 32px 34px;${capS(C.ash)}">GŁOŚNIEJ NIŻ RESZTA.</td></tr>
 </table></td></tr></table>`;
 for (const k of Object.keys(html)) writeFileSync(`${DIR}${k}.html`, `<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>List OWO Ads: ${k}</title></head><body style="margin:0">
