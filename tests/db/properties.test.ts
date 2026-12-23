@@ -5,8 +5,6 @@ import { PGlite } from "@electric-sql/pglite";
 import { asUser, createUser } from "./harness";
 import type { FileStorage } from "@/lib/platform/files/storage";
 import { PostgresStorage, sha256Hex } from "@/lib/platform/files/storage";
-import { fileContent } from "@/lib/platform/files/service";
-import { migrateFilesToS3 } from "@/lib/platform/files/migrate-to-s3";
 import {
   addPropertyPhoto,
   createProperty,
@@ -188,93 +186,6 @@ describe("реестр сущностей, файлы, объекты недви
       [events],
     );
     expect(t.rows[0].n).toBe(1);
-  });
-
-  it("M3.x: пробный запуск ничего не пишет; перенос сверяет sha256, bytea остаётся; повтор безопасен", async () => {
-    const s3 = memoryStorage();
-    const before = await migrateFilesToS3(db, s3, { organizationId: events });
-    expect(before.dryRun).toBe(true);
-    expect(s3.objects.size).toBe(0);
-    const run = await migrateFilesToS3(db, s3, { organizationId: events, dryRun: false });
-    expect(run.failed).toEqual([]);
-    expect(run).toMatchObject({ moved: 3 });
-    expect(run.byOrganization[0]).toMatchObject({ total: 3, in_s3: 3, in_postgres: 0 });
-    expect(run.byOrganization[0].checksum).toBe(before.byOrganization[0].checksum); // те же файлы
-    const content = await db.query<{ n: number }>(
-      "select octet_length(content) as n from public.lead_attachments where id=$1",
-      [oldAttachment],
-    );
-    expect(content.rows[0].n).toBe(5); // bytea не удалён
-    const again = await migrateFilesToS3(db, s3, { organizationId: events, dryRun: false });
-    expect(again.scanned).toBe(0);
-  });
-
-  it("чтение после переноса: из bucket; сбой bucket → fallback на bytea; без fallback — ошибка", async () => {
-    const legacy = new Uint8Array(Buffer.from("%PDF1"));
-    const s3 = memoryStorage();
-    await migrateFilesToS3(db, s3, { organizationId: events, dryRun: false });
-    // В этом экземпляре файлы уже перенесены в предыдущем тесте; кладём объект под тот же ключ.
-    await s3.put(`org/${events}/${oldAttachment}`, legacy, { contentType: "application/pdf" });
-    const src = { table: "lead_attachments" as const, id: oldAttachment };
-    expect(
-      Buffer.from((await fileContent(db, events, src, null, { storage: s3 }))!).toString(),
-    ).toBe("%PDF1");
-    const broken = memoryStorage({ failGet: true });
-    expect(await fileContent(db, events, src, legacy, { storage: broken, fallback: true })).toBe(
-      legacy,
-    );
-    await expect(
-      fileContent(db, events, src, legacy, { storage: broken, fallback: false }),
-    ).rejects.toThrow();
-    // Файл, ещё не перенесённый, читается из PostgreSQL как раньше.
-    expect(
-      await new PostgresStorage(db).get(`pg:lead_attachments:${oldAttachment}`),
-    ).not.toBeNull();
-  });
-
-  it("template_files: старый файл в реестре с SHA-256, перенос в bucket, чтение и fallback", async () => {
-    const f = await db.query<{ sha256: string; storage: string; storage_key: string }>(
-      "select sha256, storage, storage_key from public.files where source_table='template_files' and source_id=$1",
-      [oldTemplateFile],
-    );
-    // Перенесён в bucket тестом M3.x выше; ключ строится по правилу org/<org>/<id>.
-    expect(f.rows[0]).toEqual({
-      sha256: sha256Hex(TPL_PDF),
-      storage: "s3",
-      storage_key: `org/${events}/${oldTemplateFile}`,
-    });
-    const s3 = memoryStorage();
-    await s3.put(f.rows[0].storage_key, new Uint8Array(TPL_PDF), {
-      contentType: "application/pdf",
-    });
-    const src = { table: "template_files" as const, id: oldTemplateFile };
-    expect(
-      Buffer.from((await fileContent(db, events, src, null, { storage: s3 }))!).equals(TPL_PDF),
-    ).toBe(true);
-    const legacy = new Uint8Array(TPL_PDF);
-    expect(
-      await fileContent(db, events, src, legacy, {
-        storage: memoryStorage({ failGet: true }),
-        fallback: true,
-      }),
-    ).toBe(legacy);
-    expect(
-      await new PostgresStorage(db).get(`pg:template_files:${oldTemplateFile}`),
-    ).not.toBeNull();
-    // Новый template_file — триггером, с верным SHA-256.
-    const fresh = Buffer.from("%PDF-1.4 nowy");
-    const id = (
-      await db.query<{ id: string }>(
-        `insert into public.template_files (organization_id, filename, content_type, size_bytes, content)
-         values ($1,'nowy.pdf','application/pdf',$2,$3) returning id`,
-        [events, fresh.byteLength, fresh],
-      )
-    ).rows[0].id;
-    const nf = await db.query<{ sha256: string; storage: string }>(
-      "select sha256, storage from public.files where source_table='template_files' and source_id=$1",
-      [id],
-    );
-    expect(nf.rows[0]).toEqual({ sha256: sha256Hex(fresh), storage: "postgres" });
   });
 
   it("file_mark_s3 не принимает чужой ключ и несовпадающий sha256", async () => {

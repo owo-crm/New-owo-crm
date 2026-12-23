@@ -32,12 +32,9 @@ export default defineConfig({
     env: {
       INTAKE_IP_SALT: "e2e-salt",
       NOTIFICATION_WORKER: "off",
-      REGISTRATION_OPEN: "true",
-      DEFAULT_DOCUMENT_ENGINE: "barowo",
-      // Тестовый ключ шифрования почты (32 нулевых байта) — только для e2e.
-      MAIL_SECRET_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
-      // Resend в e2e — локальный приёмник из tests/e2e/chat-documents.spec.ts: письма не уходят.
-      RESEND_API_URL: "http://127.0.0.1:3299",
+      // Вход в CRM Адама в тестах: канал сайта из global-setup и тестовый пароль (не настоящий).
+      CRM_INTAKE_KEY: "00000000-0000-4000-8000-000000000e2e",
+      CRM_ADMIN_PASSWORD: "e2e-haslo-123",
     },
   },
 });

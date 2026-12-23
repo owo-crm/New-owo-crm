@@ -1,10 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { isPublicPath } from "@/lib/auth/paths";
 import agentPaths from "./public/agent-site/_paths.json";
 
-// Next.js 16: бывший middleware.ts. Быстрая проверка наличия cookie сессии;
-// настоящая проверка (сессия в базе) — в requireUser() на каждой закрытой странице.
-const SESSION_COOKIE = "owo_session";
+// Next.js 16: бывший middleware.ts. Разводит домены: agentwkapeluszu.pl → сайт и CRM Адама.
+// На owocrm.com закрытых страниц больше нет (старая CRM удалена), сессию проверяет layout /crm.
 
 // Собственный домен сайта Адама: отдаём статичную сборку из public/agent-site/ (build:agent), CRM-страницы на этом домене закрыты.
 const AGENT_PAGES = new Set<string>(agentPaths as string[]);
@@ -72,20 +70,6 @@ export function proxy(request: NextRequest) {
     url.search = search;
     return NextResponse.rewrite(url);
   }
-  if (/^\/(favicon\.ico|manifest\.webmanifest|icons\/)|\.(svg|png|jpg|jpeg|gif|webp|ico|woff2?)$/.test(request.nextUrl.pathname)) return NextResponse.next();
-  const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
-  const { pathname, search } = request.nextUrl;
-
-  if (!hasSession && !isPublicPath(pathname)) {
-    const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/logowanie";
-    loginUrl.search = "";
-    if (pathname !== "/") loginUrl.searchParams.set("next", pathname + search);
-    return NextResponse.redirect(loginUrl);
-  }
-  // С экрана входа вошедшего уводит сама страница, проверив сессию в базе.
-  // Здесь этого делать нельзя: cookie может остаться от удалённой сессии,
-  // и тогда /logowanie → /dzisiaj → requireUser() → /logowanie зацикливается.
   return NextResponse.next();
 }
 

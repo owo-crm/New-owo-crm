@@ -3,39 +3,49 @@ import { NextRequest } from "next/server";
 import { proxy } from "@/proxy";
 
 /**
- * Регрессия: просроченная cookie сессии однажды закольцевала вход.
- * Прокси уводил с /logowanie на /dzisiaj по одному наличию cookie, а requireUser()
- * возвращал обратно, потому что сессии в базе уже не было — ERR_TOO_MANY_REDIRECTS.
- * Поэтому решение «вошёл или нет» принимает страница, которая смотрит в базу, а не прокси.
+ * Прокси разводит домены. owocrm.com: закрытых страниц больше нет (старая CRM удалена),
+ * прокси ничего не перенаправляет. agentwkapeluszu.pl: статичный сайт Адама + его CRM под /crm.
+ * Решение «вошёл или нет» принимает layout /crm, который смотрит в базу, а не прокси.
  */
 
-const request = (path: string, cookie?: string) =>
-  new NextRequest(new URL(path, "https://crm.example"), {
-    headers: cookie ? { cookie } : undefined,
-  });
+const request = (url: string, cookie?: string) =>
+  new NextRequest(new URL(url), { headers: { host: new URL(url).host, ...(cookie ? { cookie } : {}) } });
 
 const STALE = "owo_session=deadbeefdeadbeefdeadbeefdeadbeef";
 
-describe("proxy", () => {
-  it("не уводит с экрана входа, даже когда cookie есть", () => {
-    for (const path of ["/logowanie", "/rejestracja", "/reset-hasla"]) {
-      const response = proxy(request(path, STALE));
+describe("proxy: owocrm.com", () => {
+  it("ничего не перенаправляет, даже без cookie и со старой cookie", () => {
+    for (const path of ["/", "/ads", "/intro", "/crm", "/api/intake/abc", "/leady/123"]) {
+      expect(proxy(request(`https://owocrm.com${path}`)).headers.get("location"), path).toBeNull();
+      expect(proxy(request(`https://owocrm.com${path}`, STALE)).headers.get("location"), path).toBeNull();
+    }
+  });
+});
+
+describe("proxy: agentwkapeluszu.pl", () => {
+  it("www → основной домен", () => {
+    const location = proxy(request("https://www.agentwkapeluszu.pl/poradnik")).headers.get("location");
+    expect(location).toBe("https://agentwkapeluszu.pl/poradnik");
+  });
+
+  it("CRM Адама и приём заявок открыты как есть", () => {
+    for (const path of ["/crm", "/crm/leady", "/crm/logowanie", "/api/intake/abc"]) {
+      const response = proxy(request(`https://agentwkapeluszu.pl${path}`));
       expect(response.headers.get("location"), path).toBeNull();
+      expect(response.headers.get("x-middleware-rewrite"), path).toBeNull();
     }
   });
 
-  it("закрытую страницу без cookie отправляет на вход и помнит, куда шли", () => {
-    const response = proxy(request("/leady/123", undefined));
-    const location = response.headers.get("location");
-    expect(location).toContain("/logowanie");
-    expect(location).toContain("next=%2Fleady%2F123");
+  it("старый адрес входа ведёт во вход CRM", () => {
+    const location = proxy(request("https://agentwkapeluszu.pl/logowanie")).headers.get("location");
+    expect(location).toBe("https://agentwkapeluszu.pl/crm/logowanie");
   });
 
-  it("закрытую страницу с cookie пропускает — сессию проверяет сама страница", () => {
-    expect(proxy(request("/dzisiaj", STALE)).headers.get("location")).toBeNull();
-  });
-
-  it("приём заявок открыт без входа", () => {
-    expect(proxy(request("/api/intake/abc")).headers.get("location")).toBeNull();
+  it("страницы сайта отдаются из статичной сборки, неизвестные — 404", () => {
+    const home = proxy(request("https://agentwkapeluszu.pl/"));
+    expect(home.headers.get("x-middleware-rewrite")).toContain("/agent-site/index.html");
+    const missing = proxy(request("https://agentwkapeluszu.pl/leady/123"));
+    expect(missing.status).toBe(404);
+    expect(missing.headers.get("x-middleware-rewrite")).toContain("/agent-site/404.html");
   });
 });

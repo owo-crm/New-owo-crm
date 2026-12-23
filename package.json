@@ -16,11 +16,7 @@
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run typecheck && npm run test",
     "test:e2e": "playwright test",
-    "import:leads": "node --experimental-strip-types --env-file-if-exists=.env.local scripts/import-apps-script.ts",
     "db:migrate": "node --experimental-strip-types --env-file-if-exists=.env.local scripts/migrate.ts",
-    "files:to-s3": "node --experimental-strip-types --env-file-if-exists=.env.local scripts/files-to-s3.ts",
-    "report:files": "node --experimental-strip-types --env-file-if-exists=.env.local scripts/report-files.ts",
-    "templates:import": "node --experimental-strip-types --env-file-if-exists=.env.local scripts/templates-import.ts",
     "user:create": "node --experimental-strip-types --env-file-if-exists=.env.local scripts/create-user.ts"
   },
   "dependencies": {

@@ -7,11 +7,15 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   poweredByHeader: false,
-  // Сайт клиента Адама (сборка sites/adam с BASE_PATH=/adam) — статичные страницы из public/adam/.
+  // Старая копия сайта Адама на owocrm.com/adam удалена: постоянный редирект на его домен.
+  async redirects() {
+    return [
+      { source: "/adam", destination: "https://agentwkapeluszu.pl/", permanent: true },
+      { source: "/adam/:path*", destination: "https://agentwkapeluszu.pl/:path*", permanent: true },
+    ];
+  },
   async rewrites() {
     return [
-      { source: "/adam", destination: "/adam/index.html" },
-      { source: "/adam/:path((?!.*\\.).*)", destination: "/adam/:path/index.html" },
       // Сайт OWO Ads (npm run build:ads → public/ads/).
       { source: "/ads", destination: "/ads/index.html" },
       { source: "/ads/:path((?!.*\\.).*)", destination: "/ads/:path/index.html" },
@@ -27,11 +31,6 @@ const nextConfig: NextConfig = {
           { key: "Content-Type", value: "application/javascript; charset=utf-8" },
           { key: "Access-Control-Allow-Origin", value: "*" },
         ],
-      },
-      {
-        // Сайт Адама: HTML и скрипты/стили всегда перепроверяются (ссылки на ассеты версионируются ?v=хеш при сборке).
-        source: "/adam/:path*",
-        headers: [{ key: "Cache-Control", value: "public, max-age=0, must-revalidate" }],
       },
       {
         source: "/ads/:path*",

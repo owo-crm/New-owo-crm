@@ -22,7 +22,7 @@ export const getCurrentUser = cache(async () => {
 
 export async function requireUser() {
   const user = await getCurrentUser();
-  if (!user) redirect("/logowanie");
+  if (!user) redirect("/crm/logowanie");
   return user;
 }
 
@@ -32,18 +32,12 @@ export const getOrganizations = cache(async (): Promise<CurrentOrganization[]> =
   return listOrganizations(getDb(), user.id);
 });
 
-/** Текущая фирма: выбранная в переключателе (cookie) или первая. Нет фирмы → экран создания. */
+/** Текущая фирма: выбранная (cookie) или первая. Нет фирмы → снова на вход в CRM. */
 export async function requireOrganization() {
   const user = await requireUser();
   const orgs = await getOrganizations();
   const selected = (await cookies()).get(ORG_COOKIE)?.value;
   const organization = orgs.find((o) => o.id === selected) ?? orgs[0];
-  if (!organization) redirect("/firma");
+  if (!organization) redirect("/crm/logowanie");
   return { user, organization };
-}
-
-export async function requireRole(roles: CurrentOrganization["role"][]) {
-  const context = await requireOrganization();
-  if (!roles.includes(context.organization.role)) redirect("/dzisiaj");
-  return context;
 }
