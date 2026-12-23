@@ -9,6 +9,7 @@ import { fill } from "@/lib/hub/fill";
 import { CLIENTS_VIEW_COOKIE, type ClientsLayout } from "@/lib/hub/look";
 import { fullName } from "@/lib/hub/profile";
 import { Avatar } from "../avatar";
+import { Select, plain } from "../dropdown";
 import { CountUp, EASE_MOVE, EASE_OUT, Empty, PageTitle, Segmented, Steps } from "../ui";
 import { ClientForm } from "./client-form";
 import {
@@ -16,8 +17,6 @@ import {
 } from "./shared";
 
 type Filter = "all" | "archive" | `${number}`;
-
-const plain = (s: string) => s.toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/\p{M}/gu, "");
 
 /** «Klienci»: карточки или список, этапы со счётчиками, закрыть шаг можно прямо отсюда. */
 export function ClientsView({
@@ -51,6 +50,12 @@ export function ClientsView({
   const active = clients.filter((c) => !c.archived && (!mine || c.ownerId === me));
   const archived = clients.filter((c) => c.archived && (!mine || c.ownerId === me));
   const at = (stage: number) => active.filter((c) => c.stage === stage).length;
+  const stages: { id: Filter; label: string; count: number }[] = [
+    { id: "all", label: copy.all, count: active.length },
+    ...STEPS.map((s, i) => ({ id: `${i}` as const, label: copy.steps[s], count: at(i) })),
+    { id: `${LIVE}`, label: copy.live, count: at(LIVE) },
+    ...(archived.length || filter === "archive" ? [{ id: "archive" as const, label: copy.archive, count: archived.length }] : []),
+  ];
   const q = plain(query.trim());
   const shown = (filter === "archive" ? archived : filter === "all" ? active : active.filter((c) => c.stage === Number(filter))).filter(
     (c) => !q || plain(`${c.name} ${c.about}`).includes(q),
@@ -118,17 +123,15 @@ export function ClientsView({
         </div>
       ) : (
         <>
-          <Segmented<Filter>
+          <Segmented<Filter> label={copy.filter} className="mt-4 max-md:hidden" value={filter} onChange={setFilter} items={stages} />
+          {/* На телефоне девять этапов в ряд не помещаются: выбор из списка. */}
+          <Select<Filter>
             label={copy.filter}
-            className="mt-4"
+            className="mt-3 w-full md:hidden [&>span]:flex-1 [&>span]:text-left"
+            variant="pill"
             value={filter}
             onChange={setFilter}
-            items={[
-              { id: "all", label: copy.all, count: active.length },
-              ...STEPS.map((s, i) => ({ id: `${i}` as Filter, label: copy.steps[s], count: at(i) })),
-              { id: `${LIVE}`, label: copy.live, count: at(LIVE) },
-              ...(archived.length || filter === "archive" ? [{ id: "archive" as Filter, label: copy.archive, count: archived.length }] : []),
-            ]}
+            options={stages.map(({ id, label, count }) => ({ id, label, hint: count }))}
           />
           {shown.length === 0 ? (
             <Empty

@@ -1896,7 +1896,13 @@
       "cancel": "Anuluj",
       "save": "Zapisz",
       "saving": "Zapisuję…",
-      "failed": "Nie udało się zapisać. Spróbuj ponownie."
+      "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+      "date": {
+        "none": "Bez terminu",
+        "clear": "Usuń termin",
+        "previous": "Poprzedni miesiąc",
+        "next": "Następny miesiąc"
+      }
     },
     "clients": {
       "title": "Klienci",

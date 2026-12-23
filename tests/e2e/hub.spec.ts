@@ -60,14 +60,26 @@ test("Hub: вход по коду, профиль с подписью, выхо�
   await dialog.getByRole("button", { name: "Dodaj" }).click();
   await expect(dialog.getByText("Uzupełnij to pole.")).toBeVisible();
   await dialog.getByLabel("Nazwa").fill(client);
+  // Свой список внутри окна: Esc закрывает только его, выбор попадает в форму.
+  const stage = dialog.getByRole("button", { name: /^Co teraz robimy/ });
+  await stage.click();
+  await expect(page.getByRole("listbox", { name: "Co teraz robimy" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(dialog).toBeVisible();
+  await stage.click();
+  await expect(page.getByRole("listbox", { name: "Co teraz robimy" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(stage).toHaveAccessibleName("Co teraz robimy: Oferta");
   await dialog.getByRole("button", { name: "Dodaj" }).click();
   await expect(page).toHaveURL(/\/klienci\/[0-9a-f-]{36}$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(client);
 
-  await page.getByRole("button", { name: "Zrobione: Umówić pierwsze spotkanie" }).click();
-  await expect(page.getByRole("button", { name: "Zrobione: Wysłać ofertę" })).toBeVisible();
+  await page.getByRole("button", { name: "Zrobione: Wysłać ofertę" }).click();
+  await expect(page.getByRole("button", { name: "Zrobione: Dostać akceptację oferty" })).toBeVisible();
   await page.getByRole("button", { name: "Cofnij" }).click();
-  await expect(page.getByRole("button", { name: "Zrobione: Umówić pierwsze spotkanie" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Zrobione: Wysłać ofertę" })).toBeVisible();
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByText("Reklama działa od dziś")).toBeVisible();
 
