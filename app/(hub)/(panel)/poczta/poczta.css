@@ -1,0 +1,41 @@
+/* Текст письма внутри Hub: редактор и переписка. Само письмо выглядит иначе (lib/hub/poczta/letter.ts). */
+.hub-letter {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.hub-letter p + p,
+.hub-letter p + ul,
+.hub-letter p + ol,
+.hub-letter ul + p,
+.hub-letter ol + p {
+  margin-top: 0.7em;
+}
+.hub-letter ul,
+.hub-letter ol {
+  padding-left: 1.3em;
+  list-style: disc;
+}
+.hub-letter ol {
+  list-style: decimal;
+}
+.hub-letter a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.hub-letter img {
+  max-width: min(100%, 420px);
+  border-radius: 10px;
+}
+.hub-letter[contenteditable] span[data-field] {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+@media (max-width: 767.98px) {
+  /* 16 px: iPhone не приближает страницу при вводе. */
+  .hub-letter[contenteditable] {
+    font-size: 16px;
+  }
+}

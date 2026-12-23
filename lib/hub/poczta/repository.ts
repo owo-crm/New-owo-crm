@@ -194,10 +194,12 @@ async function writeDraft(tx: Queryable, userId: string, organizationId: string,
     tx,
     `insert into hub.mail_messages as m
        (id, organization_id, thread_id, direction, status, from_name, from_email, recipients, subject, body_html, body_text, author_id, track)
-     select $2, $1, $3, 'out', 'draft', trim(coalesce(p.first_name, '') || ' ' || coalesce(p.last_name, '')), b.address,
+     select $2, $1, $3, 'out', 'draft', trim(concat_ws(' ', p.first_name, p.last_name)), b.address,
             $5::jsonb, $6, $7, $8, $9, $10
        from hub.mail_boxes b
-       left join hub.profiles p on p.organization_id = b.organization_id and p.user_id = $9
+       -- Личный ящик подписан его владельцем, общий тем, кто пишет.
+       left join hub.profiles p on p.organization_id = b.organization_id
+        and case when b.kind = 'personal' then p.email = b.address else p.user_id = $9 end
       where b.organization_id = $1 and b.id = $4
      on conflict (id) do update
        set from_name = excluded.from_name, from_email = excluded.from_email, recipients = excluded.recipients,
@@ -360,6 +362,24 @@ export function getFile(db: Database, userId: string, organizationId: string, id
 // ───────────────────────── Клиент рядом с письмом ─────────────────────────
 
 export type MailClient = { id: string; name: string; contacts: { name: string; email: string }[] };
+
+export type ClientCard = {
+  id: string; name: string; about: string; ownerId: string | null; links: { kind: string; url: string; label: string }[];
+};
+
+/** Карточка клиента для панели рядом с письмом. */
+export function getClientCard(db: Database, userId: string, organizationId: string, id: string) {
+  return asUser(db, userId, (tx) =>
+    one<ClientCard>(
+      tx,
+      `select c.id, c.name, c.about, c.owner_id as "ownerId",
+              coalesce((select json_agg(json_build_object('kind', l.kind, 'url', l.url, 'label', l.label) order by l.created_at, l.id)
+                 from hub.client_links l where l.organization_id = c.organization_id and l.client_id = c.id), '[]') as links
+         from hub.clients c where c.organization_id = $1 and c.id = $2`,
+      [organizationId, id],
+    ),
+  );
+}
 
 /** Клиенты с контактами: выбор адресата и привязка ветки. */
 export function listMailClients(db: Database, userId: string, organizationId: string) {
