@@ -143,6 +143,9 @@ create policy "members update" on leads for update using (is_member(organization
 | `hub.mail_events` (0072) | message_id, type (sent, delivered, opened, clicked, bounced), detail, at |
 | `hub.mail_files` (0072) | message_id (null до сохранения черновика), name, mime, size (до 10 МБ), inline, content (bytea) |
 | `hub.mail_templates` (0072) | name, category, subject, body_html с полями `{imię}`, `{firma}` |
+| `hub.connections` (0073) | (organization_id, provider `google`), secret_enc (refresh token, AES-GCM), email, connected_by, connected_at. Только сервер, политик для пользователей нет |
+| `hub.client_sources` (0073) | client_id, platform (meta, search_console), external_id (один аккаунт = один клиент), ad_account_id → `public.ad_accounts`, use_hub, hub_error, pause_on_detach. Пользователи только читают |
+| `hub.clients.crm_organization_id` (0073) | фирма, чья CRM показывает цифры клиента; null = цифры в фирме Hub |
 
 ## Правила
 

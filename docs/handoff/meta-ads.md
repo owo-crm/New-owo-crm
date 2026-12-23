@@ -49,7 +49,7 @@ utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_co
 
 ## 5. Расходы в CRM
 - Расходы из Meta CRM подтягивает через Marketing API (только чтение), код в `lib/ads/platforms.ts`.
-- Для этого на Railway (сервис `crm`) нужна переменная `META_ACCESS_TOKEN`: токен System User из Business Manager с правом `ads_read` на рекламный аккаунт Адама. Опционально `META_API_VERSION`, по умолчанию `v21.0`.
+- Для этого на Railway (сервис `crm`) нужна переменная `META_ACCESS_TOKEN`: токен System User из Business Manager с правом `ads_read` на рекламный аккаунт Адама. Опционально `META_API_VERSION`: действует, только если новее `v25.0` из кода.
 - **Переменные Railway меняются только с явного согласия владельца проекта (Nikon).** Значения токенов никогда не пишутся в чат, код или коммиты.
 - После добавления токена рекламный аккаунт подключается в CRM: «Ustawienia → Reklama», там нужен ID аккаунта `act_…`.
 - Пока токена нет, расходы можно внести вручную в том же разделе.
