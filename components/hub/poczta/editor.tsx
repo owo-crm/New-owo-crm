@@ -2,16 +2,17 @@
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Clock, FileText, ImageIcon, LayoutTemplate, Lock, Monitor, Send, Smartphone, Trash2, X } from "lucide-react";
+import { Check, Clock, FileText, ImageIcon, LayoutTemplate, Lock, Monitor, Send, Smartphone, Trash2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { fillText, type FieldValues } from "@/lib/hub/poczta/fields";
 import { letterHtml } from "@/lib/hub/poczta/letter";
 import { schedulePresets } from "@/lib/hub/poczta/time";
-import { formatRecipients, TEMPLATE_CATEGORIES, type MailFile, type MailTemplate } from "@/lib/hub/poczta/types";
+import { TEMPLATE_CATEGORIES, type MailFile, type MailTemplate } from "@/lib/hub/poczta/types";
 import type { HubProfile } from "@/lib/hub/profile";
 import { EASE_OUT, Modal, Segmented } from "../ui";
 import { fill, personName, senderProfile, useMail } from "./context";
 import type { DraftApi } from "./draft";
+import { RecipientInput } from "./recipient-input";
 import { RichText } from "./rich-text";
 
 /* ───────────── Предпросмотр ───────────── */
@@ -187,7 +188,7 @@ export function SchedulePicker({ open, onClose, onPick, busy }: {
 /* ───────────── Поля письма ───────────── */
 
 export function RecipientFields({ draft, reply }: { draft: DraftApi; reply: boolean }) {
-  const { copy, boxes, clients } = useMail();
+  const { copy, boxes } = useMail();
   const id = useId();
   const c = copy.editor;
   const d = draft.draft;
@@ -196,15 +197,7 @@ export function RecipientFields({ draft, reply }: { draft: DraftApi; reply: bool
     <div className="grid gap-2">
       <div className={line}>
         <label htmlFor={`${id}-to`} className="text-ink-faint">{c.to}</label>
-        <input
-          id={`${id}-to`} value={d.to} onChange={(e) => draft.patch({ to: e.target.value })} onBlur={() => draft.settleRecipients(!reply)}
-          list={`${id}-people`} autoComplete="off" title={c.toHint} className="hub-input"
-        />
-        <datalist id={`${id}-people`}>
-          {clients.flatMap((cl) =>
-            cl.contacts.map((p) => <option key={cl.id + p.email} value={formatRecipients([p])}>{cl.name}</option>),
-          )}
-        </datalist>
+        <RecipientInput id={`${id}-to`} value={d.to} onChange={(to) => draft.patch({ to })} onSettle={() => draft.settleRecipients(!reply)} />
       </div>
       <div className={line}>
         <label htmlFor={`${id}-from`} className="text-ink-faint">{c.from}</label>
@@ -287,8 +280,10 @@ export function LetterEditor({ open, onClose, draft, reply, onSend, onDiscard }:
             <button type="button" onClick={onDiscard} disabled={busy} aria-label={c.discard} title={c.discard} className="hub-btn hub-btn-ghost hub-btn-icon">
               <Trash2 size={17} strokeWidth={1.75} />
             </button>
-            <label className="flex cursor-pointer items-center gap-2 text-ink-soft max-md:hidden">
-              <input type="checkbox" checked={d.track} onChange={(e) => draft.patch({ track: e.target.checked })} className="size-4 accent-[var(--accent)]" />
+            <label className="flex cursor-pointer items-center gap-2.5 text-ink-soft max-md:hidden">
+              <button type="button" role="checkbox" aria-checked={d.track} aria-label={c.track} onClick={() => draft.patch({ track: !d.track })} className="hub-check">
+                <Check aria-hidden />
+              </button>
               {c.track}
             </label>
             <span className="min-w-0 flex-1 max-md:hidden"><SaveNote draft={draft} /></span>

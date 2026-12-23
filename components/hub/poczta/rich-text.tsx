@@ -146,7 +146,7 @@ export function RichText({
         takeFiles([...e.dataTransfer.files]);
       }}
     >
-      <div className={`flex flex-none flex-wrap items-center gap-0.5 border-b border-line px-1.5 py-1 ${compact ? "order-2 border-t border-b-0" : ""}`}>
+      <div className={`hub-noscroll flex flex-none items-center gap-0.5 overflow-x-auto border-b border-line px-1.5 py-1 ${compact ? "order-2 border-t border-b-0" : ""}`}>
         <Tool name={c.bold} on={marks.bold} onClick={() => run("bold")}><Bold {...s} /></Tool>
         <Tool name={c.italic} on={marks.italic} onClick={() => run("italic")}><Italic {...s} /></Tool>
         <Tool name={c.link} on={link !== null} onClick={() => (setLinkBad(false), setLink(link === null ? "" : null))}><Link2 {...s} /></Tool>
@@ -166,12 +166,12 @@ export function RichText({
           </>
         )}
         {uploading && (
-          <span className="flex items-center gap-1.5 px-2 text-[12.5px] text-ink-faint">
+          <span className="flex flex-none items-center gap-1.5 px-2 text-[12.5px] text-ink-faint">
             <Loader2 size={14} className="animate-spin" /> {c.uploading}
           </span>
         )}
         {!compact && (
-          <span role="group" aria-label={c.insertField} className="ml-auto flex gap-1">
+          <span role="group" aria-label={c.insertField} className="ml-auto flex flex-none gap-1 pl-1">
             {(["imie", "firma"] as const).map((key) => (
               <button
                 key={key} type="button" title={c.insertField} onMouseDown={(e) => e.preventDefault()} onClick={() => addField(key)}

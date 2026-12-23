@@ -66,7 +66,10 @@ test("Poczta: ответ, план, новое письмо, шаблон", asyn
   await letter.getByRole("textbox", { name: "Treść wiadomości" }).pressSequentially("Dzień dobry");
   await letter.getByRole("button", { name: "Wyślij", exact: true }).click();
   await expect(letter.getByRole("alert")).toHaveText("Dodaj adresata.");
-  await letter.getByLabel("Do", { exact: true }).fill("Anna Lis <anna@lila.example>");
+  // Подсказка из контактов клиентов.
+  await letter.getByRole("combobox", { name: "Do" }).fill("lila");
+  await letter.getByRole("option", { name: /Anna Lis/ }).click();
+  await expect(letter.getByRole("combobox", { name: "Do" })).toHaveValue("Anna Lis <anna@lila.example>");
   await letter.getByLabel("Temat").fill(`Nowy temat ${testInfo.project.name}`);
   await letter.getByRole("button", { name: "Zamknij" }).click();
   await expect(page.getByText("Zapisano w szkicach")).toBeVisible();
