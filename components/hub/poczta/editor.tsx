@@ -6,11 +6,12 @@ import { Check, Clock, FileText, ImageIcon, LayoutTemplate, Lock, Monitor, Send,
 import { AnimatePresence, motion } from "motion/react";
 import { fillText, type FieldValues } from "@/lib/hub/poczta/fields";
 import { letterHtml } from "@/lib/hub/poczta/letter";
-import { schedulePresets } from "@/lib/hub/poczta/time";
+import { schedulePresets, warsawDay } from "@/lib/hub/poczta/time";
 import { TEMPLATE_CATEGORIES, type MailFile, type MailTemplate } from "@/lib/hub/poczta/types";
 import type { HubProfile } from "@/lib/hub/profile";
+import { DateSelect, Select } from "../dropdown";
 import { EASE_OUT, Modal, Segmented } from "../ui";
-import { fill, personName, senderProfile, useMail } from "./context";
+import { BoxAvatar, fill, personName, senderProfile, useMail } from "./context";
 import type { DraftApi } from "./draft";
 import { RecipientInput } from "./recipient-input";
 import { RichText } from "./rich-text";
@@ -152,13 +153,19 @@ export function TemplatePicker({ open, onClose, onPick, warn, values }: {
   );
 }
 
+/** С 6:00 до 22:00, шаг четверть часа. */
+const TIMES = Array.from({ length: 65 }, (_, i) => {
+  const id = `${String(6 + Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`;
+  return { id, label: id };
+});
+
 export function SchedulePicker({ open, onClose, onPick, busy }: {
   open: boolean; onClose: () => void; onPick: (local: string) => void; busy: boolean;
 }) {
   const { copy, now, ui } = useMail();
   const presets = schedulePresets(new Date(now));
-  const [custom, setCustom] = useState("");
-  const id = useId();
+  const [day, setDay] = useState(presets.tomorrow.slice(0, 10));
+  const [time, setTime] = useState("08:00");
   const c = copy.editor;
   return (
     <Modal open={open} onClose={onClose} title={c.later} closeLabel={ui.close} width={380}>
@@ -172,14 +179,17 @@ export function SchedulePicker({ open, onClose, onPick, busy }: {
         className="mt-5"
         onSubmit={(e) => {
           e.preventDefault();
-          if (custom) onPick(custom);
+          onPick(`${day}T${time}`);
         }}
       >
-        <label htmlFor={id} className="hub-label">{c.custom}</label>
-        <div className="flex gap-2">
-          <input id={id} type="datetime-local" required value={custom} onChange={(e) => setCustom(e.target.value)} className="hub-input min-w-0 flex-1" />
-          <button type="submit" disabled={busy} className="hub-btn hub-btn-pri">{c.schedule}</button>
+        <h3 className="hub-label">{c.custom}</h3>
+        <div className="grid grid-cols-[minmax(0,1fr)_112px] gap-2">
+          <DateSelect
+            label={c.day} value={day} today={warsawDay(new Date(now))} copy={ui.date} onChange={(value) => value && setDay(value)}
+          />
+          <Select label={c.time} value={time} onChange={setTime} options={TIMES} />
         </div>
+        <button type="submit" disabled={busy} className="hub-btn hub-btn-pri mt-3 w-full">{c.schedule}</button>
       </form>
     </Modal>
   );
@@ -200,10 +210,11 @@ export function RecipientFields({ draft, reply }: { draft: DraftApi; reply: bool
         <RecipientInput id={`${id}-to`} value={d.to} onChange={(to) => draft.patch({ to })} onSettle={() => draft.settleRecipients(!reply)} />
       </div>
       <div className={line}>
-        <label htmlFor={`${id}-from`} className="text-ink-faint">{c.from}</label>
-        <select id={`${id}-from`} value={d.boxId} onChange={(e) => draft.patch({ boxId: e.target.value })} className="hub-input">
-          {boxes.filter((b) => b.kind !== "system").map((b) => <option key={b.id} value={b.id}>{b.address}</option>)}
-        </select>
+        <span className="text-ink-faint">{c.from}</span>
+        <Select
+          label={c.from} value={d.boxId} onChange={(boxId) => draft.patch({ boxId })}
+          options={boxes.filter((b) => b.kind !== "system").map((b) => ({ id: b.id, label: b.address, icon: <BoxAvatar box={b} /> }))}
+        />
       </div>
       <div className={line}>
         <label htmlFor={`${id}-subject`} className="text-ink-faint">{c.subject}</label>
@@ -280,12 +291,13 @@ export function LetterEditor({ open, onClose, draft, reply, onSend, onDiscard }:
             <button type="button" onClick={onDiscard} disabled={busy} aria-label={c.discard} title={c.discard} className="hub-btn hub-btn-ghost hub-btn-icon">
               <Trash2 size={17} strokeWidth={1.75} />
             </button>
-            <label className="flex cursor-pointer items-center gap-2.5 text-ink-soft max-md:hidden">
+            {/* Настоящая отправка открытий пока не считает (H.6c): не обещаем. */}
+            {draft.box?.provider === "demo" && <label className="flex cursor-pointer items-center gap-2.5 text-ink-soft max-md:hidden">
               <button type="button" role="checkbox" aria-checked={d.track} aria-label={c.track} onClick={() => draft.patch({ track: !d.track })} className="hub-check">
                 <Check aria-hidden />
               </button>
               {c.track}
-            </label>
+            </label>}
             <span className="min-w-0 flex-1 max-md:hidden"><SaveNote draft={draft} /></span>
             <button type="button" disabled={busy} onClick={() => setPicker("time")} aria-label={c.later} className="hub-btn ml-auto">
               <Clock size={16} strokeWidth={1.75} /> <span className="max-md:hidden">{c.later}</span>

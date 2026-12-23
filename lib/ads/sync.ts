@@ -43,7 +43,7 @@ export async function syncAdAccounts(
     external_id: string;
     hub_id: string | null;
   }>(
-    // hub_id: сайт читаем входом OWO Hub (решение 076), иначе входом самой фирмы.
+    // hub_id: сайт читаем входом OWO Hub (решение 077), иначе входом самой фирмы.
     `select id, organization_id, platform, external_id,
             (select s.organization_id from hub.client_sources s where s.ad_account_id = a.id and s.use_hub) as hub_id
      from public.ad_accounts a

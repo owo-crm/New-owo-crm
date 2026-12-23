@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ClientPanel } from "@/components/hub/poczta/client-panel";
 import { ComposeButton } from "@/components/hub/poczta/compose";
 import { ThreadList } from "@/components/hub/poczta/list";
-import { FolderStrip, Sidebar } from "@/components/hub/poczta/sidebar";
+import { FolderPicker, Sidebar } from "@/components/hub/poczta/sidebar";
 import { ThreadView } from "@/components/hub/poczta/thread";
 import { Empty } from "@/components/hub/ui";
 import { getDb } from "@/lib/db";
@@ -51,11 +51,11 @@ export default async function MailPage({ searchParams }: PageProps<"/poczta">) {
     <div className="min-h-0 flex-1 lg:grid lg:grid-cols-[208px_minmax(0,1fr)] lg:gap-2">
       <Sidebar active={active} counts={counts} templates={templates} />
       <div className={`mb-3 grid gap-3 lg:hidden ${state.threadId ? "hidden" : ""}`}>
-        <div className="flex items-center justify-between">
-          <h1 className="hub-h text-[26px]">{t("hub.mail.title")}</h1>
+        <h1 className="hub-h text-[26px]">{t("hub.mail.title")}</h1>
+        <div className="flex items-center justify-between gap-3">
+          <FolderPicker active={active} counts={counts} templates={templates} />
           <ComposeButton />
         </div>
-        <FolderStrip active={active} counts={counts} />
       </div>
       <div className="hub-card min-h-0 overflow-hidden lg:grid lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[336px_minmax(0,1fr)_288px]">
         <div className={`min-h-0 min-w-0 lg:grid lg:grid-cols-1 lg:border-r lg:border-line ${state.threadId ? "hidden" : "grid"}`}>

@@ -67,6 +67,15 @@ test("Hub: вход по коду, профиль с подписью, выхо�
   await page.keyboard.press("Escape");
   await expect(page.getByRole("listbox")).toHaveCount(0);
   await expect(dialog).toBeVisible();
+  // Нажатие мимо тоже: окно под списком остаётся.
+  const pressOutside = (x: number, y: number) =>
+    testInfo.project.use.hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y);
+  await stage.click();
+  await expect(page.getByRole("listbox", { name: "Co teraz robimy" })).toBeFocused();
+  await pressOutside(5, 5);
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await page.waitForTimeout(400);
+  await expect(dialog).toBeVisible();
   await stage.click();
   await expect(page.getByRole("listbox", { name: "Co teraz robimy" })).toBeFocused();
   await page.keyboard.press("ArrowDown");
@@ -107,8 +116,22 @@ test("Hub: вход по коду, профиль с подписью, выхо�
   await page.goto("/klienci");
   await page.getByRole("searchbox").fill("zolta lodz " + firstName);
   await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(1);
-  await expect(page.getByRole("link", { name: client, exact: true })).toBeVisible();
+  const card = page.getByRole("link", { name: client, exact: true });
+  await expect(card).toBeVisible();
   await noOverflow();
+  const stages = page.getByRole("button", { name: /^Etap:/ });
+  if (await stages.isVisible()) {
+    // Телефон: нажатие на затемнение не открывает карточку под ним, следующее нажатие работает.
+    await stages.click();
+    await expect(page.getByRole("listbox", { name: "Etap" })).toBeFocused();
+    const box = (await card.boundingBox())!;
+    await pressOutside(box.x + box.width / 2, box.y + box.height / 2);
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await page.waitForTimeout(400);
+    await expect(page).toHaveURL(/\/klienci$/);
+    await card.click();
+    await expect(page).toHaveURL(/\/klienci\/[0-9a-f-]{36}$/);
+  }
 
   // Тема: переключается сразу и остаётся после перезагрузки.
   await page.goto("/profil");
