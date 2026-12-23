@@ -2494,7 +2494,9 @@
           "rejected": "Zoho odrzuciło tę wiadomość. Sprawdź adresatów i załączniki. Wiadomość czeka w szkicach.",
           "failed": "Zoho nie odpowiada, wiadomość nie wyszła. Spróbuj za chwilę, czeka w szkicach.",
           "unknown": "Połączenie przerwało się w trakcie wysyłki i nie wiadomo, czy wiadomość wyszła. Zanim wyślesz ponownie, sprawdź folder Wysłane w Zoho."
-        }
+        },
+        "ownBox": "Żeby pisać z tego adresu, najpierw połącz swoją skrzynkę. Wiadomość czeka w szkicach.",
+        "groupRejected": "Zoho odrzuciło wiadomość. Najpewniej grupa nie pozwala członkom pisać ze swojego adresu: włącz to w panelu administratora Zoho. Wiadomość czeka w szkicach."
       },
       "templates": {
         "title": "Szablony",
@@ -2536,7 +2538,7 @@
         "synced": "Ostatnie pobranie: {when}",
         "waiting": "Pierwsze wiadomości pojawią się za chwilę",
         "ownerOnly": "Połączy {name}",
-        "sharedNote": "wspólna, wystarczy że połączy ją jedna osoba",
+        "sharedNote": "wspólna. Jeśli to grupa w Zoho, wystarczy połączyć swoją skrzynkę",
         "disconnectTitle": "Odłączyć {box}?",
         "disconnectText": "Nowe wiadomości przestaną się pojawiać. Pobrane zostaną w Hub, a zaplanowane wrócą do szkiców.",
         "disconnected": "Skrzynka odłączona",
@@ -2550,12 +2552,16 @@
         "results": {
           "ok": "Skrzynka połączona. Pobieram wiadomości z ostatnich 30 dni.",
           "cancelled": "Nie udzielono dostępu w Zoho. Nic się nie zmieniło.",
-          "mismatch": "To konto Zoho nie ma tego adresu. Zaloguj się w Zoho na właściwe konto i spróbuj jeszcze raz.",
+          "mismatch": "To konto Zoho nie ma tego adresu. Zaloguj się w Zoho na właściwe konto i spróbuj jeszcze raz. Grupy nie trzeba łączyć osobno.",
           "forbidden": "Tę skrzynkę może połączyć tylko jej właściciel.",
           "state": "Logowanie trwało zbyt długo. Spróbuj jeszcze raz.",
           "error": "Nie udało się połączyć z Zoho. Spróbuj jeszcze raz.",
           "notconfigured": "Zoho nie jest jeszcze skonfigurowane na serwerze."
-        }
+        },
+        "group": "Działa przez skrzynki zespołu",
+        "groupNote": "Grupa Zoho nie ma własnego logowania. Jej wiadomości przychodzą przez: {boxes}.",
+        "groupSend": "Żeby odpisywać jako {box}, administrator Zoho musi zezwolić na to członkom grupy, a każdy pisze przez swoją połączoną skrzynkę.",
+        "groupLogin": "Połącz osobno"
       },
       "reports": {
         "people": "Klienci z raportami",

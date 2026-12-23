@@ -1,15 +1,17 @@
 import { asService, one, type Database } from "../../db/core.ts";
 import { decryptSecret, encryptSecret } from "../../mail/secret.ts";
 import {
-  accountAddresses, exchangeCode, isRegion, mainFolder, refreshAccess, revoke, zohoApi, ZohoError, type Env, type Fetch, type Region,
+  accountAddresses, exchangeCode, isRegion, mainFolder, ownAddresses, refreshAccess, revoke, zohoApi, ZohoError, type Env, type Fetch, type Region,
 } from "./zoho.ts";
 
 /** Подключение ящиков к Zoho (только сервер). Токены читаются и пишутся в обход RLS, наружу не отдаются. */
 export type Connection = {
-  id: string; organizationId: string; accountId: string; region: Region; inboxId: string; sentId: string;
+  id: string; organizationId: string; accountId: string; userId: string | null; region: Region; inboxId: string; sentId: string;
   importSince: string; backfilled: boolean; failures: number;
 };
-const COLUMNS = `id, organization_id as "organizationId", account_id as "accountId", region, inbox_id as "inboxId", sent_id as "sentId",
+/** Личный ящик человека, подключённый им самим. */
+export const OWN_ZOHO_BOX = (user: string) => `o.kind = 'personal' and o.provider = 'zoho' and o.connected_by = ${user}`;
+const COLUMNS = `id, organization_id as "organizationId", account_id as "accountId", connected_by as "userId", region, inbox_id as "inboxId", sent_id as "sentId",
   import_since as "importSince", backfilled, failures`;
 
 export type ConnectOutcome =
@@ -73,12 +75,26 @@ export async function connectZoho(
       `update hub.mail_boxes b set provider = 'zoho', connection_id = $2, connected_by = $3, problem = '', synced_at = null
         where b.organization_id = $1 and (b.id = $4 or (b.address = any($5::text[]) and
           ((b.kind = 'shared' and (b.provider <> 'zoho' or b.connection_id = $2)) or (b.kind = 'personal' and b.address = $6))))`,
-      [input.organizationId, id, input.userId, input.boxId, accountAddresses(account), input.email],
+      [input.organizationId, id, input.userId, input.boxId, ownAddresses(account), input.email],
     );
     await dropUnused(tx, input.organizationId);
+    await refreshGroups(tx, input.organizationId);
   });
   return { status: "ok", login };
 }
+
+/**
+ * Общий адрес без своего входа (группа Zoho) работает через ящики участников: пока подключён хоть один ящик,
+ * письма группы собираются оттуда.
+ */
+const refreshGroups = (tx: Pick<Database, "query">, organizationId: string) =>
+  tx.query(
+    `update hub.mail_boxes b
+        set provider = case when c.any then 'group' else 'none' end, synced_at = case when c.any then b.synced_at end
+       from (select exists (select 1 from hub.mail_connections where organization_id = $1) as any) c
+      where b.organization_id = $1 and b.kind = 'shared' and b.provider in ('none', 'group')`,
+    [organizationId],
+  );
 
 const dropUnused = (tx: Pick<Database, "query">, organizationId: string) =>
   tx.query(
@@ -108,9 +124,10 @@ export async function disconnectBox(
     await tx.query(
       `update hub.mail_messages m set status = 'draft', scheduled_at = null, send_error = 'auth'
          from hub.mail_boxes b
-        where m.organization_id = $1 and b.organization_id = $1 and b.id = $2 and m.from_email = b.address
+        where m.organization_id = $1 and b.organization_id = $1 and b.id = $2 and (m.from_email = b.address or (b.kind = 'personal' and m.author_id = $3 and exists
+               (select 1 from hub.mail_boxes g where g.organization_id = $1 and g.provider = 'group' and g.address = m.from_email)))
           and m.status = 'scheduled' and m.sending_at is null`,
-      [input.organizationId, input.boxId],
+      [input.organizationId, input.boxId, input.userId],
     );
     const connection = await one<{ region: string; token: string }>(
       tx,
@@ -119,6 +136,7 @@ export async function disconnectBox(
       [input.organizationId, box.connectionId],
     );
     await dropUnused(tx, input.organizationId);
+    await refreshGroups(tx, input.organizationId);
     return { connection };
   });
   if (!gone) return false;
@@ -140,12 +158,15 @@ export const claimConnection = (db: Database) =>
       returning ${COLUMNS}`,
   );
 
-export const connectionOfBox = (db: Database, organizationId: string, address: string) =>
+/** Через что отправлять. От имени группы пишет каждый через свой ящик: у группы входа нет. */
+export const connectionOfBox = (db: Database, organizationId: string, address: string, authorId: string | null) =>
   one<Connection>(
     db,
     `select ${COLUMNS} from hub.mail_connections c where organization_id = $1 and id =
-       (select connection_id from hub.mail_boxes where organization_id = $1 and address = $2 and provider = 'zoho')`,
-    [organizationId, address],
+       (select case b.provider when 'zoho' then b.connection_id when 'group' then
+                 (select o.connection_id from hub.mail_boxes o where o.organization_id = $1 and ${OWN_ZOHO_BOX("$3")} limit 1) end
+          from hub.mail_boxes b where b.organization_id = $1 and b.address = $2)`,
+    [organizationId, address, authorId],
   );
 
 /** Запросы от имени подключения. Токен живёт час: берём сохранённый, обновляем за минуту до конца. */

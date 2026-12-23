@@ -1,4 +1,5 @@
 import { asUser, one, type Database, type Queryable } from "../../db/core.ts";
+import { OWN_ZOHO_BOX } from "./connection.ts";
 import type { ReportRow } from "./reports.ts";
 import { htmlToText, inlineFileIds, sanitizeHtml } from "./html.ts";
 import type {
@@ -250,7 +251,7 @@ export function saveDraft(db: Database, userId: string, organizationId: string, 
 }
 
 /** queued: письмо взято в отправку, дальше его отправляет delivery.ts. */
-export type SendOutcome = "sent" | "scheduled" | "queued" | "not_connected" | "gone";
+export type SendOutcome = "sent" | "scheduled" | "queued" | "not_connected" | "own_box_needed" | "gone";
 
 /**
  * Отправка. Ящик не подключён: письмо остаётся черновиком («not_connected»). Zoho: письмо становится
@@ -265,8 +266,13 @@ export function sendDraft(
     const box = await one<{ provider: string }>(
       tx, "select provider from hub.mail_boxes where organization_id = $1 and id = $2", [organizationId, input.boxId],
     );
-    if (box?.provider !== "demo" && box?.provider !== "zoho") return "not_connected";
-    if (scheduledAt || box.provider === "zoho") {
+    const real = box?.provider === "zoho" || box?.provider === "group";
+    if (!real && box?.provider !== "demo") return "not_connected";
+    if (box?.provider === "group") {
+      const own = await one(tx, `select 1 from hub.mail_boxes o where o.organization_id = $1 and ${OWN_ZOHO_BOX("$2")}`, [organizationId, userId]);
+      if (!own) return "own_box_needed";
+    }
+    if (scheduledAt || real) {
       await tx.query(
         `update hub.mail_messages set status = 'scheduled', scheduled_at = coalesce($3, now()), send_error = '', send_attempts = 0,
                 sending_at = case when $3::timestamptz is null then now() end

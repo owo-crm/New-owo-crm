@@ -9,7 +9,7 @@ export type Filter = (typeof FILTERS)[number];
 export type Person = { name: string; email: string };
 export type BoxKind = "personal" | "shared" | "system";
 export type MailBox = {
-  id: string; address: string; kind: BoxKind; provider: "none" | "demo" | "zoho" | "resend"; unread: number;
+  id: string; address: string; kind: BoxKind; provider: "none" | "demo" | "zoho" | "resend" | "group"; unread: number;
   /** auth: нужно подключить заново. sync: сервис временно не отвечает. */
   problem: "" | "auth" | "sync"; syncedAt: string | null; connectedBy: string | null;
 };

@@ -189,15 +189,13 @@ const accountSchema = z.object({
   sendMailDetails: z.array(z.object({ fromAddress: textSchema, status: z.boolean().optional() })).nullish(),
 });
 export type ZohoAccount = z.infer<typeof accountSchema>;
-/** Все адреса аккаунта: основной, псевдонимы и те, от которых он может писать. */
-export function accountAddresses(account: ZohoAccount) {
-  const list = [
-    account.primaryEmailAddress,
-    ...(account.emailAddress ?? []).map((a) => a.mailId),
-    ...(account.sendMailDetails ?? []).filter((a) => a.status !== false).map((a) => a.fromAddress),
-  ];
-  return [...new Set(list.map((a) => a.trim().toLowerCase()).filter((a) => a.includes("@")))];
-}
+const unique = (list: string[]) => [...new Set(list.map((a) => a.trim().toLowerCase()).filter((a) => a.includes("@")))];
+/** Адреса самого аккаунта: основной и псевдонимы. */
+export const ownAddresses = (account: ZohoAccount) =>
+  unique([account.primaryEmailAddress, ...(account.emailAddress ?? []).map((a) => a.mailId)]);
+/** И ещё те, от которых он может писать. Среди них бывает адрес группы, а она не принадлежит одному аккаунту. */
+export const accountAddresses = (account: ZohoAccount) =>
+  unique([...ownAddresses(account), ...(account.sendMailDetails ?? []).filter((a) => a.status !== false).map((a) => a.fromAddress)]);
 
 const folderSchema = z.object({ folderId: idSchema, folderType: textSchema, path: textSchema });
 /** Главные «Inbox» и «Sent»: у своих папок тип тоже «Inbox», поэтому сначала смотрим путь. */

@@ -34,7 +34,7 @@ export async function deliver(db: Database, env: Env, id: string, request: Fetch
       [id],
     );
     if (!m) return "failed";
-    const connection = await connectionOfBox(db, m.organizationId, m.fromEmail);
+    const connection = await connectionOfBox(db, m.organizationId, m.fromEmail, m.authorId);
     if (!connection) throw new ZohoError("auth", "disconnected");
     const api = apiFor(db, env, connection, request);
     const { rows: files } = await db.query<FileRow>(
@@ -93,8 +93,11 @@ async function prepare(
 async function lastInbound(db: Database, m: Row, account: string) {
   const row = await one<{ id: string }>(
     db,
-    `select external_id as id from hub.mail_messages
-      where organization_id = $1 and thread_id = $2 and direction = 'in' and external_id like $3 order by sent_at desc limit 1`,
+    // Письмо группы лежит у каждого участника под своим номером: берём номер из ящика, через который отвечаем.
+    `select coalesce(c.external_id, m.external_id) as id from hub.mail_messages m
+       left join hub.mail_copies c on c.organization_id = m.organization_id and c.message_id = m.id and c.external_id like $3
+      where m.organization_id = $1 and m.thread_id = $2 and m.direction = 'in' and (m.external_id like $3 or c.external_id is not null)
+      order by m.sent_at desc limit 1`,
     [m.organizationId, m.threadId, `${account}:%`],
   );
   return row?.id.split(":")[1];
@@ -137,7 +140,7 @@ export async function runMailQueue(db: Database, env: Env, request: Fetch = fetc
       db,
       `update hub.mail_messages x set sending_at = now(), send_attempts = send_attempts + 1
          from (select m.id, m.scheduled_at as at from hub.mail_messages m
-                 join hub.mail_boxes b on b.organization_id = m.organization_id and b.address = m.from_email and b.provider = 'zoho'
+                 join hub.mail_boxes b on b.organization_id = m.organization_id and b.address = m.from_email and b.provider in ('zoho', 'group')
                 where m.status = 'scheduled' and m.sending_at is null
                   and m.scheduled_at + make_interval(mins => m.send_attempts) <= now()
                 order by m.scheduled_at limit 1 for update of m skip locked) due

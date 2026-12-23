@@ -126,7 +126,9 @@ function Composer({ thread, saved, fresh }: { thread: Thread; saved?: MailMessag
   const attach = useRef<HTMLInputElement>(null);
   const busy = draft.sending || draft.uploading;
   // Отложенное письмо не ушло само: причина видна в черновике, пока он тот же самый.
-  const failed = saved?.sendError && saved.id === draft.draft.id ? copy.errors.send[saved.sendError] : "";
+  const failed = saved?.sendError && saved.id === draft.draft.id
+    ? saved.sendError === "rejected" && draft.box?.provider === "group" ? copy.errors.groupRejected : copy.errors.send[saved.sendError]
+    : "";
 
   const clear = () => {
     setFull(false);

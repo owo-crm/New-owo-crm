@@ -57,7 +57,7 @@ const request = (async (input: string, init: RequestInit = {}) => {
     if (zoho.send === "drop") throw new TypeError("terminated");
     return ok({});
   }
-  if (path === "") return ok([{ accountId: "777", primaryEmailAddress: zoho.addresses[0], sendMailDetails: zoho.addresses.map((a) => ({ fromAddress: a, status: true })) }]);
+  if (path === "") return ok([{ accountId: "777", primaryEmailAddress: zoho.addresses[0], emailAddress: zoho.addresses.map((a) => ({ mailId: a })), sendMailDetails: zoho.addresses.map((a) => ({ fromAddress: a, status: true })) }]);
   if (path === "/777/folders") return ok([{ folderId: "10", folderType: "Inbox", path: "/Inbox" }, { folderId: "20", folderType: "Sent", path: "/Sent" }]);
   if (path === "/777/messages/view") {
     const list = zoho.mails.filter((m) => m.folder === url.searchParams.get("folderId")).sort((a, b) => b.time - a.time);
