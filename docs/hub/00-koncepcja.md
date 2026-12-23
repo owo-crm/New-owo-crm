@@ -127,7 +127,7 @@
 ## 5. Техника и домен
 - Стек тот же: Next.js + Postgres на Railway.
 - **Как устроено сейчас**: один сервер на Railway, к нему привязаны оба домена. Программа смотрит, какой адрес открыли: owocrm.com → старая CRM, `/ads`, `/intro`; agentwkapeluszu.pl → сайт Адама (статичная сборка `public/agent-site`), а `/crm` → **новая CRM Адама** (папка `app/crm`, этим же кодом), плюс его Android-приложение.
-- **Решение**: на owocrm.com ничем не пользуются (ни старый кабинет Адама, ни кабинет Barowo) → старая CRM удалена (ветка `claude/new-session-pojyef`, до слияния в main), Hub встаёт на её место. Пока Hub нет, owocrm.com ведёт на `/ads`; старый `owocrm.com/adam` → 308 на agentwkapeluszu.pl.
+- **Решение**: на owocrm.com ничем не пользуются (ни старый кабинет Адама, ни кабинет Barowo) → старая CRM удалена (в main с 2026-12-23), Hub встаёт на её место: `/` = «Dziś», вход `/logowanie` по коду из письма (решение 071). Старый `owocrm.com/adam` → 308 на agentwkapeluszu.pl, `owocrm.com/crm` → 308 на `agentwkapeluszu.pl/crm`.
 - **Остаётся как есть**: сайт Адама, его CRM `agentwkapeluszu.pl/crm` и приём заявок с сайта (`/api/intake`), Android-приложение AWK, наш сайт `owocrm.com/ads`, `/intro`.
 - База та же, но у Hub свои таблицы, с данными Адама не смешиваются.
 - База не тронута: старые таблицы и данные остаются, удалён только код.

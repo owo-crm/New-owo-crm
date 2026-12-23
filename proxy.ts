@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import agentPaths from "./public/agent-site/_paths.json";
 
 // Next.js 16: бывший middleware.ts. Разводит домены: agentwkapeluszu.pl → сайт и CRM Адама.
-// На owocrm.com закрытых страниц больше нет (старая CRM удалена), сессию проверяет layout /crm.
+// owocrm.com = OWO Hub (вход проверяет layout Hub), /crm там уводит на домен Адама.
 
 // Собственный домен сайта Адама: отдаём статичную сборку из public/agent-site/ (build:agent), CRM-страницы на этом домене закрыты.
 const AGENT_PAGES = new Set<string>(agentPaths as string[]);
@@ -29,6 +29,8 @@ const agentMoved = (path: string): string | undefined => {
   if (p === "/nowa" || (p.startsWith("/nowa/") && !/\.[a-z0-9]+$/i.test(p))) return p.slice(5) || "/";
 };
 const AGENT_HOSTS = new Set(["agentwkapeluszu.pl", "www.agentwkapeluszu.pl"]);
+// owocrm.com теперь OWO Hub. CRM Адама только на его домене: старые ссылки owocrm.com/crm ведут туда.
+const HUB_HOSTS = new Set(["owocrm.com", "www.owocrm.com"]);
 
 export function proxy(request: NextRequest) {
   const host = (request.headers.get("host") || "").toLowerCase().split(":")[0];
@@ -69,6 +71,12 @@ export function proxy(request: NextRequest) {
     url.pathname = "/agent-site" + (hasExt ? pathname : pathname.replace(/\/$/, "") + "/index.html");
     url.search = search;
     return NextResponse.rewrite(url);
+  }
+  if (HUB_HOSTS.has(host)) {
+    const { pathname, search } = request.nextUrl;
+    if (pathname === "/crm" || pathname.startsWith("/crm/")) {
+      return NextResponse.redirect(new URL(pathname + search, "https://agentwkapeluszu.pl"), 308);
+    }
   }
   return NextResponse.next();
 }

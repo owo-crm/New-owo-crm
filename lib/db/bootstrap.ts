@@ -160,7 +160,7 @@ export async function ensurePlatformAdmin(
 }
 
 /**
- * Каждый бизнес установки (кроме кабинетов агентства) — клиент в кабинете OWO Ads.
+ * Каждый бизнес установки (кроме кабинетов агентства и OWO Hub) — клиент в кабинете OWO Ads.
  * Запускается при старте: уже созданные бизнесы (Barowo и др.) появятся в «Agencja» сами,
  * с привязанной CRM, и их доход (абонемент, заказы) начнёт считаться. Повтор ничего не дублирует.
  */
@@ -176,7 +176,7 @@ export async function linkBusinessesToAgency(db: Database, log = console.log) {
        insert into public.agency_clients (organization_id, name, client_org_id, status, started_at)
        select a.id, left(c.name, 200), c.id, 'active', (c.created_at at time zone 'Europe/Warsaw')::date
        from agency a cross join public.organizations c
-       where c.industry_preset <> 'agency'
+       where c.industry_preset not in ('agency', 'hub')
          and not exists (select 1 from public.agency_clients x where x.organization_id = a.id and x.client_org_id = c.id)
        returning 1
      )

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-/** То, что осталось после удаления старой CRM: заявка с сайта Адама → его CRM, owocrm.com → /ads. */
+/** CRM Адама после удаления старой CRM: заявка с сайта Адама → его CRM; owocrm.com: Hub, /ads, /adam. */
 const KEY = "00000000-0000-4000-8000-000000000e2e";
 // Każde zgłoszenie z innego IP: limit 10/h na IP działa naprawdę i nie blokuje testów.
 const ip = () => ({
@@ -31,9 +31,9 @@ test("заявка с сайта → вход в CRM Адама → заявка
   expect(width).toBeLessThanOrEqual(page.viewportSize()!.width);
 });
 
-test("owocrm.com: главная ведёт на /ads, старый /adam — на домен Адама", async ({ request }) => {
+test("owocrm.com: главная = OWO Hub (без входа → /logowanie), /ads открыт, старый /adam — на домен Адама", async ({ request }) => {
   const home = await request.get("/", { maxRedirects: 0 });
-  expect(home.headers()["location"]).toContain("/ads");
+  expect(home.headers()["location"]).toContain("/logowanie");
   const ads = await request.get("/ads");
   expect(ads.status()).toBe(200);
   const adam = await request.get("/adam/poradnik", { maxRedirects: 0 });

@@ -1878,5 +1878,79 @@
     "stepExit": "Wyjście",
     "appPlaceholder": "Interfejs aplikacji",
     "preview": "Podgląd"
+  },
+  "hub": {
+    "name": "OWO Hub",
+    "nav": {
+      "main": "Nawigacja",
+      "today": "Dziś",
+      "profile": "Profil"
+    },
+    "login": {
+      "title": "Zaloguj się",
+      "lead": "Wpisz swój adres @owoads.com. Wyślemy na niego kod logowania.",
+      "email": "Adres e-mail",
+      "send": "Wyślij kod",
+      "sending": "Wysyłam…",
+      "sent": "Kod wysłaliśmy na {email}. Jest ważny 10 minut.",
+      "code": "Kod z maila",
+      "verify": "Zaloguj się",
+      "verifying": "Sprawdzam…",
+      "resend": "Wyślij nowy kod",
+      "changeEmail": "Zmień adres",
+      "aside": "Klienci, zadania, poczta i raporty OWO Ads w jednym miejscu.",
+      "errors": {
+        "email": "Wpisz poprawny adres e-mail.",
+        "noAccess": "Ten adres nie ma dostępu do OWO Hub.",
+        "tooMany": "Za dużo kodów w ciągu godziny. Spróbuj ponownie później.",
+        "mailNotConfigured": "Wysyłka maili nie jest jeszcze skonfigurowana na serwerze.",
+        "mailFailed": "Nie udało się wysłać maila. Spróbuj ponownie za chwilę.",
+        "wrongCode": "Nieprawidłowy kod. Pozostało prób: {left}.",
+        "expired": "Kod wygasł albo został zablokowany. Wyślij nowy kod."
+      }
+    },
+    "today": {
+      "greeting": "Cześć, {name}",
+      "profileTitle": "Uzupełnij profil",
+      "profileMissing": "Brakuje: {fields}. Z profilu powstaje Twój podpis w mailach.",
+      "profileCta": "Uzupełnij",
+      "team": "Zespół",
+      "you": "Ty",
+      "waiting": "Czeka na pierwsze logowanie",
+      "soon": "Klienci i zadania pojawią się tutaj w kolejnych krokach."
+    },
+    "profile": {
+      "title": "Profil",
+      "lead": "Te dane widzi zespół. Z nich powstaje podpis w Twoich mailach.",
+      "firstName": "Imię",
+      "lastName": "Nazwisko",
+      "position": "Stanowisko",
+      "phone": "Telefon",
+      "phoneHint": "Np. 500 100 200. Numer z Polski dostanie +48.",
+      "email": "E-mail",
+      "emailHint": "Adres logowania. Zmienia się w liście dostępu na serwerze.",
+      "save": "Zapisz",
+      "saving": "Zapisuję…",
+      "saved": "Zapisano",
+      "signature": "Podpis w mailach",
+      "signatureHint": "Tak będzie wyglądał podpis w mailach wysyłanych z Hub.",
+      "signOut": "Wyloguj się",
+      "fields": {
+        "lastName": "nazwisko",
+        "title": "stanowisko",
+        "phone": "telefon"
+      },
+      "errors": {
+        "required": "To pole jest wymagane.",
+        "tooLong": "Za długi tekst.",
+        "phone": "Sprawdź numer telefonu."
+      },
+      "closing": "Pozdrawiam,"
+    },
+    "signature": {
+      "phone": "Telefon",
+      "title": "Stanowisko",
+      "cities": "Gdańsk / Gdynia / Sopot"
+    }
   }
 }

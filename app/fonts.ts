@@ -62,3 +62,13 @@ export const newsreaderExt = localFont({
     },
   ],
 });
+
+/**
+ * General Sans Semibold (Fontshare, ITF Free Font License) — заголовки OWO Hub по фирменному стилю
+ * (docs/brand). Только 600: остальной текст Hub набран Inter.
+ */
+export const generalSans = localFont({
+  src: [{ path: "./fonts/GeneralSans-Semibold.woff2", weight: "600", style: "normal" }],
+  variable: "--font-gs",
+  display: "swap",
+});

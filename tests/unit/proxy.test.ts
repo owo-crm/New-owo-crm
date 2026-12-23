@@ -3,9 +3,9 @@ import { NextRequest } from "next/server";
 import { proxy } from "@/proxy";
 
 /**
- * Прокси разводит домены. owocrm.com: закрытых страниц больше нет (старая CRM удалена),
- * прокси ничего не перенаправляет. agentwkapeluszu.pl: статичный сайт Адама + его CRM под /crm.
- * Решение «вошёл или нет» принимает layout /crm, который смотрит в базу, а не прокси.
+ * Прокси разводит домены. owocrm.com: OWO Hub (вход проверяет layout Hub по базе, не прокси),
+ * старые ссылки /crm уводят на домен Адама. agentwkapeluszu.pl: статичный сайт Адама + его CRM под /crm.
+ * Решение «вошёл или нет» принимают layout'ы, которые смотрят в базу, а не прокси.
  */
 
 const request = (url: string, cookie?: string) =>
@@ -14,11 +14,23 @@ const request = (url: string, cookie?: string) =>
 const STALE = "owo_session=deadbeefdeadbeefdeadbeefdeadbeef";
 
 describe("proxy: owocrm.com", () => {
-  it("ничего не перенаправляет, даже без cookie и со старой cookie", () => {
-    for (const path of ["/", "/ads", "/intro", "/crm", "/api/intake/abc", "/leady/123"]) {
+  it("Hub и сайты не перенаправляет, даже без cookie и со старой cookie", () => {
+    for (const path of ["/", "/logowanie", "/profil", "/ads", "/intro", "/api/intake/abc", "/crm-icon-192.png"]) {
       expect(proxy(request(`https://owocrm.com${path}`)).headers.get("location"), path).toBeNull();
       expect(proxy(request(`https://owocrm.com${path}`, STALE)).headers.get("location"), path).toBeNull();
     }
+  });
+
+  it("CRM Адама только на его домене: /crm уводит туда с тем же путём", () => {
+    expect(proxy(request("https://owocrm.com/crm")).headers.get("location")).toBe("https://agentwkapeluszu.pl/crm");
+    expect(proxy(request("https://owocrm.com/crm/leady?x=1")).headers.get("location")).toBe(
+      "https://agentwkapeluszu.pl/crm/leady?x=1",
+    );
+    expect(proxy(request("https://owocrm.com/crm")).status).toBe(308);
+  });
+
+  it("локально (localhost) /crm открыт: e2e и разработка", () => {
+    expect(proxy(request("http://localhost:3000/crm")).headers.get("location")).toBeNull();
   });
 });
 
