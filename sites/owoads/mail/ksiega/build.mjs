@@ -1,5 +1,5 @@
-// Trzy listy według Księgi marki V8: smuga (s. 17, 19), rytm (s. 18), papier (s. 21).
-// node sites/owoads/mail/ksiega/build.mjs [smuga|rytm|papier]   → *.html + img/ (Playwright i ffmpeg)
+// Listy według Księgi marki V8: smuga (s. 17, 19), rytm (s. 18), papier (s. 21), sygnet (tło ze s. 5: poświata i rozmyty sygnet).
+// node sites/owoads/mail/ksiega/build.mjs [smuga|rytm|papier|sygnet]   → *.html + img/ (Playwright i ffmpeg)
 // Hasło i „Dziękujemy” to napisy Monument wycięte z księgi (src/), bo pliku fontu nie ma w projekcie.
 // Zasady z księgi: logo min. 120 px i odstęp równy literze O, na Electric tylko Bone, na Void akcent Electric Light, ziarno 13%.
 import { execFileSync } from "node:child_process";
@@ -19,7 +19,7 @@ const logo = (c) => svg("owo_logo_white.svg", c), sygnet = (c) => svg("owo_masco
 const src = (f) => b64(readFileSync(`${DIR}src/${f}`), "image/png");
 const CSS = `<style>@font-face{font-family:GS;src:url(${b64(readFileSync(`${ROOT}docs/brand/fonts/general-sans-600.woff2`), "font/woff2")});font-weight:600}
 *{box-sizing:border-box}body{margin:0;position:relative;overflow:hidden}body>*{position:absolute}.cap{font:600 12px/1 GS;letter-spacing:.065em;white-space:nowrap}</style>`;
-const grain = (w, h) => `<svg width="${w}" height="${h}" style="left:0;top:0;mix-blend-mode:overlay;opacity:.7"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="1.05" numOctaves="3" seed="7"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.7" intercept="-.35"/><feFuncG type="linear" slope="1.7" intercept="-.35"/><feFuncB type="linear" slope="1.7" intercept="-.35"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter><rect width="${w}" height="${h}" filter="url(#g)"/></svg>`;
+const grain = (w, h, o = 0.7) => `<svg width="${w}" height="${h}" style="left:0;top:0;mix-blend-mode:overlay;opacity:${o}"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="1.05" numOctaves="3" seed="7" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="1.7" intercept="-.35"/><feFuncG type="linear" slope="1.7" intercept="-.35"/><feFuncB type="linear" slope="1.7" intercept="-.35"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter><rect width="${w}" height="${h}" filter="url(#g)"/></svg>`;
 const glow = (x, y, w, h, c, blur, o = 1) => `<div style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${c};filter:blur(${blur}px);opacity:${o}"></div>`;
 // Światło spływające spod liter, jak na s. 2 księgi.
 const streaks = (img, x, y, w, h, o) => `<svg width="600" height="700" style="left:0;top:0;opacity:${o}"><filter id="s" x="-5%" y="-100%" width="110%" height="400%"><feGaussianBlur stdDeviation="2 34"/></filter><image href="${img}" x="${x}" y="${y}" width="${w}" height="${h}" filter="url(#s)"/></svg>`;
@@ -48,7 +48,25 @@ const gif = async (pg, frames, fps, draw, file, colors) => {
 };
 mkdirSync(`${DIR}img`, { recursive: true });
 
+// Tło ze s. 5: kolor pod tekstem listu. Dół nagłówka i podpisu przechodzi dokładnie w ten kolor.
+const DEEP = "#0C0A22";
+const big = (x, y, h, c, blur) => `<img src="${sygnet(c)}" style="left:${x}px;top:${y}px;height:${h}px;filter:blur(${blur}px)">`;
+const fade = (top, h, w = 600) => `<div style="left:0;top:${top}px;width:${w}px;height:${h}px;background:linear-gradient(180deg,${DEEP}00,${DEEP})"></div>`;
 const jobs = {
+  async sygnet() {
+    await shot(600, 560, DEEP, `
+${glow(-200, -220, 560, 420, "#B7A9E6", 90, 0.95)}${glow(-60, 40, 620, 420, "#4A3BD6", 90, 0.85)}${glow(330, -120, 420, 760, "#1A1450", 70, 0.9)}
+${big(318, -150, 900, "#C8C8D0", 10)}
+${fade(330, 230)}
+${grain(600, 560)}
+<img src="${logo(C.bone)}" style="left:32px;top:34px;width:144px">
+<div class="cap" style="left:32px;top:300px;color:${C.bone};opacity:.8">OWO ADS&nbsp;&nbsp;/&nbsp;&nbsp;LIST</div>
+<img src="${src("haslo.png")}" style="left:32px;top:326px;width:300px">`, "sygnet.jpg");
+    // Ziarno pod tekstem: kafel bez szwów, ciemny, bez jasnych plam, więc tekst zawsze czytelny.
+    await shot(300, 300, DEEP, grain(300, 300, 0.55), "sygnet-ziarno.jpg");
+    await shot(170, 260, DEEP, `${glow(-40, 90, 260, 240, "#4A3BD6", 60, 0.7)}${big(34, -20, 420, "#C8C8D0", 7)}
+<div style="left:0;top:0;width:170px;height:260px;background:linear-gradient(90deg,${DEEP} 0,${DEEP}00 90px),linear-gradient(180deg,${DEEP} 0,${DEEP}00 110px)"></div>${grain(170, 260)}`, "sygnet-podpis.jpg");
+  },
   async smuga() {
     await shot(600, 520, "#04040C", `
 ${glow(372, -160, 96, 840, "#5A6CFF", 34)}${glow(300, -160, 230, 840, "#2430C8", 60, 0.55)}${glow(498, -160, 40, 840, "#8FA0D8", 30, 0.5)}${glow(-140, 380, 420, 260, "#1A1AD9", 80, 0.35)}
@@ -132,6 +150,19 @@ ${ask(C.void)}
 ${pic("papier-dziekujemy.jpg", "DZIĘKUJEMY.", "#05050A")}
 <tr><td bgcolor="${C.void}" style="background:${C.void};padding:30px 32px 42px">${who(C.bone, C.ash, C.bone)}</td></tr>`),
 };
+const deepBg = `background-color:${DEEP};background-image:url(${IMG}/sygnet-ziarno.jpg);background-repeat:repeat`;
+html.sygnet = `<table ${T} width="100%" bgcolor="${DEEP}" background="${IMG}/sygnet-ziarno.jpg" style="width:100%;${deepBg};${F}"><tr><td align="center">
+<table ${T} width="600" style="width:100%;max-width:600px;text-align:left">
+${pic("sygnet.jpg", "OWO ADS. GŁOŚNIEJ NIŻ RESZTA.", DEEP)}
+<tr><td style="padding:34px 28px 18px">${hello(C.bone, "#B9AEFF")}${text(C.bone)}</td></tr>
+<tr><td style="padding:0 20px">${`<table ${T} width="100%" bgcolor="${C.bone}" style="width:100%;background:${C.bone}">${next(C.bone, C.void, C.el, "#C4C4CC")}</table>`}</td></tr>
+${ask(C.bone)}
+<tr><td><table ${T} width="100%" style="width:100%"><tr>
+<td valign="top" style="padding:30px 0 34px 28px">${who(C.bone, "#B9AEFF", C.bone)}
+<div style="padding-top:22px;font-size:11px;line-height:14px;font-weight:bold;letter-spacing:.065em;color:${C.ash}">GŁOŚNIEJ NIŻ RESZTA.</div></td>
+<td width="170" valign="bottom" align="right" style="width:170px;font-size:0;line-height:0"><img src="${IMG}/sygnet-podpis.jpg" width="170" height="260" alt="" style="display:block;border:0;width:170px;height:260px"></td>
+</tr></table></td></tr>
+</table></td></tr></table>`;
 for (const k of Object.keys(html)) writeFileSync(`${DIR}${k}.html`, `<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>List OWO Ads: ${k}</title></head><body style="margin:0">
 ${html[k]}
