@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, House, Mail, Moon, SquareCheckBig, Sun } from "lucide-react";
+import { Building2, House, Mail, Moon, Plug, SquareCheckBig, Sun } from "lucide-react";
 import { motion } from "motion/react";
 import type { HubProfile } from "@/lib/hub/profile";
 import { Avatar } from "./avatar";
@@ -15,6 +15,7 @@ export type NavLabels = {
   clients: string;
   tasks: string;
   mail: string;
+  connections: string;
   profile: string;
   name: string;
   theme: string;
@@ -26,6 +27,8 @@ const ITEMS = [
   { key: "clients", href: "/klienci", icon: Building2, ready: true },
   { key: "tasks", href: "/zadania", icon: SquareCheckBig, ready: true },
   { key: "mail", href: "/poczta", icon: Mail, ready: true },
+  // На телефоне в панели нет места: туда ведёт ссылка из профиля.
+  { key: "connections", href: "/polaczenia", icon: Plug, ready: true, desktop: true },
 ] as const;
 
 const isActive = (pathname: string, href: string) =>
@@ -110,7 +113,7 @@ export function HubNav({
         aria-label={labels.main}
         className="hub-dock fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[440px] rounded-[26px] p-1.5 md:hidden"
       >
-        {[...items.map((i) => ({ ...i, label: labels[i.key] })), { key: "profile", href: "/profil", icon: null, label: labels.profile }].map(
+        {[...items.filter((i) => !("desktop" in i)).map((i) => ({ ...i, label: labels[i.key] })), { key: "profile", href: "/profil", icon: null, label: labels.profile }].map(
           ({ key, href, icon: Icon, label }) => {
             const on = isActive(pathname, href);
             return (

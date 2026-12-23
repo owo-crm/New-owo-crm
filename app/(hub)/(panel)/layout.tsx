@@ -16,6 +16,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           clients: t("hub.nav.clients"),
           tasks: t("hub.nav.tasks"),
           mail: t("hub.nav.mail"),
+          connections: t("hub.nav.connections"),
           profile: t("hub.nav.profile"),
           name: t("hub.name"),
           theme: t("hub.nav.theme"),

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { cookies } from "next/headers";
-import { LogOut } from "lucide-react";
+import { LogOut, Plug } from "lucide-react";
 import { PageTitle } from "@/components/hub/ui";
 import { t } from "@/lib/i18n";
 import { hubSignOut } from "@/lib/hub/actions";
@@ -54,6 +55,10 @@ export default async function ProfilePage() {
           }}
         />
       </div>
+      <Link href="/polaczenia" className="hub-btn mt-8 md:hidden">
+        <Plug size={16} strokeWidth={1.75} />
+        {t("hub.nav.connections")}
+      </Link>
       <section aria-labelledby="look" className="mt-12 border-t border-line pt-8">
         <h2 id="look" className="hub-h text-[18px]">
           {t("hub.look.title")}

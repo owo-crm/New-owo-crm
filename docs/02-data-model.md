@@ -145,6 +145,9 @@ create policy "members update" on leads for update using (is_member(organization
 | `hub.mail_connections` (0073) | вход в Zoho: account_id, login, region, refresh_token_enc и access_token_enc (AES-256-GCM), inbox_id, sent_id, import_since, backfilled, next_sync_at, failures, connected_by. **Пользователям закрыта**, пишет сервер |
 | дополнения 0073 | `mail_boxes`: provider ещё `zoho` и `resend`, connection_id, connected_by, synced_at, next_sync_at, problem. `mail_messages`: external_id (уникален в фирме), external_thread, sending_at, send_attempts, send_error. `mail_events`: approx (точное время неизвестно) |
 | `hub.mail_templates` (0072) | name, category, subject, body_html с полями `{imię}`, `{firma}` |
+| `hub.connections` (0074) | (organization_id, provider `google`), secret_enc (refresh token, AES-GCM), email, connected_by, connected_at. Только сервер, политик для пользователей нет |
+| `hub.client_sources` (0074) | client_id, platform (meta, search_console), external_id (один аккаунт = один клиент), ad_account_id → `public.ad_accounts`, use_hub, hub_error, pause_on_detach. Пользователи только читают |
+| `hub.clients.crm_organization_id` (0074) | фирма, чья CRM показывает цифры клиента; null = цифры в фирме Hub |
 
 ## Правила
 

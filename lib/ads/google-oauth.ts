@@ -37,6 +37,7 @@ async function tokenRequest(body: Record<string, string>, fetchImpl: Fetch) {
     access_token?: string;
     refresh_token?: string;
     id_token?: string;
+    scope?: string;
     error?: string;
     error_description?: string;
   };
@@ -66,7 +67,9 @@ export async function exchangeGoogleCode(env: Env, code: string, redirectUri: st
     const payload = JSON.parse(Buffer.from((json.id_token ?? "").split(".")[1] ?? "", "base64url").toString("utf8"));
     email = typeof payload.email === "string" ? payload.email : null;
   } catch {}
-  return { refreshToken: json.refresh_token, email };
+  // Na ekranie Google można odznaczyć dostęp do Search Console — wtedy logowanie się uda, ale danych nie będzie.
+  const searchConsole = (json.scope ?? "").includes("webmasters");
+  return { refreshToken: json.refresh_token, email, searchConsole };
 }
 
 /** Świeży token dostępu z zapisanego refresh tokenu. */
@@ -84,7 +87,7 @@ export async function googleAccessToken(env: Env, refreshToken: string, fetchImp
     return json.access_token!;
   } catch (e) {
     if ((e as Error & { code?: string }).code === "invalid_grant")
-      throw new Error("Google: połączenie wygasło — kliknij „Połącz z Google” w Ustawieniach");
+      throw new Error("Google: połączenie wygasło — połącz konto Google ponownie");
     throw e;
   }
 }

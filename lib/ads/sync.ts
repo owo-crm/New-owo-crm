@@ -15,6 +15,7 @@ import {
 } from "./search-console.ts";
 import { googleAccessToken, googleOAuthConfigured } from "./google-oauth.ts";
 import { decryptSecret } from "../mail/secret.ts";
+import { hubGoogleToken } from "../hub/sources-repository.ts";
 
 /**
  * Ежедневная синхронизация расходов (решение 046): аккаунты Meta/Google, не обновлявшиеся
@@ -26,8 +27,8 @@ export async function syncAdAccounts(
   env: Record<string, string | undefined>,
   now = new Date(),
   fetchImpl: typeof fetch = fetch,
-  /** Кнопка «Pobierz teraz»: только аккаунты одного бизнеса и пауза 5 минут вместо 20 часов. */
-  only?: { organizationId: string },
+  /** Кнопка «Pobierz teraz»: только аккаунты одного бизнеса (или один из них) и пауза 5 минут вместо часа. */
+  only?: { organizationId: string; accountId?: string },
 ) {
   const platforms = [
     metaConfigured(env) ? "meta" : null,
@@ -40,13 +41,18 @@ export async function syncAdAccounts(
     organization_id: string;
     platform: "meta" | "google" | "search_console";
     external_id: string;
+    hub_id: string | null;
   }>(
-    `select id, organization_id, platform, external_id from public.ad_accounts
+    // hub_id: сайт читаем входом OWO Hub (решение 077), иначе входом самой фирмы.
+    `select id, organization_id, platform, external_id,
+            (select s.organization_id from hub.client_sources s where s.ad_account_id = a.id and s.use_hub) as hub_id
+     from public.ad_accounts a
      where status = 'active' and external_id is not null and platform = any($1::text[])
        and (last_synced_at is null or last_synced_at < now() - $2::interval)
        and ($3::uuid is null or organization_id = $3)
+       and ($4::uuid is null or id = $4)
      order by last_synced_at nulls first limit 50`,
-    [platforms, only ? "5 minutes" : "55 minutes", only?.organizationId ?? null],
+    [platforms, only ? "5 minutes" : "55 minutes", only?.organizationId ?? null, only?.accountId ?? null],
   );
   const day = (d: Date) => d.toISOString().slice(0, 10);
   const to = day(now);
@@ -77,11 +83,35 @@ export async function syncAdAccounts(
     saToken ??= await serviceAccountToken(env, fetchImpl, now.getTime());
     return saToken;
   };
+  const readSeo = async (site: string, token: string) => ({
+    scToken: token,
+    seo: await fetchSeoDaily(site, from, to, token, fetchImpl),
+  });
+  let hubToken: Promise<string | null> | undefined;
+  // Hub не смог (вход истёк, нет доступа к сайту) → берём прежний вход фирмы, а ошибку показываем в Hub.
+  const readSeoViaHub = async (a: { id: string; organization_id: string; external_id: string }, hubId: string) => {
+    let result;
+    let hubError: string | null = null;
+    try {
+      const token = await (hubToken ??= hubGoogleToken(db, env, hubId, fetchImpl));
+      if (!token) throw new Error("Google: OWO Hub nie jest połączony z kontem Google");
+      result = await readSeo(a.external_id, token);
+    } catch (e) {
+      hubError = (e as Error).message.slice(0, 500);
+      result = await scTokenFor(a.organization_id)
+        .then((token) => readSeo(a.external_id, token))
+        .catch(() => Promise.reject(e));
+    } finally {
+      await db.query("update hub.client_sources set hub_error = $2 where ad_account_id = $1 and hub_error is distinct from $2", [a.id, hubError]);
+    }
+    return result;
+  };
   for (const a of accounts) {
     try {
       if (a.platform === "search_console") {
-        const scToken = await scTokenFor(a.organization_id);
-        const seo = await fetchSeoDaily(a.external_id, from, to, scToken, fetchImpl);
+        const { scToken, seo } = a.hub_id
+          ? await readSeoViaHub(a, a.hub_id)
+          : await readSeo(a.external_id, await scTokenFor(a.organization_id));
         const status = await fetchSeoStatus(a.external_id, scToken, fetchImpl).catch((e: Error) => ({
           error: e.message.slice(0, 300),
         }));
