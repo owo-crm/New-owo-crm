@@ -100,9 +100,9 @@ test("Poczta: ответ, план, новое письмо, шаблон", asyn
     await page.getByRole("option", { name: "Raporty" }).click();
     await expect(page).toHaveURL(/f=raporty$/);
   } else await page.goto("/poczta?f=raporty");
-  // Рапорты: слева люди, справа таймлайн по месяцам с пропуском.
-  await page.getByRole("link", { name: /Adam Zieliński/ }).click();
-  const timeline = page.getByRole("article", { name: "Adam Zieliński" });
+  // Рапорты: слева клиенты, справа таймлайн по месяцам с пропуском.
+  await page.getByRole("list", { name: "Klienci z raportami" }).getByRole("link", { name: /^Agent w Kapeluszu/ }).click();
+  const timeline = page.getByRole("article", { name: "Agent w Kapeluszu" });
   await expect(timeline.getByText("Nie wysłano")).toHaveCount(1);
   await timeline.getByRole("link", { name: /Google Ads, tygodniowy/ }).first().click();
   await expect(timeline.getByText(/w załączniku: raport tygodniowy/)).toBeVisible();

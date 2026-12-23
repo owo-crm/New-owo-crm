@@ -2462,7 +2462,7 @@
         }
       },
       "reports": {
-        "people": "Odbiorcy raportów",
+        "people": "Klienci z raportami",
         "empty": "Nie ma jeszcze raportów",
         "emptyText": "Pojawią się tutaj, gdy Hub zacznie czytać wysłane wiadomości z owocrm.com.",
         "noPeriod": "Bez podanego okresu",

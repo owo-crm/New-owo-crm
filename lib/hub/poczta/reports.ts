@@ -3,7 +3,7 @@ import { warsawDay } from "./time.ts";
 import type { Person } from "./types.ts";
 
 /**
- * Рапорты по людям и месяцам. Период и вид рапорта узнаём из темы письма: отдельного поля у почты нет.
+ * Рапорты по клиентам и месяцам. Период и вид рапорта узнаём из темы письма: отдельного поля у почты нет.
  * Чего из темы не понять, то не угадываем: рапорт встаёт на месяц отправки, пропуски для него не ищем.
  */
 export type ReportRow = {
@@ -18,8 +18,9 @@ export type Report = {
 };
 /** late: последний ожидаемый рапорт, срок которого уже прошёл. Иначе пропуск между двумя отправленными. */
 export type Missing = { type: "missing"; channel: string; kind: Kind; period: Period; late: boolean };
-export type ReportPerson = {
-  email: string; name: string; clientId: string | null; clientName: string | null; count: number; missing: number;
+export type ReportClient = {
+  /** id клиента, а без клиента адрес */
+  key: string; name: string; clientId: string | null; emails: string[]; count: number; missing: number;
   last: Report; months: { month: string; items: (Report | Missing)[] }[];
 };
 
@@ -132,19 +133,15 @@ function findMissing(reports: Report[], today: string): Missing[] {
 
 const dayOf = (x: Report | Missing) => x.period?.to ?? (x.type === "report" ? warsawDay(new Date(x.sentAt)) : "");
 
-/** Каждый получатель отдельно, как чат: рапорт двум людям виден у обоих. Сверху тот, кому писали последним. */
-export function groupReports(rows: ReportRow[], today: string): ReportPerson[] {
-  const people = new Map<string, { person: Person; rows: ReportRow[] }>();
+/** Получатель рапорта и есть клиент: одна строка на клиента, сколько бы адресов у него ни было. Адрес без клиента стоит сам по себе. */
+export function groupReports(rows: ReportRow[], today: string): ReportClient[] {
+  const groups = new Map<string, ReportRow[]>();
   for (const row of rows.toSorted((a, b) => Date.parse(b.sentAt) - Date.parse(a.sentAt))) {
-    for (const person of row.recipients) {
-      const known = people.get(person.email);
-      if (known) {
-        known.rows.push(row);
-        if (!known.person.name) known.person = person;
-      } else people.set(person.email, { person, rows: [row] });
-    }
+    for (const key of row.clientId ? [row.clientId] : new Set(row.recipients.map((r) => r.email))) groups.set(key, [...(groups.get(key) ?? []), row]);
   }
-  return [...people.values()].map(({ person, rows: own }) => {
+  return [...groups].map(([key, own]) => {
+    const { clientId, clientName } = own[0];
+    const people = own.flatMap((r) => r.recipients).filter((r) => clientId || r.email === key);
     const reports = own.map((r): Report => {
       const period = parsePeriod(r.subject, warsawDay(new Date(r.sentAt)));
       return {
@@ -158,9 +155,9 @@ export function groupReports(rows: ReportRow[], today: string): ReportPerson[] {
       const month = dayOf(item).slice(0, 7);
       months.set(month, [...(months.get(month) ?? []), item]);
     }
-    const client = own.find((r) => r.clientId);
     return {
-      ...person, clientId: client?.clientId ?? null, clientName: client?.clientName ?? null, count: reports.length, missing: missing.length,
+      key, clientId, name: clientName ?? (people.find((p) => p.name)?.name || key), emails: [...new Set(people.map((p) => p.email))],
+      count: reports.length, missing: missing.length,
       last: reports[0], months: [...months].map(([month, items]) => ({ month, items })),
     };
   });

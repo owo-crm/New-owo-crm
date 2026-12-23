@@ -73,9 +73,9 @@ describe("Poczta Hub", () => {
 
   it("рапорты: получатели, статусы и пропущенная неделя", async () => {
     const people = groupReports(await listReports(db, ivan, org), warsawDay(new Date()));
-    const adam = people.find((p) => p.email === "adam@agent.example")!;
-    expect(adam).toMatchObject({ clientName: "Agent w Kapeluszu", count: 6, missing: 1 });
-    expect(people.find((p) => p.email === "biuro@studiofala.example")).toMatchObject({ count: 3, missing: 0, last: { state: "bounced", kind: "month" } });
+    const adam = people.find((p) => p.name === "Agent w Kapeluszu")!;
+    expect(adam).toMatchObject({ emails: ["adam@agent.example"], count: 6, missing: 1 });
+    expect(people.find((p) => p.name === "Studio Fala")).toMatchObject({ count: 3, missing: 0, last: { state: "bounced", kind: "month" } });
   });
 
   it("прочитано у каждого своё; «не требует ответа» снимается новым письмом", async () => {

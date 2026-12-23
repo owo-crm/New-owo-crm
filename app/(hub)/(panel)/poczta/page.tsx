@@ -88,7 +88,7 @@ export default async function MailPage({ searchParams }: PageProps<"/poczta">) {
 
 const plain = (s: string) => s.toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/\p{M}/gu, "");
 
-/** «Raporty»: слева люди, справа таймлайн по месяцам вместо переписки. */
+/** «Raporty»: слева клиенты, справа таймлайн по месяцам вместо переписки. */
 async function Reports({ state }: { state: ListState }) {
   const { userId, organizationId } = await requireHub();
   const db = getDb();
@@ -99,10 +99,10 @@ async function Reports({ state }: { state: ListState }) {
   ]);
   const all = groupReports(rows, warsawDay(new Date()));
   const q = plain(state.q.trim());
-  // Поиск выбирает людей, а не отдельные рапорты: иначе спрятанные выглядели бы пропущенными.
-  const people = q ? all.filter((p) => plain([p.name, p.email, p.clientName, ...p.months.flatMap((m) => m.items.map((x) => (x.type === "report" ? x.subject : "")))].join(" ")).includes(q)) : all;
+  // Поиск выбирает клиентов, а не отдельные рапорты: иначе спрятанные выглядели бы пропущенными.
+  const people = q ? all.filter((p) => plain([p.name, ...p.emails, ...p.months.flatMap((m) => m.items.map((x) => (x.type === "report" ? x.subject : "")))].join(" ")).includes(q)) : all;
   const chosen =
-    all.find((p) => p.email === state.person) ??
+    all.find((p) => p.key === state.person) ??
     (thread ? all.find((p) => p.months.some((m) => m.items.some((x) => x.type === "report" && x.threadId === thread.id))) : undefined);
   // На компьютере место справа есть всегда: пока никого не выбрали, открыт первый.
   const person = chosen ?? people[0];
@@ -118,11 +118,11 @@ async function Reports({ state }: { state: ListState }) {
       </div>
       <div className="hub-card min-h-0 overflow-hidden lg:grid lg:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[336px_minmax(0,1fr)]">
         <div className={`min-h-0 min-w-0 lg:grid lg:grid-cols-1 lg:border-r lg:border-line ${chosen ? "hidden" : "grid"}`}>
-          <ReportPeople people={people} state={state} current={person?.email} />
+          <ReportPeople people={people} state={state} current={person?.key} />
         </div>
         {person && (
           <div className={`min-h-0 min-w-0 lg:grid lg:grid-cols-1 ${chosen ? "grid" : "hidden"}`}>
-            <ReportTimeline key={person.email} person={person} state={state} thread={thread} />
+            <ReportTimeline key={person.key} person={person} state={state} thread={thread} />
           </div>
         )}
       </div>

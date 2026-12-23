@@ -45,12 +45,19 @@ describe("Таймлайн", () => {
     expect(missing([weekly[0], row("Raport Meta Ads 7-13 grudnia", "2026-12-14")], "2026-12-15")).toEqual([]);
     expect(missing([weekly[0], row("Raport Google Ads 8-14 grudnia", "2026-12-15")], "2026-12-16")).toEqual([]);
   });
-  it("месяц тот, за который рапорт; двое получателей видят его оба", () => {
+  it("месяц тот, за который рапорт; без клиента у каждого адреса своя строка", () => {
     const [a, b] = groupReports([
       row("Raport miesięczny Meta Ads, listopad", "2026-12-01", { recipients: [{ name: "Adam", email: "adam@x.example" }, { name: "", email: "biuro@x.example" }], status: "bounced" }),
       row("Raport bez okresu", "2026-12-02"),
     ], "2026-12-03");
     expect(a.months.map((m) => m.month)).toEqual(["2026-12", "2026-11"]);
-    expect(b).toMatchObject({ email: "biuro@x.example", count: 1, last: { state: "bounced" } });
+    expect(b).toMatchObject({ name: "biuro@x.example", count: 1, last: { state: "bounced" } });
+  });
+  it("у клиента одна строка, сколько бы адресов ни было", () => {
+    const both = [{ name: "Adam", email: "adam@x.example" }, { name: "", email: "biuro@x.example" }];
+    const client = { clientId: "k1", clientName: "Firma X" };
+    const list = groupReports([row("Raport 11.2026", "2026-12-01", { ...client, recipients: both }), row("Raport 10.2026", "2026-11-02", client)], "2026-12-03");
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({ key: "k1", name: "Firma X", emails: ["adam@x.example", "biuro@x.example"], count: 2 });
   });
 });

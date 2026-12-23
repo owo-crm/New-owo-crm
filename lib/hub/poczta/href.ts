@@ -1,7 +1,7 @@
 import type { Filter, Folder } from "./types.ts";
 
 /** Состояние страницы «Poczta» целиком живёт в адресе: ссылку можно открыть или послать. */
-export type ListState = { folder: Folder; boxId?: string; filter: Filter; q: string; limit: number; threadId?: string; /** Рапорты: чей таймлайн открыт (адрес). */ person?: string };
+export type ListState = { folder: Folder; boxId?: string; filter: Filter; q: string; limit: number; threadId?: string; /** Рапорты: чей таймлайн открыт (id клиента или адрес). */ person?: string };
 
 export function listHref(state: ListState, patch: Partial<ListState>) {
   const s = { ...state, ...patch };

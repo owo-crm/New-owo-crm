@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, ChevronDown, MailOpen, TriangleAlert } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { listHref, type ListState } from "@/lib/hub/poczta/href";
-import { monthLabel, periodLabel, type Missing, type Report, type ReportPerson } from "@/lib/hub/poczta/reports";
+import { monthLabel, periodLabel, type Missing, type Report, type ReportClient } from "@/lib/hub/poczta/reports";
 import { shortTime } from "@/lib/hub/poczta/time";
 import type { Thread } from "@/lib/hub/poczta/types";
 import { hueOf } from "../avatar";
@@ -17,17 +17,16 @@ import { SearchBox } from "./list";
 const TONE = { sent: undefined, delivered: undefined, opened: "ok", bounced: "urgent" } as const;
 const DOT = { sent: "bg-[var(--ink-faint)]", delivered: "bg-[var(--ink-faint)]", opened: "bg-ok", bounced: "bg-urgent" } as const;
 
-function Mark({ person, size }: { person: ReportPerson; size: number }) {
-  const label = person.name || person.email;
+function Mark({ person, size }: { person: ReportClient; size: number }) {
   return (
-    <span aria-hidden className="hub-av flex-none" style={{ "--h": hueOf(person.email), width: size, height: size, fontSize: size * 0.4 } as React.CSSProperties}>
-      {label.split(/[\s@.]+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
+    <span aria-hidden className="hub-av flex-none" style={{ "--h": hueOf(person.name), width: size, height: size, fontSize: size * 0.4 } as React.CSSProperties}>
+      {person.name.split(/[\s@.]+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
     </span>
   );
 }
 
-/** Слева: кому идут рапорты. Одна строка на человека, как чат. */
-export function ReportPeople({ people, state, current }: { people: ReportPerson[]; state: ListState; current?: string }) {
+/** Слева: клиенты, которым идут рапорты. Одна строка на клиента, как чат. */
+export function ReportPeople({ people, state, current }: { people: ReportClient[]; state: ListState; current?: string }) {
   const { copy, now } = useMail();
   const c = copy.reports;
   return (
@@ -36,19 +35,18 @@ export function ReportPeople({ people, state, current }: { people: ReportPerson[
       {people.length ? (
         <ul aria-label={c.people} className="hub-scroll min-h-0 flex-1 overflow-y-auto">
           {people.map((p) => (
-            <li key={p.email} className="border-b border-line last:border-0">
+            <li key={p.key} className="border-b border-line last:border-0">
               <Link
-                href={listHref(state, { person: p.email, threadId: undefined })} prefetch={false} scroll={false}
-                aria-current={p.email === current ? "true" : undefined}
-                className={`hub-row flex items-start gap-3 px-4 py-3 ${p.email === current ? "lg:bg-surface-2" : ""}`}
+                href={listHref(state, { person: p.key, threadId: undefined })} prefetch={false} scroll={false}
+                aria-current={p.key === current ? "true" : undefined}
+                className={`hub-row flex items-start gap-3 px-4 py-3 ${p.key === current ? "lg:bg-surface-2" : ""}`}
               >
                 <Mark person={p} size={34} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline gap-2">
-                    <span className="min-w-0 flex-1 truncate font-semibold">{p.name || p.email}</span>
+                    <span className="min-w-0 flex-1 truncate font-semibold">{p.name}</span>
                     <time dateTime={p.last.sentAt} className="flex-none text-[12.5px] text-ink-faint tabular-nums">{shortTime(p.last.sentAt, new Date(now))}</time>
                   </span>
-                  <span className="block truncate text-[13px] text-ink-faint">{p.clientName ?? (p.name ? p.email : copy.client.none)}</span>
                   <span className="mt-2 flex flex-wrap gap-1.5">
                     <span className="hub-chip" data-tone={TONE[p.last.state]}>{c.last[p.last.state]}</span>
                     {p.missing > 0 && <span className="hub-chip" data-tone="hold">{fill(c.missingCount, { n: p.missing })}</span>}
@@ -117,7 +115,7 @@ function ReportItem({ item, href, thread }: { item: Report; href: string; thread
 }
 
 /** Справа вместо переписки: месяцы сверху вниз, в каждом рапорты за этот месяц и пропуски. */
-export function ReportTimeline({ person, state, thread }: { person: ReportPerson; state: ListState; thread: Thread | null }) {
+export function ReportTimeline({ person, state, thread }: { person: ReportClient; state: ListState; thread: Thread | null }) {
   const { copy } = useMail();
   const c = copy.reports;
   return (
@@ -128,11 +126,9 @@ export function ReportTimeline({ person, state, thread }: { person: ReportPerson
         </Link>
         <Mark person={person} size={38} />
         <div className="min-w-0 flex-1">
-          <h1 id="report-person" className="hub-h truncate text-[18px] leading-snug">{person.name || person.email}</h1>
+          <h1 id="report-person" className="hub-h truncate text-[18px] leading-snug">{person.clientId ? <Link href={`/klienci/${person.clientId}`} className="hover:underline">{person.name}</Link> : person.name}</h1>
           <p className="truncate text-[13px] text-ink-faint">
-            {person.clientId && <Link href={`/klienci/${person.clientId}`} className="text-ink-soft hover:underline">{person.clientName}</Link>}
-            {person.clientId && person.name && ", "}
-            {person.name && person.email}
+            {person.emails.join(", ")}
           </p>
         </div>
       </header>
@@ -154,7 +150,7 @@ export function ReportTimeline({ person, state, thread }: { person: ReportPerson
                   {x.type === "report" ? (
                     <ReportItem
                       item={x} thread={thread}
-                      href={listHref(state, { person: person.email, threadId: thread?.id === x.threadId ? undefined : x.threadId })}
+                      href={listHref(state, { person: person.key, threadId: thread?.id === x.threadId ? undefined : x.threadId })}
                     />
                   ) : (
                     <div className="flex items-center gap-3 rounded-[16px] border border-dashed border-line-strong px-4 py-3">
