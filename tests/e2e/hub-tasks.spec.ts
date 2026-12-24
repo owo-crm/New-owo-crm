@@ -89,6 +89,22 @@ test("Hub: zadania od dodania do zamknięcia", async ({ page }, testInfo) => {
   await noOverflow();
   await page.screenshot({ path: `tests/screenshots/hub-zadania-${project}.png` });
 
+  // Закрыли первый шаг: у клиента вырос процент. Вернули этап на его странице: шаг снова открыт.
+  await row("Onboarding").locator(".zd-open").click();
+  await page.locator(".zd-child").first().getByRole("checkbox").click();
+  await expect(page.locator(".zd-child").first().getByRole("checkbox")).toBeChecked();
+  const stage = async () => (await db.query("select stage from hub.clients where name = $1", [client])).rows[0].stage;
+  await expect.poll(stage).toBe(1);
+  await closeDetail();
+  await page.goto("/klienci");
+  await page.getByRole("link", { name: client }).first().click();
+  await expect(page.getByText("14%")).toBeVisible();
+  await page.screenshot({ path: `tests/screenshots/hub-klient-krok-${project}.png` });
+  await page.getByRole("button", { name: /Spotkanie/ }).first().click();
+  await expect.poll(stage).toBe(0);
+  await page.goto("/zadania");
+  await expect(row("Onboarding")).toContainText("0/7");
+
   // Доска: четыре колонки; мышью задача переезжает в «Do sprawdzenia».
   await page.getByRole("button", { name: "Tablica" }).click();
   const column = (name: string) => page.getByRole("region", { name, exact: true });
