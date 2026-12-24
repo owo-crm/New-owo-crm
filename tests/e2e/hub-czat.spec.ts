@@ -23,15 +23,16 @@ test("Hub: rozmowa o kliencie we dwoje", async ({ page, browser }, testInfo) => 
   await db.connect();
   await db.query("insert into hub.clients (organization_id, name) select id, $1 from public.organizations where slug = 'owo-hub'", [client]);
   await db.end();
-  const second = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
+  // Второй человек всегда за компьютером (настройки телефона из проекта сюда не переносим).
+  const second = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false })).newPage();
   await signIn(page, `${project}.e2e@owoads.com`);
   await signIn(second, `${other}.e2e@owoads.com`);
 
-  const row = (p: Page, name: string) => p.getByRole("navigation", { name: "Rozmowy" }).getByRole("button", { name });
+  const row = (p: Page, name: string) => p.getByRole("navigation", { name: "Rozmowy" }).getByRole("button", { name: new RegExp(`^${name}`) });
   const message = (p: Page, text: string) => p.locator(".cz-msg").filter({ hasText: text }).last();
   const send = async (p: Page, label: string, text: string) => {
-    await p.getByLabel(label, { exact: true }).last().fill(text);
-    await p.getByRole("button", { name: "Wyślij", exact: true }).last().click();
+    await p.locator(`textarea[aria-label="${label}"]`).fill(text);
+    await p.locator(".cz-composer").filter({ has: p.locator(`textarea[aria-label="${label}"]`) }).getByRole("button", { name: "Wyślij", exact: true }).click();
   };
   // Действия с сообщением: на телефоне лист по касанию, на компьютере меню «Więcej».
   const act = async (text: string, action: string) => {
@@ -96,9 +97,10 @@ test("Hub: rozmowa o kliencie we dwoje", async ({ page, browser }, testInfo) => 
   // Личное сообщение: счётчик в меню у получателя.
   await second.goto("/");
   await expect(second.getByRole("link", { name: "Czat", exact: true })).toBeVisible();
+  const name = phone ? "Desktop" : "Mobile";
   if (phone) await page.getByRole("button", { name: "Wróć do listy rozmów" }).click();
-  await row(page, `${other}.e2e@owoads.com`).click();
-  await send(page, `Napisz do ${other}.e2e@owoads.com`, "Masz chwilę?");
+  await row(page, name).click();
+  await send(page, `Napisz do ${name}`, "Masz chwilę?");
   await expect(second.getByRole("link", { name: /^Czat, / })).toBeVisible();
   await second.context().close();
 });
