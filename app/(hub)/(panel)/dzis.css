@@ -1,0 +1,160 @@
+/* Страница «Dziś»: раскладка. Строки те же, что в «Zadania» (zd-row, zd-open), поэтому столбцы совпадают. */
+@layer components {
+  .dz {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 14px 20px;
+  }
+  .dz-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .dz-head > :last-child {
+    flex: none;
+  }
+  .dz-jump {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .dz-jump a {
+    display: grid;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: 16px;
+  }
+  .dz-jump a:active {
+    background: var(--glass-2);
+  }
+  .dz-body,
+  .dz-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 14px;
+  }
+  .dz-block {
+    padding-bottom: 8px;
+    overflow: hidden;
+    scroll-margin-top: 12px;
+  }
+  .dz-blockhead {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 4px 16px;
+  }
+  .dz-block .zd-group {
+    padding-top: 6px;
+  }
+  .dz-block section + section .zd-group {
+    padding-top: 14px;
+  }
+  .dz-progress {
+    height: 3px;
+    margin: 0 16px 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--line-strong);
+  }
+  .dz-progress i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ok);
+    transform-origin: left;
+  }
+  .dz-from {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dz-more {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    margin-inline: 8px;
+    padding-inline: 8px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--accent-text);
+  }
+  .dz-more:hover {
+    background: var(--surface-2);
+  }
+  .dz-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    padding: 6px 16px 10px;
+    color: var(--ink-soft);
+  }
+  .dz-clear {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px 12px;
+  }
+  .dz-clear > span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .dz-clear > span[data-plain] {
+    background: var(--surface-2);
+    color: var(--ink-faint);
+  }
+  .dz-clear svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .dz {
+      padding: 18px 18px 18px 4px;
+    }
+    .dz-jump {
+      display: none;
+    }
+    .dz-from {
+      max-width: 180px;
+    }
+  }
+  @media (min-width: 1180px) {
+    .dz-body {
+      grid-template-columns: minmax(0, 1fr) 372px;
+    }
+    /* Узкая колонка: клиент под названием шага, как на телефоне. */
+    .dz-side .zd-open {
+      grid-template-columns: minmax(0, 1fr) auto 22px;
+      min-height: 52px;
+      padding-block: 6px;
+    }
+    .dz-side .zd-meta {
+      grid-row: 2;
+      grid-column: 1;
+    }
+    .dz-side .zd-meta .zd-client {
+      width: auto;
+    }
+    .dz-side .zd-due,
+    .dz-side .zd-open > :last-child {
+      grid-row: 1 / span 2;
+      grid-column: 2;
+    }
+    .dz-side .zd-open > :last-child {
+      grid-column: 3;
+    }
+  }
+}
