@@ -8,21 +8,24 @@ for (const [oid, parse] of Object.entries(TYPE_PARSERS)) pg.types.setTypeParser(
 
 const globalForDb = globalThis as typeof globalThis & { __owoPool?: pg.Pool };
 
+function connection() {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error("Brak DATABASE_URL (patrz .env.example).");
+  return {
+    connectionString,
+    ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+    // Часовой пояс сессии задаётся при подключении (без лишнего запроса).
+    options: "-c timezone=UTC",
+  };
+}
+
 export function getPool() {
-  if (!globalForDb.__owoPool) {
-    const connectionString = process.env.DATABASE_URL;
-    if (!connectionString) throw new Error("Brak DATABASE_URL (patrz .env.example).");
-    const pool = new pg.Pool({
-      connectionString,
-      max: Number(process.env.DATABASE_POOL_SIZE ?? 10),
-      ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
-      // Часовой пояс сессии задаётся при подключении (без лишнего запроса).
-      options: "-c timezone=UTC",
-    });
-    globalForDb.__owoPool = pool;
-  }
+  globalForDb.__owoPool ??= new pg.Pool({ ...connection(), max: Number(process.env.DATABASE_POOL_SIZE ?? 10) });
   return globalForDb.__owoPool;
 }
+
+/** Отдельное постоянное соединение, не из пула: для LISTEN. */
+export const createListener = () => new pg.Client({ ...connection(), keepAlive: true });
 
 export function isDatabaseConfigured() {
   return Boolean(process.env.DATABASE_URL);

@@ -148,6 +148,12 @@ create policy "members update" on leads for update using (is_member(organization
 | `hub.connections` (0074) | (organization_id, provider `google`), secret_enc (refresh token, AES-GCM), email, connected_by, connected_at. Только сервер, политик для пользователей нет |
 | `hub.client_sources` (0074) | client_id, platform (meta, search_console), external_id (один аккаунт = один клиент), ad_account_id → `public.ad_accounts`, use_hub, hub_error, pause_on_detach. Пользователи только читают |
 | `hub.clients.crm_organization_id` (0074) | фирма, чья CRM показывает цифры клиента; null = цифры в фирме Hub |
+| `hub.chat_channels` (0079) | kind (team, client, direct), name (только team), client_id (один канал на клиента, создаёт триггер), user_a < user_b (личный, один на пару), archived_at. Личный видят только двое (`hub.chat_can`) |
+| `hub.chat_messages` (0079) | channel_id, parent_id (ветка, один уровень), author_id, body (упоминания `<@id>`), mentions, edited_at, deleted_at. Правит и удаляет только автор |
+| `hub.chat_reactions` (0079) | (message_id, user_id, emoji) |
+| `hub.chat_files` (0079) | message_id (null до отправки), name, mime, size (до 10 МБ), content (bytea), uploaded_by |
+| `hub.chat_reads` (0079) | (channel_id, user_id), read_at: докуда дочитан канал. Видит только сам человек |
+| `hub.chat_tasks` (0079) | (message_id, task_id): задача, сделанная из сообщения |
 | `hub.reports` (0076) | client_id, period_from, period_to (один рапорт на клиента и период), status (draft, sending, sent, unknown), data (jsonb, цифры на момент отправки), attempt, sending_at, sent_at, sent_by, thread_id → `hub.mail_threads`, auto_problem, auto_checked_at. Пользователи только читают |
 | `hub.client_contacts.gets_reports` (0076) | получает рапорты, по умолчанию нет |
 | `hub.clients.report_auto_by`, `report_auto_from` (0076) | кто включил автоматическую рассылку (null = выключена) и с какого понедельника она идёт |

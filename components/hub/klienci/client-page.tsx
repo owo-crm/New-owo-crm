@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { ArrowUpRight, Check, ChevronLeft, Mail, Pencil, Phone, Plus } from "lucide-react";
+import { ArrowUpRight, Check, ChevronLeft, Mail, MessagesSquare, Pencil, Phone, Plus } from "lucide-react";
 import { deleteContactAction, saveContactAction, saveLinksAction } from "@/lib/hub/client-actions";
 import {
   LINK_KINDS, LIVE, STEPS, hostOf, percent, stageAfterClick, type ClientContact, type HubClientDetail,
@@ -61,10 +61,16 @@ export function ClientPage({
           {client.about && <p className="mt-0.5 text-ink-soft">{client.about}</p>}
         </div>
         {client.archived && <span className="hub-chip">{d.archived}</span>}
-        <button type="button" className="hub-btn" onClick={() => show("client")}>
-          <Pencil size={15} strokeWidth={1.75} />
-          {d.edit}
-        </button>
+        <div className="flex items-center gap-2">
+          <Link href={`/czat?klient=${client.id}`} className="hub-btn">
+            <MessagesSquare size={15} strokeWidth={1.75} />
+            {d.chat}
+          </Link>
+          <button type="button" className="hub-btn" onClick={() => show("client")}>
+            <Pencil size={15} strokeWidth={1.75} />
+            {d.edit}
+          </button>
+        </div>
       </header>
 
       <section aria-labelledby="path" className={`hub-card mt-6 p-4 md:p-5 ${live ? "hub-client-live" : ""}`}>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Flag, Mail, Plus, SendHorizontal, Trash2 } from "lucide-react";
+import { ChevronRight, Flag, Mail, MessagesSquare, Plus, SendHorizontal, Trash2 } from "lucide-react";
 import { fill } from "@/lib/hub/fill";
 import { Avatar } from "@/components/hub/avatar";
 import { shortDay, type HubTask, type TaskComment, type TaskEvent, type TaskNode, type TaskPatch } from "@/lib/hub/tasks";
@@ -356,6 +356,12 @@ export function TaskDetail({
         <Link href={`/poczta?w=${task.sourceThreadId}`} className="hub-btn justify-self-start">
           <Mail size={16} strokeWidth={1.75} />
           {copy.detail.source}
+        </Link>
+      )}
+      {task.sourceChat && (
+        <Link href={task.sourceChat} className="hub-btn justify-self-start">
+          <MessagesSquare size={16} strokeWidth={1.75} />
+          {copy.detail.sourceChat}
         </Link>
       )}
 

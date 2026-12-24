@@ -20,6 +20,8 @@ export type HubTask = {
   assigneeId: string | null;
   stepKey: Step | null;
   sourceThreadId: string | null;
+  /** Адрес сообщения чата, из которого сделана задача. */
+  sourceChat?: string | null;
   position: number;
   createdAt: string;
   doneAt: string | null;
