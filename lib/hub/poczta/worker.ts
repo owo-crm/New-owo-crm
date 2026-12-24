@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/db";
+import { runReportAuto } from "../raporty/auto";
 import { runMailQueue } from "./delivery";
 import { syncSystemMail } from "./system";
 import { syncZoho } from "./sync";
@@ -26,6 +27,8 @@ export function startHubMailWorker() {
     once("kolejka", async () => zohoConfigured(process.env) && runMailQueue(getDb(), process.env)),
     once("zoho", async () => zohoConfigured(process.env) && syncZoho(getDb(), process.env)),
     once("resend", () => syncSystemMail(getDb(), process.env)),
+    // Уходит только клиентам, у которых партнёр сам включил рассылку (report_auto_by).
+    once("raporty", () => runReportAuto(getDb(), process.env)),
   ];
   const tick = () => jobs.forEach((job) => void job());
   state.__hubMail = setInterval(tick, 60_000);
