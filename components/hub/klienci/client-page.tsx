@@ -10,28 +10,23 @@ import {
 } from "@/lib/hub/clients";
 import { fill } from "@/lib/hub/fill";
 import { formatPhone } from "@/lib/hub/profile";
-import { Avatar } from "../avatar";
 import { CountUp, EASE_OUT, Modal, PageTitle, useToast } from "../ui";
 import { ClientForm } from "./client-form";
 import { StepCheck } from "./clients-view";
 import { Field } from "./field";
 import {
-  ClientTile, LINK_ICON, linkName, sinceText, useStageChange, type ClientPatch, type ClientsCopy, type Partner, type UiCopy,
+  ClientTile, LINK_ICON, linkName, sinceText, useStageChange, type ClientPatch, type ClientsCopy, type UiCopy,
 } from "./shared";
 
 /** Страница клиента: путь до запуска, быстрые ссылки, контакты. */
 export function ClientPage({
   client: fromServer,
-  team,
-  me,
   now,
   copy,
   ui,
   children,
 }: {
   client: HubClientDetail;
-  team: Partner[];
-  me: string;
   now: string;
   copy: ClientsCopy;
   ui: UiCopy;
@@ -44,7 +39,6 @@ export function ClientPage({
   const [contact, setContact] = useState<ClientContact | undefined>();
   const [formKey, setFormKey] = useState(0);
   const change = useStageChange(copy, ui, patch);
-  const owner = team.find((p) => p.userId === client.ownerId);
   const live = client.stage >= LIVE;
   const close = () => setDialog(null);
   // Новый ключ при каждом открытии: форма начинается с актуальных данных, а не с прошлого черновика.
@@ -67,10 +61,8 @@ export function ClientPage({
           {client.about && <p className="mt-0.5 text-ink-soft">{client.about}</p>}
         </div>
         {client.archived && <span className="hub-chip">{d.archived}</span>}
-        <div className="flex items-center gap-2 text-ink-soft max-sm:w-full">
-          {owner && <Avatar profile={owner} size={26} />}
-          <span className="max-sm:flex-1">{owner ? fill(copy.owner, { name: owner.firstName || owner.email }) : copy.noOwner}</span>
-          <Link href={`/czat?klient=${client.id}`} className="hub-btn sm:ml-2">
+        <div className="flex items-center gap-2">
+          <Link href={`/czat?klient=${client.id}`} className="hub-btn">
             <MessagesSquare size={15} strokeWidth={1.75} />
             {d.chat}
           </Link>
@@ -265,7 +257,7 @@ export function ClientPage({
 
       {children}
 
-      <ClientForm key={`c${formKey}`} open={dialog === "client"} onClose={close} client={client} team={team} me={me} copy={copy} ui={ui} />
+      <ClientForm key={`c${formKey}`} open={dialog === "client"} onClose={close} client={client} copy={copy} ui={ui} />
       <LinksForm key={`l${formKey}`} open={dialog === "links"} onClose={close} client={client} copy={copy} ui={ui} />
       <ContactForm key={`p${formKey}`} open={dialog === "contact"} onClose={close} client={client} contact={contact} copy={copy} ui={ui} />
     </div>

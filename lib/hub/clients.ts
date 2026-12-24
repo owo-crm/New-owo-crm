@@ -19,7 +19,6 @@ export type HubClient = {
   id: string;
   name: string;
   about: string;
-  ownerId: string | null;
   stage: number;
   stageSince: string;
   archived: boolean;
@@ -61,7 +60,6 @@ export const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, "
 export const clientSchema = z.object({
   name: z.string().trim().min(1, "required").max(120, "tooLong"),
   about: z.string().trim().max(160, "tooLong"),
-  ownerId: z.uuid().nullable(),
 });
 export type ClientInput = z.infer<typeof clientSchema>;
 

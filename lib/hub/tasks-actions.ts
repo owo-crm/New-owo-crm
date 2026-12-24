@@ -42,6 +42,8 @@ export async function patchTask(id: string, patch: TaskPatch): Promise<Result<Hu
   const result = await run("patchTask", (c) =>
     updateTask(getDb(), c.userId, c.organizationId, z.uuid().parse(id), taskPatchSchema.parse(patch)),
   );
+  // Шаг онбординга двигает этап клиента.
+  if (result.ok && result.data.stepKey && patch.status) revalidatePath("/klienci", "layout");
   revalidatePath("/zadania");
   return result;
 }

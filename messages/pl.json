@@ -1911,7 +1911,6 @@
       "title": "Klienci",
       "add": "Dodaj klienta",
       "search": "Szukaj klienta",
-      "mine": "Moi",
       "view": "Widok",
       "cards": "Karty",
       "list": "Lista",
@@ -1920,8 +1919,6 @@
       "archive": "Archiwum",
       "back": "Klienci",
       "live": "Reklama działa",
-      "owner": "Prowadzi {name}",
-      "noOwner": "Bez opiekuna",
       "done": "Zrobione: {step}",
       "doneToast": "{name}: zamknięty etap „{step}”",
       "liveToast": "{name}: reklama wystartowała",
@@ -1973,8 +1970,6 @@
         "name": "Nazwa",
         "about": "Czym się zajmuje i gdzie",
         "aboutHint": "Np. Mobilny bar, Gdynia",
-        "owner": "Kto prowadzi",
-        "nobody": "Nikt",
         "stage": "Co teraz robimy",
         "create": "Dodaj",
         "archive": "Do archiwum",
@@ -2379,7 +2374,6 @@
       "client": {
         "none": "Bez klienta",
         "assign": "Przypisz do klienta",
-        "owner": "opiekun: {name}",
         "change": "Zmień klienta",
         "assigned": "Zapisano klienta",
         "links": "Szybkie linki",
@@ -2752,7 +2746,6 @@
         "noTasks": "Brak otwartych zadań",
         "open": "Otwórz kartę klienta",
         "close": "Zamknij kartę klienta",
-        "owner": "Prowadzi {name}",
         "complete": "Oznacz jako zrobione: {title}",
         "done": "Zrobione: {title}"
       }

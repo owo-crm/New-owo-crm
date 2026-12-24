@@ -151,12 +151,11 @@ function NewTask({ thread, open, onClose }: { thread: Thread; open: boolean; onC
 
 /** Правая колонка: клиент, его ссылки, судьба письма, открытые задачи. */
 export function ClientPanel({ thread, data }: { thread: Thread; data: PanelData }) {
-  const { copy, team, now } = useMail();
+  const { copy, now } = useMail();
   const toast = useToast();
   const [modal, setModal] = useState<"client" | "task" | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
   const { client } = data;
-  const owner = team.find((p) => p.userId === client?.ownerId);
   const tasks = data.tasks.filter((x) => !hidden.includes(x.id));
   const today = warsawDay(new Date(now));
   const complete = async (id: string, status: TaskStatus) => {
@@ -179,7 +178,7 @@ export function ClientPanel({ thread, data }: { thread: Thread; data: PanelData 
           <ClientMark name={client.name} />
           <div className="min-w-0 flex-1">
             <Link href={`/klienci/${client.id}`} className="block truncate font-semibold hover:underline">{client.name}</Link>
-            <p className="truncate text-[13px] text-ink-faint">{owner ? fill(copy.client.owner, { name: personName(owner) }) : client.about}</p>
+            <p className="truncate text-[13px] text-ink-faint">{client.about}</p>
           </div>
           <button type="button" onClick={() => setModal("client")} aria-label={copy.client.change} title={copy.client.change} className="hub-btn hub-btn-ghost hub-btn-icon">
             <Pencil size={15} strokeWidth={1.75} />

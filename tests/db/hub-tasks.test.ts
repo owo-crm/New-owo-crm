@@ -1,9 +1,11 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { asUser as pgAsUser, createTestDb, createUser } from "./harness";
 import { TYPE_PARSERS, asUser, type Database } from "@/lib/db/core";
 import { hubOrganizationId } from "@/lib/hub/codes";
 import { STEPS, type Step } from "@/lib/hub/clients";
+import { setStage } from "@/lib/hub/clients-repository";
 import { nestTasks } from "@/lib/hub/tasks";
 import {
   addTaskComment,
@@ -126,6 +128,100 @@ describe("задачи Hub", () => {
     expect(node?.children.map((c) => c.stepKey)).toEqual([...STEPS]);
     // Два этапа клиент уже прошёл: эти шаги сразу закрыты.
     expect(node?.children.map((c) => c.status)).toEqual(["done", "done", "todo", "todo", "todo", "todo", "todo"]);
+  });
+});
+
+describe("шаги онбординга и этап клиента", () => {
+  const steps = Object.fromEntries(STEPS.map((k) => [k, `Krok ${k}`])) as Record<Step, string>;
+  /** Клиент на этапе stage вот уже 5 дней, с онбордингом. */
+  const start = async (name: string, stage = 0) => {
+    const id = await addClient(org, name);
+    await pg.query("update hub.clients set stage = $2, created_at = now() - interval '9 days' where id = $1", [id, stage]);
+    await pg.query("update hub.clients set stage_since = now() - interval '5 days' where id = $1", [id]);
+    await createOnboarding(db, NIKON, org, { clientId: id, title: "Onboarding", steps });
+    return id;
+  };
+  const read = async (id: string) => {
+    const c = await pg.query<{ stage: number; days: number }>(
+      "select stage, extract(day from now() - stage_since)::int as days from hub.clients where id = $1",
+      [id],
+    );
+    const t = await pg.query<{ n: number }>(
+      "select array_position($2::text[], step_key) as n from hub.tasks where client_id = $1 and step_key is not null and status = 'done' order by 1",
+      [id, [...STEPS]],
+    );
+    return { ...c.rows[0], closed: t.rows.map((r) => r.n) };
+  };
+  const mark = async (id: string, step: Step, status: "done" | "todo" | "doing") => {
+    const { rows } = await pg.query<{ id: string }>("select id from hub.tasks where client_id = $1 and step_key = $2", [id, step]);
+    await updateTask(db, NIKON, org, rows[0].id, { status });
+  };
+  const who = { userId: NIKON, organizationId: "" };
+  beforeAll(() => void (who.organizationId = org));
+
+  it("закрытый шаг двигает этап, открытый возвращает его вместе с датой", async () => {
+    const id = await start("Kolejno", 2);
+    await mark(id, "approval", "done");
+    expect(await read(id)).toEqual({ stage: 3, days: 0, closed: [1, 2, 3] });
+    await mark(id, "approval", "doing");
+    expect(await read(id)).toEqual({ stage: 2, days: 5, closed: [1, 2] });
+  });
+
+  it("шаг раньше времени ждёт предыдущих и потом считается", async () => {
+    const id = await start("Nie po kolei", 2);
+    await mark(id, "access", "done");
+    expect(await read(id)).toEqual({ stage: 2, days: 5, closed: [1, 2, 4] });
+    await mark(id, "approval", "done");
+    expect((await read(id)).stage).toBe(4);
+    await mark(id, "meeting", "todo");
+    expect(await read(id)).toMatchObject({ stage: 0, closed: [2, 3, 4] });
+    await mark(id, "meeting", "done");
+    expect((await read(id)).stage).toBe(4);
+  });
+
+  it("этап со страницы клиента закрывает шаги, «Cofnij» открывает только их", async () => {
+    const id = await start("Ze strony", 1);
+    await mark(id, "access", "done");
+    const since = (await pg.query<{ s: Date }>("select stage_since as s from hub.clients where id = $1", [id])).rows[0].s;
+    // 1 → 3, а четвёртый шаг уже закрыт в задачах: клиент сразу на 4.
+    expect(await setStage(db, who, id, 1, 3)).toBe(4);
+    expect(await read(id)).toEqual({ stage: 4, days: 0, closed: [1, 2, 3, 4] });
+    expect(await setStage(db, who, id, 4, 1, since.toISOString())).toBe(1);
+    expect(await read(id)).toEqual({ stage: 1, days: 5, closed: [1, 4] });
+  });
+
+  it("этап вернули на странице клиента: шаги после него снова открыты", async () => {
+    const id = await start("Wstecz", 5);
+    expect(await setStage(db, who, id, 5, 2)).toBe(2);
+    expect((await read(id)).closed).toEqual([1, 2]);
+  });
+
+  it("удалённый шаг не двигает этап и не объявляет рекламу запущенной", async () => {
+    const id = await start("Bez kroku", 5);
+    await pg.query("delete from hub.tasks where client_id = $1 and step_key in ('offer', 'launch')", [id]);
+    await mark(id, "campaign", "done");
+    expect((await read(id)).stage).toBe(6);
+  });
+
+  it("обычная задача клиента этап не трогает", async () => {
+    const id = await start("Zwykłe", 3);
+    const t = await createTask(db, NIKON, org, { title: "Raport", clientId: id });
+    await updateTask(db, NIKON, org, t.id, { status: "done" });
+    expect(await read(id)).toEqual({ stage: 3, days: 5, closed: [1, 2, 3] });
+  });
+
+  it("миграция 0077 сводит то, что уже разошлось", async () => {
+    const ahead = await start("Etap dalej", 1);
+    const behind = await start("Kroki dalej", 1);
+    const manual = await addClient(org, "Bez onboardingu");
+    await pg.query("update hub.clients set stage = 3 where id = any($1)", [[ahead, manual]]);
+    await pg.query("update hub.tasks set status = 'done' where client_id = $1 and step_key in ('offer', 'access')", [behind]);
+    const dir = "db/migrations";
+    const file = readdirSync(dir).find((f) => f.includes("0077_"))!;
+    await pg.exec(readFileSync(`${dir}/${file}`, "utf8"));
+    expect(await read(ahead)).toMatchObject({ stage: 3, closed: [1, 2, 3] });
+    expect(await read(behind)).toMatchObject({ stage: 2, closed: [1, 2, 4] });
+    expect(await read(manual)).toMatchObject({ stage: 3, closed: [] });
   });
 });
 

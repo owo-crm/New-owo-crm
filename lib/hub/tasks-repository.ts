@@ -1,4 +1,5 @@
 import { STEPS, type Step } from "./clients.ts";
+import { lockStage, sinceFromSteps, stageFromSteps } from "./steps-repository.ts";
 import { asUser, type Database, type Queryable } from "../db/core.ts";
 import {
   commentSchema,
@@ -114,17 +115,26 @@ const COLUMNS: Record<keyof TaskPatch, string> = {
   priority: "priority",
 };
 
-/** Меняет только переданные поля: правки двух партнёров в разных полях не затирают друг друга. */
+/**
+ * Меняет только переданные поля: правки двух партнёров в разных полях не затирают друг друга.
+ * Закрыли или открыли шаг онбординга → этап клиента пересчитан в той же транзакции.
+ */
 export function updateTask(db: Database, userId: string, organizationId: string, id: string, patch: TaskPatch) {
   const entries = Object.entries(taskPatchSchema.parse(patch)).filter(([, v]) => v !== undefined);
   return asUser(db, userId, async (tx) => {
     const set = entries.map(([key], i) => `${COLUMNS[key as keyof TaskPatch]} = $${i + 3}`).join(", ");
+    const step = "status" in patch ? await readTask(tx, organizationId, id) : null;
+    const clientId = step?.stepKey ? step.clientId : null;
+    const before = clientId ? await lockStage(tx, organizationId, clientId) : null;
     if (set) {
       await tx.query(`update hub.tasks set ${set} where organization_id = $1 and id = $2`, [
         organizationId,
         id,
         ...entries.map(([, v]) => v),
       ]);
+    }
+    if (clientId && (await stageFromSteps(tx, organizationId, clientId)) < before!) {
+      await sinceFromSteps(tx, organizationId, clientId);
     }
     return readTask(tx, organizationId, id);
   });
@@ -203,9 +213,10 @@ export function createOnboarding(
         )
       ).rows[0].id;
     await tx.query(
-      `insert into hub.tasks (organization_id, client_id, parent_id, assignee_id, step_key, title, position, status)
+      `insert into hub.tasks (organization_id, client_id, parent_id, assignee_id, step_key, title, position, status, done_at)
        select $1::uuid, $2::uuid, $3::uuid, $4::uuid, s.key, s.title, s.n::int,
-              case when s.n <= c.stage then 'done' else 'todo' end
+              case when s.n <= c.stage then 'done' else 'todo' end,
+              case when s.n <= c.stage then c.stage_since end
          from unnest($5::text[], $6::text[]) with ordinality as s (key, title, n)
          join hub.clients c on c.organization_id = $1::uuid and c.id = $2::uuid
        on conflict (organization_id, client_id, step_key) where step_key is not null do nothing`,

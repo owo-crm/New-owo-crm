@@ -74,7 +74,7 @@ export function ThreadPanel({
 }
 
 type Card = {
-  client: { id: string; name: string; about: string; ownerId: string | null; links: ClientLink[] };
+  client: { id: string; name: string; about: string; links: ClientLink[] };
   tasks: Pick<HubTask, "id" | "title" | "status" | "dueOn" | "assigneeId">[];
 };
 
@@ -124,7 +124,7 @@ export function ClientSide({ clientId, stage, onClose }: { clientId: string; sta
               <ChannelMark channel={{ kind: "client", name: card.client.name, personId: null, stage }} size={40} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1 font-semibold group-hover:underline"><span className="truncate">{card.client.name}</span><ArrowUpRight size={14} strokeWidth={2} className="flex-none text-ink-faint" /></span>
-                <span className="block truncate text-[13px] text-ink-faint">{card.client.ownerId ? fill(c.owner, { name: nameOf(card.client.ownerId) }) : card.client.about}</span>
+                <span className="block truncate text-[13px] text-ink-faint">{card.client.about}</span>
               </span>
             </Link>
             {card.client.links.length > 0 && (
