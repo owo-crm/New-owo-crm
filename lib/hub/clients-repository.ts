@@ -14,7 +14,7 @@ import { closeSteps, reopenSteps, stageFromSteps } from "./steps-repository.ts";
 export type Who = { userId: string; organizationId: string };
 
 const SELECT = `
-  select c.id, c.name, c.about, c.owner_id as "ownerId", c.stage, c.stage_since as "stageSince",
+  select c.id, c.name, c.about, c.stage, c.stage_since as "stageSince",
          c.archived_at is not null as archived,
          coalesce((select json_agg(json_build_object('kind', l.kind, 'url', l.url, 'label', l.label))
                      from hub.client_links l
@@ -54,8 +54,8 @@ export function createClient(db: Database, { userId, organizationId }: Who, inpu
   return asUser(db, userId, async (tx) => {
     const row = await one<{ id: string }>(
       tx,
-      `insert into hub.clients (organization_id, name, about, owner_id, stage) values ($1, $2, $3, $4, $5) returning id`,
-      [organizationId, input.name, input.about, input.ownerId, stage],
+      `insert into hub.clients (organization_id, name, about, stage) values ($1, $2, $3, $4) returning id`,
+      [organizationId, input.name, input.about, stage],
     );
     return row!.id;
   });
@@ -68,9 +68,9 @@ export function updateClient(db: Database, { userId, organizationId }: Who, id: 
   return asUser(db, userId, (tx) =>
     changed(
       tx,
-      `update hub.clients set name = $3, about = $4, owner_id = $5
+      `update hub.clients set name = $3, about = $4
         where organization_id = $1 and id = $2 returning id`,
-      [organizationId, id, input.name, input.about, input.ownerId],
+      [organizationId, id, input.name, input.about],
     ),
   );
 }

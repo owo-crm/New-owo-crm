@@ -1,19 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useOptimistic, useState } from "react";
+import { useOptimistic, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, LayoutGrid, Plus, Rows3, Search } from "lucide-react";
 import { LIVE, STEPS, percent, type HubClient } from "@/lib/hub/clients";
 import { fill } from "@/lib/hub/fill";
 import { CLIENTS_VIEW_COOKIE, type ClientsLayout } from "@/lib/hub/look";
-import { fullName } from "@/lib/hub/profile";
-import { Avatar } from "../avatar";
 import { Select, plain } from "../dropdown";
 import { CountUp, EASE_MOVE, EASE_OUT, Empty, PageTitle, Segmented, Steps } from "../ui";
 import { ClientForm } from "./client-form";
 import {
-  ClientTile, LINK_ICON, linkName, sinceText, stageName, useStageChange, type ClientPatch, type ClientsCopy, type Partner, type UiCopy,
+  ClientTile, LINK_ICON, linkName, sinceText, stageName, useStageChange, type ClientPatch, type ClientsCopy, type UiCopy,
 } from "./shared";
 
 type Filter = "all" | "archive" | `${number}`;
@@ -21,16 +19,12 @@ type Filter = "all" | "archive" | `${number}`;
 /** «Klienci»: карточки или список, этапы со счётчиками, закрыть шаг можно прямо отсюда. */
 export function ClientsView({
   clients: fromServer,
-  team,
-  me,
   now,
   layout: initialLayout,
   copy,
   ui,
 }: {
   clients: HubClient[];
-  team: Partner[];
-  me: string;
   now: string;
   layout: ClientsLayout;
   copy: ClientsCopy;
@@ -41,14 +35,12 @@ export function ClientsView({
   );
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
-  const [mine, setMine] = useState(false);
   const [layout, setLayout] = useState(initialLayout);
   const [adding, setAdding] = useState(false);
   const change = useStageChange(copy, ui, patch);
 
-  const owners = useMemo(() => new Map(team.map((p) => [p.userId, p])), [team]);
-  const active = clients.filter((c) => !c.archived && (!mine || c.ownerId === me));
-  const archived = clients.filter((c) => c.archived && (!mine || c.ownerId === me));
+  const active = clients.filter((c) => !c.archived);
+  const archived = clients.filter((c) => c.archived);
   const at = (stage: number) => active.filter((c) => c.stage === stage).length;
   const stages: { id: Filter; label: string; count: number }[] = [
     { id: "all", label: copy.all, count: active.length },
@@ -63,7 +55,6 @@ export function ClientsView({
   const reset = () => {
     setFilter("all");
     setQuery("");
-    setMine(false);
   };
 
   return (
@@ -82,14 +73,6 @@ export function ClientsView({
             className="hub-input !rounded-full !pl-10 md:!h-9"
           />
         </label>
-        <button
-          type="button"
-          aria-pressed={mine}
-          onClick={() => setMine(!mine)}
-          className={`hub-btn ${mine ? "!bg-ink !text-bg" : ""}`}
-        >
-          {copy.mine}
-        </button>
         <Segmented
           label={copy.view}
           className="max-md:hidden"
@@ -164,7 +147,6 @@ export function ClientsView({
                   >
                     <ClientItem
                       client={c}
-                      owner={c.ownerId ? owners.get(c.ownerId) : undefined}
                       list={layout === "list"}
                       now={now}
                       copy={copy}
@@ -177,21 +159,19 @@ export function ClientsView({
           )}
         </>
       )}
-      <ClientForm key={adding ? "open" : "closed"} open={adding} onClose={() => setAdding(false)} team={team} me={me} copy={copy} ui={ui} />
+      <ClientForm key={adding ? "open" : "closed"} open={adding} onClose={() => setAdding(false)} copy={copy} ui={ui} />
     </div>
   );
 }
 
 function ClientItem({
   client: c,
-  owner,
   list,
   now,
   copy,
   onStep,
 }: {
   client: HubClient;
-  owner?: Partner;
   list: boolean;
   now: string;
   copy: ClientsCopy;
@@ -199,18 +179,12 @@ function ClientItem({
 }) {
   const live = c.stage >= LIVE;
   const next = live ? null : copy.next[STEPS[c.stage]];
-  const ownerName = owner ? fill(copy.owner, { name: fullName(owner) || owner.email }) : copy.noOwner;
 
   // Вся карточка ведёт на страницу клиента: ссылка-имя растянута на неё, остальные кнопки лежат выше (z-1).
   const name = (
     <Link href={`/klienci/${c.id}`} className="block truncate font-semibold after:absolute after:inset-0 after:rounded-[inherit]">
       {c.name}
     </Link>
-  );
-  const avatar = owner ? (
-    <Avatar profile={owner} size={24} title={ownerName} />
-  ) : (
-    <span title={ownerName} role="img" aria-label={ownerName} className="block size-6 flex-none rounded-full border border-dashed border-line-strong" />
   );
   const steps = <Steps total={LIVE} done={c.stage} tone={live ? "ok" : "accent"} label={fill(copy.progress, { done: c.stage })} />;
   const action = next && (
@@ -249,10 +223,9 @@ function ClientItem({
 
   if (list) {
     return (
-      <div className="hub-row relative grid h-[52px] grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-4 border-b border-line px-3.5 md:grid-cols-[28px_minmax(130px,1.1fr)_24px_112px_44px_90px_minmax(200px,1.5fr)] xl:grid-cols-[28px_minmax(150px,1.1fr)_24px_120px_44px_130px_minmax(240px,1.4fr)_minmax(190px,auto)]">
+      <div className="hub-row relative grid h-[52px] grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-4 border-b border-line px-3.5 md:grid-cols-[28px_minmax(130px,1.1fr)_112px_44px_90px_minmax(200px,1.5fr)] xl:grid-cols-[28px_minmax(150px,1.1fr)_120px_44px_130px_minmax(240px,1.4fr)_minmax(190px,auto)]">
         <ClientTile client={c} size={28} />
         <div className="min-w-0">{name}</div>
-        <span className="max-md:hidden">{avatar}</span>
         <span className={`truncate text-[13px] ${live ? "font-semibold text-ok" : "text-ink-soft"}`}>{stageName(c.stage, copy)}</span>
         <span className="text-right font-semibold tabular-nums max-md:hidden">{percent(c.stage)}%</span>
         <div className="max-md:hidden">{steps}</div>
@@ -272,7 +245,6 @@ function ClientItem({
           {name}
           <p className="truncate text-[13px] text-ink-faint">{c.about || " "}</p>
         </div>
-        <span className="relative z-[1]">{avatar}</span>
       </div>
       <div className="mt-3 mb-2 flex items-baseline justify-between gap-3">
         <span className={`truncate font-semibold ${live ? "text-ok" : ""}`}>{stageName(c.stage, copy)}</span>

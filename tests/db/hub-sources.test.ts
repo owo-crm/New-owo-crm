@@ -79,7 +79,7 @@ beforeEach(async () => {
   hubSeesSite = true;
   await pg.exec("delete from hub.clients; delete from public.ad_accounts; delete from hub.connections; delete from public.google_connections;");
   await saveGoogleConnection(db, who, "hub", "biuro@owoads.com", KEY);
-  client = await createClient(db, who, { name: "Adam", about: "", ownerId: null }, 7);
+  client = await createClient(db, who, { name: "Adam", about: "" }, 7);
 });
 
 const account = async (org: string, platform: string, external: string) =>
@@ -149,7 +149,7 @@ describe("привязка к клиенту", () => {
   });
 
   it("не даёт назначить чужое, недоступное и один сайт дважды", async () => {
-    const second = await createClient(db, who, { name: "Bar", about: "", ownerId: null }, 0);
+    const second = await createClient(db, who, { name: "Bar", about: "" }, 0);
     await attach("meta", "111");
     expect(await attach("meta", "111", second)).toEqual({ ok: false, error: "taken" });
     expect(await attach("meta", "999")).toEqual({ ok: false, error: "unavailable" });
@@ -160,7 +160,7 @@ describe("привязка к клиенту", () => {
   });
 
   it("CRM: одна на клиента, при привязанных аккаунтах не меняется", async () => {
-    const second = await createClient(db, who, { name: "Bar", about: "", ownerId: null }, 0);
+    const second = await createClient(db, who, { name: "Bar", about: "" }, 0);
     expect(await setClientCrm(db, who, client, who.organizationId)).toEqual({ ok: false, error: "gone" });
     expect(await setClientCrm(db, who, client, adam)).toEqual({ ok: true });
     expect(await setClientCrm(db, who, second, adam)).toEqual({ ok: false, error: "crmTaken" });
