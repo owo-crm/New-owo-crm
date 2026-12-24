@@ -11,7 +11,7 @@ import type {
 // Письмо, которое показывает строка списка: последнее отправленное или полученное,
 // а в «Szkice» и «Zaplanowane» — сам черновик. Чужие черновики не видны: их правит только автор.
 const THREADS = (focus: string) => `
-  select t.id, t.organization_id, t.subject, t.category, t.box_id, t.client_id, t.last_at,
+  select t.id, t.organization_id, t.subject, t.category, t.box_id, t.client_id, t.assignee_id, t.last_at,
          m.id as message_id, m.direction, m.status, m.from_name, m.from_email, m.recipients, m.body_text, m.author_id,
          m.send_error, coalesce(m.sent_at, m.scheduled_at, m.updated_at) as at,
          coalesce(m.direction = 'in' and (r.read_at is null or r.read_at < m.sent_at), false) as unread,
@@ -47,7 +47,7 @@ export function listThreads(db: Database, userId: string, organizationId: string
     const { rows } = await tx.query<ThreadRow>(
       `with th as (${THREADS(focus)})
        select th.id, th.subject, th.category, th.box_id as "boxId", th.client_id as "clientId", c.name as "clientName",
-              th.unread, th.waiting, th.message_id as "messageId", th.direction, th.status,
+              th.assignee_id as "assigneeId", th.unread, th.waiting, th.message_id as "messageId", th.direction, th.status,
               th.from_name as "fromName", th.from_email as "fromEmail", th.recipients,
               left(regexp_replace(th.body_text, '\\s+', ' ', 'g'), 160) as snippet, th.at, th.send_error as "sendError",
               (select count(*)::int from hub.mail_events e
