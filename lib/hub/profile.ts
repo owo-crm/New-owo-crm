@@ -9,6 +9,8 @@ export type HubProfile = {
   title: string;
   /** Нормализованный номер: «+48500100200» или пусто. */
   phone: string;
+  /** Версия фото (секунды последней замены) или null: фото нет, показываем инициалы. */
+  avatarVersion: number | null;
 };
 
 /** «500 100 200», «0048 500-100-200», «+48 (500) 100 200» → «+48500100200». Пусто остаётся пустым. */
@@ -46,6 +48,11 @@ export function fullName(p: Pick<HubProfile, "firstName" | "lastName">) {
 export function initials(p: Pick<HubProfile, "firstName" | "lastName" | "email">) {
   const letters = [p.firstName, p.lastName].filter(Boolean).map((w) => w[0]);
   return (letters.join("") || p.email[0] || "?").toUpperCase().slice(0, 2);
+}
+
+/** Адрес фото. С версией: после замены браузер не покажет старое из кэша. */
+export function hubAvatarUrl(p: Pick<HubProfile, "userId" | "avatarVersion">) {
+  return p.avatarVersion ? `/profil/awatar/${p.userId}?v=${p.avatarVersion}` : null;
 }
 
 /** Чего не хватает для подписи письма (имя есть всегда). */

@@ -38,6 +38,8 @@ export function letterHtml(input: {
   bodyHtml: string;
   profile: Pick<HubProfile, "email" | "firstName" | "lastName" | "title" | "phone">;
   labels: SignatureLabels;
+  /** Готовый HTML между текстом и подписью (таблица рапорта). Не чистится: только из нашего кода. */
+  after?: string;
   /** Корень картинок: «/hub» в предпросмотре, «https://owocrm.com/hub» в настоящем письме. */
   assets: string;
 }) {
@@ -50,7 +52,7 @@ export function letterHtml(input: {
 <table ${T} width="600" style="width:100%;max-width:600px;text-align:left"><tr><td style="padding:36px 40px;overflow-wrap:anywhere">
 <img src="${input.assets}/mail-logo.png" width="120" height="45" alt="OWO ADS" style="display:block;border:0;width:120px;height:45px;color:${INK};font-size:20px;font-weight:bold">
 ${gap(72)}
-${letterBody(input.bodyHtml)}
+${letterBody(input.bodyHtml)}${input.after ?? ""}
 ${gap(42)}
 ${signatureHtml(input.profile, input.labels, `${input.assets}/sygnet.png`)}
 </td></tr></table></td></tr></table>

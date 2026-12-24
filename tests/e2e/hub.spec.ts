@@ -53,7 +53,7 @@ test("Hub: вход по коду, профиль с подписью, выхо�
 
   // Клиент: добавить, закрыть этап, вернуть, ссылка и контакт, найти в списке.
   const client = `Żółta Łódź ${firstName}`;
-  await page.getByRole("link", { name: "Klienci" }).filter({ visible: true }).click();
+  await page.getByRole("link", { name: "Klienci", exact: true }).filter({ visible: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Klienci");
   await page.getByRole("button", { name: "Dodaj klienta" }).first().click();
   const dialog = page.getByRole("dialog");

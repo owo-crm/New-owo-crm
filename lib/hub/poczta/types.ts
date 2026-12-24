@@ -25,6 +25,8 @@ export type ThreadRow = {
   boxId: string;
   clientId: string | null;
   clientName: string | null;
+  /** Кто взял письмо («Biorę to»), null = никто. */
+  assigneeId: string | null;
   unread: boolean;
   /** Последнее слово за клиентом, и письмо не отмечено «не требует ответа». */
   waiting: boolean;

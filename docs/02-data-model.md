@@ -154,6 +154,9 @@ create policy "members update" on leads for update using (is_member(organization
 | `hub.chat_files` (0079) | message_id (null до отправки), name, mime, size (до 10 МБ), content (bytea), uploaded_by |
 | `hub.chat_reads` (0079) | (channel_id, user_id), read_at: докуда дочитан канал. Видит только сам человек |
 | `hub.chat_tasks` (0079) | (message_id, task_id): задача, сделанная из сообщения |
+| `hub.reports` (0076) | client_id, period_from, period_to (один рапорт на клиента и период), status (draft, sending, sent, unknown), data (jsonb, цифры на момент отправки), attempt, sending_at, sent_at, sent_by, thread_id → `hub.mail_threads`, auto_problem, auto_checked_at. Пользователи только читают |
+| `hub.client_contacts.gets_reports` (0076) | получает рапорты, по умолчанию нет |
+| `hub.clients.report_auto_by`, `report_auto_from` (0076) | кто включил автоматическую рассылку (null = выключена) и с какого понедельника она идёт |
 
 ## Правила
 
@@ -187,7 +190,7 @@ create policy "members update" on leads for update using (is_member(organization
 ### Аватарки (миграция 035, решение 039)
 
 - `organization_avatars` — `organization_id` (PK), `content_type` (png/jpeg/webp), `size_bytes` ≤ 256 КБ, `content bytea`, `updated_by`, `updated_at`. Читают члены кабинета, пишут owner/admin.
-- `profile_avatars` — `user_id` (PK), те же поля. Читают сам человек и коллеги (`shares_organization`), пишет только он сам.
+- `profile_avatars` — `user_id` (PK), те же поля. Читают сам человек и коллеги (`shares_organization`), пишет только он сам. Используется и в OWO Hub (решение 083).
 
 ### Задачи кабинета агентства (миграция 051)
 

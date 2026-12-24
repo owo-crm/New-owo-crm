@@ -9,7 +9,7 @@ import { cancelScheduledAction, markReadAction, updateThreadAction } from "@/lib
 import { messageTime } from "@/lib/hub/poczta/time";
 import { formatRecipients, replySubject, type MailBox, type MailMessage, type Thread } from "@/lib/hub/poczta/types";
 import { EASE_OUT, Modal, useToast } from "../ui";
-import { hueOf } from "../avatar";
+import { Avatar, hueOf } from "../avatar";
 import { ClientPanel, type PanelData } from "./client-panel";
 import { useSentToast } from "./compose";
 import { BoxAvatar, fill, personName, shortAddress, useMail } from "./context";
@@ -30,11 +30,13 @@ function PlainBody({ text }: { text: string }) {
 }
 
 function Message({ message, index, last, system }: { message: MailMessage; index: number; last: boolean; system: boolean }) {
-  const { copy, now, boxes, ui } = useMail();
+  const { copy, now, boxes, team, ui } = useMail();
   const toast = useToast();
   const [busy, start] = useTransition();
   const inbound = message.direction === "in";
   const name = message.fromName || message.fromEmail;
+  // Написал кто-то из партнёров: его фото вместо букв.
+  const mate = inbound ? team.find((p) => p.email === message.fromEmail) : undefined;
   const box = boxes.find((b) => b.address === message.fromEmail);
   const to = message.recipients.map((r) => r.name || shortAddress(r.email)).join(", ");
   return (
@@ -44,7 +46,9 @@ function Message({ message, index, last, system }: { message: MailMessage; index
       className={`rounded-[16px] px-4 py-3.5 ${inbound ? "bg-[var(--glass-3)] shadow-[inset_0_0_0_1px_var(--line)]" : "bg-surface-2"}`}
     >
       <div className="flex items-center gap-2.5">
-        {inbound ? (
+        {mate ? (
+          <Avatar profile={mate} size={26} />
+        ) : inbound ? (
           <span aria-hidden className="hub-av" style={{ "--h": hueOf(message.fromEmail), width: 26, height: 26, fontSize: 10.5 } as React.CSSProperties}>
             {name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase()}
           </span>

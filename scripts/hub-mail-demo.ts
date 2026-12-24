@@ -2,6 +2,7 @@
 // На рабочей базе не запускается: только localhost. Письма никуда не уходят (см. lib/hub/poczta/demo.ts).
 import pg from "pg";
 import { seedMailDemo } from "../lib/hub/poczta/demo.ts";
+import { seedReportDemo } from "../lib/hub/raporty/demo.ts";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("Brak DATABASE_URL (patrz .env.example).");
@@ -13,9 +14,12 @@ const client = new pg.Client({ connectionString: url });
 await client.connect();
 try {
   await client.query("begin");
-  const added = await seedMailDemo({ query: (sql, params) => client.query(sql, params) as never });
+  const tx = { query: (sql: string, params?: unknown[]) => client.query(sql, params) as never };
+  const added = await seedMailDemo(tx);
+  const reports = await seedReportDemo(tx);
   await client.query("commit");
   console.log(added ? "Wgrano przykładową pocztę." : "Poczta już zawiera wiadomości, nic nie zmieniono.");
+  console.log(reports ? "Wgrano przykładowe dane do raportów." : "Źródła danych już są, nic nie zmieniono.");
 } catch (e) {
   await client.query("rollback");
   throw e;
