@@ -29,7 +29,7 @@ export type ReportData = {
   manualSpend: boolean;
   seo: SeoSource;
   /** Заявки из рекламы: из CRM клиента, если она их видит, иначе по данным самих платформ. */
-  leads: { basis: "crm" | "platform"; cur: number | null; prev: number | null };
+  leads: { basis: "crm" | "platform"; cur: number | null; prev: number | null; /** По дням, за которые данные есть у всех источников. */ daily?: { day: string; leads: number }[] };
   /** Из CRM клиента. null: CRM к Hub не привязана. */
   newClients: { cur: number; prev: number | null } | null;
 };

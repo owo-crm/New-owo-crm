@@ -82,6 +82,10 @@ describe("Сбор цифр", () => {
     expect(data.ads.map((a) => a.key)).toEqual(["meta", "google"]);
     expect(data.leads).toMatchObject({ basis: "crm", cur: 7, prev: 7 });
     expect(data.newClients!.cur).toBeGreaterThanOrEqual(0);
+    // По дням посчитано то же, что показывает отчёт рекламы в CRM клиента.
+    const [crm] = await rows<{ n: number }>("select (public.ads_report(crm_organization_id, '2026-12-14', '2026-12-21')->>'crm_leads')::int as n from hub.clients where id = $1", [ids["Agent w Kapeluszu"]]);
+    expect(data.leads.daily).toHaveLength(7);
+    expect(data.leads.daily!.reduce((n, d) => n + d.leads, 0)).toBe(crm.n);
     const spend = data.ads.reduce((n, a) => n + a.cur!.spend, 0);
     expect(totals(data).leadPrice!.cur).toEqual({ currency: "PLN", grosze: Math.round(spend / 7) });
   });
