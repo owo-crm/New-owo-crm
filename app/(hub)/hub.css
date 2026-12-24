@@ -456,6 +456,23 @@ html:root:has(.hub) body {
     background: hsl(var(--h) calc(62% * var(--sat)) 88%);
     color: hsl(var(--h) calc(45% * var(--sat)) 24%);
   }
+  /* Фото лежит поверх инициалов в той же клетке */
+  .hub-av {
+    position: relative;
+  }
+  .hub-av > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+    outline: 1px solid rgb(0 0 0 / 0.1);
+    outline-offset: -1px;
+  }
+  .hub[data-theme="dark"] .hub-av > img {
+    outline-color: rgb(255 255 255 / 0.1);
+  }
   .hub[data-theme="dark"] .hub-av {
     background: hsl(var(--h) calc(32% * var(--sat)) 28%);
     color: hsl(var(--h) calc(80% * var(--sat)) 88%);

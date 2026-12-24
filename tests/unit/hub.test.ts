@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { DEFAULT_HUB_EMAILS, canSignIn, firstNameFromEmail, hubEmails } from "@/lib/hub/access";
-import { formatPhone, initials, missingFields, normalizePhone, profileSchema } from "@/lib/hub/profile";
+import { formatPhone, hubAvatarUrl, initials, missingFields, normalizePhone, profileSchema } from "@/lib/hub/profile";
 import { codeEmail, mailConfig, sendLoginCode } from "@/lib/hub/mail";
 import { signatureHtml } from "@/lib/hub/signature";
 
@@ -46,7 +46,9 @@ describe("hub: профиль", () => {
     });
   });
   it("инициалы и недостающие поля", () => {
-    const p = { userId: "u", email: "nikon@owoads.com", firstName: "Nikon", lastName: "", title: "", phone: "" };
+    const p = { userId: "u", email: "nikon@owoads.com", firstName: "Nikon", lastName: "", title: "", phone: "", avatarVersion: null };
+    expect(hubAvatarUrl(p)).toBeNull();
+    expect(hubAvatarUrl({ ...p, avatarVersion: 5 })).toBe("/profil/awatar/u?v=5");
     expect(initials(p)).toBe("N");
     expect(initials({ ...p, lastName: "Kowalski" })).toBe("NK");
     expect(missingFields(p)).toEqual(["lastName", "title", "phone"]);

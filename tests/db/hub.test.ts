@@ -9,6 +9,7 @@ import {
   hubOrganizationId,
   verifyLoginCode,
 } from "@/lib/hub/codes";
+import { readProfileAvatar, saveProfileAvatar } from "@/lib/avatars/repository";
 import { listTeam, saveProfile } from "@/lib/hub/repository";
 
 let pg: PGlite;
@@ -53,7 +54,7 @@ describe("OWO Hub: вход по коду", () => {
     expect(member.rows).toEqual([{ role: "owner" }]);
     const team = await listTeam(db, userId, hubOrg);
     expect(team).toEqual([
-      { userId, email: "nikon@owoads.com", firstName: "Nikon", lastName: "", title: "", phone: "" },
+      { userId, email: "nikon@owoads.com", firstName: "Nikon", lastName: "", title: "", phone: "", avatarVersion: null },
     ]);
 
     expect(await verifyLoginCode(db, "nikon@owoads.com", "123456")).toEqual({ status: "expired" });
@@ -119,6 +120,25 @@ describe("OWO Hub: профили и изоляция", () => {
     await expect(
       asUser(db, nikon, (tx) => tx.query("update hub.profiles set email = 'evil@x.pl' where user_id = $1", [nikon])),
     ).rejects.toThrow();
+  });
+
+  it("фото видит вся команда Hub, посторонний нет; удаление возвращает инициалы", async () => {
+    const nikon = await verifyAfterCode("nikon@owoads.com", "666666");
+    const ivan = await verifyAfterCode("ivan@owoads.com", "777777");
+    const version = async () => (await listTeam(db, ivan, hubOrg)).find((p) => p.userId === nikon)?.avatarVersion;
+    await saveProfileAvatar(db, nikon, { content: Buffer.from([0xff, 0xd8, 0xff, 0xe0]), type: "image/jpeg" });
+    expect(await version()).toBeGreaterThan(0);
+    expect(await readProfileAvatar(db, ivan, nikon)).toMatchObject({ content_type: "image/jpeg" });
+    // Сохранение анкеты не теряет фото.
+    const saved = await saveProfile(db, nikon, hubOrg, { firstName: "Nikon", lastName: "", title: "", phone: "" });
+    expect(saved?.avatarVersion).toBe(await version());
+
+    const stranger = "00000000-0000-4000-8000-00000000b0b1";
+    await createUser(pg, stranger, "Obcy 2");
+    expect(await readProfileAvatar(db, stranger, nikon)).toBeNull();
+
+    await saveProfileAvatar(db, nikon, null);
+    expect(await version()).toBeNull();
   });
 
   it("участник другой фирмы не видит команду Hub", async () => {

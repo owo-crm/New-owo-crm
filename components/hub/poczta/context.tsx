@@ -45,7 +45,7 @@ export function senderProfile(box: MailBox | undefined, team: HubProfile[], me: 
   if (!box || box.kind !== "personal") return me;
   return (
     team.find((p) => p.email === box.address) ?? {
-      userId: "", email: box.address, firstName: firstNameFromEmail(box.address), lastName: "", title: "", phone: "",
+      userId: "", email: box.address, firstName: firstNameFromEmail(box.address), lastName: "", title: "", phone: "", avatarVersion: null,
     }
   );
 }

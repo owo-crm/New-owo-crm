@@ -4,8 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Building2, House, Mail, Moon, Plug, SquareCheckBig, Sun } from "lucide-react";
 import { motion } from "motion/react";
-import type { HubProfile } from "@/lib/hub/profile";
-import { Avatar } from "./avatar";
+import { Avatar, type AvatarProfile } from "./avatar";
 import { currentTheme, setHubTheme } from "./look";
 import { EASE_MOVE } from "./ui";
 
@@ -42,7 +41,7 @@ export function HubNav({
   me,
   labels,
 }: {
-  me: Pick<HubProfile, "userId" | "firstName" | "lastName" | "email">;
+  me: AvatarProfile;
   labels: NavLabels;
 }) {
   const pathname = usePathname();
