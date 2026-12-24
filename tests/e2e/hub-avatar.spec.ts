@@ -33,7 +33,7 @@ test("Hub: zdjęcie w profilu widać w zadaniach", async ({ page }, testInfo) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 
   await page.goto("/");
-  await loaded(page.getByRole("main").getByRole("listitem").filter({ hasText: `${project}.e2e@owoads.com` }).locator(".hub-av img"));
+  await loaded(page.getByRole("region", { name: "Zespół" }).getByRole("listitem").filter({ has: page.getByText("Ty", { exact: true }) }).locator(".hub-av img"));
 
   const title = `Zdjęcie ${project}`;
   await page.goto("/zadania");
