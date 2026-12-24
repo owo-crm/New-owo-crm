@@ -6,6 +6,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/lib/db";
 import { t } from "@/lib/i18n";
+import { checkAvatar } from "@/lib/avatars/image";
+import { saveProfileAvatar } from "@/lib/avatars/repository";
 import { createSession, deleteSession } from "@/lib/auth/repository";
 import { HUB_COOKIE, canSignIn, hubEmails, normalizeEmail } from "./access";
 import { createLoginCode, verifyLoginCode } from "./codes";
@@ -89,4 +91,23 @@ export async function saveHubProfile(_prev: ProfileState, form: FormData): Promi
   const profile = await saveProfile(getDb(), ctx.userId, ctx.organizationId, parsed.data);
   revalidatePath("/", "layout");
   return { ok: true, profile: profile ?? undefined };
+}
+
+export type AvatarState = { ok: true } | { ok: false; error: string };
+
+/** Своё фото: файл уже уменьшен браузером, здесь ещё раз проверяются тип и размер. Без файла фото удаляется. */
+export async function saveHubAvatar(form: FormData): Promise<AvatarState> {
+  const ctx = await requireHub();
+  const file = form.get("file");
+  if (file === null) {
+    await saveProfileAvatar(getDb(), ctx.userId, null);
+  } else {
+    if (!(file instanceof File)) return { ok: false, error: t("hub.profile.photo.unreadable") };
+    const content = Buffer.from(await file.arrayBuffer());
+    const check = checkAvatar(content);
+    if (!check.ok) return { ok: false, error: t("hub.profile.photo.unreadable") };
+    await saveProfileAvatar(getDb(), ctx.userId, { content, type: check.type });
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
 }

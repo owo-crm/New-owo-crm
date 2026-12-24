@@ -2163,6 +2163,15 @@
       "save": "Zapisz",
       "saving": "Zapisuję…",
       "saved": "Zapisano",
+      "photo": {
+        "label": "Zdjęcie",
+        "hint": "Zespół widzi je przy zadaniach, klientach i w poczcie.",
+        "add": "Dodaj zdjęcie",
+        "change": "Zmień",
+        "remove": "Usuń",
+        "unreadable": "Nie udało się odczytać tego pliku. Wybierz zdjęcie JPG, PNG lub WebP.",
+        "failed": "Nie udało się zapisać. Spróbuj jeszcze raz."
+      },
       "signature": "Podpis w mailach",
       "signatureHint": "Tak będzie wyglądał podpis w mailach wysyłanych z Hub.",
       "signOut": "Wyloguj się",

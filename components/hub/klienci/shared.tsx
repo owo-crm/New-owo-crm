@@ -8,14 +8,13 @@ import type pl from "@/messages/pl.json";
 import { setStageAction } from "@/lib/hub/client-actions";
 import { LIVE, STEPS, daysSince, type ClientLink, type HubClient, type LinkKind } from "@/lib/hub/clients";
 import { fill } from "@/lib/hub/fill";
-import type { HubProfile } from "@/lib/hub/profile";
-import { hueOf } from "../avatar";
+import { hueOf, type AvatarProfile } from "../avatar";
 import { useToast } from "../ui";
 
 /** Только тип: сами тексты страница-сервер передаёт через props. */
 export type ClientsCopy = (typeof pl)["hub"]["clients"];
 export type UiCopy = (typeof pl)["hub"]["ui"];
-export type Partner = Pick<HubProfile, "userId" | "firstName" | "lastName" | "email">;
+export type Partner = AvatarProfile;
 
 export const LINK_ICON: Record<LinkKind, LucideIcon> = {
   site: Globe,

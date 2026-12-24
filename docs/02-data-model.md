@@ -181,7 +181,7 @@ create policy "members update" on leads for update using (is_member(organization
 ### Аватарки (миграция 035, решение 039)
 
 - `organization_avatars` — `organization_id` (PK), `content_type` (png/jpeg/webp), `size_bytes` ≤ 256 КБ, `content bytea`, `updated_by`, `updated_at`. Читают члены кабинета, пишут owner/admin.
-- `profile_avatars` — `user_id` (PK), те же поля. Читают сам человек и коллеги (`shares_organization`), пишет только он сам.
+- `profile_avatars` — `user_id` (PK), те же поля. Читают сам человек и коллеги (`shares_organization`), пишет только он сам. Используется и в OWO Hub (решение 083).
 
 ### Задачи кабинета агентства (миграция 051)
 
