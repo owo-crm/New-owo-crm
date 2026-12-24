@@ -26,28 +26,28 @@ beforeAll(async () => {
 });
 afterAll(() => pg.close());
 
-const add = (name: string, stage = 0) => createClient(db, who, { name, about: "", ownerId: who.userId }, stage);
+const add = (name: string, stage = 0) => createClient(db, who, { name, about: "" }, stage);
 
 describe("OWO Hub: клиенты", () => {
   it("создаёт, меняет и показывает клиента; работающие в конце списка", async () => {
     const live = await add("Aaa działa", 7);
     const id = await add("Barowo");
-    expect(await updateClient(db, who, id, { name: "Barowo", about: "Mobilny bar, Gdynia", ownerId: null })).toBe(true);
+    expect(await updateClient(db, who, id, { name: "Barowo", about: "Mobilny bar, Gdynia" })).toBe(true);
     const list = await listClients(db, who);
     expect(list.map((c) => c.id)).toEqual([id, live]);
-    expect(list[0]).toMatchObject({ about: "Mobilny bar, Gdynia", ownerId: null, stage: 0, archived: false, links: [] });
+    expect(list[0]).toMatchObject({ about: "Mobilny bar, Gdynia", stage: 0, archived: false, links: [] });
   });
 
   it("этап: меняется только с ожидаемого, «Cofnij» возвращает и дату", async () => {
     const id = await add("Etap", 2);
     await pg.query("update hub.clients set created_at = now() - interval '9 days', stage_since = now() - interval '5 days' where id = $1", [id]);
     const before = (await getClient(db, who, id))!;
-    expect(await setStage(db, who, id, 2, 3)).toBe(true);
-    expect(await setStage(db, who, id, 2, 3)).toBe(false);
+    expect(await setStage(db, who, id, 2, 3)).toBe(3);
+    expect(await setStage(db, who, id, 2, 3)).toBeNull();
     const moved = (await getClient(db, who, id))!;
     expect(moved.stage).toBe(3);
     expect(Date.parse(moved.stageSince)).toBeGreaterThan(Date.parse(before.stageSince));
-    expect(await setStage(db, who, id, 3, 2, before.stageSince)).toBe(true);
+    expect(await setStage(db, who, id, 3, 2, before.stageSince)).toBe(2);
     expect(await getClient(db, who, id)).toEqual(before);
   });
 
@@ -82,13 +82,14 @@ describe("OWO Hub: клиенты", () => {
     await expect(saveLinks(db, who, id, [{ kind: "site", url: "javascript:alert(1)", label: "" }])).rejects.toThrow();
   });
 
-  it("ведущий удалён → клиент остаётся", async () => {
+  it("ответственный из старых записей ушёл → клиент остаётся", async () => {
     await createLoginCode(db, "artem@owoads.com", "654321");
     const artem = await verifyLoginCode(db, "artem@owoads.com", "654321");
     if (artem.status !== "ok") throw new Error("login failed");
-    const id = await createClient(db, who, { name: "Bez opiekuna", about: "", ownerId: artem.userId }, 0);
+    const id = await createClient(db, who, { name: "Bez opiekuna", about: "" }, 0);
+    await pg.query("update hub.clients set owner_id = $2 where id = $1", [id, artem.userId]);
     await pg.query("delete from auth.users where id = $1", [artem.userId]);
-    expect(await getClient(db, who, id)).toMatchObject({ name: "Bez opiekuna", ownerId: null });
+    expect(await getClient(db, who, id)).toMatchObject({ name: "Bez opiekuna" });
   });
 });
 
@@ -102,11 +103,11 @@ describe("OWO Hub: изоляция клиентов", () => {
     const stranger = { ...who, userId: outsider };
     expect(await listClients(db, stranger)).toEqual([]);
     expect(await getClient(db, stranger, id)).toBeNull();
-    expect(await setStage(db, stranger, id, 0, 1)).toBe(false);
+    expect(await setStage(db, stranger, id, 0, 1)).toBeNull();
     expect(await setArchived(db, stranger, id, true)).toBe(false);
     expect(await saveLinks(db, stranger, id, [])).toBe(false);
     expect(await saveContact(db, stranger, id, null, { name: "X", role: "", email: "", phone: "" })).toBe(false);
-    await expect(createClient(db, stranger, { name: "X", about: "", ownerId: null }, 0)).rejects.toThrow();
+    await expect(createClient(db, stranger, { name: "X", about: "" }, 0)).rejects.toThrow();
     for (const table of ["clients", "client_contacts", "client_links"]) {
       expect(await pgAsUser(pg, outsider, async () => (await pg.query(`select * from hub.${table}`)).rows)).toEqual([]);
     }

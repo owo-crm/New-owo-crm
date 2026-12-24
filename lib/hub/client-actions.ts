@@ -10,6 +10,8 @@ import { requireHub } from "./session";
 
 /** Ответ действия: ok или текст ошибки (общий и по полям). Данные из браузера здесь всегда проверяются заново. */
 export type ActionResult = { ok: true; id?: string } | { ok: false; error?: string; errors?: Record<string, string> };
+/** stage: где клиент оказался. Дальше, чем просили, если следующий шаг уже закрыт в задачах. */
+export type StageResult = { ok: true; stage: number } | { ok: false; error?: string };
 
 const uuid = z.uuid();
 const ERRORS = {
@@ -48,9 +50,9 @@ export async function updateClientAction(id: string, input: unknown): Promise<Ac
   return done(await repo.updateClient(getDb(), who, uuid.parse(id), parsed.data));
 }
 
-export async function setStageAction(id: string, from: number, to: number, since?: string): Promise<ActionResult> {
+export async function setStageAction(id: string, from: number, to: number, since?: string): Promise<StageResult> {
   const who = await requireHub();
-  const ok = await repo.setStage(
+  const stage = await repo.setStage(
     getDb(),
     who,
     uuid.parse(id),
@@ -59,7 +61,8 @@ export async function setStageAction(id: string, from: number, to: number, since
     since === undefined ? undefined : z.iso.datetime({ offset: true }).parse(since),
   );
   revalidatePath("/klienci", "layout"); // и при отказе: показать, что изменил другой партнёр
-  return ok ? { ok } : { ok, error: t("hub.clients.errors.stale") };
+  revalidatePath("/zadania"); // шаги онбординга закрываются вместе с этапом
+  return stage === null ? { ok: false, error: t("hub.clients.errors.stale") } : { ok: true, stage };
 }
 
 export async function setArchivedAction(id: string, archived: boolean): Promise<ActionResult> {
