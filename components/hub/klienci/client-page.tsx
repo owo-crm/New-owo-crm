@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useOptimistic, useState, useTransition, type ReactNode } from "react";
 import { motion } from "motion/react";
-import { ArrowUpRight, Check, ChevronLeft, Mail, Pencil, Phone, Plus } from "lucide-react";
+import { ArrowUpRight, Check, ChevronLeft, Mail, MessagesSquare, Pencil, Phone, Plus } from "lucide-react";
 import { deleteContactAction, saveContactAction, saveLinksAction } from "@/lib/hub/client-actions";
 import {
   LINK_KINDS, LIVE, STEPS, hostOf, percent, stageAfterClick, type ClientContact, type HubClientDetail,
@@ -70,7 +70,11 @@ export function ClientPage({
         <div className="flex items-center gap-2 text-ink-soft max-sm:w-full">
           {owner && <Avatar profile={owner} size={26} />}
           <span className="max-sm:flex-1">{owner ? fill(copy.owner, { name: owner.firstName || owner.email }) : copy.noOwner}</span>
-          <button type="button" className="hub-btn sm:ml-2" onClick={() => show("client")}>
+          <Link href={`/czat?klient=${client.id}`} className="hub-btn sm:ml-2">
+            <MessagesSquare size={15} strokeWidth={1.75} />
+            {d.chat}
+          </Link>
+          <button type="button" className="hub-btn" onClick={() => show("client")}>
             <Pencil size={15} strokeWidth={1.75} />
             {d.edit}
           </button>

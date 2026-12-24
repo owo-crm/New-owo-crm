@@ -1,0 +1,720 @@
+/* «Czat»: лента, список каналов, поле ввода. Кнопки, поля, карточки и цвета общие, из app/(hub)/hub.css. */
+@layer components {
+  /* На телефоне разговор занимает весь экран: меню уступает место полю ввода. */
+  .cz-room {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  @media (max-width: 1023.98px) {
+    .cz-room {
+      display: none;
+    }
+    .cz-room[data-open="true"] {
+      display: flex;
+      position: fixed;
+      z-index: 20;
+      inset: var(--cz-top, 0px) 0 auto;
+      height: var(--cz-h, 100dvh);
+      border-radius: 0;
+      background: var(--bg);
+      box-shadow: none;
+      animation: cz-in 0.32s var(--hub-out);
+    }
+    .hub:has(.cz-room[data-open="true"]) .hub-dock-bar {
+      /* !important: сильнее утилит Tailwind на самом меню. */
+      display: none !important;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .cz-room[data-open="true"] {
+      left: 88px;
+    }
+  }
+  .cz-side {
+    display: flex;
+    flex-direction: column;
+    width: 340px;
+    flex: none;
+    min-height: 0;
+    border-left: 1px solid var(--line);
+  }
+  /* Места на две колонки нет: ветка и карта клиента ложатся поверх разговора. */
+  @media (max-width: 1279.98px) {
+    .cz-side {
+      position: absolute;
+      z-index: 5;
+      inset: 0 0 0 auto;
+      width: min(400px, 100%);
+      background: var(--surface);
+      box-shadow: var(--shadow-pop);
+    }
+  }
+  @media (max-width: 767.98px) {
+    .cz-side {
+      width: 100%;
+      border-left: 0;
+      background: var(--bg);
+    }
+  }
+
+  /* ───── Список каналов ───── */
+  .cz-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 38px;
+    padding: 4px 8px 4px 10px;
+    border-radius: 12px;
+    text-align: left;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition:
+      background-color 0.12s,
+      color 0.12s;
+  }
+  @media (hover: hover) {
+    .cz-row:hover {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+  }
+  .cz-row[aria-current],
+  .cz-row[data-unread="true"] {
+    color: var(--ink);
+  }
+  .cz-row[aria-current] .cz-name,
+  .cz-row[data-unread="true"] .cz-name {
+    font-weight: 600;
+  }
+  .cz-active {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: var(--glass-2);
+    box-shadow: inset 0 0 0 1px var(--rim);
+  }
+  .cz-count {
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .cz-count[data-mine="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .cz-presence {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 0 2px var(--surface);
+    transform: scale(0);
+    transition: transform 0.3s var(--hub-out);
+  }
+  .cz-presence[data-on="true"] {
+    transform: none;
+  }
+  .cz-mini {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition:
+      background-color 0.12s,
+      color 0.12s;
+  }
+  .cz-mini:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .cz-hit {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .cz-hit:hover {
+    background: var(--surface-2);
+  }
+
+  /* ───── Лента ───── */
+  .cz-feed {
+    display: flex;
+    flex: 1;
+    flex-direction: column-reverse;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Место под глазами держит components/hub/czat/feed.tsx, одинаково во всех браузерах. */
+    overflow-anchor: none;
+  }
+  .cz-feed > div {
+    padding-bottom: 6px;
+  }
+  .cz-side .cz-feed > div {
+    margin-bottom: auto;
+  }
+  .cz-day {
+    display: flex;
+    justify-content: center;
+    padding: 10px 0 6px;
+  }
+  /* Дата над лентой: видна, только пока листают, и не закрывает текст. */
+  .cz-day-float {
+    position: absolute;
+    top: 8px;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    width: max-content;
+    margin: 0 auto;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 0.2s,
+      transform 0.25s var(--hub-out);
+  }
+  .cz-day-float[data-on="true"] {
+    opacity: 1;
+    transform: none;
+  }
+  .cz-day span,
+  .cz-day-float {
+    padding: 3px 12px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .cz-day span::first-letter,
+  .cz-day-float::first-letter {
+    text-transform: uppercase;
+  }
+  .cz-new {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px 2px;
+    color: var(--accent-text);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .cz-new::before {
+    content: "";
+    order: 1;
+    flex: 1;
+    height: 1px;
+    background: color-mix(in srgb, var(--accent-text) 45%, transparent);
+  }
+  .cz-split {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px 4px;
+    color: var(--ink-faint);
+    font-size: 12.5px;
+  }
+  .cz-split::after {
+    content: "";
+    flex: 1;
+    min-width: 20px;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .cz-msg {
+    position: relative;
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 0 12px;
+    padding: 9px 20px 3px;
+    transition: background-color 0.12s;
+  }
+  .cz-msg[data-compact="true"] {
+    padding-top: 2px;
+  }
+  .cz-side .cz-msg {
+    padding-inline: 16px;
+  }
+  .cz-msg[data-state="sending"] .cz-text {
+    opacity: 0.6;
+  }
+  .cz-text {
+    max-width: 76ch;
+    transition: opacity 0.2s;
+  }
+  .cz-msg[data-forme="true"] {
+    background: color-mix(in srgb, var(--accent-soft) 60%, transparent);
+  }
+  .cz-msg[data-forme="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--focus);
+  }
+  .cz-msg[data-flash="true"] {
+    animation: cz-flash 2.2s ease-out 0.15s;
+  }
+  .cz-gutter {
+    padding-top: 3px;
+    color: var(--ink-faint);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    .cz-msg:hover {
+      background: var(--surface-2);
+    }
+    .cz-msg:hover .cz-gutter {
+      opacity: 1;
+    }
+  }
+  .cz-text {
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .cz-link {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 2px;
+  }
+  .cz-link:hover {
+    text-decoration-color: currentColor;
+  }
+  .cz-mention {
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    font-weight: 600;
+  }
+  .cz-mention[data-me="true"] {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .cz-image {
+    display: block;
+    width: 220px;
+    max-width: 100%;
+    height: 150px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+  .cz-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    outline: 1px solid rgb(255 255 255 / 0.1);
+    outline-offset: -1px;
+    border-radius: inherit;
+    transition: transform 0.4s var(--hub-out);
+  }
+  .hub[data-theme="light"] .cz-image img {
+    outline-color: rgb(0 0 0 / 0.1);
+  }
+  .cz-card {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 340px;
+    max-width: 100%;
+    min-height: 50px;
+    padding: 7px 13px 7px 11px;
+    border-radius: 14px;
+    background: var(--glass-2);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: background-color 0.15s;
+  }
+  .cz-card:hover {
+    background: var(--glass-3);
+  }
+  .cz-task {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    margin-top: 6px;
+    padding: 3px 11px 3px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .cz-task[data-done="true"] {
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+  .cz-reaction {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      box-shadow 0.15s;
+  }
+  .cz-reaction:hover {
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+  }
+  .cz-reaction[aria-pressed="true"] {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-text) 40%, transparent);
+  }
+  .cz-replies {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    min-height: 30px;
+    margin: 4px 0 2px -7px;
+    padding: 3px 10px 3px 7px;
+    border-radius: 999px;
+    color: var(--accent-text);
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .cz-replies:hover {
+    background: var(--glass-3);
+  }
+  .cz-replies[data-fresh="true"] {
+    background: var(--accent-soft);
+  }
+  .cz-fresh {
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 18px;
+  }
+  .cz-textbtn {
+    padding: 4px 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* Действия с сообщением: мышью у правого края, с клавиатуры при фокусе, на телефоне листом снизу. */
+  .cz-bar {
+    position: absolute;
+    top: -14px;
+    right: 16px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    padding: 3px;
+    border-radius: 12px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cz-msg:focus-within .cz-bar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  @media (hover: hover) {
+    .cz-msg:hover .cz-bar {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  @media (hover: none) {
+    .cz-msg {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cz-msg:active {
+      background: var(--surface-2);
+    }
+    .cz-msg .cz-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .cz-bar > :not(.cz-more) {
+      display: none;
+    }
+  }
+  .cz-act {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 28px;
+    border-radius: 9px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background-color 0.12s;
+  }
+  .cz-act:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .cz-emoji,
+  .cz-picker button {
+    transition:
+      background-color 0.12s,
+      transform 0.2s var(--hub-out);
+  }
+  .cz-emoji:hover,
+  .cz-picker button:hover {
+    transform: scale(1.18);
+  }
+  .cz-picker {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+  }
+  .cz-picker button {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .cz-picker button[aria-pressed="true"] {
+    background: var(--accent-soft);
+  }
+  .cz-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .cz-item:hover {
+    background: var(--surface-2);
+  }
+
+  .cz-latest {
+    position: absolute;
+    bottom: 10px;
+    left: 0;
+    right: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: max-content;
+    height: 34px;
+    margin: 0 auto;
+    padding: 0 14px 0 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .cz-dots {
+    display: flex;
+    gap: 3px;
+  }
+  .cz-dots i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: cz-dot 1.1s ease-in-out infinite;
+  }
+  .cz-dots i:nth-child(2) {
+    animation-delay: 0.14s;
+  }
+  .cz-dots i:nth-child(3) {
+    animation-delay: 0.28s;
+  }
+  .cz-drop {
+    position: absolute;
+    inset: 8px;
+    z-index: 6;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--focus);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+  .cz-drop[data-on="true"] {
+    opacity: 1;
+  }
+
+  /* ───── Поле ввода ───── */
+  .cz-composer {
+    border-radius: 20px;
+    background: var(--glass-2);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    transition: box-shadow 0.15s;
+  }
+  .cz-composer:has(.cz-area:focus) {
+    box-shadow: inset 0 0 0 1px var(--focus);
+  }
+  .cz-area {
+    flex: 1;
+    min-width: 0;
+    max-height: 200px;
+    padding: 7px 8px;
+    border: 0;
+    background: none;
+    line-height: 1.45;
+    resize: none;
+  }
+  .cz-area::placeholder {
+    color: var(--ink-faint);
+  }
+  .cz-tool,
+  .cz-send {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s,
+      transform 0.2s var(--hub-out);
+  }
+  .cz-tool:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .cz-send {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .cz-send:disabled {
+    background: var(--surface-2);
+    color: var(--ink-faint);
+    cursor: default;
+    transform: scale(0.92);
+  }
+  .cz-send:active:not(:disabled) {
+    transform: scale(0.92);
+  }
+
+  @media (max-width: 1023.98px) {
+    .cz-row {
+      min-height: 58px;
+      padding-inline: 8px;
+      margin-inline: -8px;
+      width: calc(100% + 16px);
+      gap: 12px;
+    }
+    .cz-row .cz-name {
+      font-size: 15.5px;
+      color: var(--ink);
+    }
+    .cz-active {
+      display: none;
+    }
+    .cz-msg {
+      padding-inline: 14px;
+      gap: 0 10px;
+      font-size: 15px;
+    }
+    .cz-item {
+      height: 48px;
+      font-size: 16px;
+    }
+    .cz-picker button {
+      font-size: 24px;
+    }
+    /* 16 px: iPhone не приближает страницу при вводе. */
+    .cz-area {
+      padding-block: 8px;
+      font-size: 16px;
+    }
+    .cz-tool,
+    .cz-send {
+      width: 40px;
+      height: 40px;
+    }
+    .cz-mini {
+      width: 36px;
+      height: 36px;
+    }
+  }
+}
+
+/* Рамку рисует всё поле целиком (правило globals.css вне слоёв, поэтому и это тоже). */
+.cz-area:focus-visible {
+  outline: none;
+}
+.cz-feed:focus-visible {
+  outline-offset: -2px;
+}
+
+@keyframes cz-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes cz-flash {
+  0%,
+  45% {
+    background: var(--accent-soft);
+  }
+}
+@keyframes cz-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cz-room[data-open="true"],
+  .cz-dots i {
+    animation: none;
+  }
+}

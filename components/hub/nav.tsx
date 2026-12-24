@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, House, Mail, Moon, Plug, SquareCheckBig, Sun } from "lucide-react";
-import { motion } from "motion/react";
+import { Building2, House, Mail, MessagesSquare, Moon, Plug, SquareCheckBig, Sun } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { fill } from "@/lib/hub/fill";
 import type { HubProfile } from "@/lib/hub/profile";
 import { Avatar } from "./avatar";
+import { useChatLive } from "./czat/live";
 import { currentTheme, setHubTheme } from "./look";
-import { EASE_MOVE } from "./ui";
+import { EASE_MOVE, EASE_OUT } from "./ui";
 
 export type NavLabels = {
   main: string;
@@ -15,6 +17,9 @@ export type NavLabels = {
   clients: string;
   tasks: string;
   mail: string;
+  chat: string;
+  /** «Czat, nieprzeczytane: {n}» для чтения с экрана. */
+  chatNew: string;
   connections: string;
   profile: string;
   name: string;
@@ -27,12 +32,39 @@ const ITEMS = [
   { key: "clients", href: "/klienci", icon: Building2, ready: true },
   { key: "tasks", href: "/zadania", icon: SquareCheckBig, ready: true },
   { key: "mail", href: "/poczta", icon: Mail, ready: true },
+  { key: "chat", href: "/czat", icon: MessagesSquare, ready: true },
   // На телефоне в панели нет места: туда ведёт ссылка из профиля.
   { key: "connections", href: "/polaczenia", icon: Plug, ready: true, desktop: true },
 ] as const;
 
 const isActive = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+
+/** Счётчик у «Czat»: число, если пишут лично мне, и точка, если просто есть новое. */
+function ChatBadge() {
+  const { channels } = useChatLive();
+  const mine = channels.reduce((n, c) => n + c.mentions, 0);
+  const any = channels.some((c) => c.unread > 0);
+  return (
+    <AnimatePresence initial={false}>
+      {any && (
+        <motion.span
+          key={mine ? "mine" : "any"}
+          aria-hidden
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          exit={{ scale: 0 }}
+          transition={{ duration: 0.28, ease: EASE_OUT }}
+          className={`absolute rounded-full bg-brand text-white ${
+            mine ? "-top-1.5 left-[55%] grid h-[17px] min-w-[17px] place-items-center px-1 text-[11px] leading-none font-bold tabular-nums" : "-top-0.5 -right-1 size-2"
+          }`}
+        >
+          {mine ? (mine > 99 ? "99+" : mine) : null}
+        </motion.span>
+      )}
+    </AnimatePresence>
+  );
+}
 
 /**
  * Док из CRM Адама. Компьютер: пилюля слева. Телефон: панель снизу с подписями.
@@ -47,6 +79,8 @@ export function HubNav({
 }) {
   const pathname = usePathname();
   const items = ITEMS.filter((i) => i.ready);
+  const unread = useChatLive().channels.reduce((n, c) => n + c.unread, 0);
+  const nameOf = (key: (typeof ITEMS)[number]["key"]) => (key === "chat" && unread ? fill(labels.chatNew, { n: unread }) : labels[key]);
   const profileActive = isActive(pathname, "/profil");
   const tip =
     "pointer-events-none absolute left-[calc(100%+12px)] top-1/2 z-10 -translate-y-1/2 rounded-[10px] px-2.5 py-1.5 text-[13px] font-semibold whitespace-nowrap text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-hover:delay-300 group-focus-visible:opacity-100";
@@ -68,12 +102,15 @@ export function HubNav({
             <Link
               key={key}
               href={href}
-              aria-label={labels[key]}
+              aria-label={nameOf(key)}
               aria-current={on ? "page" : undefined}
               className={`group relative grid size-11 place-items-center rounded-full transition-opacity duration-150 ${on ? "" : "opacity-65 hover:opacity-100"}`}
             >
               {on && <motion.span layoutId="hub-dock" aria-hidden className={spot} transition={slide} />}
-              <Icon size={19} strokeWidth={1.75} className="relative" />
+              <span className="relative">
+                <Icon size={19} strokeWidth={1.75} />
+                {key === "chat" && <ChatBadge />}
+              </span>
               <span aria-hidden className={`hub-float ${tip}`}>
                 {labels[key]}
               </span>
@@ -111,7 +148,7 @@ export function HubNav({
 
       <nav
         aria-label={labels.main}
-        className="hub-dock fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[440px] rounded-[26px] p-1.5 md:hidden"
+        className="hub-dock hub-dock-bar fixed inset-x-3 bottom-[max(10px,env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[440px] rounded-[26px] p-1.5 md:hidden"
       >
         {[...items.filter((i) => !("desktop" in i)).map((i) => ({ ...i, label: labels[i.key] })), { key: "profile", href: "/profil", icon: null, label: labels.profile }].map(
           ({ key, href, icon: Icon, label }) => {
@@ -120,13 +157,17 @@ export function HubNav({
               <Link
                 key={key}
                 href={href}
+                aria-label={key === "chat" ? nameOf(key) : undefined}
                 aria-current={on ? "page" : undefined}
                 className={`relative flex h-[52px] flex-1 flex-col items-center justify-center gap-1 text-[12px] leading-none font-semibold ${on ? "" : "opacity-65"}`}
               >
                 {on && (
                   <motion.span layoutId="hub-bar" aria-hidden className="absolute inset-0 rounded-[20px] bg-white/[.14]" transition={slide} />
                 )}
-                {Icon ? <Icon size={20} strokeWidth={1.75} className="relative" /> : <Avatar profile={me} size={20} />}
+                <span className="relative">
+                  {Icon ? <Icon size={20} strokeWidth={1.75} /> : <Avatar profile={me} size={20} />}
+                  {key === "chat" && <ChatBadge />}
+                </span>
                 <span className="relative">{label}</span>
               </Link>
             );

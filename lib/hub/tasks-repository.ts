@@ -15,6 +15,9 @@ import {
 const SELECT = `select t.id, t.client_id as "clientId", c.name as "clientName", t.parent_id as "parentId",
     t.title, t.description, t.status, t.priority, t.due_on as "dueOn", t.assignee_id as "assigneeId",
     t.step_key as "stepKey", t.source_thread_id as "sourceThreadId", t.position,
+    (select '/czat?k=' || m.channel_id || '&m=' || m.id
+       from hub.chat_tasks x join hub.chat_messages m on m.organization_id = x.organization_id and m.id = x.message_id
+      where x.organization_id = t.organization_id and x.task_id = t.id and m.deleted_at is null limit 1) as "sourceChat",
     t.created_at as "createdAt", t.done_at as "doneAt",
     (select count(*)::int from hub.task_comments m
       where m.organization_id = t.organization_id and m.task_id = t.id) as "commentCount"

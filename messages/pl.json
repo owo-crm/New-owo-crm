@@ -1887,6 +1887,8 @@
       "clients": "Klienci",
       "tasks": "Zadania",
       "mail": "Poczta",
+      "chat": "Czat",
+      "chatNew": "Czat, nieprzeczytane: {n}",
       "connections": "Połączenia",
       "profile": "Profil",
       "theme": "Zmień motyw"
@@ -2002,6 +2004,7 @@
         "call": "Zadzwoń: {name}",
         "write": "Napisz: {name}",
         "edit": "Edytuj",
+        "chat": "Czat",
         "archived": "W archiwum"
       },
       "errors": {
@@ -2258,7 +2261,8 @@
         "commentPlaceholder": "Napisz komentarz",
         "send": "Wyślij",
         "loading": "Wczytuję historię…",
-        "source": "Otwórz mail, z którego powstało zadanie"
+        "source": "Otwórz mail, z którego powstało zadanie",
+        "sourceChat": "Otwórz wiadomość, z której powstało zadanie"
       },
       "events": {
         "created": "{who}: nowe zadanie",
@@ -2589,6 +2593,168 @@
         "late": "Spóźniony",
         "missingCount": "Brakuje: {n}",
         "openMail": "Otwórz wiadomość"
+      }
+    },
+    "chat": {
+      "title": "Czat",
+      "everyone": "wszyscy",
+      "someone": "Ktoś",
+      "you": "Ty",
+      "youSaid": "Ty: {text}",
+      "saved": "Skopiowano link",
+      "failed": "Nie udało się. Spróbuj ponownie.",
+      "back": "Wróć do listy rozmów",
+      "offline": "Brak połączenia. Łączę ponownie…",
+      "online": "W sieci",
+      "away": "Poza siecią",
+      "typing": {
+        "one": "{who} pisze",
+        "many": "{who} piszą"
+      },
+      "days": {
+        "today": "Dziś",
+        "yesterday": "Wczoraj"
+      },
+      "list": {
+        "label": "Rozmowy",
+        "search": "Szukaj w czacie",
+        "clear": "Wyczyść wyszukiwanie",
+        "channels": "Kanały",
+        "people": "Osoby",
+        "clients": "Klienci",
+        "newChannel": "Nowy kanał",
+        "moreClients": "Wszyscy klienci ({n})",
+        "lessClients": "Pokaż mniej",
+        "noClients": "Kanał pojawi się razem z pierwszym klientem.",
+        "waiting": "Jeszcze nie w Hub",
+        "unread": "Nieprzeczytane: {n}",
+        "found": "Rozmowy",
+        "messages": "Wiadomości",
+        "nothing": "Nic nie znaleziono dla „{q}”.",
+        "searching": "Szukam…",
+        "file": "Plik"
+      },
+      "room": {
+        "label": "Rozmowa: {name}",
+        "older": "Wczytuję starsze…",
+        "newer": "Pokaż nowsze",
+        "latest": "Najnowsze",
+        "newBelow": "Nowe: {n}",
+        "newMark": "Nowe",
+        "emptyTeam": "Tu zacznie się #{name}",
+        "emptyClient": "Rozmowa o kliencie {name}",
+        "emptyDirect": "Rozmowa z {name}",
+        "emptyTeamText": "Kanał widzi cały zespół.",
+        "emptyClientText": "Ustalenia, pliki i pytania w jednym miejscu. Kanał widzi cały zespół.",
+        "emptyDirectText": "Tę rozmowę widzicie tylko wy dwoje.",
+        "loading": "Wczytuję rozmowę…",
+        "gone": "Nie ma takiej rozmowy.",
+        "goneText": "Kanał mógł zostać ukryty.",
+        "info": "Karta klienta",
+        "settings": "Ustawienia kanału",
+        "private": "Tylko wy dwoje",
+        "team": "Cały zespół",
+        "drop": "Upuść pliki, aby je dodać"
+      },
+      "message": {
+        "deleted": "Wiadomość usunięta",
+        "edited": "edytowano",
+        "sending": "Wysyłam…",
+        "failed": "Nie wysłano",
+        "retry": "Wyślij ponownie",
+        "discard": "Usuń",
+        "replies": {
+          "one": "1 odpowiedź",
+          "few": "{n} odpowiedzi",
+          "many": "{n} odpowiedzi"
+        },
+        "fresh": "nowe",
+        "actions": "Działania",
+        "react": "Reakcja {emoji}",
+        "reactions": "Reakcje",
+        "reply": "Odpowiedz w wątku",
+        "task": "Zrób zadanie",
+        "more": "Więcej",
+        "edit": "Edytuj",
+        "copy": "Kopiuj tekst",
+        "copied": "Skopiowano tekst",
+        "link": "Kopiuj link",
+        "delete": "Usuń",
+        "removed": "Wiadomość usunięta",
+        "taskDone": "Zadanie zrobione: {title}",
+        "taskOpen": "Zadanie: {title}"
+      },
+      "refs": {
+        "task": "Zadanie",
+        "client": "Klient",
+        "mail": "Mail",
+        "noSubject": "Bez tematu",
+        "overdue": "spóźnione {n} d",
+        "today": "dziś",
+        "tomorrow": "jutro"
+      },
+      "thread": {
+        "title": "Wątek",
+        "close": "Zamknij wątek",
+        "placeholder": "Odpowiedz w wątku",
+        "empty": "Odpowiedzi zostaną tutaj i nie zaśmiecą kanału.",
+        "loading": "Wczytuję wątek…"
+      },
+      "composer": {
+        "placeholder": "Napisz do {name}",
+        "attach": "Dodaj plik",
+        "ref": "Wstaw klienta lub zadanie",
+        "send": "Wyślij",
+        "save": "Zapisz zmiany",
+        "editing": "Edytujesz wiadomość",
+        "cancelEdit": "Anuluj edycję",
+        "remove": "Usuń: {name}",
+        "mention": "Wspomnij osobę",
+        "everyoneHint": "cały zespół",
+        "tooBig": "{name}: plik jest większy niż 10 MB.",
+        "uploadFailed": "{name}: nie udało się wczytać pliku.",
+        "tooMany": "Najwyżej {n} plików w jednej wiadomości."
+      },
+      "picker": {
+        "title": "Wstaw odnośnik",
+        "search": "Klient lub zadanie",
+        "clients": "Klienci",
+        "tasks": "Otwarte zadania",
+        "none": "Nic nie pasuje.",
+        "loading": "Wczytuję…"
+      },
+      "channel": {
+        "create": "Nowy kanał",
+        "edit": "Ustawienia kanału",
+        "name": "Nazwa",
+        "hint": "Małe litery, bez spacji. Kanał zobaczy cały zespół.",
+        "submit": "Utwórz kanał",
+        "taken": "Taki kanał już jest.",
+        "empty": "Wpisz nazwę kanału.",
+        "hide": "Ukryj kanał",
+        "hidden": "Ukryto #{name}"
+      },
+      "task": {
+        "title": "Zadanie z wiadomości",
+        "name": "Nazwa",
+        "person": "Osoba",
+        "due": "Termin",
+        "client": "Klient",
+        "submit": "Utwórz zadanie",
+        "created": "Zadanie utworzone",
+        "nobody": "Bez osoby",
+        "internal": "Wewnętrzne",
+        "findClient": "Szukaj klienta"
+      },
+      "client": {
+        "links": "Szybkie linki",
+        "tasks": "Otwarte zadania",
+        "noTasks": "Brak otwartych zadań",
+        "open": "Otwórz kartę klienta",
+        "close": "Zamknij kartę klienta",
+        "owner": "Prowadzi {name}",
+        "complete": "Oznacz jako zrobione: {title}",
+        "done": "Zrobione: {title}"
       }
     }
   }
