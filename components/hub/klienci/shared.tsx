@@ -5,17 +5,15 @@ import {
   ChartLine, FolderOpen, Globe, LayoutDashboard, Link2, Megaphone, PenTool, Search, SearchCheck, Server, type LucideIcon,
 } from "lucide-react";
 import type pl from "@/messages/pl.json";
-import { setStageAction } from "@/lib/hub/client-actions";
+import { setStageAction, type StageResult } from "@/lib/hub/client-actions";
 import { LIVE, STEPS, daysSince, type ClientLink, type HubClient, type LinkKind } from "@/lib/hub/clients";
 import { fill } from "@/lib/hub/fill";
-import type { HubProfile } from "@/lib/hub/profile";
 import { hueOf } from "../avatar";
 import { useToast } from "../ui";
 
 /** Только тип: сами тексты страница-сервер передаёт через props. */
 export type ClientsCopy = (typeof pl)["hub"]["clients"];
 export type UiCopy = (typeof pl)["hub"]["ui"];
-export type Partner = Pick<HubProfile, "userId" | "firstName" | "lastName" | "email">;
 
 export const LINK_ICON: Record<LinkKind, LucideIcon> = {
   site: Globe,
@@ -71,14 +69,17 @@ export type ClientPatch = { id: string; next: Pick<HubClient, "stage" | "stageSi
 export function useStageChange(copy: ClientsCopy, ui: UiCopy, patch: (p: ClientPatch) => void) {
   const toast = useToast();
   const [, start] = useTransition();
-  const save = (client: HubClient, to: number, since?: string) =>
+  const save = (client: HubClient, to: number, since?: string, reached?: { stage: number }) =>
     start(async () => {
       patch({ id: client.id, next: { stage: to, stageSince: since ?? new Date().toISOString() } });
-      const res = await setStageAction(client.id, client.stage, to, since).catch(() => ({ ok: false as const, error: ui.failed }));
+      const res: StageResult = await setStageAction(client.id, client.stage, to, since).catch(() => ({ ok: false, error: ui.failed }));
       if (!res.ok) toast(res.error ?? ui.failed);
+      else if (reached) reached.stage = res.stage;
     });
   return (client: HubClient, to: number) => {
-    save(client, to);
+    // Сервер мог уйти дальше `to` (следующий шаг уже закрыт в задачах): «Cofnij» возвращает оттуда.
+    const reached = { stage: to };
+    save(client, to, undefined, reached);
     const { name } = client;
     const text =
       to >= LIVE
@@ -86,6 +87,6 @@ export function useStageChange(copy: ClientsCopy, ui: UiCopy, patch: (p: ClientP
         : to > client.stage
           ? fill(copy.doneToast, { name, step: copy.steps[STEPS[to - 1]] })
           : fill(copy.backToast, { name, step: copy.steps[STEPS[to]] });
-    toast(text, () => save({ ...client, stage: to }, client.stage, client.stageSince));
+    toast(text, () => save({ ...client, stage: reached.stage }, client.stage, client.stageSince));
   };
 }
