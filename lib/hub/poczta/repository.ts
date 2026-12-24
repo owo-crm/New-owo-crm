@@ -394,7 +394,7 @@ export function getFile(db: Database, userId: string, organizationId: string, id
 export type MailClient = { id: string; name: string; contacts: { name: string; email: string }[] };
 
 export type ClientCard = {
-  id: string; name: string; about: string; ownerId: string | null; links: { kind: string; url: string; label: string }[];
+  id: string; name: string; about: string; links: { kind: string; url: string; label: string }[];
 };
 
 /** Карточка клиента для панели рядом с письмом. */
@@ -402,7 +402,7 @@ export function getClientCard(db: Database, userId: string, organizationId: stri
   return asUser(db, userId, (tx) =>
     one<ClientCard>(
       tx,
-      `select c.id, c.name, c.about, c.owner_id as "ownerId",
+      `select c.id, c.name, c.about,
               coalesce((select json_agg(json_build_object('kind', l.kind, 'url', l.url, 'label', l.label) order by l.created_at, l.id)
                  from hub.client_links l where l.organization_id = c.organization_id and l.client_id = c.id), '[]') as links
          from hub.clients c where c.organization_id = $1 and c.id = $2`,
