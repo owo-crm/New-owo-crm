@@ -166,3 +166,10 @@ export function periodLabel(p: Period) {
   const end = fmt(p.to, { day: "numeric", month: "long" });
   return p.from.slice(0, 7) === p.to.slice(0, 7) ? `${Number(p.from.slice(8))}–${end}` : `${fmt(p.from, { day: "numeric", month: "long" })} – ${end}`;
 }
+
+/** Рапорт этому клиенту за тот же период, который уже дошёл или в пути. except: ветка самого проверяемого рапорта. */
+export function sentReport(people: ReportClient[], clientId: string, period: Period, except: string | null = null): { threadId: string; sentAt: string } | null {
+  const items = people.find((p) => p.clientId === clientId)?.months.flatMap((m) => m.items) ?? [];
+  const found = items.find((x) => x.type === "report" && x.threadId !== except && x.state !== "bounced" && x.period?.from === period.from && x.period.to === period.to);
+  return found?.type === "report" ? { threadId: found.threadId, sentAt: found.sentAt } : null;
+}

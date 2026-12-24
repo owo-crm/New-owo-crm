@@ -2566,7 +2566,7 @@
       "reports": {
         "people": "Klienci z raportami",
         "empty": "Nie ma jeszcze raportów",
-        "emptyText": "Pojawią się tutaj, gdy Hub zacznie czytać wysłane wiadomości z owocrm.com.",
+        "emptyText": "Przygotuj pierwszy raport, a po wysłaniu pojawi się tutaj.",
         "noPeriod": "Bez podanego okresu",
         "sentAt": "Wysłano: {when}",
         "kinds": {
@@ -2588,7 +2588,193 @@
         "missing": "Nie wysłano",
         "late": "Spóźniony",
         "missingCount": "Brakuje: {n}",
-        "openMail": "Otwórz wiadomość"
+        "openMail": "Otwórz wiadomość",
+        "prepare": "Przygotuj raport",
+        "prepareOne": "Przygotuj"
+      },
+      "build": {
+        "title": "Przygotuj raport",
+        "back": "Wróć do raportów",
+        "backList": "Wróć do listy klientów",
+        "period": "Okres",
+        "kinds": {
+          "week": "Tydzień",
+          "month": "Miesiąc"
+        },
+        "previous": "Wcześniejszy okres",
+        "next": "Późniejszy okres",
+        "clients": "Klienci",
+        "noClients": "Nie ma jeszcze klientów",
+        "noClientsText": "Dodaj klienta w zakładce Klienci, a przygotujesz tu jego raport.",
+        "chips": {
+          "ready": "Do wysłania",
+          "sent": "Wysłany",
+          "bounced": "Nie dotarł",
+          "sending": "Wysyła się",
+          "unknown": "Sprawdź wysyłkę",
+          "incomplete": "Niepełne dane",
+          "recipients": "Brak odbiorcy",
+          "empty": "Brak danych",
+          "elsewhere": "Już w Raportach"
+        },
+        "data": "Dane",
+        "sources": {
+          "meta": "Meta Ads",
+          "google": "Google Ads",
+          "search_console": "Google Search",
+          "ads": "Reklama"
+        },
+        "coverage": {
+          "full": "Pełne",
+          "partial": "Do {day}",
+          "none": "Brak"
+        },
+        "problems": {
+          "notConnected": "Nic nie jest podłączone. W raporcie będzie „brak danych”.",
+          "never": "Konto jest przypisane, ale dane jeszcze się nie pobrały.",
+          "error": "Ostatnie pobranie się nie udało: {detail}",
+          "stale": "Dane dawno się nie odświeżały.",
+          "delay": "Google podaje dane z opóźnieniem 2–3 dni. Raport to wyjaśnia.",
+          "currency": "Część kont rozlicza się w innej walucie i nie weszła do sumy."
+        },
+        "manualSpend": "W CRM są wydatki wpisane ręcznie za cały miesiąc. Raport ich nie liczy.",
+        "assign": "Przypisz konto",
+        "pdf": "Otwórz {file}",
+        "leads": {
+          "crm": "Leady do ceny leada liczymy z CRM klienta.",
+          "platform": "Leady do ceny leada liczymy według platform reklamowych."
+        },
+        "byHand": "Do wpisania",
+        "organic": "Zasięg organiczny",
+        "organicHint": "Ile osób zobaczyło posty bez reklamy. Puste pole to w raporcie „brak danych”.",
+        "newClients": "Nowi klienci",
+        "newClientsHint": "CRM klienta nie jest podłączony do Hub, więc wpisz liczbę od klienta.",
+        "newClientsCrm": "{n}, policzone w CRM klienta.",
+        "numberInvalid": "Wpisz liczbę całkowitą.",
+        "note": "Kilka słów od Ciebie",
+        "noteHint": "Trafi na początek wiadomości, przed liczby.",
+        "notePlaceholder": "Co się zmieniło i co robimy dalej?",
+        "recipients": "Odbiorcy",
+        "noContacts": "Klient nie ma kontaktu z adresem e-mail.",
+        "addContact": "Dodaj kontakt",
+        "pickRecipient": "Zaznacz, kto dostaje raporty.",
+        "auto": "Wysyłka automatyczna",
+        "autoLabel": "Wysyłaj co poniedziałek o 8:00",
+        "autoHint": "Raport za poprzedni tydzień wyjdzie bez pytania. Jeśli zabraknie danych, poczeka tutaj na Ciebie.",
+        "autoTitle": "Włączyć wysyłkę automatyczną?",
+        "autoText": "Od najbliższego poniedziałku {client} będzie dostawać raport tygodniowy na: {emails}. Podpisany będzie Tobą i do Ciebie trafią odpowiedzi. W każdej chwili możesz to wyłączyć.",
+        "autoOn": "Włącz",
+        "autoIsOn": "Wysyłka automatyczna włączona",
+        "autoIsOff": "Wysyłka automatyczna wyłączona",
+        "autoProblems": {
+          "data": "Automat nie wysłał raportu, bo dane są niepełne.",
+          "recipients": "Automat nie wysłał raportu, bo nikt nie jest zaznaczony jako odbiorca.",
+          "send": "Automat próbował wysłać raport, ale się nie udało. Spróbuje ponownie za godzinę."
+        },
+        "saving": "Zapisuję…",
+        "preview": "Podgląd wiadomości",
+        "send": "Wyślij",
+        "sendAgain": "Wyślij ponownie",
+        "sending": "Wysyłam…",
+        "confirmTitle": "Wysłać raport?",
+        "confirmTo": "Do",
+        "confirmSubject": "Temat",
+        "confirmFiles": "Załączniki",
+        "confirmReply": "Odpowiedzi trafią na {email}.",
+        "confirmGaps": "W raporcie będzie „brak danych” albo niepełny okres: {sources}.",
+        "sent": "Raport wysłany",
+        "sentDemo": "Oznaczono jako wysłany. To dane przykładowe, nic nie wyszło.",
+        "states": {
+          "sent": "Wysłany {when}. Poniżej liczby, które dostał klient.",
+          "bounced": "Raport nie dotarł. Popraw adres w kontaktach klienta i wyślij ponownie.",
+          "sending": "Raport właśnie się wysyła.",
+          "unknown": "Połączenie przerwało się w trakcie wysyłki i nie wiadomo, czy raport wyszedł. Zanim wyślesz ponownie, sprawdź go w Raportach.",
+          "elsewhere": "Raport za ten okres już wyszedł {when}. Jeśli wyślesz ten, klient dostanie drugi."
+        },
+        "openSent": "Zobacz w Raportach",
+        "errors": {
+          "gone": "Ten raport został już wysłany albo klienta nie ma. Odśwież stronę.",
+          "recipients": "Zaznacz co najmniej jednego odbiorcę.",
+          "empty": "Nie ma żadnych danych za ten okres, więc nie ma czego wysłać.",
+          "not_configured": "Wysyłka nie jest ustawiona na serwerze (RESEND_API_KEY).",
+          "auth": "Resend odrzucił klucz albo domenę nadawcy. Raport nie wyszedł.",
+          "rejected": "Resend odrzucił tę wiadomość. Sprawdź adresy odbiorców. Raport nie wyszedł.",
+          "failed": "Nie udało się wysłać. Raport nie wyszedł, spróbuj za chwilę.",
+          "unknown": "Połączenie przerwało się w trakcie wysyłki i nie wiadomo, czy raport wyszedł. Sprawdź go w Raportach.",
+          "save": "Nie udało się zapisać. Spróbuj ponownie."
+        },
+        "autoBy": "Podpisuje: {name}"
+      }
+    },
+    "report": {
+      "greeting": "Dzień dobry,",
+      "hello": "Cześć {name},",
+      "subject": {
+        "week": "Raport tygodniowy, {period}",
+        "month": "Raport miesięczny, {period}"
+      },
+      "intro": {
+        "week": "oto wyniki {client} za tydzień {period}.",
+        "month": "oto wyniki {client} za {period}."
+      },
+      "attached": "Szczegóły z każdego źródła są w plikach PDF: {files}.",
+      "attachedOne": "Szczegóły są w pliku PDF: {files}.",
+      "platforms": {
+        "meta": "Meta Ads",
+        "google": "Google Ads",
+        "search_console": "Google Search"
+      },
+      "rows": {
+        "spend": "Wydatki na reklamę",
+        "leadPrice": "Cena leada",
+        "newClients": "Nowi klienci",
+        "organic": "Zasięg organiczny",
+        "search": "Kliknięcia z Google"
+      },
+      "before": {
+        "week": "Tydzień wcześniej: {value}",
+        "month": "Miesiąc wcześniej: {value}"
+      },
+      "noData": "brak danych",
+      "noLeads": "brak leadów",
+      "notes": {
+        "adsNotConnected": "Konto reklamowe nie jest jeszcze podłączone.",
+        "failed": "Nie udało się pobrać danych za ten okres.",
+        "until": "{platform}: dane do {day}.",
+        "without": "Bez {platform}: brak danych za ten okres.",
+        "noLeads": "W tym okresie nie było leadów z reklam.",
+        "partial": "Policzymy ją, gdy będą pełne dane o wydatkach.",
+        "currencies": "Wydatki są w różnych walutach, więc nie liczymy wspólnej ceny.",
+        "crmLeads": "Leady z reklam w CRM: {n}.",
+        "platformLeads": "Leady z reklam: {n}.",
+        "newClients": "Nie mamy informacji o nowych klientach z tego okresu.",
+        "organicUnit": "Tyle osób zobaczyło posty bez reklamy.",
+        "organic": "Nie mamy danych o zasięgu postów z tego okresu.",
+        "siteNotConnected": "Strona nie jest jeszcze podłączona do Google Search Console.",
+        "delay": "Google podaje dane z opóźnieniem, tu do {day}.",
+        "delayAll": "Google nie podał jeszcze danych za ten okres.",
+        "search": "Wyświetlenia: {impressions}. Średnia pozycja: {position}.",
+        "searchShort": "Wyświetlenia: {impressions}."
+      },
+      "pdf": {
+        "spend": "Wydatki",
+        "leads": "Leady",
+        "leadPrice": "Cena leada",
+        "clicks": "Kliknięcia",
+        "impressions": "Wyświetlenia",
+        "position": "Średnia pozycja",
+        "spendDaily": "Wydatki dzień po dniu",
+        "leadsDaily": "Leady dzień po dniu",
+        "clicksDaily": "Kliknięcia dzień po dniu",
+        "impressionsDaily": "Wyświetlenia dzień po dniu",
+        "campaigns": "Kampanie",
+        "campaign": "Kampania",
+        "noCampaigns": "W tym okresie żadna kampania nie działała.",
+        "leadsNote": "Leady policzone przez {platform}. W CRM może być ich inna liczba.",
+        "positionNote": "Pozycja 1 to pierwszy wynik w Google. Im mniej, tym lepiej.",
+        "until": "Dane do {day}.",
+        "page": "{n} z {total}",
+        "max": "najwięcej: {value}"
       }
     }
   }

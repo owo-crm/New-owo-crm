@@ -7,6 +7,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: process.env.BUILD_STANDALONE === "1" ? "standalone" : undefined,
   poweredByHeader: false,
+  // pdfkit читает свои файлы с диска: в сборку его не упаковываем.
+  serverExternalPackages: ["pdfkit"],
   // Старая копия сайта Адама на owocrm.com/adam удалена: постоянный редирект на его домен.
   async redirects() {
     return [

@@ -1,13 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 import pg from "pg";
 import { seedMailDemo } from "../../lib/hub/poczta/demo";
+import { seedReportDemo } from "../../lib/hub/raporty/demo";
 import { lastCode } from "./resend-stub";
 
 /** Poczta на примерных данных: ответ по шаблону, отложенная отправка, новое письмо, шаблоны. Наружу ничего не уходит. */
 test.beforeAll(async () => {
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
-  await seedMailDemo({ query: (sql, params) => client.query(sql, params) as never });
+  const tx = { query: (sql: string, params?: unknown[]) => client.query(sql, params) as never };
+  await seedMailDemo(tx);
+  await seedReportDemo(tx);
   await client.end();
 });
 
@@ -108,4 +111,32 @@ test("Poczta: ответ, план, новое письмо, шаблон", asyn
   await expect(timeline.getByText(/Wydatki łącznie/)).toBeVisible();
   await expect(timeline.getByRole("link", { name: /google-ads\.pdf/ })).toBeVisible();
   await noOverflow(page);
+
+  // Свой рапорт: данные из источников, слово от нас, предпросмотр, отправка с подтверждением. Каждый проект берёт свою неделю.
+  await page.goto("/poczta?f=raporty");
+  await page.getByRole("link", { name: "Przygotuj raport" }).click();
+  await expect(page.getByRole("button", { name: "Późniejszy okres" })).toBeDisabled();
+  if (mobile) await page.getByRole("button", { name: "Wcześniejszy okres" }).click();
+  if (mobile) await expect(page.getByRole("button", { name: "Późniejszy okres" })).toBeEnabled();
+  await page.getByRole("list", { name: "Klienci" }).getByRole("link", { name: /^Barowo/ }).click();
+  const report = page.getByRole("article", { name: "Barowo" });
+  const preview = report.frameLocator("iframe");
+  await report.getByLabel("Zasięg organiczny").fill("12 400");
+  await report.getByLabel("Kilka słów od Ciebie").fill(`Notatka ${testInfo.project.name}`);
+  await report.getByLabel("Nowi klienci").click();
+  await expect(preview.getByText(`Notatka ${testInfo.project.name}`)).toBeVisible();
+  await expect(preview.getByText(/^12\s400$/)).toBeVisible();
+  await expect(report.getByRole("checkbox", { name: "Wysyłaj co poniedziałek o 8:00" })).not.toBeChecked();
+  const href = await report.getByRole("link", { name: "Otwórz meta-ads.pdf" }).getAttribute("href");
+  const file = await page.request.get(href!);
+  expect(file.headers()["content-type"]).toBe("application/pdf");
+  expect((await file.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  await noOverflow(page);
+  await report.getByRole("button", { name: "Wyślij", exact: true }).click();
+  const confirm = page.getByRole("dialog", { name: "Wysłać raport?" });
+  await expect(confirm.getByText("marta@barowo.example")).toBeVisible();
+  await confirm.getByRole("button", { name: "Wyślij", exact: true }).click();
+  await expect(page.getByText("To dane przykładowe, nic nie wyszło.")).toBeVisible();
+  await report.getByRole("link", { name: "Zobacz w Raportach" }).click();
+  await expect(page.getByRole("article", { name: "Barowo" }).getByText(/Wydatki na reklamę/)).toBeVisible();
 });

@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ChevronDown, MailOpen, TriangleAlert } from "lucide-react";
+import { ArrowLeft, ChevronDown, FilePlus2, MailOpen, TriangleAlert } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { listHref, type ListState } from "@/lib/hub/poczta/href";
+import { buildHref, listHref, type ListState } from "@/lib/hub/poczta/href";
 import { monthLabel, periodLabel, type Missing, type Report, type ReportClient } from "@/lib/hub/poczta/reports";
 import { shortTime } from "@/lib/hub/poczta/time";
 import type { Thread } from "@/lib/hub/poczta/types";
@@ -31,7 +31,10 @@ export function ReportPeople({ people, state, current }: { people: ReportClient[
   const c = copy.reports;
   return (
     <div className="flex min-h-0 min-w-0 flex-col">
-      <div className="flex-none border-b border-line p-3"><SearchBox state={state} /></div>
+      <div className="grid flex-none gap-2.5 border-b border-line p-3">
+        <SearchBox state={state} />
+        <Link href={buildHref()} prefetch={false} className="hub-btn"><FilePlus2 size={16} strokeWidth={1.75} /> {c.prepare}</Link>
+      </div>
       {people.length ? (
         <ul aria-label={c.people} className="hub-scroll min-h-0 flex-1 overflow-y-auto">
           {people.map((p) => (
@@ -157,6 +160,9 @@ export function ReportTimeline({ person, state, thread }: { person: ReportClient
                         <span className="block text-[13px] text-ink-soft">{x.kind !== "other" && c.kinds[x.kind]}</span>
                       </span>
                       <span className="hub-chip" data-tone="hold"><TriangleAlert size={13} strokeWidth={2} /> {x.late ? c.late : c.missing}</span>
+                      {person.clientId && x.kind !== "other" && (
+                        <Link href={buildHref({ client: person.clientId, kind: x.kind, from: x.period.from })} prefetch={false} className="hub-btn -mr-1">{c.prepareOne}</Link>
+                      )}
                     </div>
                   )}
                 </motion.li>

@@ -148,6 +148,9 @@ create policy "members update" on leads for update using (is_member(organization
 | `hub.connections` (0074) | (organization_id, provider `google`), secret_enc (refresh token, AES-GCM), email, connected_by, connected_at. Только сервер, политик для пользователей нет |
 | `hub.client_sources` (0074) | client_id, platform (meta, search_console), external_id (один аккаунт = один клиент), ad_account_id → `public.ad_accounts`, use_hub, hub_error, pause_on_detach. Пользователи только читают |
 | `hub.clients.crm_organization_id` (0074) | фирма, чья CRM показывает цифры клиента; null = цифры в фирме Hub |
+| `hub.reports` (0076) | client_id, period_from, period_to (один рапорт на клиента и период), status (draft, sending, sent, unknown), note, organic_reach и new_clients (вписаны вручную, null = нет данных), data (jsonb, цифры на момент отправки), attempt, sending_at, sent_at, sent_by, thread_id → `hub.mail_threads`, auto_problem, auto_checked_at. Пользователи только читают |
+| `hub.client_contacts.gets_reports` (0076) | получает рапорты, по умолчанию нет |
+| `hub.clients.report_auto_by`, `report_auto_from` (0076) | кто включил автоматическую рассылку (null = выключена) и с какого понедельника она идёт |
 
 ## Правила
 
