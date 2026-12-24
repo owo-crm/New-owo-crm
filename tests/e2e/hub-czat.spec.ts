@@ -22,11 +22,16 @@ test("Hub: rozmowa o kliencie we dwoje", async ({ page, browser }, testInfo) => 
   const db = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
   await db.query("insert into hub.clients (organization_id, name) select id, $1 from public.organizations where slug = 'owo-hub'", [client]);
-  await db.end();
+  // Входят двое, а кодов не больше пяти в час на адрес: иначе лимит кончится у остальных тестов Hub.
+  const resetCodes = () => db.query("delete from hub.login_codes");
+  await resetCodes();
   // Второй человек всегда за компьютером (настройки телефона из проекта сюда не переносим).
   const second = await (await browser.newContext({ viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false })).newPage();
   await signIn(page, `${project}.e2e@owoads.com`);
   await signIn(second, `${other}.e2e@owoads.com`);
+
+  await resetCodes();
+  await db.end();
 
   const row = (p: Page, name: string) => p.getByRole("navigation", { name: "Rozmowy" }).getByRole("button", { name: new RegExp(`^${name}`) });
   const message = (p: Page, text: string) => p.locator(".cz-msg").filter({ hasText: text }).last();
