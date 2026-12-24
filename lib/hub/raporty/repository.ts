@@ -1,4 +1,4 @@
-import { asService, asUser, one, type Database } from "../../db/core.ts";
+import { asUser, one, type Database } from "../../db/core.ts";
 import type { Who } from "../clients-repository.ts";
 import type { Period } from "../poczta/reports.ts";
 import { addDays } from "../calendar.ts";
@@ -13,9 +13,6 @@ export type ReportView = {
   status: ReportStatus;
   /** Отправлен, но не дошёл: можно исправить адрес и отправить ещё раз. */
   bounced: boolean;
-  note: string;
-  organicReach: number | null;
-  newClients: number | null;
   sentAt: string | null;
   sentBy: string | null;
   threadId: string | null;
@@ -33,7 +30,7 @@ const VIEW = `
          case when r.status = 'sending' and r.sending_at < now() - interval '10 minutes' then 'unknown' else coalesce(r.status, 'draft') end as status,
          coalesce((select m.status = 'bounced' from hub.mail_messages m
                     where m.organization_id = r.organization_id and m.thread_id = r.thread_id order by m.sent_at desc limit 1), false) as bounced,
-         coalesce(r.note, '') as note, r.organic_reach as "organicReach", r.new_clients as "newClients", r.sent_at as "sentAt", r.sent_by as "sentBy",
+         r.sent_at as "sentAt", r.sent_by as "sentBy",
          r.thread_id as "threadId", coalesce(r.auto_problem, '') as "autoProblem", r.data
     from hub.clients c
     left join hub.reports r on r.organization_id = c.organization_id and r.client_id = c.id and r.period_from = $2 and r.period_to = $3
@@ -61,24 +58,6 @@ export async function listReportViews(db: Database, { organizationId }: Pick<Who
     if (v) views.push(v);
   }
   return views;
-}
-
-export type ReportFields = { note: string; organicReach: number | null; newClients: number | null };
-
-/** false: рапорт уже отправлен или отправляется. */
-export function saveReportFields(db: Database, { organizationId }: Who, clientId: string, period: Period, f: ReportFields) {
-  return asService(db, async (tx) =>
-    Boolean(await one(
-      tx,
-      `insert into hub.reports as r (organization_id, client_id, period_from, period_to, note, organic_reach, new_clients)
-       select c.organization_id, c.id, $3, $4, $5, $6, $7 from hub.clients c where c.organization_id = $1 and c.id = $2
-       on conflict (organization_id, client_id, period_from, period_to) do update
-         set note = excluded.note, organic_reach = excluded.organic_reach, new_clients = excluded.new_clients
-         where r.status in ('draft', 'unknown')
-       returning id`,
-      [organizationId, clientId, period.from, period.to, f.note, f.organicReach, f.newClients],
-    )),
-  );
 }
 
 export const setRecipient = (db: Database, { userId, organizationId }: Who, clientId: string, contactId: string, on: boolean) =>

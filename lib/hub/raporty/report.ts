@@ -30,9 +30,8 @@ export type ReportData = {
   seo: SeoSource;
   /** Заявки из рекламы: из CRM клиента, если она их видит, иначе по данным самих платформ. */
   leads: { basis: "crm" | "platform"; cur: number | null; prev: number | null };
-  /** manual: вписал партнёр, потому что CRM клиента к Hub не привязана. */
-  newClients: { basis: "crm" | "manual"; cur: number | null; prev: number | null };
-  organic: { cur: number | null; prev: number | null };
+  /** Из CRM клиента. null: CRM к Hub не привязана. */
+  newClients: { cur: number; prev: number | null } | null;
 };
 
 /* ───────────── Период ───────────── */

@@ -49,7 +49,7 @@ export default async function BuildPage({ searchParams }: PageProps<"/poczta/rap
   const view = chosen ?? views.find((v) => v.client.id === (rows.find((r) => r.chip === "ready") ?? rows[0])?.id);
   const next = shiftPeriod(period, kind, 1);
   const signer = (view?.status === "sent" && team.find((x) => x.userId === view.sentBy)) || who.profile;
-  const letter = view && reportLetter({ data: view.data, clientName: view.client.name, note: view.note, recipients: view.recipients.filter((r) => r.on), profile: signer, assets: "/hub" });
+  const letter = view && reportLetter({ data: view.data, clientName: view.client.name, recipients: view.recipients.filter((r) => r.on), profile: signer, assets: "/hub" });
 
   return (
     <div className="min-h-0 flex-1 lg:grid lg:grid-cols-[208px_minmax(0,1fr)] lg:gap-2">

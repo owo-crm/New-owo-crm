@@ -9,7 +9,7 @@ import { getFile, listReports } from "@/lib/hub/poczta/repository";
 import { runReportAuto } from "@/lib/hub/raporty/auto";
 import { collectReport } from "@/lib/hub/raporty/collect";
 import { seedReportDemo } from "@/lib/hub/raporty/demo";
-import { getReportView, listReportViews, saveReportFields, setRecipient, setReportAuto } from "@/lib/hub/raporty/repository";
+import { getReportView, listReportViews, setRecipient, setReportAuto } from "@/lib/hub/raporty/repository";
 import { totals } from "@/lib/hub/raporty/report";
 import { sendReport } from "@/lib/hub/raporty/send";
 
@@ -63,7 +63,7 @@ beforeEach(() => {
 afterAll(() => pg.close());
 
 describe("Сбор цифр", () => {
-  it("Meta без CRM: сумма точно из базы, заявки платформы, клиентов вписывает человек", async () => {
+  it("Meta без CRM: сумма точно из базы, заявки платформы, о новых клиентах честно «нет данных»", async () => {
     const { data } = await view("Barowo");
     const [sum] = await rows<{ spend: number; leads: number }>(
       `select sum(s.spend_grosze)::int as spend, sum(s.platform_leads)::int as leads from public.ad_spend s join hub.client_sources x on x.ad_account_id = s.ad_account_id
@@ -72,8 +72,7 @@ describe("Сбор цифр", () => {
     expect(data.ads[0]).toMatchObject({ key: "meta", coverage: "full", cur: { spend: sum.spend, leads: sum.leads } });
     expect(data.ads[0].daily).toHaveLength(7);
     expect(data.leads).toMatchObject({ basis: "platform", cur: sum.leads });
-    expect(data.newClients).toMatchObject({ basis: "manual", cur: 4 });
-    expect(data.organic.cur).toBe(3180);
+    expect(data.newClients).toBeNull();
     // Поиск Google запаздывает на 2–3 дня: это не ошибка, но день указан.
     expect(data.seo).toMatchObject({ coverage: "partial", problem: "delay", until: "2026-12-18", prev: null });
   });
@@ -82,7 +81,7 @@ describe("Сбор цифр", () => {
     const { data } = await view("Agent w Kapeluszu");
     expect(data.ads.map((a) => a.key)).toEqual(["meta", "google"]);
     expect(data.leads).toMatchObject({ basis: "crm", cur: 7, prev: 7 });
-    expect(data.newClients.basis).toBe("crm");
+    expect(data.newClients!.cur).toBeGreaterThanOrEqual(0);
     const spend = data.ads.reduce((n, a) => n + a.cur!.spend, 0);
     expect(totals(data).leadPrice!.cur).toEqual({ currency: "PLN", grosze: Math.round(spend / 7) });
   });
@@ -109,7 +108,7 @@ describe("Сбор цифр", () => {
   });
 
   it("ничего не подключено, только сайт, чужая фирма", async () => {
-    expect((await view("Moto Serwis Rumia")).data).toMatchObject({ ads: [], seo: { problem: "notConnected", cur: null }, leads: { cur: null }, newClients: { cur: null }, organic: { cur: null } });
+    expect((await view("Moto Serwis Rumia")).data).toMatchObject({ ads: [], seo: { problem: "notConnected", cur: null }, leads: { cur: null }, newClients: null });
     expect((await view("Kwiaciarnia Lila")).data).toMatchObject({ ads: [], seo: { cur: { clicks: expect.any(Number) } } });
     expect(await getReportView(db, { organizationId: STRANGER }, ids.Barowo, WEEK)).toBeNull();
     expect(await listReportViews(db, who(), WEEK)).toHaveLength(5);
@@ -119,6 +118,7 @@ describe("Сбор цифр", () => {
 describe("Доступ", () => {
   it("посторонний рапортов не видит, партнёр читает, но мимо сервера не пишет", async () => {
     await createUser(pg, STRANGER);
+    await pg.query("insert into hub.reports (organization_id, client_id, period_from, period_to) values ($1, $2, '2026-11-30', '2026-12-06')", [org, ids.Barowo]);
     expect(await pgAsUser(pg, STRANGER, () => rows("select id from hub.reports"))).toHaveLength(0);
     expect(await pgAsUser(pg, nikon, () => rows("select id from hub.reports"))).toHaveLength(1);
     await expect(pgAsUser(pg, nikon, () => rows("update hub.reports set status = 'sent'"))).rejects.toThrow();
@@ -172,7 +172,6 @@ describe("Отправка", () => {
 
     await pg.query("update public.ad_spend set spend_grosze = 1 where organization_id = $1", [org]);
     expect((await view("Barowo")).data).toEqual(v.data);
-    expect(await saveReportFields(db, who(), ids.Barowo, WEEK, { note: "x", organicReach: null, newClients: null })).toBe(false);
     expect(await send("Barowo")).toEqual({ ok: false, error: "gone" });
   });
 

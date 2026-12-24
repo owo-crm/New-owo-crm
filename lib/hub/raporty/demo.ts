@@ -116,10 +116,5 @@ export async function seedReportDemo(tx: Queryable, now = new Date()) {
     "update hub.client_contacts set gets_reports = true where organization_id = $1 and client_id = any($2::uuid[]) and email <> ''",
     [org, [barowo, agent, fala]],
   );
-  const { from, to } = lastPeriod("week", today);
-  await tx.query(
-    `insert into hub.reports (organization_id, client_id, period_from, period_to, note, organic_reach, new_clients) values ($1, $2, $3, $4, $5, 3180, 4)`,
-    [org, barowo, from, to, "Najlepiej działała kampania weselna. W tym tygodniu dokładamy do niej nową rolkę z realizacji."],
-  );
   return true;
 }

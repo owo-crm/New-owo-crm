@@ -7,7 +7,7 @@ import { t } from "@/lib/i18n";
 import { warsawDay } from "../poczta/time";
 import { requireHub } from "../session";
 import { isOver, periodFrom } from "./report";
-import { saveReportFields, setRecipient, setReportAuto } from "./repository";
+import { setRecipient, setReportAuto } from "./repository";
 import { sendReport } from "./send";
 
 /** Действия страницы «Przygotuj raport». Каждое проверяет вход и данные. */
@@ -20,16 +20,6 @@ const answer = (ok: boolean): Result => {
 
 const target = z.object({ clientId: z.uuid(), kind: z.enum(["week", "month"]), from: z.iso.date() });
 export type ReportTarget = z.infer<typeof target>;
-const number = z.number().int().min(0).max(2_000_000_000).nullable();
-const fields = z.object({ note: z.string().trim().max(2000), organicReach: number, newClients: number });
-
-export async function saveReportAction(where: ReportTarget, input: z.infer<typeof fields>): Promise<Result> {
-  const who = await requireHub();
-  const { clientId, kind, from } = target.parse(where);
-  const parsed = fields.safeParse(input);
-  return answer(parsed.success && (await saveReportFields(getDb(), who, clientId, periodFrom(kind, from), parsed.data)));
-}
-
 export async function setRecipientAction(clientId: string, contactId: string, on: boolean): Promise<Result> {
   const who = await requireHub();
   return answer(await setRecipient(getDb(), who, z.uuid().parse(clientId), z.uuid().parse(contactId), z.boolean().parse(on)));

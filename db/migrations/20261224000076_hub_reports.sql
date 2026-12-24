@@ -21,11 +21,6 @@ create table hub.reports (
   period_to        date not null,
   -- unknown: связь оборвалась посреди отправки, письмо могло уйти. Само не повторяется.
   status           text not null default 'draft' check (status in ('draft', 'sending', 'sent', 'unknown')),
-  -- Несколько слов от партнёра в начале письма.
-  note             text not null default '' check (char_length(note) <= 2000),
-  -- Вписывает партнёр. null = данных нет, и рапорт так и говорит: ноль означал бы «никого».
-  organic_reach    integer check (organic_reach >= 0),
-  new_clients      integer check (new_clients >= 0),
   data             jsonb,
   -- Номер попытки: из него ключ Resend, который не даёт одному письму уйти дважды.
   attempt          integer not null default 0,

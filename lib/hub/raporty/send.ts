@@ -48,7 +48,7 @@ export async function sendReport(db: Database, env: Env, input: Input, request: 
       await release(db, claimed.id, "draft");
       return fail("empty");
     }
-    const letter = reportLetter({ data, clientName: view.client.name, note: claimed.note, recipients: to, profile, assets: ASSETS });
+    const letter = reportLetter({ data, clientName: view.client.name, recipients: to, profile, assets: ASSETS });
     const files = await Promise.all(pdfSources(data).map(async (s) => ({ name: PDF_NAMES[s], content: await reportPdf(data, s, view.client.name) })));
     const from = parseAddresses(reportsFrom(env))[0];
     let externalId: string | null = null;
@@ -80,7 +80,7 @@ export async function sendReport(db: Database, env: Env, input: Input, request: 
   }
 }
 
-type Claimed = { id: string; attempt: number; note: string; data: ReportData };
+type Claimed = { id: string; attempt: number; data: ReportData };
 
 /** Берёт рапорт в работу. Второе нажатие и фоновая рассылка его уже не возьмут. */
 async function claim(db: Database, { organizationId, clientId, period }: Input): Promise<Claimed | null> {
@@ -94,7 +94,7 @@ async function claim(db: Database, { organizationId, clientId, period }: Input):
           or (r.status = 'sending' and r.sending_at < now() - interval '10 minutes')
           or (r.status = 'sent' and (select m.status from hub.mail_messages m where m.organization_id = r.organization_id and m.thread_id = r.thread_id
                                       order by m.sent_at desc limit 1) = 'bounced')
-     returning id, attempt, note`,
+     returning id, attempt`,
     [organizationId, clientId, period.from, period.to],
   );
   if (!row) return null;

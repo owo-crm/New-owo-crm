@@ -14,7 +14,7 @@ const ads = (patch: Partial<AdsSource> = {}): AdsSource => ({
 const noSite: ReportData["seo"] = { key: "search_console", coverage: "none", problem: "notConnected", detail: null, until: null, cur: null, prev: null, daily: [] };
 const data = (patch: Partial<ReportData> = {}): ReportData => ({
   period, ads: [ads()], manualSpend: false, seo: noSite, leads: { basis: "platform", cur: 20, prev: 16 },
-  newClients: { basis: "manual", cur: null, prev: null }, organic: { cur: null, prev: null }, ...patch,
+  newClients: null, ...patch,
 });
 const row = (d: ReportData, key: string) => reportRows(d).find((r) => r.key === key)!;
 const profile = { email: "ivan@owoads.com", firstName: "Ivan", lastName: "Test", title: "", phone: "" };
@@ -58,7 +58,7 @@ describe("Итоги", () => {
     }
   });
   it("настоящий ноль остаётся нулём", () => {
-    const zero = data({ ads: [ads({ cur: { spend: 0, impressions: 0, clicks: 0, leads: 0 } })], leads: { basis: "platform", cur: 0, prev: null }, newClients: { basis: "crm", cur: 0, prev: 2 } });
+    const zero = data({ ads: [ads({ cur: { spend: 0, impressions: 0, clicks: 0, leads: 0 } })], leads: { basis: "platform", cur: 0, prev: null }, newClients: { cur: 0, prev: 2 } });
     expect(row(zero, "spend")).toMatchObject({ missing: false });
     expect(row(zero, "spend").value).toMatch(/^0\s*zł$/);
     expect(row(zero, "newClients")).toMatchObject({ missing: false, value: "0" });
@@ -95,14 +95,14 @@ describe("Итоги", () => {
 
 describe("Письмо и PDF", () => {
   it("один рапорт на все источники, чужой текст не становится разметкой", () => {
-    const letter = reportLetter({ data: data(), clientName: "<b>Fala</b>", note: "Uwaga <script>x</script>", recipients: [{ name: "Marta Wiśniewska" }], profile, assets: "/hub" });
+    const letter = reportLetter({ data: data(), clientName: "<b>Fala</b><script>x</script>", recipients: [{ name: "Marta Wiśniewska" }], profile, assets: "/hub" });
     expect(letter.subject).toBe("Raport tygodniowy, 14–20 grudnia");
     expect(letter.html).toContain("Marto");
     expect(letter.html).not.toContain("<script>");
     expect(letter.html).not.toContain("<b>Fala");
     expect(letter.text).toContain("meta-ads.pdf");
     expect(letter.text).not.toContain("google-ads.pdf");
-    const two = reportLetter({ data: data(), clientName: "Fala", note: "", recipients: [{ name: "Marta" }, { name: "Paweł" }], profile, assets: "/hub" });
+    const two = reportLetter({ data: data(), clientName: "Fala", recipients: [{ name: "Marta" }, { name: "Paweł" }], profile, assets: "/hub" });
     expect(two.text).not.toMatch(/Marto|Pawle/);
   });
   it("PDF собирается с польскими буквами, длинный список кампаний переходит на новую страницу", async () => {

@@ -15,7 +15,6 @@ type Account = {
   /** День по Варшаве, до которого данные точно загружены, и последний день с цифрами. */
   covered: string | null; last: string | null;
 };
-type Manual = { organicReach: number | null; newClients: number | null };
 
 export async function collectReport(db: Database, organizationId: string, clientId: string, period: Period): Promise<ReportData | null> {
   const kind = kindOf(period) === "month" ? "month" : "week";
@@ -43,27 +42,15 @@ export async function collectReport(db: Database, organizationId: string, client
     // CRM видит заявки из рекламы → считаем по ней, как в самой CRM. Основа одна для обоих периодов, иначе сравнение ложное.
     const useCrm = Boolean(crm && crm.adLeads.cur + crm.adLeads.prev > 0);
     const compare = ads.every((a) => a.coverage === "full" && a.prev);
-    const [now, then] = [await readManual(tx, organizationId, clientId, period), await readManual(tx, organizationId, clientId, before)];
     return {
       period, ads, seo, manualSpend: await hasManualSpend(tx, client.crm, period),
       leads: useCrm
         ? { basis: "crm", cur: known.length ? crm!.adLeads.cur : null, prev: known.length && compare ? crm!.adLeads.prev : null }
         : { basis: "platform", cur: platform("cur"), prev: compare ? platform("prev") : null },
-      newClients: crm
-        ? { basis: "crm", cur: crm.won.cur, prev: client.crmFrom && client.crmFrom <= before.from ? crm.won.prev : null }
-        : { basis: "manual", cur: now?.newClients ?? null, prev: then?.newClients ?? null },
-      organic: { cur: now?.organicReach ?? null, prev: then?.organicReach ?? null },
+      newClients: crm && { cur: crm.won.cur, prev: client.crmFrom && client.crmFrom <= before.from ? crm.won.prev : null },
     };
   });
 }
-
-const readManual = (tx: Queryable, organizationId: string, clientId: string, p: Period) =>
-  one<Manual>(
-    tx,
-    `select organic_reach as "organicReach", new_clients as "newClients" from hub.reports
-      where organization_id = $1 and client_id = $2 and period_from = $3 and period_to = $4`,
-    [organizationId, clientId, p.from, p.to],
-  );
 
 /** Есть CRM → все её аккаунты (и подключённые раньше, чем появился Hub). Нет CRM → только привязанные к клиенту. */
 async function listAccounts(tx: Queryable, organizationId: string, clientId: string, crm: string | null, period: Period, before: Period) {

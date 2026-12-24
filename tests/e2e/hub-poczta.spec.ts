@@ -112,7 +112,7 @@ test("Poczta: ответ, план, новое письмо, шаблон", asyn
   await expect(timeline.getByRole("link", { name: /google-ads\.pdf/ })).toBeVisible();
   await noOverflow(page);
 
-  // Свой рапорт: данные из источников, слово от нас, предпросмотр, отправка с подтверждением. Каждый проект берёт свою неделю.
+  // Свой рапорт: данные только из источников, предпросмотр, отправка с подтверждением. Каждый проект берёт свою неделю.
   await page.goto("/poczta?f=raporty");
   await page.getByRole("link", { name: "Przygotuj raport" }).click();
   await expect(page.getByRole("button", { name: "Późniejszy okres" })).toBeDisabled();
@@ -121,11 +121,10 @@ test("Poczta: ответ, план, новое письмо, шаблон", asyn
   await page.getByRole("list", { name: "Klienci" }).getByRole("link", { name: /^Barowo/ }).click();
   const report = page.getByRole("article", { name: "Barowo" });
   const preview = report.frameLocator("iframe");
-  await report.getByLabel("Zasięg organiczny").fill("12 400");
-  await report.getByLabel("Kilka słów od Ciebie").fill(`Notatka ${testInfo.project.name}`);
-  await report.getByLabel("Nowi klienci").click();
-  await expect(preview.getByText(`Notatka ${testInfo.project.name}`)).toBeVisible();
-  await expect(preview.getByText(/^12\s400$/)).toBeVisible();
+  // Вручную в рапорт ничего не вписывают: полей нет, чего нет в источниках, то «brak danych».
+  await expect(report.getByRole("textbox")).toHaveCount(0);
+  await expect(preview.getByText("Wydatki na reklamę")).toBeVisible();
+  await expect(preview.getByText("brak danych")).toHaveCount(2);
   await expect(report.getByRole("checkbox", { name: "Wysyłaj co poniedziałek o 8:00" })).not.toBeChecked();
   const href = await report.getByRole("link", { name: "Otwórz meta-ads.pdf" }).getAttribute("href");
   const file = await page.request.get(href!);

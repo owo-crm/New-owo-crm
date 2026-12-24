@@ -39,8 +39,7 @@ export function reportRows(data: ReportData): ReportRow[] {
     : sum.leadPriceProblem === "noLeads" ? { ...row("leadPrice", null, [t("hub.report.notes.noLeads")]), value: t("hub.report.noLeads") }
     : row("leadPrice", null, sum.leadPriceProblem === "currencies" || sum.leadPriceProblem === "partial" ? [t(`hub.report.notes.${sum.leadPriceProblem}`), ...leadNote] : []);
 
-  const { newClients, organic, seo } = data;
-  const number = (v: number | null) => (v === null ? null : count(v));
+  const { newClients, seo } = data;
   const seoNotes = seo.cur
     ? [
         ...before(seo.prev && count(seo.prev.clicks)),
@@ -54,8 +53,9 @@ export function reportRows(data: ReportData): ReportRow[] {
   return [
     row("spend", sum.spend && monies(sum.spend.cur), spendNotes),
     price,
-    row("newClients", number(newClients.cur), newClients.cur === null ? [t("hub.report.notes.newClients")] : before(number(newClients.prev))),
-    row("organic", number(organic.cur), organic.cur === null ? [t("hub.report.notes.organic")] : [...before(number(organic.prev)), t("hub.report.notes.organicUnit")]),
+    row("newClients", newClients && count(newClients.cur), newClients ? before(newClients.prev === null ? null : count(newClients.prev)) : [t("hub.report.notes.newClients")]),
+    // Источника охвата постов ещё нет, а вручную в рапорт ничего не вписываем.
+    row("organic", null, [t("hub.report.notes.organic")]),
     row("search", seo.cur && count(seo.cur.clicks), seoNotes),
   ];
 }
@@ -79,7 +79,7 @@ function table(rows: ReportRow[]) {
 }
 
 export function reportLetter(input: {
-  data: ReportData; clientName: string; note: string; recipients: { name: string }[]; profile: Sender; assets: string;
+  data: ReportData; clientName: string; recipients: { name: string }[]; profile: Sender; assets: string;
 }) {
   const { data } = input;
   const kind = reportKind(data.period);
@@ -90,13 +90,13 @@ export function reportLetter(input: {
   const files = pdfSources(data).map((s) => PDF_NAMES[s]);
   const attached = files.length ? t(files.length > 1 ? "hub.report.attached" : "hub.report.attachedOne", { files: files.join(", ") }) : "";
   const html = letterHtml({
-    bodyHtml: textToHtml([greeting, intro, input.note].filter(Boolean).join("\n\n")),
+    bodyHtml: textToHtml([greeting, intro].join("\n\n")),
     after: table(rows) + (attached && `<p style="margin:0;font-size:17px;line-height:29px;color:#1C1C22">${escapeHtml(attached)}</p>`),
     profile: input.profile, assets: input.assets,
     labels: { phone: t("hub.signature.phone"), title: t("hub.signature.title"), cities: t("hub.signature.cities") },
   });
   const bodyHtml = textToHtml(
-    [greeting, intro, input.note, rows.map((r) => `${r.label}: ${r.value}`).join("\n"), attached].filter(Boolean).join("\n\n"),
+    [greeting, intro, rows.map((r) => `${r.label}: ${r.value}`).join("\n"), attached].filter(Boolean).join("\n\n"),
   );
   return { subject: reportSubject(data.period), html, bodyHtml, text: htmlToText(bodyHtml), rows };
 }

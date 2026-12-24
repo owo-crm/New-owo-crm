@@ -1,26 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, FileText, Send } from "lucide-react";
 import { buildHref, listHref } from "@/lib/hub/poczta/href";
 import { messageTime } from "@/lib/hub/poczta/time";
-import { saveReportAction, sendReportAction, setRecipientAction, setReportAutoAction } from "@/lib/hub/raporty/actions";
-import { count, gaps, hasNumbers, PDF_NAMES, type AdsSource, type ReportKind, type SeoSource, type SourceKey } from "@/lib/hub/raporty/report";
+import { sendReportAction, setRecipientAction, setReportAutoAction } from "@/lib/hub/raporty/actions";
+import { gaps, hasNumbers, PDF_NAMES, type AdsSource, type ReportKind, type SeoSource, type SourceKey } from "@/lib/hub/raporty/report";
 import type { ReportView } from "@/lib/hub/raporty/repository";
 import { Modal, useToast } from "../ui";
 import { fill, personName, useMail } from "./context";
 import { LetterFrame } from "./editor";
 
 const day = (iso: string) => new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", day: "numeric", month: "long" }).format(new Date(`${iso}T00:00:00Z`));
-/** «12 400» → 12400, пусто → null, остальное → undefined. */
-const parseNumber = (text: string) => {
-  const clean = text.replace(/\s/g, "");
-  if (!clean) return null;
-  return /^\d{1,9}$/.test(clean) ? Number(clean) : undefined;
-};
-const shown = (n: number | null) => (n === null ? "" : count(n));
-
 type Props = {
   view: ReportView; kind: ReportKind; subject: string; letter: string; files: SourceKey[];
   /** Рапорт за тот же период, который ушёл не отсюда. */
@@ -38,7 +30,6 @@ export function BuildReport({ view, kind, subject, letter, files, elsewhere }: P
   const done = view.status === "sent";
   const locked = done || view.status === "sending";
   const to = recipients.filter((r) => r.on);
-  const form = useFields(view, target, locked);
   const autoBy = team.find((p) => p.userId === client.autoBy);
   const run = (work: () => Promise<{ ok: true } | { ok: false; error: string }>, message?: string) =>
     start(async () => {
@@ -47,11 +38,10 @@ export function BuildReport({ view, kind, subject, letter, files, elsewhere }: P
       else if (message) toast(message);
       setConfirm(null);
     });
-  const ask = async () => {
-    // Последняя правка должна попасть в письмо.
+  const ask = () => {
     if (!to.length) return toast(c.errors.recipients);
     if (!hasNumbers(data)) return toast(c.errors.empty);
-    if (await form.flush()) setConfirm("send");
+    setConfirm("send");
   };
   const send = () =>
     start(async () => {
@@ -64,7 +54,7 @@ export function BuildReport({ view, kind, subject, letter, files, elsewhere }: P
     ...(data.ads.length ? data.ads.map((source) => ({ key: source.key, source })) : [{ key: "ads" as const, source: null }]),
     { key: "search_console", source: data.seo },
   ];
-  const missing = [...(data.ads.length ? [] : [c.sources.ads]), ...gaps(data).map((s) => c.sources[s.key])];
+  const missing = [...(data.ads.length ? [] : [c.sources.ads]), ...gaps(data).map((s) => c.sources[s.key]), ...(data.newClients ? [] : [c.newClients]), c.organic];
 
   const notice: { text: string; tone: "ok" | "hold" | "urgent"; thread?: string | null } | null =
     done && view.bounced ? { text: c.states.bounced, tone: "urgent", thread: view.threadId }
@@ -104,33 +94,13 @@ export function BuildReport({ view, kind, subject, letter, files, elsewhere }: P
             <Section id="build-data" title={c.data}>
               <ul className="divide-y divide-line border-y border-line">
                 {sources.map(({ key, source }) => <SourceRow key={key} name={c.sources[key]} source={source} target={target} />)}
+                <Extra name={c.newClients} ok={data.newClients !== null} text={data.newClients ? null : c.newClientsNone}>
+                  {!data.newClients && <Link href={`/klienci/${client.id}#sources`} className="hub-btn">{c.assignCrm}</Link>}
+                </Extra>
+                <Extra name={c.organic} ok={false} text={c.organicNone} />
               </ul>
               {data.manualSpend && <p className="hub-hint">{c.manualSpend}</p>}
               {data.leads.cur !== null && <p className="hub-hint">{c.leads[data.leads.basis]}</p>}
-            </Section>
-
-            <Section id="build-hand" title={c.byHand}>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <NumberField id="organic" label={c.organic} hint={c.organicHint} value={form.values.organic} error={c.numberInvalid} disabled={locked}
-                  onChange={(organic) => form.set({ organic })} onBlur={() => void form.flush()} />
-                {data.newClients.basis === "crm" ? (
-                  <div>
-                    <p className="hub-label">{c.newClients}</p>
-                    <p className="flex min-h-10 items-center">{fill(c.newClientsCrm, { n: count(data.newClients.cur ?? 0) })}</p>
-                  </div>
-                ) : (
-                  <NumberField id="new-clients" label={c.newClients} hint={c.newClientsHint} value={form.values.clients} error={c.numberInvalid} disabled={locked}
-                    onChange={(clients) => form.set({ clients })} onBlur={() => void form.flush()} />
-                )}
-              </div>
-              <div className="mt-5">
-                <label htmlFor="build-note" className="hub-label">{c.note}</label>
-                <textarea
-                  id="build-note" rows={4} maxLength={2000} className="hub-input" placeholder={c.notePlaceholder} disabled={locked} aria-describedby="build-note-hint"
-                  value={form.values.note} onChange={(e) => form.set({ note: e.target.value })} onBlur={() => void form.flush()}
-                />
-                <p id="build-note-hint" className="hub-hint">{form.saving ? c.saving : c.noteHint}</p>
-              </div>
             </Section>
 
             <Section id="build-to" title={c.recipients}>
@@ -236,6 +206,23 @@ function SourceRow({ name, source, target }: { name: string; source: AdsSource |
   );
 }
 
+/** Цифра, у которой нет своего PDF: новые клиенты, органика. */
+function Extra({ name, ok, text, children }: { name: string; ok: boolean; text: string | null; children?: ReactNode }) {
+  const c = useMail().copy.build;
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+      <div className="min-w-0 flex-1 basis-[220px]">
+        <p className="flex flex-wrap items-center gap-2">
+          <span className="font-semibold">{name}</span>
+          <span className="hub-chip" data-tone={ok ? "ok" : undefined}>{ok ? c.coverage.full : c.coverage.none}</span>
+        </p>
+        {text && <p className="mt-1 text-[13px] break-words text-ink-soft">{text}</p>}
+      </div>
+      {children}
+    </li>
+  );
+}
+
 function Check({ on, onChange, disabled, children }: { on: boolean; onChange: (on: boolean) => void; disabled: boolean; children: ReactNode }) {
   return (
     <label className="flex min-h-10 cursor-pointer items-center gap-3">
@@ -243,64 +230,4 @@ function Check({ on, onChange, disabled, children }: { on: boolean; onChange: (o
       <span className="min-w-0">{children}</span>
     </label>
   );
-}
-
-function NumberField({ id, label, hint, error, value, disabled, onChange, onBlur }: {
-  id: string; label: string; hint: string; error: string; value: string; disabled: boolean; onChange: (value: string) => void; onBlur: () => void;
-}) {
-  const invalid = parseNumber(value) === undefined;
-  return (
-    <div>
-      <label htmlFor={id} className="hub-label">{label}</label>
-      <input
-        id={id} inputMode="numeric" autoComplete="off" className="hub-input tabular-nums" value={value} disabled={disabled} aria-invalid={invalid} aria-describedby={`${id}-hint`}
-        onChange={(e) => onChange(e.target.value)} onBlur={onBlur}
-      />
-      <p id={`${id}-hint`} className={invalid ? "hub-error" : "hub-hint"}>{invalid ? error : hint}</p>
-    </div>
-  );
-}
-
-/** Поля сохраняются сами: через секунду после правки или при выходе из поля. Предпросмотр обновляется следом. */
-function useFields(view: ReportView, target: { clientId: string; kind: ReportKind; from: string }, locked: boolean) {
-  const { copy } = useMail();
-  const toast = useToast();
-  const [values, setValues] = useState({ note: view.note, organic: shown(view.organicReach), clients: shown(view.newClients) });
-  const [saving, setSaving] = useState(false);
-  const latest = useRef(values);
-  const stored = useRef(JSON.stringify(values));
-  const queue = useRef<Promise<boolean>>(Promise.resolve(true));
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  const save = async () => {
-    const current = latest.current;
-    const text = JSON.stringify(current);
-    if (locked || text === stored.current) return true;
-    const [organicReach, newClients] = [parseNumber(current.organic), parseNumber(current.clients)];
-    if (organicReach === undefined || newClients === undefined) return false;
-    setSaving(true);
-    const r = await saveReportAction(target, { note: current.note, organicReach, newClients }).catch(() => ({ ok: false as const, error: copy.build.errors.save }));
-    setSaving(false);
-    if (r.ok) stored.current = text;
-    else toast(r.error);
-    return r.ok;
-  };
-  // По очереди: поздний ответ старой правки не перезапишет новую.
-  const flush = () => {
-    clearTimeout(timer.current);
-    return (queue.current = queue.current.then(save));
-  };
-  const set = (patch: Partial<typeof values>) => {
-    latest.current = { ...latest.current, ...patch };
-    setValues(latest.current);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => void flush(), 1000);
-  };
-  const last = useRef(flush);
-  useEffect(() => {
-    last.current = flush;
-  });
-  // Перешли к другому клиенту раньше, чем прошла секунда: правка не пропадает.
-  useEffect(() => () => void last.current(), []);
-  return { flush, saving, values, set };
 }

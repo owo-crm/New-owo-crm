@@ -2638,16 +2638,8 @@
           "crm": "Leady do ceny leada liczymy z CRM klienta.",
           "platform": "Leady do ceny leada liczymy według platform reklamowych."
         },
-        "byHand": "Do wpisania",
         "organic": "Zasięg organiczny",
-        "organicHint": "Ile osób zobaczyło posty bez reklamy. Puste pole to w raporcie „brak danych”.",
         "newClients": "Nowi klienci",
-        "newClientsHint": "CRM klienta nie jest podłączony do Hub, więc wpisz liczbę od klienta.",
-        "newClientsCrm": "{n}, policzone w CRM klienta.",
-        "numberInvalid": "Wpisz liczbę całkowitą.",
-        "note": "Kilka słów od Ciebie",
-        "noteHint": "Trafi na początek wiadomości, przed liczby.",
-        "notePlaceholder": "Co się zmieniło i co robimy dalej?",
         "recipients": "Odbiorcy",
         "noContacts": "Klient nie ma kontaktu z adresem e-mail.",
         "addContact": "Dodaj kontakt",
@@ -2665,7 +2657,6 @@
           "recipients": "Automat nie wysłał raportu, bo nikt nie jest zaznaczony jako odbiorca.",
           "send": "Automat próbował wysłać raport, ale się nie udało. Spróbuje ponownie za godzinę."
         },
-        "saving": "Zapisuję…",
         "preview": "Podgląd wiadomości",
         "send": "Wyślij",
         "sendAgain": "Wyślij ponownie",
@@ -2697,7 +2688,10 @@
           "unknown": "Połączenie przerwało się w trakcie wysyłki i nie wiadomo, czy raport wyszedł. Sprawdź go w Raportach.",
           "save": "Nie udało się zapisać. Spróbuj ponownie."
         },
-        "autoBy": "Podpisuje: {name}"
+        "autoBy": "Podpisuje: {name}",
+        "newClientsNone": "CRM klienta nie jest przypisany. W raporcie będzie „brak danych”.",
+        "organicNone": "Profile na Facebooku i Instagramie nie są jeszcze podłączone. W raporcie będzie „brak danych”.",
+        "assignCrm": "Przypisz CRM"
       }
     },
     "report": {
@@ -2742,8 +2736,7 @@
         "crmLeads": "Leady z reklam w CRM: {n}.",
         "platformLeads": "Leady z reklam: {n}.",
         "newClients": "Nie mamy informacji o nowych klientach z tego okresu.",
-        "organicUnit": "Tyle osób zobaczyło posty bez reklamy.",
-        "organic": "Nie mamy danych o zasięgu postów z tego okresu.",
+        "organic": "Profile w mediach społecznościowych nie są jeszcze podłączone.",
         "siteNotConnected": "Strona nie jest jeszcze podłączona do Google Search Console.",
         "delay": "Google podaje dane z opóźnieniem, tu do {day}.",
         "delayAll": "Google nie podał jeszcze danych za ten okres.",
