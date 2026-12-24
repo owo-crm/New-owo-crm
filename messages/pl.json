@@ -2143,7 +2143,43 @@
       "team": "Zespół",
       "you": "Ty",
       "waiting": "Czeka na pierwsze logowanie",
-      "soon": "Zadania i wiadomości pojawią się tutaj w kolejnych krokach."
+      "scope": {
+        "label": "Czyje sprawy",
+        "mine": "Moje",
+        "team": "Zespół"
+      },
+      "jump": "Przejdź do sekcji",
+      "tasks": {
+        "title": "Zadania",
+        "short": "Zadania",
+        "all": "Wszystkie zadania",
+        "progress": "Zrobione dziś: {done} z {all}",
+        "empty": "Na dziś nie masz zadań",
+        "emptyTeam": "Zespół nie ma zadań na dziś",
+        "done": "Wszystko na dziś zrobione",
+        "doneText": "Zamknięte dziś: {n}"
+      },
+      "mail": {
+        "title": "Czekają na odpowiedź",
+        "short": "Maile",
+        "all": "Otwórz pocztę",
+        "more": "Pokaż wszystkie ({n})",
+        "handled": "Nie wymaga odpowiedzi: {subject}",
+        "empty": "Wszystkim odpisane",
+        "off": "Podłącz skrzynkę, a zobaczysz tu maile do odpowiedzi",
+        "connect": "Połącz skrzynkę"
+      },
+      "clients": {
+        "title": "Stoją w miejscu",
+        "short": "Klienci",
+        "all": "Wszyscy klienci",
+        "hint": "Co najmniej {n} dni na tym samym etapie",
+        "days": "{n} dni",
+        "empty": "Nikt nie utknął w drodze do startu",
+        "none": "Nie ma jeszcze klientów"
+      },
+      "call": "Zadzwoń: {name}",
+      "write": "Napisz: {name}"
     },
     "profile": {
       "title": "Profil",
