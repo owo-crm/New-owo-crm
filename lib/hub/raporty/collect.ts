@@ -45,8 +45,8 @@ export async function collectReport(db: Database, organizationId: string, client
     return {
       period, ads, seo, manualSpend: await hasManualSpend(tx, client.crm, period),
       leads: useCrm
-        ? { basis: "crm", cur: known.length ? crm!.adLeads.cur : null, prev: known.length && compare ? crm!.adLeads.prev : null }
-        : { basis: "platform", cur: platform("cur"), prev: compare ? platform("prev") : null },
+        ? { basis: "crm", cur: known.length ? crm!.adLeads.cur : null, prev: known.length && compare ? crm!.adLeads.prev : null, daily: known.length ? crm!.daily : [] }
+        : { basis: "platform", cur: platform("cur"), prev: compare ? platform("prev") : null, daily: byDay(known) },
       newClients: crm && { cur: crm.won.cur, prev: client.crmFrom && client.crmFrom <= before.from ? crm.won.prev : null },
     };
   });
@@ -177,20 +177,47 @@ async function readSeo(tx: Queryable, accounts: Account[], period: Period, befor
   };
 }
 
-/** Заявки из рекламы по правилу CRM (utm_campaign = кампания) и клиенты, которые в этом периоде перешли на этап «wygrane». */
+/** Дни, за которые цифры есть у всех загруженных источников: иначе день без одного из них выглядел бы слабым. */
+function byDay(ads: AdsSource[]) {
+  if (!ads.length) return [];
+  const [first, ...rest] = ads;
+  return first.daily.flatMap(({ day, leads }) => {
+    const others = rest.map((a) => a.daily.find((d) => d.day === day));
+    return others.every(Boolean) ? [{ day, leads: others.reduce((n, d) => n + d!.leads, leads) }] : [];
+  });
+}
+
+/**
+ * Заявки из рекламы по правилу ads_report в CRM (utm_campaign = название или id кампании с расходом за период),
+ * но по дням. И клиенты, которые в этом периоде перешли на этап «wygrane».
+ */
 async function readCrm(tx: Queryable, crm: string, period: Period, before: Period) {
-  const read = async (p: Period) =>
-    (await one<{ leads: number; won: number }>(
-      tx,
-      `select (public.ads_report($1, $2::date, $3::date + 1)->>'crm_leads')::int as leads,
-              (select count(*)::int from public.leads l
-                 join public.pipeline_stages st on st.organization_id = l.organization_id and st.key = l.stage_key and st.kind = 'won'
-                where l.organization_id = $1 and l.deleted_at is null
-                  and (coalesce((select max(e.created_at) from public.lead_events e
-                                  where e.organization_id = l.organization_id and e.lead_id = l.id and e.type = 'stage_changed'), l.created_at)
-                       at time zone 'Europe/Warsaw')::date between $2::date and $3::date) as won`,
+  const byDate = async (p: Period) => {
+    const { rows } = await tx.query<{ day: string; leads: number }>(
+      `with campaigns as (
+         select lower(campaign_name) as key from public.ad_spend where organization_id = $1 and date between $2 and $3
+         union select lower(campaign_id) from public.ad_spend where organization_id = $1 and date between $2 and $3)
+       select (l.created_at at time zone 'Europe/Warsaw')::date as day, count(*)::int as leads from public.leads l
+        where l.organization_id = $1 and l.deleted_at is null and lower(l.utm->>'campaign') in (select key from campaigns where key <> '')
+          and (l.created_at at time zone 'Europe/Warsaw')::date between $2::date and $3::date
+        group by 1`,
       [crm, p.from, p.to],
-    ))!;
-  const [cur, prev] = [await read(period), await read(before)];
-  return { adLeads: { cur: cur.leads, prev: prev.leads }, won: { cur: cur.won, prev: prev.won } };
+    );
+    const found = new Map(rows.map((r) => [r.day, r.leads]));
+    return periodDays(p).map((day) => ({ day, leads: found.get(day) ?? 0 }));
+  };
+  const won = async (p: Period) =>
+    (await one<{ won: number }>(
+      tx,
+      `select count(*)::int as won from public.leads l
+         join public.pipeline_stages st on st.organization_id = l.organization_id and st.key = l.stage_key and st.kind = 'won'
+        where l.organization_id = $1 and l.deleted_at is null
+          and (coalesce((select max(e.created_at) from public.lead_events e
+                          where e.organization_id = l.organization_id and e.lead_id = l.id and e.type = 'stage_changed'), l.created_at)
+               at time zone 'Europe/Warsaw')::date between $2::date and $3::date`,
+      [crm, p.from, p.to],
+    ))!.won;
+  const [cur, prev] = [await byDate(period), await byDate(before)];
+  const total = (days: { leads: number }[]) => days.reduce((n, d) => n + d.leads, 0);
+  return { daily: cur, adLeads: { cur: total(cur), prev: total(prev) }, won: { cur: await won(period), prev: await won(before) } };
 }

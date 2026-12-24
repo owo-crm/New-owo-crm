@@ -54,7 +54,7 @@ export function BuildReport({ view, kind, subject, letter, files, elsewhere }: P
     ...(data.ads.length ? data.ads.map((source) => ({ key: source.key, source })) : [{ key: "ads" as const, source: null }]),
     { key: "search_console", source: data.seo },
   ];
-  const missing = [...(data.ads.length ? [] : [c.sources.ads]), ...gaps(data).map((s) => c.sources[s.key]), ...(data.newClients ? [] : [c.newClients]), c.organic];
+  const missing = [...(data.ads.length ? [] : [c.sources.ads]), ...gaps(data).map((s) => c.sources[s.key]), ...(data.newClients ? [] : [c.newClients])];
 
   const notice: { text: string; tone: "ok" | "hold" | "urgent"; thread?: string | null } | null =
     done && view.bounced ? { text: c.states.bounced, tone: "urgent", thread: view.threadId }
@@ -97,7 +97,6 @@ export function BuildReport({ view, kind, subject, letter, files, elsewhere }: P
                 <Extra name={c.newClients} ok={data.newClients !== null} text={data.newClients ? null : c.newClientsNone}>
                   {!data.newClients && <Link href={`/klienci/${client.id}#sources`} className="hub-btn">{c.assignCrm}</Link>}
                 </Extra>
-                <Extra name={c.organic} ok={false} text={c.organicNone} />
               </ul>
               {data.manualSpend && <p className="hub-hint">{c.manualSpend}</p>}
               {data.leads.cur !== null && <p className="hub-hint">{c.leads[data.leads.basis]}</p>}
@@ -206,7 +205,7 @@ function SourceRow({ name, source, target }: { name: string; source: AdsSource |
   );
 }
 
-/** Цифра, у которой нет своего PDF: новые клиенты, органика. */
+/** Цифра, у которой нет своего PDF: новые клиенты. */
 function Extra({ name, ok, text, children }: { name: string; ok: boolean; text: string | null; children?: ReactNode }) {
   const c = useMail().copy.build;
   return (

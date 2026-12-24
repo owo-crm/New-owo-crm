@@ -123,8 +123,8 @@ test("Poczta: ответ, план, новое письмо, шаблон", asyn
   const preview = report.frameLocator("iframe");
   // Вручную в рапорт ничего не вписывают: полей нет, чего нет в источниках, то «brak danych».
   await expect(report.getByRole("textbox")).toHaveCount(0);
-  await expect(preview.getByText("Wydatki na reklamę")).toBeVisible();
-  await expect(preview.getByText("brak danych")).toHaveCount(2);
+  await expect(preview.getByText("NOWE LEADY Z REKLAM")).toBeVisible();
+  await expect(preview.getByText("brak danych")).toHaveCount(1);
   await expect(report.getByRole("checkbox", { name: "Wysyłaj co poniedziałek o 8:00" })).not.toBeChecked();
   const href = await report.getByRole("link", { name: "Otwórz meta-ads.pdf" }).getAttribute("href");
   const file = await page.request.get(href!);
@@ -137,5 +137,5 @@ test("Poczta: ответ, план, новое письмо, шаблон", asyn
   await confirm.getByRole("button", { name: "Wyślij", exact: true }).click();
   await expect(page.getByText("To dane przykładowe, nic nie wyszło.")).toBeVisible();
   await report.getByRole("link", { name: "Zobacz w Raportach" }).click();
-  await expect(page.getByRole("article", { name: "Barowo" }).getByText(/Wydatki na reklamę/)).toBeVisible();
+  await expect(page.getByRole("article", { name: "Barowo" }).getByText(/Nowe leady z reklam/)).toBeVisible();
 });

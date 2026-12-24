@@ -2674,7 +2674,6 @@
           "crm": "Leady do ceny leada liczymy z CRM klienta.",
           "platform": "Leady do ceny leada liczymy według platform reklamowych."
         },
-        "organic": "Zasięg organiczny",
         "newClients": "Nowi klienci",
         "recipients": "Odbiorcy",
         "noContacts": "Klient nie ma kontaktu z adresem e-mail.",
@@ -2726,7 +2725,6 @@
         },
         "autoBy": "Podpisuje: {name}",
         "newClientsNone": "CRM klienta nie jest przypisany. W raporcie będzie „brak danych”.",
-        "organicNone": "Profile na Facebooku i Instagramie nie są jeszcze podłączone. W raporcie będzie „brak danych”.",
         "assignCrm": "Przypisz CRM"
       }
     },
@@ -2737,10 +2735,6 @@
         "week": "Raport tygodniowy, {period}",
         "month": "Raport miesięczny, {period}"
       },
-      "intro": {
-        "week": "oto wyniki {client} za tydzień {period}.",
-        "month": "oto wyniki {client} za {period}."
-      },
       "attached": "Szczegóły z każdego źródła są w plikach PDF: {files}.",
       "attachedOne": "Szczegóły są w pliku PDF: {files}.",
       "platforms": {
@@ -2749,35 +2743,23 @@
         "search_console": "Google Search"
       },
       "rows": {
-        "spend": "Wydatki na reklamę",
+        "leads": "Nowe leady z reklam",
         "leadPrice": "Cena leada",
-        "newClients": "Nowi klienci",
-        "organic": "Zasięg organiczny",
-        "search": "Kliknięcia z Google"
-      },
-      "before": {
-        "week": "Tydzień wcześniej: {value}",
-        "month": "Miesiąc wcześniej: {value}"
+        "spend": "Wydatki",
+        "newClients": "Nowi klienci"
       },
       "noData": "brak danych",
-      "noLeads": "brak leadów",
       "notes": {
         "adsNotConnected": "Konto reklamowe nie jest jeszcze podłączone.",
         "failed": "Nie udało się pobrać danych za ten okres.",
         "until": "{platform}: dane do {day}.",
         "without": "Bez {platform}: brak danych za ten okres.",
-        "noLeads": "W tym okresie nie było leadów z reklam.",
-        "partial": "Policzymy ją, gdy będą pełne dane o wydatkach.",
-        "currencies": "Wydatki są w różnych walutach, więc nie liczymy wspólnej ceny.",
-        "crmLeads": "Leady z reklam w CRM: {n}.",
-        "platformLeads": "Leady z reklam: {n}.",
-        "newClients": "Nie mamy informacji o nowych klientach z tego okresu.",
-        "organic": "Profile w mediach społecznościowych nie są jeszcze podłączone.",
+        "partial": "Cenę leada policzymy, gdy będą pełne dane o wydatkach.",
+        "currencies": "Wydatki są w różnych walutach, więc nie liczymy wspólnej ceny leada.",
         "siteNotConnected": "Strona nie jest jeszcze podłączona do Google Search Console.",
         "delay": "Google podaje dane z opóźnieniem, tu do {day}.",
         "delayAll": "Google nie podał jeszcze danych za ten okres.",
-        "search": "Wyświetlenia: {impressions}. Średnia pozycja: {position}.",
-        "searchShort": "Wyświetlenia: {impressions}."
+        "fromCrm": "Policzone w Twoim CRM."
       },
       "pdf": {
         "spend": "Wydatki",
@@ -2798,7 +2780,47 @@
         "until": "Dane do {day}.",
         "page": "{n} z {total}",
         "max": "najwięcej: {value}"
-      }
+      },
+      "subtitle": "Wyniki reklam i widoczność w Google",
+      "company": "Firma:",
+      "period": "Okres:",
+      "search": {
+        "title": "Widoczność w Google",
+        "position": "Średnia pozycja",
+        "impressions": "Wyświetlenia",
+        "clicks": "Kliknięcia"
+      },
+      "daily": "Leady dzień po dniu",
+      "best": "Najlepszy dzień: {day}, {n} {leads}.",
+      "leadForms": {
+        "one": "lead",
+        "few": "leady",
+        "many": "leadów"
+      },
+      "compare": {
+        "week": "▲ i ▼ to różnica względem poprzedniego tygodnia.",
+        "month": "▲ i ▼ to różnica względem poprzedniego miesiąca."
+      },
+      "files": "W załączniku",
+      "ask": "Zapytaj o wyniki"
+    },
+    "automatic": {
+      "headers": {
+        "raport-tydzien": "Twój raport tygodniowy",
+        "raport-miesiac": "Twój raport miesięczny",
+        "rozliczenie": "Rozliczenie miesięczne"
+      },
+      "questions": "Masz pytania? {name} odpowie."
+    },
+    "settlement": {
+      "subject": "Rozliczenie, {month}",
+      "subtitle": "Podsumowanie usług i wyników reklamy",
+      "month": "Miesiąc:",
+      "items": "Za co płacisz",
+      "paid": "Opłacono",
+      "toPay": "Do zapłaty",
+      "results": "W tym miesiącu reklama dała",
+      "leads": "Nowe leady"
     }
   }
 }
