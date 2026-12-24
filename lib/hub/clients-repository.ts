@@ -8,6 +8,7 @@ import {
   type HubClient,
   type HubClientDetail,
 } from "./clients.ts";
+import { closeSteps, reopenSteps, stageFromSteps } from "./steps-repository.ts";
 
 /** Запросы к клиентам Hub (только сервер, через RLS от имени пользователя). */
 export type Who = { userId: string; organizationId: string };
@@ -76,16 +77,25 @@ export function updateClient(db: Database, { userId, organizationId }: Who, id: 
 
 /**
  * Меняет этап, только если он всё ещё `from`: двое нажали одновременно → шаг не закроется дважды.
+ * Шаги онбординга в задачах закрываются или открываются вместе с этапом. Отвечает, на каком этапе клиент
+ * оказался (дальше `to`, если следующий шаг уже закрыли в задачах), или null, если этап уже другой.
  * since: вернуть прежнюю дату этапа при «Cofnij» (иначе отсчёт дней начался бы заново).
  */
 export function setStage(db: Database, { userId, organizationId }: Who, id: string, from: number, to: number, since?: string) {
-  return asUser(db, userId, async (tx) => {
-    const ok = await changed(
+  return asUser(db, userId, async (tx): Promise<number | null> => {
+    // Дата строкой: в Date потерялись бы микросекунды, а по ней ищем шаги, закрытые тем же нажатием.
+    const before = await one<{ since: string }>(
       tx,
-      `update hub.clients set stage = $4 where organization_id = $1 and id = $2 and stage = $3 returning id`,
-      [organizationId, id, from, to],
+      `select stage_since::text as since from hub.clients
+        where organization_id = $1 and id = $2 and stage = $3 for update`,
+      [organizationId, id, from],
     );
-    if (ok && since) {
+    if (!before) return null;
+    await tx.query(`update hub.clients set stage = $3 where organization_id = $1 and id = $2`, [organizationId, id, to]);
+    if (to > from) await closeSteps(tx, organizationId, id, to);
+    else await reopenSteps(tx, organizationId, id, from, to, since ? before.since : null);
+    const stage = to > from ? await stageFromSteps(tx, organizationId, id) : to;
+    if (since) {
       // Отдельным запросом: триггер ставит «сейчас» при каждой смене stage. least: дату из будущего не примет.
       await tx.query(
         `update hub.clients set stage_since = greatest(created_at, least(now(), $3::timestamptz))
@@ -93,7 +103,7 @@ export function setStage(db: Database, { userId, organizationId }: Who, id: stri
         [organizationId, id, since],
       );
     }
-    return ok;
+    return stage;
   });
 }
 

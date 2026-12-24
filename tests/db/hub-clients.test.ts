@@ -42,12 +42,12 @@ describe("OWO Hub: клиенты", () => {
     const id = await add("Etap", 2);
     await pg.query("update hub.clients set created_at = now() - interval '9 days', stage_since = now() - interval '5 days' where id = $1", [id]);
     const before = (await getClient(db, who, id))!;
-    expect(await setStage(db, who, id, 2, 3)).toBe(true);
-    expect(await setStage(db, who, id, 2, 3)).toBe(false);
+    expect(await setStage(db, who, id, 2, 3)).toBe(3);
+    expect(await setStage(db, who, id, 2, 3)).toBeNull();
     const moved = (await getClient(db, who, id))!;
     expect(moved.stage).toBe(3);
     expect(Date.parse(moved.stageSince)).toBeGreaterThan(Date.parse(before.stageSince));
-    expect(await setStage(db, who, id, 3, 2, before.stageSince)).toBe(true);
+    expect(await setStage(db, who, id, 3, 2, before.stageSince)).toBe(2);
     expect(await getClient(db, who, id)).toEqual(before);
   });
 
@@ -102,7 +102,7 @@ describe("OWO Hub: изоляция клиентов", () => {
     const stranger = { ...who, userId: outsider };
     expect(await listClients(db, stranger)).toEqual([]);
     expect(await getClient(db, stranger, id)).toBeNull();
-    expect(await setStage(db, stranger, id, 0, 1)).toBe(false);
+    expect(await setStage(db, stranger, id, 0, 1)).toBeNull();
     expect(await setArchived(db, stranger, id, true)).toBe(false);
     expect(await saveLinks(db, stranger, id, [])).toBe(false);
     expect(await saveContact(db, stranger, id, null, { name: "X", role: "", email: "", phone: "" })).toBe(false);
