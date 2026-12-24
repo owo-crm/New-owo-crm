@@ -96,6 +96,7 @@ describe("Poczta Hub", () => {
     expect(await unread(ivan)).toBe(true);
 
     await updateThread(db, ivan, org, id, { assigneeId: nikon });
+    expect((await listThreads(db, ivan, org, { folder: "odpowiedz" })).find((t) => t.id === id)).toMatchObject({ assigneeId: nikon });
     const client = (await listMailClients(db, ivan, org))[0];
     await updateThread(db, ivan, org, id, { clientId: client.id });
     expect(await getThread(db, ivan, org, id)).toMatchObject({ assigneeId: nikon, clientId: client.id });

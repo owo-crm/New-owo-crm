@@ -18,16 +18,21 @@ import { RichText } from "./rich-text";
 
 /* ───────────── Предпросмотр ───────────── */
 
-/** Настоящее письмо в iframe. Скрипты запрещены, обновляется без мигания. */
 export function LetterPreview({ html, profile, device }: { html: string; profile: HubProfile; device: "desktop" | "phone" }) {
-  const { copy, signature } = useMail();
+  const { signature } = useMail();
+  const letter = useMemo(() => letterHtml({ bodyHtml: html, profile, labels: signature, assets: "/hub" }), [html, profile, signature]);
+  return <LetterFrame letter={letter} device={device} />;
+}
+
+/** Настоящее письмо в iframe. Скрипты запрещены, обновляется без мигания. */
+export function LetterFrame({ letter, device }: { letter: string; device: "desktop" | "phone" }) {
+  const { copy } = useMail();
   const holder = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [space, setSpace] = useState(0);
   const [height, setHeight] = useState(640);
   // На телефоне места под «компьютер» нет: показываем письмо в ширину телефона.
   const width = device === "desktop" && (!space || space > 480) ? 640 : 375;
-  const letter = useMemo(() => letterHtml({ bodyHtml: html, profile, labels: signature, assets: "/hub" }), [html, profile, signature]);
   const [first] = useState(letter);
 
   useLayoutEffect(() => {

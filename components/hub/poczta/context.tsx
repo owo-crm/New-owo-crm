@@ -50,8 +50,13 @@ export function senderProfile(box: MailBox | undefined, team: HubProfile[], me: 
   );
 }
 
-export function BoxAvatar({ box, size = 22 }: { box: MailBox | undefined; size?: number }) {
+export function BoxAvatar(props: { box: MailBox | undefined; size?: number }) {
   const { team, me } = useMail();
+  return <BoxMark {...props} team={team} me={me} />;
+}
+
+/** То же без контекста почты: для «Dziś». */
+export function BoxMark({ box, team, me, size = 22 }: { box: MailBox | undefined; team: HubProfile[]; me: HubProfile; size?: number }) {
   if (box?.kind === "personal") return <Avatar profile={senderProfile(box, team, me)} size={size} />;
   const Icon = box?.kind === "shared" ? Users : box?.address.startsWith("raporty") ? FileChartColumn : Bell;
   return (

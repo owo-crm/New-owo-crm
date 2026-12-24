@@ -16,3 +16,13 @@ export function listHref(state: ListState, patch: Partial<ListState>) {
   const query = p.toString();
   return query ? `/poczta?${query}` : "/poczta";
 }
+
+/** Страница подготовки рапорта: клиент, вид и первый день периода. */
+export function buildHref(p: { client?: string; kind?: "week" | "month"; from?: string } = {}) {
+  const q = new URLSearchParams();
+  if (p.kind === "month") q.set("typ", "miesiac");
+  if (p.from) q.set("od", p.from);
+  if (p.client) q.set("o", p.client);
+  const query = q.toString();
+  return query ? `/poczta/raport?${query}` : "/poczta/raport";
+}
